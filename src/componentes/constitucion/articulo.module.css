@@ -1,8 +1,8 @@
 .articulo h2,.concurso h2,.concurso h3{margin:0;font-weight:400;letter-spacing:0;line-height:1}
 .articulo :global(.gotica),.concurso :global(.gotica){display:block;font-size:var(--t-titulo-2);line-height:1.05}
 .articulo h2 :global(.libro),.concurso h2 :global(.libro),.concurso h3 :global(.libro){display:block;font-size:var(--t-lectura);margin-top:8px}
-.articulo>p{font-size:var(--t-lectura);line-height:1.5;margin-top:12px}
-.falta>p{color:var(--sepia-suave)}
+.articulo>p{font-size:var(--t-lectura);line-height:1.5;margin-top:20px}
+.falta>p{font-size:calc(1.1*var(--t-lectura))}
 
 /* El hueco ocupa todo el ancho del papel, porque es lo que está por decidir */
 .concurso{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;scroll-margin-top:24px}
@@ -12,4 +12,8 @@
 .raya span{display:inline-block;padding:0 .1em}
 .raya .largo{font-size:.72em}
 .margen{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;font-size:var(--t-texto)}
-@container (max-width:720px){.margen{flex-direction:column;align-items:start}}
+/* Si no hay sitio, el nombre va en su propio renglón */
+@container (max-width:720px){
+  .raya{flex-basis:100%;margin-top:.1em;font-size:max(40px,14cqw)}
+  .margen{flex-direction:column;align-items:start}
+}

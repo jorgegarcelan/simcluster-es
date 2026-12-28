@@ -1,37 +1,51 @@
 .pagina{overflow-x:clip;padding-bottom:var(--sep-4)}
-.documento{margin:0 var(--lado)}
-.texto{container-type:inline-size}
-.preambulo :global(.gotica){display:block;font-size:calc(100cqw/6.25);line-height:.95;white-space:nowrap}
+
+/* El preámbulo es un documento con su orla, impreso en la primera hoja */
+.portada{container-type:inline-size;width:100%;height:100%}
+.preambulo{--orla:round(clamp(20px,8cqw,60px),1px);--margen:clamp(8px,5cqw,34px);height:100%;box-shadow:none}
+.preambulo :global(.gotica){display:block;font-size:11.2cqw;line-height:1;white-space:nowrap}
 .preambulo :global(.pluma){display:inline-block}
-.preambulo :global(.libro){display:block;font-size:var(--t-entrada);line-height:1.45;margin-top:.6em}
-.texto article[id]{margin-top:var(--sep-5)}
-.pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-4) var(--sep-5);margin-top:var(--sep-5)}
-/* Si son impares, el primero va a todo el ancho */
-.pares>:first-child:nth-last-child(odd){grid-column:1/-1}
+.preambulo :global(.libro){display:block;margin-top:.7em;font-size:clamp(15px,4.6cqw,24px);line-height:1.45}
 
-.firmantes{margin-top:var(--sep-5)}
-.fe{font-size:var(--t-entrada);line-height:1.45}
-.tuya{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,17cqw,230px);gap:0 var(--sep-4);align-items:end;margin-top:var(--sep-2)}
-.renglon{container-type:inline-size}
-.raya{display:flex;align-items:end;height:clamp(96px,11cqw,150px);padding:0 0 8px 8px;border-bottom:var(--trazo) solid var(--sepia)}
-.escribe{font-size:calc(2.4*var(--t-firma))}
-.renglon>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:12px}
-.lacre{display:block;width:100%;height:auto}
-.firmantes dl{columns:3;column-gap:var(--sep-4);margin:var(--sep-4) 0 0}
-.firmantes dl>div{break-inside:avoid;display:grid;grid-template-columns:minmax(6.6em,2fr) minmax(0,5fr);align-items:center;gap:0 12px;padding-bottom:24px}
-.firmantes dt{font-size:var(--t-texto);line-height:1.2;text-align:right}
-.firmantes dd{container-type:inline-size;margin:0;display:grid;justify-items:start;gap:4px;padding:4px 0 4px 12px;border-left:1px solid var(--sepia);font-size:var(--t-firma);line-height:1}
-.redacta{margin-top:20px;text-align:center;font-size:var(--t-lectura)}
+.articulo{container-type:inline-size;width:100%}
+.anexo{container-type:inline-size;width:100%}
 
-@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+/* Por dentro de la tapa, el índice */
+.pagina{--cuadro:color-mix(in srgb,var(--boli) 18%,transparent)}
+.guarda{container-type:inline-size;display:flex;flex-direction:column;gap:var(--sep-2);width:100%;height:100%}
+.guarda p{font-size:max(17px,4.7cqw);line-height:1.35;text-wrap:balance}
+.guarda ol{flex:1;display:grid;grid-auto-rows:1fr;list-style:none;margin:0;padding:0}
+.guarda li+li{border-top:1px solid var(--linea)}
+.guarda a{display:grid;grid-template-columns:2.6em 1fr auto;align-items:center;height:100%;min-height:32px;padding:0 12px 0 4px;color:inherit;font-size:max(16px,4.4cqw);line-height:1.2;text-decoration:none}
+.guarda a:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
+.guarda span,.guarda p{font-family:var(--letra-libro)}
+.falta span{font-family:inherit}
+.guarda b{font:400 .8em/1 var(--letra-titular)}
+.guarda em{font-style:normal;font-size:max(15px,3.6cqw)}
+.voto{background:var(--papel-voto)}
+.voto em{font-weight:700}
+.falta b{color:var(--lapiz)}
+
+/* La etiqueta de la tapa */
+.etiqueta{position:absolute;z-index:2;top:17%;left:26%;right:12%;container-type:inline-size;display:grid;justify-items:center;gap:8px;padding:24px 12px 20px;border:3px solid var(--rojo-oscuro);outline:1px solid var(--rojo-oscuro);outline-offset:-9px;border-radius:10px;background:var(--papel-claro);color:var(--sepia)}
+.etiqueta :global(.gotica){font-size:17cqw;line-height:1}
+.etiqueta :global(.libro){font-size:max(13px,4.6cqw);line-height:1.2}
+.etiqueta :global(.lapiz){margin-top:12px;font-size:max(17px,8cqw);line-height:1.2;color:var(--boli);rotate:-3deg}
+
+/* Las firmas */
+.fe{container-type:inline-size;display:grid;justify-items:start;gap:12px;width:100%;font-size:var(--t-texto)}
+.fe>:global(.libro){font-size:max(17px,4.9cqw);line-height:1.45}
+.fe>p:empty:not(.raya){display:none}
+.lacre{display:block;justify-self:end;width:30cqw;height:auto;margin-bottom:-14cqw}
+.raya{display:flex;align-items:end;width:100%;height:24cqw;padding:0 0 8px 8px;border-bottom:var(--trazo) solid var(--sepia)}
+.escribe{font-size:max(44px,14cqw)}
+.firmas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;width:100%}
+.firmas dl{margin:0}
+.firmas dl>div+div{margin-top:8px}
+.firmas dt{font-size:var(--t-nota);line-height:1.3;border-bottom:1px solid var(--linea)}
+.firmas dd{container-type:inline-size;margin:0;padding-top:4px;font-size:var(--t-firma);line-height:1}
+
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){
   .cae{scale:1.6;opacity:0;rotate:-14deg}
   :global(.visto) .cae{scale:1;opacity:1;rotate:0deg;transition:scale .32s var(--curva-golpe) var(--tiempo-pluma),rotate .32s var(--curva-golpe) var(--tiempo-pluma),opacity .1s linear var(--tiempo-pluma)}
-}
-@media(max-width:1000px){.firmantes dl{columns:2}}
-@media(max-width:860px){
-  .documento{margin:0 8px}
-  .pares{grid-template-columns:minmax(0,1fr)}
-  .tuya{grid-template-columns:minmax(0,1fr);gap:20px}
-  .lacre{order:-1;width:120px;margin:8px 0 0 auto}
-  .firmantes dl{columns:1}
 }

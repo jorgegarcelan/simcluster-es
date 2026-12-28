@@ -1,0 +1,70 @@
+/* Todo va en partes del ancho de la hoja, así que se ve igual en la carpeta y en el móvil */
+.fotos,.cargos,.gobierno{list-style:none;margin:0;padding:0}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:5cqw 4cqw}
+.fotos li{position:relative}
+.fotos a{display:block;padding:1.6cqw;background:var(--blanco);box-shadow:var(--sombra-hoja);text-decoration:none}
+.fotos img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.fotos span{display:block;height:1.5em;overflow:hidden;padding-top:.3em;font-size:max(13px,3.7cqw);line-height:1.2;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.fotos a:hover span{text-decoration:underline}
+.tuya a:not(.hueco){outline:.8cqw solid var(--amarillo)}
+.fotos .hueco{display:grid;place-items:center;height:100%;border:var(--trazo) dashed var(--lapiz);background:none;box-shadow:none}
+.fotos .hueco span{height:auto;white-space:normal;font-size:max(15px,4.6cqw)}
+.fotos .hueco:hover{border-style:solid;background:var(--papel)}
+
+.cargos{display:grid;gap:5.4cqw}
+.cargos p{display:grid;justify-items:start;gap:.7cqw}
+.cargos b{display:block;padding:.36em .7em .3em;background:var(--cinta);color:var(--blanco);font:500 max(14px,5.2cqw)/1 var(--letra-maquina);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:var(--sombra-hoja)}
+.cargos b+b{margin-left:3cqw}
+.cargos span{display:block;margin:1cqw 0 0 1cqw;font-size:max(15px,4.2cqw);line-height:1.2}
+
+.dnia{display:grid;justify-items:center;gap:9cqw}
+.dnia>div{position:relative;width:98%;rotate:-1.5deg}
+.dnia canvas{display:block;width:100%;height:auto;border-radius:5%/8%}
+
+/* Los dobleces: una raya y, a su lado, la sombra de la parte que se levanta */
+.mapa{--sombreado:color-mix(in srgb,var(--sepia) 13%,transparent);display:block;position:relative;margin:0 -3cqw 0 -9cqw;padding:5cqw 3cqw;rotate:-2deg;box-shadow:var(--sombra-documento);background:linear-gradient(var(--sombreado),transparent 12%) 0 100%/100% 50% no-repeat,linear-gradient(90deg,var(--sombreado),transparent 30%) 0 0/25% 100%,var(--blanco)}
+.mapa svg{display:block;width:100%;height:auto}
+.mapa path{stroke:var(--verde);stroke-width:2;stroke-linejoin:round}
+.mapa:hover path{stroke-width:3}
+
+.tela{display:grid;gap:5cqw}
+.muestra{position:relative;rotate:2deg;filter:var(--sombra-objeto)}
+.muestra>div{position:relative}
+.muestra img{display:block;width:100%}
+/* La trama del tejido */
+.muestra>div::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,color-mix(in srgb,var(--tinta) 14%,transparent) 2px 3px),repeating-linear-gradient(90deg,transparent 0 2px,color-mix(in srgb,var(--blanco) 16%,transparent) 2px 3px)}
+.tela p{display:flex;justify-content:space-around;font-size:max(17px,5.4cqw);line-height:1.2}
+.tela p span{rotate:-3deg}
+
+.moneda,.dinero{position:relative}
+.moneda canvas{width:92%;margin:0 auto}
+.moneda p,.dinero p{font-size:max(17px,5.2cqw);line-height:1.25;rotate:-3deg}
+.moneda p{text-align:right;padding-right:6cqw}
+.billete{position:relative;margin:0 -2cqw 0 -11cqw;rotate:-3deg}
+.dinero>canvas{width:46%;margin:-3cqw 0 0 auto;filter:var(--sombra-objeto)}
+.dinero p{margin:-26cqw 0 0;width:50%}
+
+.lema{display:block;width:88%;margin:0 auto;overflow:visible;color:var(--lapiz)}
+.lema path{fill:none;stroke:var(--lapiz);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.lema svg path{stroke-width:2.6}
+.lema circle{fill:var(--lapiz)}
+.lema .guias{stroke-width:1;opacity:.35}
+
+.prensa{position:relative;rotate:1.4deg;margin-right:-3cqw}
+.prensa article{padding:5cqw 5cqw 7cqw;background:var(--papel);clip-path:polygon(0 1%,18% 0,37% 1.4%,61% .3%,100% 1.6%,99% 36%,100% 71%,98.6% 99%,72% 98%,49% 100%,23% 98.6%,.6% 99.5%,1.4% 60%,0 31%)}
+.cabecera{display:grid;gap:1.6cqw;padding-bottom:2cqw;border-bottom:3px double var(--tinta);font-size:max(13px,3.4cqw);line-height:1.2;text-align:center}
+.cabecera i{height:13cqw;border:var(--trazo) dashed var(--lapiz)}
+.prensa h3{margin:3.4cqw 0 2.4cqw;font-size:8.4cqw;font-weight:400;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.prensa article>div{columns:2;column-gap:4cqw;column-rule:1px solid var(--linea);font-size:max(13px,3.7cqw);line-height:1.35}
+.prensa article>div p+p{text-indent:1em}
+
+.gobierno{display:grid;grid-template-columns:repeat(4,1fr);gap:8cqw 5cqw;justify-items:center}
+.gobierno li{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/5;background:color-mix(in srgb,var(--sepia) 5%,transparent)}
+.gobierno li:first-child{grid-column:1/-1;width:46%}
+.gobierno li:not(:first-child) i{width:20px}
+.gobierno span{position:absolute;top:100%;padding-top:1cqw;font-size:max(13px,3.7cqw);line-height:1.2}
+.gobierno li:first-child span{position:static;font-size:max(17px,5.6cqw)}
+
+.enmienda{position:relative;display:grid;justify-items:start;gap:4cqw;padding:9cqw 7cqw 7cqw;rotate:-1.6deg;background:var(--blanco);box-shadow:var(--sombra-documento)}
+.enmienda .libro,.enmienda>:first-child{font-size:max(19px,6.2cqw);line-height:1.4}
+@media print{.dnia a,.enmienda a{display:none}}
