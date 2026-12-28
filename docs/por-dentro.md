@@ -29,7 +29,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 | Quiero cambiar | Fichero |
 |---|---|
-| La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno`, `Dentro` y `Teaser` |
+| La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno` y `Dentro` |
 | La barra de arriba y el menú del perfil | `src/componentes/comun/Barra.jsx` |
 | El mapa | `src/componentes/mapa/Mapa.jsx` |
 | Las etapas y lo que falta por decidir | `src/lib/comun/etapas.js`; el dibujo, en `src/componentes/ruta/Ruta.jsx` |

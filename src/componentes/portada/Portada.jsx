@@ -6,7 +6,6 @@ import { Alta } from './Alta.jsx'
 import { AVotar } from './AVotar.jsx'
 import { Dentro } from './Dentro.jsx'
 import { Dnia } from './Dnia.jsx'
-import { Teaser } from './Teaser.jsx'
 import { useLista } from './useLista.jsx'
 import css from './portada.module.css'
 
@@ -34,11 +33,10 @@ export function Portada({ ajena = null }) {
             {!lista.conocida && <Alta lista={lista} />}
           </>}
         </div>
-        <Teaser />
       </main>
       <footer className={css.pie}>
         <p className={css.menos}>Esto es una broma de <a href="https://x.com/jgarcelan">@jgarcelan</a>. No tiene que ver con el Gobierno de España y el DNIA no sirve para identificarse: sale del <a href="https://x.com/alvarombt/status/2135344853630259272">DNI open source de @alvarombt</a>. Si te han apuntado y no quieres, díselo a @jgarcelan.</p>
-        <p className={css.mas}>Música: <a href="https://freesound.org/people/UNIVERSFIELD/sounds/704530">«Path To Victory»</a>, de UNIVERSFIELD, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, recortada. Las fotos de perfil son de X. Las de quien aún no ha entrado las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0.</p>
+        <p className={css.mas}>Las fotos de perfil son de X. Las de quien aún no ha entrado las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0.</p>
       </footer>
     </>
   )

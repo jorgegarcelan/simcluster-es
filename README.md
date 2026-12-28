@@ -110,4 +110,3 @@ El código es [MIT](LICENSE).
 - La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
 - Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas).
 - Las tipografías llevan la [SIL Open Font License](src/lib/servidor/fuentes/OFL.txt).
-- La música del teaser es [«Path To Victory»](https://freesound.org/people/UNIVERSFIELD/sounds/704530), de UNIVERSFIELD (CC BY 4.0), recortada.
