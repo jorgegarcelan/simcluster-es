@@ -48,7 +48,7 @@ export function Portada() {
           </div>
         </Documento>
       </section>
-      <EnElMapa />
+      <EnElMapa yo={lista.r?.a} />
     </main>
   )
 }
