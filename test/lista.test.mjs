@@ -57,6 +57,14 @@ test('entrar, volver a entrar y quitarse', async () => {
   assert.equal((await M('DELETE', { arroba: 'ana_1' })).quitada, true); assert.equal((await A('GET')).c, 404); assert.equal((await dentro('berto'))[1].n, 2, 'los números no se repiten')
 })
 
+test('quien se quita se va con todo, y si no se puede borrar todo, no se borra nada', async () => {
+  await preparado('ana', 'Cónsul en Cafés'); await preparado('berto', 'Notario/a de Sillas'); pega.fichas.ana = { profile_image_url: 'https://pbs.twimg.com/profile_images/1/cara_normal.jpg' }
+  const [A] = await dentro('ana'); assert.ok(almacen.lee('foto-ana'), 'tiene foto'); const antes = await todo()
+  almacen.rompe(true); assert.deepEqual(await A('DELETE', { arroba: 'ana' }), { c: 500, error: 'guardar' }); assert.equal(await todo(), antes, 'si falla la foto, sigue como estaba'); assert.equal((await A('GET')).c, 200, 'y puede volver a probar')
+  almacen.rompe(false); assert.equal((await A('DELETE', { arroba: 'ana' })).quitada, true)
+  assert.equal(almacen.lee('foto-ana'), undefined); assert.doesNotMatch(await todo(), /"ana"/i, 'no queda ni su arroba'); assert.match(await todo(), /"berto"/, 'lo de otra persona no se toca')
+})
+
 test('la ida a X pide lo mínimo y la vuelta solo vale en el navegador que salió', async () => {
   const A = navegador(), u = new URL(await A.vaAX()), q = Object.fromEntries(u.searchParams); assert.equal(u.origin + u.pathname, 'https://x.com/i/oauth2/authorize')
   assert.deepEqual([q.scope, q.response_type, q.code_challenge_method, q.redirect_uri], ['tweet.read users.read', 'code', 'S256', `${PUBLICA}/api/x/vuelve`]); assert.match(A.puestas[0], /^x=[0-9a-f]{32}\.[\w-]{43}; Path=\/api\/x; Max-Age=600; HttpOnly; SameSite=Lax; Secure$/)

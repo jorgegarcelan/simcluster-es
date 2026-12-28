@@ -120,5 +120,11 @@ export const pon = (a, k) => toca(a, null, async (sql, g) => {
 })
 
 // Con su clave, desde la página. Sin ella (clave === null), solo desde lista.mjs.
-export const quita = async (a, clave) => { const r = await borra(a, clave); if (r.quitada) await del(`foto-${id(a)}`, { abortSignal: AbortSignal.timeout(5000) }).catch(() => {}); return r }
-const borra = async (a, clave) => { const r = await toca(a, clave, async sql => { await sql`delete from republica.personas where id = ${id(a)}`; return { quitada: true } }); return r.fuera ? { igual: true, quitada: false } : r }
+// Se va con todo o no se va: si no se puede borrar la foto, no se borra nada y se le dice. No se repite, que eso ya lo hace el paquete de Vercel. Los cargos preparados van aparte porque no cuelgan de la persona
+export const quita = async (a, clave) => {
+  const r = await toca(a, clave, async sql => {
+    await sql`with c as (delete from republica.cargos where de = ${id(a)} and preparado) delete from republica.personas where id = ${id(a)}`
+    await del(`foto-${id(a)}`, { abortSignal: AbortSignal.timeout(5000) }).catch(cause => { throw Object.assign(new Error('No se ha podido borrar la foto', { cause }), { firme: true }) })
+    return { quitada: true }
+  }); return r.fuera ? { igual: true, quitada: false } : r
+}

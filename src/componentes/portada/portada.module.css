@@ -24,6 +24,7 @@
 .ajeno p:last-of-type{margin-top:8px}
 .ajeno :global(.boton){margin-top:16px}
 .acciones{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:16px}
+.acciones p{flex-basis:100%;max-width:32em}
 .dicho{margin-top:8px}
 .dicho:empty{display:none}
 .enmapa{margin-top:4px;text-wrap:pretty}
