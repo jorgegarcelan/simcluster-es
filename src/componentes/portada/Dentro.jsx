@@ -41,8 +41,14 @@ export function Dentro({ lista, baja }) {
         {!sitio && k && r.otro && <button id="otro" className="enlace" type="button" onClick={lista.otroCargo}>Otro cargo</button>}
         {!sitio && k && r.quedan > 0 && abierto !== 'cargo' && <button className="enlace" type="button" onClick={() => lista.abre('cargo')}>Pegar otro tuit</button>}
         {!sitio && <button className="enlace" type="button" onClick={baja}>Guardar el DNIA</button>}
-        <button className="enlace" type="button" onClick={lista.quita}>Quitarme de la lista</button>
+        {abierto !== 'quita' && <button id="quitarme" className="enlace" type="button" onClick={() => lista.abre('quita')}>Quitarme de la lista</button>}
       </fieldset>
+      {/* No sale donde estaba el botón: con dos clics seguidos se borraría sin querer */}
+      {abierto === 'quita' && <fieldset className={css.acciones} disabled={ocupado} aria-labelledby="seguro">
+        <p id="seguro" tabIndex={-1}><b>¿Seguro que quieres quitarte?</b> Se borran tu número, tu cargo, tu foto, tus ideas, tus firmas, tus candidaturas y tus votos. No se puede deshacer.</p>
+        <button className="enlace" type="button" onClick={lista.quita}>Sí, quitarme</button>
+        <button className="enlace" type="button" onClick={() => lista.abre('')}>No, me quedo</button>
+      </fieldset>}
       <p className={css.dicho} role="status">{lista.dicho}</p>
 
       {!j && <p className={css.vota}><a href="/api/x">Entra con X</a> para sellar tu DNIA y verlo también en el móvil.</p>}

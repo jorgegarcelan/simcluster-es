@@ -10,7 +10,7 @@ No pongas claves, cookies, enlaces personales (`/u/arroba-código`) ni datos de 
 
 ## Quitarte de la lista
 
-Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quitarme de la lista». Con ello se borran también tus ideas, tus firmas, tus candidaturas y tus votos. Sirve aunque te apuntara otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
+Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas y tus votos. Sirve aunque te apuntara otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
 
 ## Qué se guarda
 

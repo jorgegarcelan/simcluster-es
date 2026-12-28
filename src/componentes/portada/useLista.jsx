@@ -17,6 +17,7 @@ const VUELTAS = {
   fallo: 'X no responde. Prueba otra vez dentro de un minuto.',
 }
 const FALLOS_CARGO = { cargo: 'De ese tuit no ha salido ningún cargo. Prueba con otro.', tope: 'Hoy ya se han leído muchos tuits. Prueba mañana.' }
+const ENFOCA = { sitio: 'donde', cargo: 'tuit', quita: 'seguro', '': 'quitarme' } // a dónde va el foco al abrir cada cosa. Sin nada: se ha dicho que no a quitarse
 const PRIMER_DIA = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no tiene guardada la fecha
 
 // ajena: el DNIA de otra persona, si se llega desde el enlace de su tuit
@@ -31,7 +32,7 @@ export function useLista(ajena) {
   const [cabeza, ponCabeza] = useState('') // lo que sale en lugar del cargo mientras se busca o si falla
   const [dicho, ponDicho] = useState(null)
   const [entrando, ponEntrando] = useState(false) // acaba de volver de X y falta saber quién es
-  const [abierto, abre] = useState('') // el formulario que se ha abierto a mano: sitio o cargo
+  const [abierto, abre] = useState('') // lo que se ha abierto a mano: el formulario de sitio o de cargo, o la pregunta de quita
   const [golpe, ponGolpe] = useState(0) // cada vez que sube, se estampa el sello
   const [ocupado, ponOcupado] = useState(false), enMarcha = useRef(false)
 
@@ -142,7 +143,7 @@ export function useLista(ajena) {
 
   return {
     r, otra, conocida, entrando, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, buscando: !!borrador.cargo,
-    escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: que === 'cargo' ? 'tuit' : 'donde', baja: true }) },
+    escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: ENFOCA[que], baja: true }) },
     buscaMios, leeTuit, otroCargo, situa, muestra, quita, cuenta,
   }
 }
