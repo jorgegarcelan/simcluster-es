@@ -42,6 +42,27 @@ for (const id of ids) {
   const used = new Set(ids.filter(o => o !== id && P[o].c !== undefined && [...P[id].pts].filter(p => P[o].pts.has(p)).length > 3).map(o => P[o].c))
   P[id].c = [0, 1, 2, 3, 4].find(c => !used.has(c))
 }
+
+// La costa: los tramos que solo son de una provincia, porque los de dentro los tienen dos. Va simplificada, que solo es para dibujar el mar alrededor
+const cose = tramos => { // junta los tramos sueltos en líneas cerradas
+  const desde = Map.groupBy(tramos, t => t[0].join()), lineas = []
+  for (const l of desde.values()) while (l.length) {
+    const linea = [l[0][0]]; let sigue = l
+    while (sigue?.length) { const [, b] = sigue.pop(); linea.push(b); sigue = desde.get(b.join()) }
+    lineas.push(linea)
+  }
+  return lineas
+}
+const aligera = (l, tope) => { // Douglas y Peucker
+  if (l.length < 3) return l
+  const [[a, b], [p, q]] = [l[0], l.at(-1)], largo = Math.hypot(p - a, q - b); let peor = 0, cual = 0
+  l.forEach(([x, y], i) => { const lejos = largo ? Math.abs((p - a) * (b - y) - (a - x) * (q - b)) / largo : Math.hypot(x - a, y - b); if (lejos > peor) [peor, cual] = [lejos, i] })
+  return peor > tope ? [...aligera(l.slice(0, cual + 1), tope).slice(0, -1), ...aligera(l.slice(cual), tope)] : [l[0], l.at(-1)]
+}
+const redondea = l => l.map(v => +v.toFixed(1)), tramos = Object.values(P).flatMap(({ d }) => rings(d).flatMap(r => { const l = r.map(redondea); return l.map((a, i) => [a, l[(i + 1) % l.length]]).filter(([a, b]) => a.join() !== b.join()) }))
+const veces = new Map(); for (const [a, b] of tramos) { const k = [a.join(), b.join()].sort().join(' '); veces.set(k, (veces.get(k) ?? 0) + 1) }
+const costa = cose(tramos.filter(([a, b]) => veces.get([a.join(), b.join()].sort().join(' ')) === 1)).map(l => aligera(l, 1)).filter(l => l.length > 3)
+const COSTA = costa.map(l => l.slice(0, -1).map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + 'z').join('')
 const out = Object.fromEntries(Object.keys(P).sort().map(id => { const { n, d, x, y, c } = P[id]; return [id, { n, x, y, c, d }] }))
-writeFileSync('src/lib/comun/geo.js', `// Generado por scripts/geo.mjs. Límites: IGN (CC BY 4.0) vía es-atlas.\nexport const ANCHO = ${g.ancho}, ALTO = ${g.alto}, CANARIAS = ${JSON.stringify(g.canarias)}\nexport const GEO = ${JSON.stringify(out).replaceAll('},"', '},\n"')}\n`)
+writeFileSync('src/lib/comun/geo.js', `// Generado por scripts/geo.mjs. Límites: IGN (CC BY 4.0) vía es-atlas.\nexport const ANCHO = ${g.ancho}, ALTO = ${g.alto}, CANARIAS = ${JSON.stringify(g.canarias)}\nexport const COSTA = ${JSON.stringify(COSTA)}\nexport const GEO = ${JSON.stringify(out).replaceAll('},"', '},\n"')}\n`)
 for (const id of Object.keys(out)) console.log(id, P[id].n, P[id].x, P[id].y, 'w', P[id].w, 'c', P[id].c)

@@ -1,20 +1,18 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { GEO } from '../../lib/comun/geo.js'
-import { Retrato } from '../comun/Retrato.jsx'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { mismaArroba, quieto, refresca, useYo } from '../comun/sesion.js'
 import { Titular } from '../diseno/Titular.jsx'
-import { useVisto } from '../diseno/useVisto.js'
+import { Busca } from './Busca.jsx'
 import { Caras } from './Caras.jsx'
-import { FALTA, FUERA, nombre, RAROS, rotulo, SITIOS } from './provinciasDelMapa.js'
-import { Territorio } from './Territorio.jsx'
+import { Censo } from './Censo.jsx'
+import { Ficha } from './Ficha.jsx'
+import { DIBUJOS, FALTA, FUERA, nombre, RAROS, SITIOS, VISTA } from './provinciasDelMapa.js'
+import { Mesa, Montones, Rotulos } from './Territorio.jsx'
 import css from './mapa.module.css'
 
-const raro = p => RAROS.indexOf(p), PROVINCIAS_Y_RAROS = Object.keys(SITIOS).sort((a, b) => raro(a) - raro(b) || SITIOS[a][0].localeCompare(SITIOS[b][0], 'es'))
-const largo = p => p === FUERA ? 'Fuera de España' : SITIOS[p][0]
-const IZQUIERDA = -40, ANCHO = 1090 // lo que se ve del dibujo: las provincias van de 0 a 1008, y alrededor están las líneas del mar
-const varias = (n, una, otras) => n === 1 ? una : otras
+const raro = p => RAROS.indexOf(p), varias = (n, una, otras) => n === 1 ? una : otras
+const ESTRECHO = '(max-width:860px)', LIENZO = { viewBox: `${VISTA.x} ${VISTA.y} ${VISTA.w} ${VISTA.h}` }
 
 function resume(por) {
   const lejos = por.get(FUERA)?.length ?? 0, sin = por.get(FALTA)?.length ?? 0, ids = [...por.keys()].filter(p => !RAROS.includes(p)), n = ids.length, dentro = ids.reduce((s, p) => s + por.get(p).length, 0)
@@ -26,25 +24,26 @@ function resume(por) {
   ].filter(Boolean).join(' ')
 }
 
-// El mapa de la gente. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
+// El mapa de la gente: un puzle que se va completando, con una hoja por persona. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
 export function Mapa() {
-  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [letras, ponLetras] = useState(false)
-  const mia = useYo(), svg = useRef(null), marco = useRef(null), ficha = useRef(null), abre = useVisto()
+  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [busco, ponBusco] = useState(''), [letras, ponLetras] = useState(false), [cerca, ponCerca] = useState(false), [llega, ponLlega] = useState(null)
+  const mia = useYo(), svg = useRef(null), marco = useRef(null), vuelo = useRef(null), tocado = useRef(false)
+  const turnos = useRef(new Map()), cuando = g => turnos.current.get(g.a) ?? 0 // en qué momento de la entrada cae la hoja de cada cual, de 0 a 1. Quien llegue después no espera
   const soyYo = g => mismaArroba(g.a, mia?.a)
 
   useEffect(() => {
-    const p = new URLSearchParams(location.search).get('p') ?? '', bien = Object.hasOwn(SITIOS, p) ? p : ''; ponAhora(bien); refresca()
-    // En el móvil el mapa es más ancho que la pantalla: se centra en la provincia que se mira, o en Madrid
-    const m = marco.current; m.scrollLeft = ((GEO[bien] ?? GEO['28']).x - IZQUIERDA) / ANCHO * m.scrollWidth - m.clientWidth / 2
+    const p = new URLSearchParams(location.search).get('p') ?? ''; if (Object.hasOwn(SITIOS, p)) ponAhora(p); refresca()
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(() => ponLetras(true)) // el sitio de las fotos depende de lo que ocupan los nombres
   }, [])
 
   useEffect(() => { // se pregunta cada medio minuto, por si llega alguien
-    let vale = true, antes = ''
+    let vale = true, antes = '', habia = null
     const trae = async () => {
       try {
         const r = await fetch('/api/mapa', { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw r.status
-        const l = (await r.json()).gente, f = JSON.stringify(l); if (vale && f !== antes) { antes = f; ponGente(l) }
+        const l = (await r.json()).gente, f = JSON.stringify(l); if (!vale || f === antes) return
+        if (!habia) { turnos.current = new Map(l.map((g, i) => [g.a, i / l.length])); setTimeout(() => turnos.current.clear(), 2600) }
+        const nueva = habia && l.findLast(g => !habia.has(g.a)); antes = f; habia = new Set(l.map(g => g.a)); ponGente(l); if (nueva) ponLlega(nueva)
       } catch { if (vale && !antes) ponFalla(true) }
     }
     trae(); const reloj = setInterval(() => { if (!document.hidden) trae() }, 3e4)
@@ -58,67 +57,57 @@ export function Mapa() {
     return new Map(ids.map(p => [p, m.get(p).sort((a, b) => soyYo(b) - soyYo(a))]))
   }, [gente, mia])
 
-  const mira = p => { ponAhora(p); history.replaceState(null, '', p ? `/mapa?p=${p}` : '/mapa') }
-  const eligio = useRef(''); useEffect(() => { // en el móvil la lista queda debajo del mapa
-    if (eligio.current !== ahora && ahora && gente && matchMedia('(max-width:860px)').matches) ficha.current?.scrollIntoView({ block: 'center', behavior: quieto() ? 'instant' : 'smooth' })
-    eligio.current = ahora
-  }, [ahora])
+  const mira = (p, a = '') => { tocado.current = true; ponAhora(p); ponBusco(a); history.replaceState(null, '', p ? `/mapa?p=${p}` : '/mapa') }
+  const cierra = () => { const p = ahora; mira(''); requestAnimationFrame(() => document.getElementById(`c${p}`)?.focus({ preventScroll: true })) }
+  useEffect(() => { const f = e => { if (e.key === 'Escape' && ahora) cierra() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [ahora])
 
-  const conRotulo = [...Object.keys(GEO), ...RAROS.filter(p => por.has(p))]
+  // En el ordenador, el mapa se acerca a la provincia elegida. En el móvil ya es más ancho que la pantalla: se arrastra, y al elegir va hasta ella
+  useLayoutEffect(() => {
+    const coloca = () => {
+      const v = vuelo.current, m = marco.current, s = v.offsetWidth / VISTA.w, c = document.getElementById(`p${ahora || '28'}`).getBBox(), x = (c.x + c.width / 2 - VISTA.x) * s, y = (c.y + c.height / 2 - VISTA.y) * s
+      const estrecho = matchMedia(ESTRECHO).matches; ponCerca(!!ahora && !estrecho)
+      if (estrecho) {
+        v.style.transform = ''; const behavior = tocado.current && !quieto() ? 'smooth' : 'instant'; if (!ahora && tocado.current) return
+        m.scrollTo({ left: v.offsetLeft + x - m.clientWidth / 2, behavior }); if (ahora) scrollTo({ top: m.getBoundingClientRect().top + scrollY + y - innerHeight * .24, behavior })
+      } else {
+        const k = ahora && Math.min(RAROS.includes(ahora) ? 1.8 : 3, Math.max(1.6, Math.min(v.offsetWidth * .4 / (c.width * s), v.offsetHeight * .42 / (c.height * s))))
+        v.style.transform = ahora ? `translate(${v.offsetWidth / 2 - x * k}px,${v.offsetHeight / 2 - y * k}px) scale(${k})` : ''
+      }
+    }
+    coloca(); addEventListener('resize', coloca); return () => removeEventListener('resize', coloca)
+  }, [ahora])
+  const alza = e => { const p = e.pointerType === 'mouse' && e.type !== 'pointerleave' ? e.target.closest('[data-p]')?.dataset.p : null; for (const x of marco.current.querySelectorAll('svg [data-p]')) x.toggleAttribute('data-alza', x.dataset.p === p) }
+
+  const saca = gente && mia !== undefined && !mia?.j && <Link className="boton" href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>
   return (
-    <main>
-      <Titular>Quién vive en cada provincia</Titular>
-      <div className={css.cuerpo}>
-        <div>
-          <p className={css.resumen} role="status">{gente ? resume(por) : falla && 'No se ha podido cargar quién vive en cada una. Recarga la página.'}</p>
-          {gente && mia !== undefined && !mia?.j && <Link className={`boton ${css.saca}`} href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>}
-          <div className={css.campo}>
-            <label htmlFor="ir">Ver una provincia</label>
-            <select id="ir" value={ahora} onChange={e => mira(e.target.value)}>
-              <option value="">Todas</option>
-              {PROVINCIAS_Y_RAROS.map(p => <option key={p} value={p}>{largo(p)}</option>)}
-            </select>
+    <main className={`mesa ${css.pagina}`}>
+      <div className={css.titulo}><Titular>Quién vive en cada provincia</Titular></div>
+      <div className={css.tablero}>
+        <Busca gente={gente} por={por} elige={mira} />
+        <div className={css.marco} ref={marco} onClick={e => mira(e.target.closest('[data-p]')?.dataset.p ?? '')} onPointerOver={alza} onPointerLeave={alza}>
+          <div className={css.vuelo} ref={vuelo}>
+            <svg {...LIENZO} aria-hidden="true"><Mesa por={por} elegida={ahora} /></svg>
+            <svg {...LIENZO} ref={svg} className={css.encima} role="img" aria-label="Mapa de las 52 provincias, con una hoja por persona. Para saber quién vive en una, elígela en la lista o búscala.">
+              <Montones por={por} elegida={ahora} soyYo={soyYo} cuando={cuando} />
+              <Rotulos key={`r${cerca}`} por={por} elegida={ahora} cerca={cerca} />
+              {letras && <Caras key={`c${cerca}`} svg={svg} por={por} soyYo={soyYo} elegida={ahora} cuando={cuando} cerca={cerca} />}
+            </svg>
           </div>
-          {gente && (ahora || por.size > 0) && <div ref={ficha} className={css.ficha}>
-            {(ahora ? [ahora] : [...por.keys()]).map(p => <Grupo key={p} p={p} gente={por.get(p) ?? []} sola={!!ahora} soyYo={soyYo} />)}
-            {ahora && <button type="button" className="enlace" onClick={() => mira('')}>Ver todas</button>}
-          </div>}
+          {llega && <Llega key={llega.a} g={llega} mira={mira} quita={() => ponLlega(null)} />}
         </div>
-        <div className={css.marco} ref={marco}>
-          <div ref={abre}><svg ref={svg} className={css.mapa} viewBox={`${IZQUIERDA} -6 ${ANCHO} 800`} role="img" aria-label="Mapa de las 52 provincias con las fotos de quien vive en cada una. La misma gente está en la lista.">
-            <Territorio por={por} elegida={ahora} mira={mira} />
-            <g className={css.letras}>{conRotulo.map(id => <Rotulo key={id} id={id} elegido={id === ahora} />)}</g>
-            {letras && <Caras svg={svg} por={por} soyYo={soyYo} mira={mira} />}
-          </svg></div>
-        </div>
+        <section className={`hoja ${css.lista} ${gente && ahora ? css.tapada : ''}`} aria-label="Dónde vive la gente">
+          <p className={css.resumen} role="status">{gente ? resume(por) : falla ? 'No se ha podido cargar quién vive en cada una. Recarga la página.' : 'Contando a la gente…'}</p>
+          {saca}
+          {por.size > 0 && <Censo por={por} soyYo={soyYo} mira={mira} />}
+        </section>
+        {gente && ahora && <Ficha p={ahora} gente={por.get(ahora) ?? []} soyYo={soyYo} busco={busco} enfoca={tocado.current} entra={saca} cierra={cierra} />}
       </div>
     </main>
   )
 }
 
-function Rotulo({ id, elegido }) {
-  const { x, guia, lineas } = rotulo(id)
-  return <>
-    {guia && <path d={guia} className={css.guia} />}
-    <text data-rotulo={id} className={elegido ? css.sel : ''}>{lineas.map(l => <tspan key={l.y} x={x} y={l.y}>{l.texto}</tspan>)}</text>
-  </>
-}
-
-function Grupo({ p, gente, sola, soyYo }) {
-  return <>
-    <h2>{nombre(p)}</h2>
-    {sola && <p className={css.frase}>{largo(p)}. {SITIOS[p][2]}</p>}
-    {gente.length ? <ul className={css.gente}>{gente.map(g => <Persona key={g.a} g={g} tuya={soyYo(g)} />)}</ul> : <p className={css.frase}>Aquí no vive nadie todavía.</p>}
-  </>
-}
-
-function Persona({ g, tuya }) {
-  return (
-    <li>
-      <Link href={g.ver} prefetch={false} className={tuya ? css.tuya : ''}>
-        <Retrato de={g} width="48" height="60" loading="lazy" />
-        <span><b>@{g.a}</b>{g.k && <span>{g.k}</span>}</span>
-      </Link>
-    </li>
-  )
+// Quien se apunta mientras se está mirando. Su hoja cae en su montón y se dice quién es
+function Llega({ g, mira, quita }) {
+  useEffect(() => { const t = setTimeout(quita, 12e3); return () => clearTimeout(t) }, [])
+  return <p role="status" className={css.llega}><button type="button" onClick={e => { e.stopPropagation(); quita(); mira(g.p ?? FALTA, g.a) }}><b>@{g.a}</b> {g.p === FUERA ? 'acaba de llegar, y vive fuera' : g.p ? `acaba de empadronarse en ${nombre(g.p)}` : 'acaba de llegar'}</button></p>
 }
