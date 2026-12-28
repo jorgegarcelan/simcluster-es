@@ -23,9 +23,9 @@ const tela = (w, h) => w < 700 ? [-w * .02, h * .1, w * 1.1, w * 1.1 / 1.5] : [w
 
 // ajena: el DNIA de otra persona, en /u/arroba-código
 export function Portada({ ajena = null }) {
-  const lista = useLista(ajena), lienzo = useRef(null), carne = useRef(null), abre = useVisto(), [todo, ponTodo] = useState(null)
+  const lista = useLista(ajena), lienzo = useRef(null), carne = useRef(null), abre = useVisto(), [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false)
   // Con trae y no con useParticipa, que también guarda tu sesión: aquí de eso se encarga useLista, y al volver de X se estorbarían
-  useEffect(() => { trae('concursos').then(ponTodo, () => {}) }, [])
+  useEffect(() => { trae('concursos').then(ponTodo, () => ponFalla(true)) }, [])
   const baja = () => lienzo.current.toBlob(b => {
     const u = URL.createObjectURL(b); Object.assign(document.createElement('a'), { href: u, download: `dnia-${lista.r.a}.png` }).click()
     setTimeout(() => URL.revokeObjectURL(u), 5000)
@@ -55,7 +55,7 @@ export function Portada({ ajena = null }) {
           <div className={css.constitucion} ref={abre}>
             <h2 className="gotica"><span className="pluma">Nosotros, la&nbsp;gente</span></h2>
             <p className="libro">del Simcluster, a fin de formar un timeline más perfecto, estamos escribiendo una Constitución. Cada hueco lo rellena quien gana su concurso.</p>
-            {ARTICULOS.filter(x => x.concurso).map(x => <Hueco key={x.n} x={x} todo={todo} titulo="h3" />)}
+            {ARTICULOS.filter(x => x.concurso).map(x => <Hueco key={x.n} x={x} todo={todo} falla={falla} titulo="h3" />)}
             <p className={css.entera}><Link href="/constitucion">Leer la Constitución entera</Link></p>
           </div>
         </Documento>

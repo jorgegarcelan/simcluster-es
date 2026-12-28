@@ -54,13 +54,15 @@
 .letras text{font:700 14px var(--letra-texto);text-anchor:middle;fill:var(--tinta);stroke:var(--papel);stroke-width:4.5px;stroke-linejoin:round;paint-order:stroke}
 .teaser video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--verde-oscuro)}
 
+/* La bandera quieta no necesita sitio para las ondas: acaba donde acaba el nombre */
+@media(min-width:1001px){.bandera img{width:71.5cqw;object-position:0 42%}}
 @media(max-width:1000px){
   .estado h1{white-space:normal;font-size:calc(100cqw/5.62);line-height:.9;padding-top:.06em}
   .estado h1 span{display:block;font-size:calc(100cqw/8.1);margin-left:.025em}
   .lienzo{display:flex;flex-direction:column;min-height:0}
   .bandera{position:relative;left:auto;top:auto;width:calc(100% + 2*var(--lado));height:92cqw;margin:-3.4cqw calc(-1*var(--lado)) 0}
   .dnia,.conDnia .dnia{width:92%;margin:-17cqw auto 0}
-  .lista{margin-top:24px;padding-bottom:36px}
+  .lista{margin-top:calc(16px + 2.4cqw);padding-bottom:36px} /* el DNIA va girado: cuanto más ancho es, más baja su esquina */
   .cuando{display:flex;align-items:baseline;gap:.5em;font-size:min(30px,6.1cqw);white-space:nowrap}
   .cuando b{font-size:min(80px,15.2cqw);margin:0}
   .que{margin:8px 0 16px}

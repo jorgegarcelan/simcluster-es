@@ -23,6 +23,15 @@ test('ningún CSS define colores ni letras por su cuenta', () => {
   }
 })
 
+test('los tamaños de letra y los huecos no se ponen a ojo', () => {
+  for (const [f, css] of HOJAS) for (const [, quien, reglas] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const regla of reglas.split(';')) {
+    const [, que, vale] = /^\s*([\w-]+):(.+)$/s.exec(regla) ?? []
+    // La letra mide lo que una variable o lo que diga su caja. Solo va en px la de un SVG, que cuenta en las unidades del dibujo
+    if (/^font(-size)?$/.test(que) && !/\stext$/.test(quien)) assert.match(vale.replace(/var\(--letra-[\w-]+\)/g, ''), /var\(--|cqw|em\b|inherit/, `${f} pone un tamaño de letra a mano: ${regla.trim()}`)
+    if (/^(margin|padding|gap)/.test(que)) for (const [px, n] of vale.matchAll(/(?<![\w.])(\d*\.?\d+)px/g)) assert.equal(n % 4, 0, `${f} deja un hueco de ${px}: van de 4 en 4`)
+  }
+})
+
 test('todas las variables que se usan existen, y todas las que hay se usan', () => {
   const usadas = new Set(), propias = new Set(['f'])
   for (const f of globSync('{app,componentes}/**/*.{css,js,jsx}', { cwd: RAIZ })) {

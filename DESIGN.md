@@ -57,7 +57,7 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 
 Tres cambian solas según dónde estés, así que son las que más se usan: `--fondo`, `--texto` y `--linea`, que es el color del texto al 28 % y sirve para separar.
 
-- Todo lo que es texto pasa de 4,5:1. El rojo no va sobre el verde: no se distinguen.
+- Todo lo que es texto pasa de 4,5:1, y las cifras muy grandes, de 3:1. El rojo no va sobre el verde: no se distinguen.
 - El color nunca es la única señal. Tu voto lleva equis y pone «Tu voto»; un concurso cerrado lleva lacre y pone «Ha ganado».
 - No hay modo oscuro.
 
@@ -90,7 +90,7 @@ Se cargan en [`letras.js`](componentes/diseno/letras.js). No juntes `font:` y `f
 | `--t-titulo-1` | `clamp(32px,4.5vw,80px)` | 32 | 65 | Las secciones |
 | `--t-firma` | `clamp(28px,2.2vw,36px)` | 28 | 32 | Las firmas |
 
-El título de la página no tiene tamaño: `Titular` lo hace tan grande como quepa.
+El título de la página no tiene tamaño: `Titular` lo hace tan grande como quepa. Lo que llena su caja, como las letras de un sello, se mide en `cqw`. En px solo va el texto de un SVG.
 
 ### 2.4 Separaciones y medidas
 
@@ -155,7 +155,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | **Escribir al llegar** | `useVisto()` y `class="pluma"` | Lo que lleva `pluma` se escribe cuando entra en la pantalla. Para firmas y para lo escrito a mano |
 | **Solo para lectores de pantalla** | `class="oculto"` | Cuando lo que se ve no basta para entenderlo |
 
-Una página nueva suele ser esto:
+Una página nueva suele ser esto. En `componentes/espera/Presupuestos.jsx`:
 
 ```jsx
 import { Documento } from '../diseno/Documento.jsx'
@@ -176,11 +176,29 @@ export function Presupuestos() {
 }
 ```
 
+En `componentes/espera/presupuestos.module.css`:
+
 ```css
 .documento{margin:var(--sep-3) var(--lado) var(--sep-5)}
 .documento h2{font-size:var(--t-titulo-2);line-height:1}
 .documento p{max-width:var(--renglon);margin:var(--sep-1) 0 var(--sep-2);font-size:var(--t-lectura);line-height:1.5}
 ```
+
+Y en `app/(espera)/presupuestos/page.jsx`, la dirección y lo que enseñan X y Google:
+
+```jsx
+import { Presupuestos } from '../../../componentes/espera/Presupuestos.jsx'
+import { cabeza } from '../../../lib/espera/cabeza.js'
+
+export const metadata = cabeza({ ruta: '/presupuestos', titulo: 'Presupuestos del Simcluster', dice: 'En qué se gasta el país.' })
+
+export default function PaginaDePresupuestos() { return <Presupuestos /> }
+```
+
+La barra y el pie ya salen. Faltan dos cosas:
+
+- Para que esté en el menú, se añade a `PAGINAS`, en [`Barra.jsx`](componentes/espera/Barra.jsx).
+- La barra solo sabe quién eres si la página lo pregunta al abrirse, con `refresca()`, de [`sesion.js`](componentes/espera/sesion.js). Las que usan `useParticipa` ya lo hacen.
 
 En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--verde')`, de [`color.js`](componentes/diseno/color.js).
 
@@ -219,8 +237,8 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 Antes de mandar un cambio que se ve:
 
 - [ ] Está mirado a 375 y a 1440 px, y nada se sale por los lados.
-- [ ] El texto pasa de 4,5:1 sobre el fondo que lleve debajo.
-- [ ] Lo que se pulsa mide al menos 44 px de alto y se llega a ello con el teclado, con el foco a la vista.
+- [ ] El texto pasa de 4,5:1 sobre el fondo que lleve debajo, y las cifras muy grandes, de 3:1.
+- [ ] Lo que se pulsa mide al menos 44 px de alto, salvo un enlace dentro de una frase, y se llega a ello con el teclado, con el foco a la vista.
 - [ ] Un campo tiene su `label`. Un botón que no se explica solo, su `aria-label`.
 - [ ] Lo que cambia sin recargar, como un error o un voto, va en un `role="status"`.
 - [ ] Con menos movimiento se ve lo mismo, quieto.
@@ -231,6 +249,6 @@ Antes de mandar un cambio que se ve:
 1. ¿Hay ya una variable o una pieza que sirva? Úsala, aunque no quede exactamente igual.
 2. Si no la hay y se va a usar más de una vez, escríbela primero en esta guía, después en `variables.css` o en `componentes/diseno`, y úsala desde ahí.
 3. Si es de una sola página, déjala en su CSS Module, hecha con las variables que hay.
-4. Pasa `npm test`. [`diseno.test.mjs`](test/diseno.test.mjs) falla si hay un color o una letra fuera de `variables.css`, o si esta guía y las variables no coinciden.
+4. Pasa `npm test`. [`diseno.test.mjs`](test/diseno.test.mjs) falla si hay un color o una letra fuera de `variables.css`, un tamaño de letra o un hueco puestos a ojo, o si esta guía y las variables no coinciden.
 5. Si has cambiado un color, pasa `npm run orla` y corrige su contraste en [§2.1](#21-color): la prueba te dice cuánto da.
 6. La PR lleva [capturas](CONTRIBUTING.md#capturas) del antes y el después.

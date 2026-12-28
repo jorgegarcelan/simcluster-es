@@ -8,15 +8,15 @@ import css from './portada.module.css'
 
 // El mapa de la portada: solo la tinta. Quién vive en cada una está en /mapa
 export function EnElMapa() {
-  const [gente, ponGente] = useState(null), ref = useVisto('30%'), marco = useRef(null)
+  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), ref = useVisto('30%'), marco = useRef(null)
   useEffect(() => { const m = marco.current; m.scrollLeft = (m.scrollWidth - m.clientWidth) * .52 }, []) // en el móvil es más ancho que la pantalla y empieza en Madrid
-  useEffect(() => { fetch('/api/mapa', { signal: AbortSignal.timeout(15000) }).then(async r => r.ok && ponGente((await r.json()).gente)).catch(() => {}) }, [])
+  useEffect(() => { fetch('/api/mapa', { signal: AbortSignal.timeout(15000) }).then(async r => { if (!r.ok) throw r.status; ponGente((await r.json()).gente) }).catch(() => ponFalla(true)) }, [])
   const por = useMemo(() => Map.groupBy((gente ?? []).filter(g => GEO[g.p]), g => g.p), [gente]), viven = [...por.values()].reduce((s, l) => s + l.length, 0)
   return (
     <section className={css.mapa} ref={ref}>
       <div>
         <h2>Cuanta más tinta, más gente</h2>
-        <p>{viven > 0 && `${viven === 1 ? 'Vive una persona' : `Viven ${viven} personas`} en ${por.size === 1 ? 'una provincia' : `${por.size} provincias`}. ${por.size < 52 ? `${por.size === 51 ? 'Queda una' : `Quedan ${52 - por.size}`} por repoblar.` : ''}`}</p>
+        <p>{falla ? 'No se ha podido cargar quién vive en cada provincia.' : !gente ? '' : !viven ? 'Están las 52 provincias por repoblar.' : `${viven === 1 ? 'Vive una persona' : `Viven ${viven} personas`} en ${por.size === 1 ? 'una provincia' : `${por.size} provincias`}. ${por.size < 52 ? `${por.size === 51 ? 'Queda una' : `Quedan ${52 - por.size}`} por repoblar.` : ''}`}</p>
         <Link className="boton hueco" href="/mapa">Ver quién vive en cada una</Link>
       </div>
       <div className={css.marco} ref={marco} tabIndex={0} role="group" aria-label="Mapa">

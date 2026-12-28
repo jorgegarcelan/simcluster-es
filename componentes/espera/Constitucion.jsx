@@ -17,7 +17,7 @@ import css from './constitucion.module.css'
 const GRUPOS = ARTICULOS.reduce((l, x) => { if (!x.concurso && Array.isArray(l.at(-1))) l.at(-1).push(x); else l.push(x.concurso ? x : [x]); return l }, [])
 
 export function Constitucion() {
-  const { g, todo } = useParticipa('concursos'), abre = useVisto()
+  const { g, todo, falla } = useParticipa('concursos'), abre = useVisto()
   return (
     <main className={`mesa ${css.pagina}`}>
       <Titular pisado>Constitución</Titular>
@@ -26,7 +26,7 @@ export function Constitucion() {
           <div className={css.preambulo} ref={abre}>
             <p><span className="gotica"><span className="pluma">Nosotros, la&nbsp;gente</span></span> <span className="libro">del Simcluster, a fin de formar un timeline más perfecto, establecer la justicia en los ratios, afianzar la tranquilidad en producción, proveer a la defensa común contra los hilos de diez consejos, promover el bienestar general de las GPU y asegurar los beneficios del open source para nosotros y para quien haga fork, promulgamos y establecemos esta Constitución para la República del Simcluster.</span></p>
           </div>
-          {GRUPOS.map(x => Array.isArray(x) ? <div key={x[0].n} className={css.pares}>{x.map(y => <Articulo key={y.n} x={y} />)}</div> : <Hueco key={x.n} x={x} todo={todo} />)}
+          {GRUPOS.map(x => Array.isArray(x) ? <div key={x[0].n} className={css.pares}>{x.map(y => <Articulo key={y.n} x={y} />)}</div> : <Hueco key={x.n} x={x} todo={todo} falla={falla} />)}
           <Firmantes g={g} />
         </div>
       </Documento>
