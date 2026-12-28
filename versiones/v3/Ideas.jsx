@@ -45,7 +45,7 @@ function Idea({ i, yo, modera, firma, retira }) {
         {i.ver ? <Link href={i.ver} prefetch={false}>{quien}</Link> : <span>{quien}</span>}
       </div>
       <p className={css.texto}>{i.texto}</p>
-      <dl className={css.campos}><div><dt>Etapa</dt><dd>{ETAPAS.find(e => e.n === i.etapa)?.titulo ?? OTRA}</dd></div><div><dt>Fecha</dt><dd><time dateTime={i.t}>{dia.format(new Date(i.t))}</time></dd></div></dl>
+      <dl className={css.campos}><div><dt>Etapa</dt><dd>{ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA}</dd></div><div><dt>Fecha</dt><dd><time dateTime={i.t}>{dia.format(new Date(i.t))}</time></dd></div></dl>
       <div className={css.pliego}>
         <p className={css.firmas}>{i.ultimas.map(a => <span key={a} className={mismaArroba(a, yo) ? css.tuya : ''}>{a}</span>)}{mas > 0 && <small>y {mas} más</small>}</p>
         <p className={css.sello}><b>{i.firmas}</b> {i.firmas === 1 ? 'firma' : 'firmas'}</p>

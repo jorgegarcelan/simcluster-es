@@ -42,7 +42,7 @@ function Firmantes() {
         </div>
       </div>
       <dl>{orden.map(([p, l]) => <div key={p}><dt className="caslon">{PROVINCIAS[p]?.[1] ?? 'Sin provincia'}</dt><dd>{l.map(x => <Firma key={x.a} a={x.a} tuya={firmada && x.a === g?.a} />)}</dd></div>)}</dl>
-      <p className={css.redacta}>La han hecho posible los <Link href="/v4/padres">padres de la República</Link>.</p>
+      <p className={css.redacta}>La han hecho posible los <Link href="/v4/fundadores">fundadores de la República</Link>.</p>
     </section>
   )
 }

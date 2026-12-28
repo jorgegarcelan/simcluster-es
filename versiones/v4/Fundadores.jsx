@@ -2,22 +2,22 @@
 import { useEffect, useRef } from 'react'
 import { grabado } from '../../lib/comun/grabado.js'
 import { Pie } from './Barra.jsx'
-import { PADRES } from './muestra.js'
+import { FUNDADORES } from './muestra.js'
 import { Firma } from './Papel.jsx'
-import css from './padres.module.css'
+import css from './fundadores.module.css'
 
 const REPO = 'https://github.com/jorgegarcelan/simcluster-es'
 // Una orla: arriba, quienes empezaron; debajo, el resto por orden de llegada
-export function Padres() {
+export function Fundadores() {
   return (
     <>
       <main>
-        <div className="titular"><h1>Padres de la República</h1></div>
+        <div className="titular"><h1>Fundadores de la República</h1></div>
         <div className="pliego">
           <p className={`caslon ${css.entrada}`}>Quienes han hecho algo que hoy está en el país. Salen en el orden en que llegaron.</p>
-          <ul className={css.orla}>{PADRES.map(([a, que], i) => <Padre key={a} a={a} que={que} grande={i < 3} />)}</ul>
+          <ul className={css.orla}>{FUNDADORES.map(([a, que], i) => <Fundador key={a} a={a} que={que} grande={i < 3} />)}</ul>
           <section className={css.llega}>
-            <h2>Cómo se llega a padre o madre de la República</h2>
+            <h2>Cómo se llega a fundar la República</h2>
             <ul>
               <li><b>Con código.</b> Manda un cambio al repositorio y que se apruebe. <a href={`${REPO}/blob/main/CONTRIBUTING.md`}>Guía para contribuir</a></li>
               <li><b>Con un nombre.</b> Propón uno mejor para una provincia y que se quede. <a href={`${REPO}/issues/new?template=provincia.yml`}>Rebautizar una provincia</a></li>
@@ -31,7 +31,7 @@ export function Padres() {
   )
 }
 
-function Padre({ a, que, grande }) {
+function Fundador({ a, que, grande }) {
   const hueco = useRef(null)
   useEffect(() => {
     const cv = grabado(a, { w: grande ? 260 : 190, h: grande ? 325 : 238, tinta: '#2a1a10', paso: grande ? 3.6 : 3.2 })

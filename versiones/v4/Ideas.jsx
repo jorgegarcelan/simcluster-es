@@ -44,7 +44,7 @@ function Idea({ i, yo, modera, firma, retira }) {
         <p className={`caslon ${css.texto}`}>{i.texto}</p>
         <div className={css.autor}>
           {i.ver ? <Link href={i.ver} prefetch={false}>{quien}</Link> : <span>{quien}</span>}
-          <p>{ETAPAS.find(e => e.n === i.etapa)?.titulo ?? OTRA}<time dateTime={i.t}>{dia.format(new Date(i.t))}</time></p>
+          <p>{ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA}<time dateTime={i.t}>{dia.format(new Date(i.t))}</time></p>
         </div>
       </div>
       <div className={css.firman}>

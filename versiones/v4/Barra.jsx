@@ -6,11 +6,11 @@ import { refresca } from '../../componentes/espera/sesion.js'
 import { PIE, Sesion } from '../piezas.jsx'
 import css from './barra.module.css'
 
-const PAGINAS = [['/v4', 'DNIA'], ['/mapa', 'Mapa'], ['/v4/constitucion', 'Constitución'], ['/v4/padres', 'Padres'], ['/v4/ideas', 'Ideas'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es']]
+const PAGINAS = [['/v4', 'DNIA'], ['/mapa', 'Mapa'], ['/v4/constitucion', 'Constitución'], ['/v4/fundadores', 'Fundadores'], ['/v4/ideas', 'Ideas'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es']]
 
 export function Barra() {
   const ruta = usePathname(), enCasa = ruta === '/v4'
-  useEffect(() => { if (/constitucion|padres/.test(ruta)) refresca() }, [ruta])
+  useEffect(() => { if (/constitucion|fundadores/.test(ruta)) refresca() }, [ruta])
   return (
     <header className={css.barra}>
       <Link className={css.casa} href="/v4"><img src="/bandera.svg" width="72" height="48" alt={enCasa ? 'República del Simcluster' : ''} />{!enCasa && <span>República <span>del Simcluster</span></span>}</Link>
