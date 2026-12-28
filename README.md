@@ -41,7 +41,7 @@ La República del Simcluster tiene bandera, 52 provincias rebautizadas y ningún
 
 Quien entra con X se empadrona en su provincia y recibe un cargo sacado de sus propios tuits, que no puede tener nadie más. Con eso sale en el mapa y se lleva su DNIA, el Documento Nacional de Identidad Artificial, válido hasta que se caiga producción.
 
-Lo demás está por hacer: las autonomías, las elecciones, los billetes, los periódicos, las empresas públicas. Eso se decide y se hace entre todos.
+Lo demás está por hacer: la moneda, las elecciones, los periódicos, las empresas públicas. Eso se decide y se hace entre todos.
 
 ## Hoja de ruta
 

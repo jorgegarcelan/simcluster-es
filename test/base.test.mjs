@@ -137,6 +137,13 @@ test('la marcha atrás deja la lista de Blob como están las tablas', async () =
   assert.deepEqual((await deBlob()).gente.at(-1), { a: 'nueva', n: 10, t: (await L.busca('nueva', clave('n'))).t, c: hash(clave('n')), p: '28', j: 1, s: [hash(clave('n'))] }, 'con la forma que entiende la versión anterior')
 })
 
+test('volver a pasar la lista después de una marcha atrás', async () => {
+  const I = await import('../lib/espera/ideas.js'); await C.abre(true); for (const a of ['ana', 'berto']) await L.entra(a, null, clave(a)); await enBlob({ ...DE_BLOB(), gente: [], listos: {} })
+  const { id } = await I.propone('ana', clave('ana'), { texto: 'Que haya una idea de cada persona.' }, '8.8.8.8'); await I.firma('berto', clave('berto'), id, true, '8.8.8.8'); await I.propone('berto', clave('berto'), { texto: 'Que haya otra idea de otra persona.' }, '8.8.8.8')
+  await C.abre(false); await C.vuelve(); const l = await deBlob(); l.gente = l.gente.filter(g => g.a !== 'berto'); await assert.rejects(C.mete(l), /no se puede meter/) // en la web anterior, berto se quita, y ahí nadie sabe de sus ideas
+  await C.mete(C.sinQuienSeHaIdo(l)); const { ideas } = await C.vuelca(); assert.deepEqual(ideas.map(i => [i.a, i.f.length]), [['ana', 0]]); await C.abre(true)
+})
+
 test('el programa de administración', async () => {
   const dice = async (...args) => { const l = [], { argv } = process; process.argv = ['node', 'base.mjs', ...args]; console.log = console.error = x => l.push(x); try { await import(`../scripts/base.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = console.error = () => {}; process.exitCode = 0 } return l.join('\n') }
   await enBlob(DE_BLOB()); await C.abre(false); assert.match(await dice(), /cerrada\. Hay 0 personas/); assert.match(await dice('mira'), /En Blob hay 4 personas, y en las tablas, 0 personas\.[^]*Falta @leo, el número 3/); assert.match(await dice('pasa'), /4 personas en las tablas, igual que en Blob/); assert.match(await dice('mira'), /Son iguales/)
@@ -147,8 +154,8 @@ test('las migraciones: qué hay puesto, qué falta, y lo que ya está puesto no 
   const dice = async (...args) => { const l = [], { argv } = process; process.argv = ['node', 'migra.mjs', ...args]; console.log = console.error = x => l.push(x); try { await import(`../db/migra.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = console.error = () => {}; process.exitCode = 0 } return l.join('\n') }
   const limpia = () => sql.unsafe('drop schema if exists control cascade; drop schema if exists supabase_migrations cascade'), total = readdirSync(new URL('../db/migraciones/', import.meta.url)).length
   // La base de las pruebas ya tiene todas las tablas. Se parte de otra vacía: la misma, sin ellas
-  await limpia(); await sql.unsafe('drop schema espera cascade'); t.after(limpia)
-  assert.equal((await dice()).match(/pendiente/g).length, total); assert.match(await dice('publica'), /no se toca ninguna/); assert.equal((await dice()).match(/pendiente/g).length, total, 'mirar no cambia nada')
+  await limpia(); await sql.unsafe('drop schema espera cascade'); t.after(async () => { delete process.env.VERCEL_ENV; await limpia() })
+  assert.equal((await dice()).match(/pendiente/g).length, total); assert.match(await dice('publica'), /^Falta VERCEL_ENV/); process.env.VERCEL_ENV = 'preview'; assert.match(await dice('publica'), /no se toca ninguna/); delete process.env.VERCEL_ENV; assert.equal((await dice()).match(/pendiente/g).length, total, 'mirar no cambia nada')
   assert.match(await dice('aplica'), /^Aplicadas: 0001 lista_de_espera, 0002/); assert.equal(await dice('aplica'), 'No falta ninguna.'); assert.equal((await dice()).match(/aplicada el/g).length, total)
   // Al publicar
   await sql.unsafe('drop schema espera cascade; drop schema control cascade'); process.env.VERCEL_ENV = 'production'; try { assert.match(await dice('publica'), /^Aplicadas: 0001/) } finally { delete process.env.VERCEL_ENV }

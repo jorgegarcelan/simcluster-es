@@ -41,9 +41,11 @@ export async function pide(metodo, datos) {
 
 // En las páginas que no son la portada: renueva la cookie, y se entera de si la sesión se ha cerrado
 export async function refresca() {
-  const antes = yo(); if (antes?.clave) return // de antes de que hubiera cookie: se la da la portada
-  const [ok, q] = await pide('GET').catch(() => [false, {}]); if (yo()?.a !== antes?.a) return
-  if (q.a) yo({ ...antes, ...q }); else if (antes && (ok || q.error === 'fuera')) yo(null)
+  const antes = yo()
+  // Quien entró antes de que hubiera cookie manda su clave y la recibe ahora, como en la portada
+  const [ok, q] = await (antes?.clave ? pide('PUT', { arroba: antes.a }) : pide('GET')).catch(() => [false, {}]); if (yo()?.a !== antes?.a) return
+  const a = q.a ?? (ok && antes?.clave ? antes.a : null)
+  if (a) yo({ ...antes, ...q, a }); else if (antes && (ok || q.error === 'fuera')) yo(null)
 }
 export async function cierraSesion() {
   const [ok] = await pide('DELETE', { arroba: yo()?.a, sal: true }).catch(() => [false]); if (ok) yo(null)

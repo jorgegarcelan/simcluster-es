@@ -135,7 +135,7 @@ Se puede repetir las veces que haga falta. El fichero de Blob no se toca. Repite
 
 ## Volver atrás
 
-El equipo de Vercel está en el plan Pro, y ahí «Instant Rollback» puede volver a cualquier publicación que haya estado en producción, no solo a la inmediatamente anterior. Hay que elegir la última de antes del cambio: con «Choose another deployment» salen todas. Aun así, cuanto menos se publique hasta dar el cambio por bueno, mejor, porque lo que haya entrado después también se quita.
+Con «Instant Rollback», en Vercel, se vuelve a una publicación que ya haya estado en producción. Hay que elegir la última de antes del cambio: con «Choose another deployment» salen todas. Aun así, cuanto menos se publique hasta dar el cambio por bueno, mejor, porque lo que haya entrado después también se quita.
 
 **Si aún no has abierto la lista:** en Vercel, «Instant Rollback» a la última publicación de antes del cambio. Blob está como estaba y no se pierde nada.
 
@@ -150,7 +150,7 @@ npm run base -- vuelve
 
 `vuelve` deja `lista.json` como están las tablas, y guarda antes en `copias/` lo que hubiera. Después, «Instant Rollback». Mientras tanto la web sigue cerrada, así que no se pierde nada.
 
-Dos cosas del «Instant Rollback»: con la versión anterior no hay copia de cada noche, y lo que llegue a `main` no se publica solo hasta que se deshaga. Se deshace eligiendo otra publicación con «Promote».
+Dos cosas del «Instant Rollback»: con la versión anterior no hay copia de cada noche, y lo que llegue a `main` no se publica solo hasta que se deshaga, aunque sus migraciones sí se aplican. Se deshace eligiendo otra publicación con «Promote».
 
 Para volver a intentarlo, se empieza otra vez por `pasa`.
 

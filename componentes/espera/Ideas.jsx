@@ -13,13 +13,13 @@ const deEtapa = (i, e) => !e || (e === 'otra' ? !i.etapa : i.etapa === e)
 
 // Las ideas de la gente. La etapa que se mira va en la dirección (/ideas?etapa=elecciones)
 export function Ideas() {
-  const { g, dentro, todo, ponTodo, falla, pide, manda } = useParticipa('ideas'), [etapa, ponEtapa] = useState(''), [orden, ponOrden] = useState('firmas'), [nueva, ponNueva] = useState(null)
+  const { g, dentro, todo, ponTodo, falla, pide, manda, falta } = useParticipa('ideas'), [etapa, ponEtapa] = useState(''), [orden, ponOrden] = useState('firmas'), [nueva, ponNueva] = useState(null)
 
   useEffect(() => { const e = new URLSearchParams(location.search).get('etapa') ?? ''; ponEtapa(e === 'otra' || ETAPAS.some(x => x.id === e) ? e : '') }, [])
 
   // Se ordena al cargar y al cambiar de orden. Si se moviera con cada firma, la idea se iría de debajo del dedo
-  const [puestos, ponPuestos] = useState([])
-  useEffect(() => { if (todo) ponPuestos(todo.ideas.toSorted(ORDENES[orden]).map(i => i.id)) }, [todo?.ideas.length, orden])
+  const [puestos, ponPuestos] = useState([]), ids = todo?.ideas.map(i => i.id).sort().join()
+  useEffect(() => { if (todo) ponPuestos(todo.ideas.toSorted(ORDENES[orden]).map(i => i.id)) }, [ids, orden])
   const l = useMemo(() => { const m = new Map(todo?.ideas.map(i => [i.id, i])); return puestos.map(id => m.get(id)).filter(i => i && deEtapa(i, etapa)) }, [todo, puestos, etapa])
   const cuantas = e => todo?.ideas.filter(i => deEtapa(i, e)).length ?? 0
   const mira = e => { ponEtapa(e); history.replaceState(null, '', e ? `/ideas?etapa=${e}` : '/ideas') }
@@ -37,7 +37,7 @@ export function Ideas() {
         <p className={css.entrada}>Di qué falta, qué sobra o qué harías en una etapa de la <Link href="/hoja-de-ruta">hoja de ruta</Link>. Las ideas que te gusten se firman.</p>
         {g !== undefined && (dentro ? <Proponer key={etapa} etapa={etapa} propone={propone} /> : <div className={css.entra}>
           <a className="boton" href="/api/x">Entrar con X</a>
-          <p>{g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Hace falta para proponer y para firmar.'}</p>
+          <p role="status">{falta ?? (g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Hace falta para proponer y para firmar.')}</p>
         </div>)}
       </div>
 

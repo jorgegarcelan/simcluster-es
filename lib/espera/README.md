@@ -51,7 +51,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 Se publica sola al fusionar una PR en `main`. No se usa `vercel deploy --prod`.
 
-Cada rama del repositorio crea una vista previa. Las de un fork esperan a que alguien del proyecto las autorice en Vercel. En las vistas previas no hay claves, así que ahí no se puede apuntar nadie ni se gasta nada.
+Cada rama del repositorio crea una vista previa. Las de un fork esperan a que alguien del proyecto las autorice en Vercel. En las vistas previas no hay claves: no se puede apuntar nadie ni se gasta nada, y tampoco se cargan la gente, las ideas ni las candidaturas.
 
 ## Administrar la lista
 
