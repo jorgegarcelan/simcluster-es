@@ -1,1 +1,1 @@
-{ "framework": "nextjs", "regions": ["fra1"], "crons": [{ "path": "/api/copia", "schedule": "0 4 * * *" }] }
+{ "framework": "nextjs", "buildCommand": "npm run build && node db/migra.mjs publica", "regions": ["fra1"], "crons": [{ "path": "/api/copia", "schedule": "0 4 * * *" }] }

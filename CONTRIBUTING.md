@@ -18,18 +18,36 @@ Si el cambio es pequeño, manda la PR directamente. Si añade una función o abr
 1. Haz un fork y crea una rama desde `main`.
 2. Haz el cambio, una sola cosa por PR.
 3. Pasa `npm run check`, que son las pruebas y la compilación. Si arreglas un fallo o añades un comportamiento, añade su prueba.
-4. Si se ve en pantalla, míralo en un móvil (375 px) y en un ordenador, y pon capturas del antes y el después.
-5. Abre la PR y cuenta qué cambia y cómo lo has comprobado.
+4. Si se ve en pantalla, míralo en móvil y en ordenador, y haz [capturas](#capturas).
+5. Abre la PR y rellena la plantilla: qué cambia, las capturas y cómo lo has comprobado.
 
 Nadie sube nada directamente a `main`. Una PR se fusiona cuando:
 
-1. El check `check` está en verde y la rama está al día con `main`.
+1. Los checks están en verde y la rama está al día con `main`. `check` pasa las pruebas y compila; `capturas` mira que las haya si cambia algo que se ve.
 2. Todos los comentarios están resueltos: arreglados o contestados con un motivo.
 3. @jorgegarcelan la ha aprobado. Si después subes más cambios, hace falta otra aprobación.
 
 Cada PR entra en `main` como un solo commit con su título, y la web se publica sola en ese momento.
 
 Los títulos van en español y dicen qué hace el cambio: «Añade…», «Arregla…», «Quita…».
+
+## Capturas
+
+Si tu cambio se ve en la web, la PR lleva capturas del **antes** y el **después**, en **móvil** (375 px) y en **ordenador** (1440 px). También si solo cambias un texto o un color.
+
+1. Arranca la web con `npm run dev`. La gente que sale es inventada: no pongas arrobas ni fotos de personas reales.
+2. Para el antes, abre `main` en otra carpeta y en otro puerto:
+
+   ```bash
+   git worktree add ../simcluster-antes main
+   ```
+   ```bash
+   cd ../simcluster-antes && npm ci && npx next dev -p 4180
+   ```
+3. Captura la misma pantalla y el mismo estado en las dos. Si has cambiado un error, un menú abierto o una lista vacía, captura eso.
+4. Arrástralas a la tabla de la descripción. No las subas al repositorio.
+
+Si la pantalla es nueva, basta con el después. Si cambias una animación, pon un vídeo corto. Si has tocado un componente y no se nota, borra la tabla y escribe «Sin cambios visibles: » y el motivo.
 
 ## Código
 

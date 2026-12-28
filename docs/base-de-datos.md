@@ -1,6 +1,6 @@
 # La base de datos
 
-La lista de espera y las ideas están en Postgres, en un proyecto de Supabase en Fráncfort, al lado de donde corre la web. Las tablas están explicadas en [`db/migraciones/`](../db/migraciones).
+La lista de espera, las ideas y los concursos están en Postgres, en un proyecto de Supabase en Fráncfort, al lado de donde corre la web. Las tablas están explicadas en [`db/migraciones/`](../db/migraciones).
 
 Para colaborar no hace falta nada de esto: `npm run dev` y `npm test` llevan su propio Postgres en memoria, con estas mismas tablas.
 
@@ -13,7 +13,22 @@ Para colaborar no hace falta nada de esto: `npm run dev` y `npm test` llevan su 
 
 ## Cambiar las tablas
 
-Añade un fichero nuevo en `db/migraciones/`, con la fecha y la hora delante. Los que ya están aplicados no se tocan. `npm test` los aplica todos en orden, y en la base de verdad se aplican con `npm run base -- tablas`, antes de fusionar la PR.
+Cada cambio es una migración: un fichero de SQL en `db/migraciones/`, numerado y sin huecos, como `0002_ideas.sql`.
+
+1. Añade el siguiente número. Los que ya están en `main` no se tocan, y la CI falla si cambia alguno. Para corregir algo se añade otro.
+2. `npm test` los aplica todos en orden sobre una base vacía.
+3. Al fusionar la PR, Vercel compila la web, pone en la base las que falten y publica. Si una falla, no se queda a medias ninguna, no se publica y la web sigue como estaba. Las vistas previas de las PR no tocan ninguna base.
+
+Durante un momento, la web anterior funciona con las tablas nuevas, y «Instant Rollback» vuelve a la web anterior sin deshacer las tablas. Por eso una migración añade cosas, y lo que ya no se usa se quita en otra PR posterior.
+
+Cuáles están puestas, y desde cuándo, se apunta en la propia base, en `control.migraciones`. Para verlo:
+
+```bash
+npm run migraciones              # cómo está cada una. No cambia nada
+npm run migraciones -- aplica    # pone las que falten, sin esperar a publicar
+```
+
+De cada una se guarda una huella del fichero. Si alguien lo cambia después de aplicarlo, o se salta un número, se avisa y no se aplica nada. Lo hace [`db/migra.mjs`](../db/migra.mjs).
 
 Las pruebas usan un Postgres en memoria con una sola conexión. Si cambias algo de lo que pasa cuando dos personas escriben a la vez, pásalas también contra uno de verdad:
 
@@ -41,7 +56,7 @@ npm run base -- abre
 
 Antes guarda cómo está todo, por si hay que deshacerlo. Si algo no queda igual que en la copia, no cambia nada. Los números que se hayan dado después no se vuelven a dar.
 
-Si se pierde el proyecto de Supabase, se crea otro, se cambia `DATABASE_URL` en los dos sitios, se publica otra vez y se hacen `tablas`, `restaura` y `abre`.
+Si se pierde el proyecto de Supabase, se crea otro, se cambia `DATABASE_URL` en los dos sitios, se publica otra vez, que crea las tablas, y se hacen `restaura` y `abre`.
 
 ## Prepararla
 
@@ -87,9 +102,9 @@ La base nace cerrada: se puede mirar, pero nadie puede apuntarse ni cambiar nada
 **Antes, con la web de siempre funcionando:**
 
 ```bash
-npm run base -- tablas     # crea las tablas
-npm run base -- mira       # dice si hay algo en Blob que no vaya a entrar. Como las tablas están vacías, falta todo el mundo
-npm run base -- pasa       # ensayo: copia la lista y comprueba, persona a persona, que ha quedado igual
+npm run migraciones -- aplica  # crea las tablas
+npm run base -- mira           # dice si hay algo en Blob que no vaya a entrar. Como las tablas están vacías, falta todo el mundo
+npm run base -- pasa           # ensayo: copia la lista y comprueba, persona a persona, que ha quedado igual
 ```
 
 Se puede repetir las veces que haga falta. El fichero de Blob no se toca. Repite `pasa` justo antes del cambio, para que a las tablas les falte la menos gente posible.

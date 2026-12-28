@@ -7,7 +7,6 @@
 .next
 .DS_Store
 node_modules
-db
 desarrollo
 docs
 scripts

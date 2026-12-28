@@ -1,0 +1,86 @@
+.pagina{padding:clamp(24px,4vw,56px) var(--lado) 80px}
+.pagina h1{font-size:clamp(36px,4.1vw,68px);line-height:.95;margin:0;text-wrap:balance}
+.entrada{font-size:21px;line-height:1.35;max-width:34em;margin-top:20px}
+.falla{margin-top:16px}
+
+/* Cada concurso es un cartel, con el plazo arriba */
+.carteles{list-style:none;margin:clamp(32px,4vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cartel{display:flex;flex-direction:column;padding:0 28px 28px;background:#fff;color:#17141f}
+.cartel :focus-visible,.papeleta :focus-visible{outline-color:#17141f}
+.plazo{margin:0 -28px;padding:12px 28px;background:#cf2232;color:#fff;font-weight:700}
+.cerrado .plazo{background:#12784a}
+.cartel h2{font-size:clamp(26px,2.7vw,44px);line-height:1;margin:24px 0 0;text-wrap:balance}
+.cartel>h2+p{font-size:19px;line-height:1.4;margin-top:12px;max-width:32em}
+.cartel ol{margin:20px 0 0;padding:0;list-style:none;counter-reset:puesto}
+.cartel ol li{counter-increment:puesto;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:10px 0;border-top:1px solid #17141f40}
+.cartel ol li::before{content:counter(puesto) "."}
+.cartel ol b{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.cartel ol span{white-space:nowrap}
+.nadie{margin-top:20px;padding-top:10px;border-top:1px solid #17141f40}
+.ir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:auto;padding-top:20px}
+
+.resto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 24px;margin-top:56px}
+.resto h2{font-size:clamp(24px,2.1vw,34px);line-height:1.05;margin:0}
+.resto ul{margin:16px 0 0;padding:0 0 0 18px;font-size:19px;line-height:1.4;max-width:32em}
+.resto li+li{margin-top:8px}
+.resto section>p{margin-top:8px}
+.resto section>p a{min-height:44px;display:inline-flex;align-items:center}
+
+/* Un concurso */
+.uno{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:0 clamp(24px,4vw,64px);align-items:start}
+.lado{position:sticky;top:24px}
+.lado>p:first-child a{min-height:44px;display:inline-flex;align-items:center}
+.uno h1{font-size:clamp(36px,3.5vw,56px);margin-top:4px}
+.uno .entrada{font-size:19px;margin-top:16px}
+.fecha{margin-top:12px;font-weight:700}
+.tuya{margin-top:24px;overflow-wrap:anywhere}
+.tuya :global(.boton)+p{margin-top:10px}
+.tuya p+:global(.boton){margin-top:12px}
+p.tuya{font-size:21px;line-height:1.35;font-weight:600}
+
+.presentarse{display:grid;gap:6px;margin-top:24px}
+.presentarse input,.presentarse textarea{width:100%}
+.presentarse textarea{padding:12px;border:0;border-radius:0;font:17px/1.35 "Special Gothic","Helvetica Neue",sans-serif;color:#17141f;background:#fff;resize:vertical}
+.presentarse input+label{margin-top:8px}
+.presentarse label span{font-weight:400}
+.presentarse button{margin-top:10px}
+
+.orden{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.estado:empty{display:none}
+.candidaturas{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.papeleta{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:0 28px;padding:24px 28px;background:#fff;color:#17141f;scroll-margin:16px}
+.papeleta:focus{outline:none}
+.mia{box-shadow:inset 6px 0 #ffc62e}
+.gana{border-top:8px solid #cf2232}
+.ganadora{font-weight:700;margin-bottom:8px}
+.que h2{font-size:clamp(24px,2.3vw,36px);line-height:1.05;margin:0;text-wrap:balance}
+.que h2+p{font-size:19px;line-height:1.4;margin-top:10px;max-width:34em;overflow-wrap:anywhere}
+.autor{margin-top:16px}
+.autor>*{display:inline-grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:50px;text-decoration:none}
+.autor img{display:block;width:40px;height:50px;object-fit:cover;background:#e3f3ea}
+.autor b,.autor span span{display:block;line-height:1.3;overflow-wrap:anywhere}
+.autor a:hover b{text-decoration:underline;text-underline-offset:3px}
+.urna{display:grid;align-content:start;justify-items:stretch;gap:12px;padding-left:28px;border-left:1px solid #17141f40;text-align:center}
+.urna b{display:block;font:400 40px/1 "Special Gothic Expanded One","Arial Black",sans-serif;font-variant-numeric:tabular-nums}
+.votar{min-height:48px;padding:8px 12px;border:2px solid #17141f;border-radius:0;background:none;color:#17141f;font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer}
+.votar:hover{background:#17141f;color:#fff}
+.votar[aria-pressed=true]{background:#ffc62e;color:#17141f}
+.votar[aria-pressed=true]:hover{background:#ffd45f}
+.dice{grid-column:1/-1;margin-top:12px;font-weight:700}
+.dice:empty{display:none}
+
+@media(max-width:860px){
+  .entrada{font-size:19px;margin-top:16px}
+  .carteles,.resto,.uno{grid-template-columns:minmax(0,1fr)}
+  .cartel{padding:0 20px 20px}
+  .plazo{margin:0 -20px;padding:10px 20px}
+  .cartel>h2+p,.resto ul{font-size:17px}
+  .lado{position:static}
+  .lista{margin-top:36px}
+  .papeleta{grid-template-columns:minmax(0,1fr);padding:20px}
+  .que h2+p{font-size:17px}
+  .urna{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:16px;padding:12px 0 0;border-left:0;border-top:1px solid #17141f40}
+  .urna p{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+  .urna b{font-size:28px}
+  .votar{min-width:110px}
+}

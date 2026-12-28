@@ -9,6 +9,8 @@
 .paginas a:hover{text-decoration:underline}
 .paginas [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
 
+.corto{display:none}
+
 .entra{margin-left:auto;padding:8px 16px;white-space:nowrap}
 
 .perfil{position:relative;margin-left:auto}
@@ -32,6 +34,8 @@
 @media(max-width:620px){
   .casa img{width:54px;height:36px}
   .paginas{justify-content:space-between;gap:0 8px;font-size:16px}
+  .largo{display:none}
+  .corto{display:inline}
   .casa>span>span{display:block}
   .entra{padding:8px 12px;font-size:16px}
   .perfil>button>span{display:none}

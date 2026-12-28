@@ -17,11 +17,13 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
 
-**La hoja de ruta**, en `/hoja-de-ruta`, sale de `lib/comun/etapas.js`: `AHORA` dice en qué etapa se está. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden.
+**La hoja de ruta**, en `/hoja-de-ruta`, sale de `lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 
-**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `ideas.js`, las de cualquiera. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+**Los concursos**, en `/concursos`, salen de `lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Lo que gana se pone en la web a mano.
 
-**La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos siguen en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
+**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+
+**La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas y los concursos pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos siguen en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
 
 ## Qué tocar
 
@@ -32,6 +34,8 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | El mapa | `componentes/espera/Mapa.jsx` |
 | Las etapas y lo que falta por decidir | `lib/comun/etapas.js`; el dibujo, en `componentes/espera/Ruta.jsx` |
 | Las ideas | `componentes/espera/Ideas.jsx`, `app/api/ideas/route.js` y `lib/espera/ideas.js`; lo que se admite, en `lib/espera/textoDeIdea.js` |
+| Abrir un concurso, o cambiar su fecha o sus textos | `lib/comun/concursos.js` |
+| Cómo se ven y cómo funcionan los concursos | `componentes/espera/Concurso.jsx` y `Concursos.jsx`, `app/api/concursos/route.js` y `lib/espera/concursos.js` |
 | La página «Qué es» | `componentes/espera/QueEs.jsx` |
 | Nombres y chistes de las provincias | `lib/comun/provincias.js` |
 | El dibujo del DNIA | `componentes/espera/Dnia.jsx`; en la tarjeta de X, `lib/espera/tarjeta.js` |
@@ -58,4 +62,4 @@ npm run lista                              # quién hay
 npm run lista -- mapa una_arroba no        # la quita del mapa
 ```
 
-El resto de órdenes están al principio de `scripts/lista.mjs`. Para crear las tablas, restaurar una copia o volver atrás está `npm run base`: mira [docs/base-de-datos.md](../../docs/base-de-datos.md).
+El resto de órdenes están al principio de `scripts/lista.mjs`. Para restaurar una copia o volver atrás está `npm run base`, y para ver qué migraciones hay puestas, `npm run migraciones`: mira [docs/base-de-datos.md](../../docs/base-de-datos.md).

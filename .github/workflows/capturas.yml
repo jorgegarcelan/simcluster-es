@@ -1,0 +1,20 @@
+name: Capturas
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+concurrency:
+  group: capturas-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  # Si la PR cambia algo que se ve, su descripción tiene que llevar capturas
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: node .github/capturas.mjs
