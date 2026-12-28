@@ -53,7 +53,7 @@ test('la base no deja repetir arroba, número ni cargo, se pida como se pida', a
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'espera'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 6); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'espera'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 8); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
   const [v] = await sql`select reloptions::text as o from pg_class where oid = 'espera.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
 })
 

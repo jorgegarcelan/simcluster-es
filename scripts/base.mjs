@@ -24,7 +24,7 @@ const ORDENES = {
   },
   async tablas() {
     // Apunta las que ya están donde lo hace la herramienta de Supabase, para que las dos se entiendan
-    const donde = new URL('../supabase/migrations/', import.meta.url), nuevas = await base.cambia(async sql => {
+    const donde = new URL('../db/migraciones/', import.meta.url), nuevas = await base.cambia(async sql => {
       await sql.unsafe('create schema if not exists supabase_migrations; create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text)')
       const ya = new Set((await sql`select version from supabase_migrations.schema_migrations`).map(m => m.version)), r = []
       for (const f of readdirSync(donde).filter(f => f.endsWith('.sql')).sort()) {

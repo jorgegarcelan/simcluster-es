@@ -1,40 +1,112 @@
-# República del Simcluster
+<p align="center">
+  <a href="https://republicadelsimcluster.tech"><img src="public/bandera.svg" alt="Bandera de la República del Simcluster" width="120"></a>
+</p>
 
-[![DNIA de la República del Simcluster. Coming soon 2027](public/og.png)](https://republicadelsimcluster.tech)
+<h1 align="center">República del Simcluster</h1>
 
-El país ficticio de la gente de tech e IA de España en X. Entras con X, una IA te saca un cargo de tus tuits y sales en [el mapa](https://republicadelsimcluster.tech/mapa) con tu DNIA. En 2027 se votará quién lleva cada ministerio.
+<p align="center">
+  <strong>El país ficticio que hace entre todos la gente de tech e IA de España en X.</strong><br>
+  Entras con X, tus tuits deciden tu cargo y sales en el mapa con tu DNIA.
+</p>
 
-Es una broma. No tiene que ver con el Gobierno de España y el DNIA no sirve para identificarse. La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
+<p align="center">
+  <a href="https://republicadelsimcluster.tech">Sacar el DNIA</a>
+  &nbsp;·&nbsp;
+  <a href="https://republicadelsimcluster.tech/mapa">Ver el mapa</a>
+  &nbsp;·&nbsp;
+  <a href="https://republicadelsimcluster.tech/hoja-de-ruta">Hoja de ruta</a>
+  &nbsp;·&nbsp;
+  <a href="https://republicadelsimcluster.tech/ideas">Ideas</a>
+  &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribuir</a>
+  &nbsp;·&nbsp;
+  <a href="SECURITY.md">Seguridad y datos</a>
+</p>
 
-## Arrancarlo
+<p align="center">
+  <a href="https://github.com/jorgegarcelan/simcluster-es/actions/workflows/ci.yml"><img src="https://github.com/jorgegarcelan/simcluster-es/actions/workflows/ci.yml/badge.svg?branch=main" alt="Pruebas y compilación"></a>
+  <a href="#hoja-de-ruta"><img src="https://img.shields.io/badge/etapa-proceso_constituyente-cf2232?labelColor=17141f" alt="Etapa: proceso constituyente"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-1a8f5a?labelColor=17141f" alt="Licencia MIT"></a>
+</p>
 
-Hace falta [Node 24](https://nodejs.org).
+<p align="center">
+  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, con retratos en 404 Teruel, A Corrutina, MLaga y otras provincias. La gente de la captura es inventada"></a>
+</p>
+
+## El país
+
+La República del Simcluster tiene bandera, 52 provincias rebautizadas y ningún Gobierno.
+
+Quien entra con X se empadrona en su provincia y recibe un cargo sacado de sus propios tuits, que no puede tener nadie más. Con eso sale en el mapa y se lleva su DNIA, el Documento Nacional de Identidad Artificial, válido hasta que se caiga producción.
+
+Lo demás está por hacer: las autonomías, las elecciones, los billetes, los periódicos, las empresas públicas. Eso se decide y se hace entre todos.
+
+## Hoja de ruta
+
+El país se abre por etapas, y cada una deja listo lo que necesita la siguiente.
+
+| Etapa | Qué pasa |
+| --- | --- |
+| **1. Proceso constituyente** (ahora) | La gente entra, saca su [DNIA](https://republicadelsimcluster.tech) y sale en el [mapa](https://republicadelsimcluster.tech/mapa). |
+| **2. ¿Este país u otro?** | Se decide si seguimos con la República del Simcluster o fundamos un país nuevo. |
+| **3. Autonomías** | Se decide si las hay y, si las hay, cómo se agrupan las provincias. |
+| **4. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
+| **5. Concursos** | Los billetes, las televisiones públicas, los periódicos y lo que se os ocurra. |
+| **6. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
+| **7. Población simulada** | Llegan vecinos inventados, y lo que se decide les afecta. |
+
+Cómo funcionará cada una está por hablar. En la [hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta) están las preguntas abiertas y la idea con más firmas de cada etapa.
+
+## Cómo sumarte
+
+Solo la última pide programar:
+
+- **Da tu idea.** Para una etapa, un concurso o la propia web. Se propone [en la web](https://republicadelsimcluster.tech/ideas), entrando con X, y la gente la firma.
+- **Rebautiza una provincia.** Si el nombre de la tuya es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml).
+- **Avisa de un fallo.** Cuenta también [lo que no se entienda](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml).
+- **Manda código.** Empieza por la [guía para contribuir](CONTRIBUTING.md). Las PR las apruebo yo, [@jgarcelan](https://x.com/jgarcelan).
+
+## En este repositorio
+
+Es una web de Next.js, en JavaScript. Verás carpetas llamadas `espera` porque empezó siendo una lista de espera.
+
+| Directorio | Qué contiene |
+| --- | --- |
+| [`app`](app) | Las páginas y las rutas. |
+| [`componentes`](componentes) | Lo que se ve: la portada, el mapa, el DNIA y las ideas. |
+| [`lib`](lib) | Las reglas y los datos. El mapa, los nombres de las provincias y las etapas están en `comun`. |
+| [`db`](db) | Las tablas de la base de datos. |
+| [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
+| [`test`](test) | Las pruebas. |
+| [`scripts`](scripts) | Las órdenes para administrar la lista y generar el mapa. |
+| [`docs`](docs) | La arquitectura, la guía de diseño y la base de datos. |
+
+## Desarrollo
+
+Requiere **Node.js 24**. No hacen falta claves.
 
 ```bash
 git clone https://github.com/jorgegarcelan/simcluster-es.git
 cd simcluster-es
 npm ci
-npm run dev
+npm run dev      # la web en http://localhost:4175, con gente inventada
+npm run check    # las pruebas y la compilación, como en cada PR
 ```
 
-La página de espera sale en [localhost:4175](http://localhost:4175) y el juego, en [localhost:4175/juego](http://localhost:4175/juego). La gente, los tuits y lo que contesta OpenAI son inventados, así que no tocas la lista de verdad. No necesitas claves, salvo para probar lo que hay después de «Entrar con X»: [cómo ponerlas](lib/espera/README.md).
+## Documentación
 
-Las pruebas se pasan con `npm test`.
+- [Contribuir](CONTRIBUTING.md): cómo mandar un cambio y qué tiene que cumplir.
+- [Arquitectura](docs/arquitectura.md): cómo encajan las piezas y cómo se publica.
+- [Diseño](docs/diseno.md): colores, letras, mapa y tono de los textos.
+- [La web por dentro](lib/espera/README.md): cómo funciona cada parte y qué fichero tocar.
+- [La base de datos](docs/base-de-datos.md): las tablas, las copias de seguridad y cómo se administra.
+- [Seguridad y datos](SECURITY.md): qué se guarda, cómo salir de la lista y cómo avisar de un fallo.
 
-## Dónde está cada cosa
+## Licencia y créditos
 
-Es una web de Next.js, en JavaScript. Tiene dos partes: `espera`, que es lo publicado, y `juego`, que en la web todavía da 404. Están con esos nombres dentro de `app/`, `componentes/` y `lib/`, y lo que comparten está en `lib/comun/`.
+El código es [MIT](LICENSE).
 
-Cómo funciona cada una y qué fichero tocar: [la página de espera](lib/espera/README.md) y [el juego](lib/juego/README.md).
-
-## Colaborar
-
-Si el nombre de tu provincia es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml). De momento están RAMdrid, BarCLIona, 404 Teruel y otras 49.
-
-También puedes [avisar de un fallo](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml) o [proponer una idea para el juego](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=idea.yml). Antes de mandar código, lee [CONTRIBUTING.md](CONTRIBUTING.md). Las PR las apruebo yo, [@jgarcelan](https://x.com/jgarcelan).
-
-Para salir de la lista o contar un fallo de seguridad, mira [SECURITY.md](SECURITY.md).
-
-## Licencia
-
-El código es [MIT](LICENSE). Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas). Las tipografías llevan la [SIL Open Font License](lib/espera/fuentes/OFL.txt). La música del teaser es [«Path To Victory»](https://freesound.org/people/UNIVERSFIELD/sounds/704530), de UNIVERSFIELD (CC BY 4.0), recortada.
+- La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
+- Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas).
+- Las tipografías llevan la [SIL Open Font License](lib/espera/fuentes/OFL.txt).
+- La música del teaser es [«Path To Victory»](https://freesound.org/people/UNIVERSFIELD/sounds/704530), de UNIVERSFIELD (CC BY 4.0), recortada.

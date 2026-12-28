@@ -1,11 +1,11 @@
-// La base de datos de `npm run dev` y de las pruebas: un Postgres en memoria (PGlite) con las tablas de supabase/migrations. Hace lo justo del paquete postgres. Ver pega.mjs
+// La base de datos de `npm run dev` y de las pruebas: un Postgres en memoria (PGlite) con las tablas de db/migraciones. Hace lo justo del paquete postgres. Ver pega.mjs
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist'
 
 async function crea() {
-  const db = await PGlite.create({ extensions: { btree_gist } }), donde = join(process.cwd(), 'supabase/migrations')
+  const db = await PGlite.create({ extensions: { btree_gist } }), donde = join(process.cwd(), 'db/migraciones')
   for (const f of readdirSync(donde).filter(f => f.endsWith('.sql')).sort()) await db.exec(readFileSync(join(donde, f), 'utf8'))
   await db.exec('update espera.estado set abierta = true'); return db // en producción nace cerrada, hasta que se copia la lista anterior
 }

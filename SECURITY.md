@@ -10,19 +10,18 @@ No pongas claves, cookies, enlaces personales (`/u/arroba-código`) ni datos de 
 
 ## Quitarte de la lista
 
-Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quitarme de la lista». Sirve también si te apuntó otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
+Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quitarme de la lista». Con ello se borran también tus ideas y tus firmas. Sirve aunque te apuntara otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
 
-## Qué guarda la página de espera
+## Qué se guarda
 
 - La arroba, el número, la fecha, la provincia, el cargo con su motivo y las otras propuestas, y si has pedido no salir en el mapa.
 - La foto de perfil de X, que se borra cuando te quitas.
+- Las ideas que propones y las que firmas, con la fecha.
 - Si has entrado con X, y un resumen de la clave de cada navegador. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a OpenAI la bio y los tuits que son públicos, con la opción de no almacenar la conversación. OpenAI puede retenerlos hasta 30 días para vigilar abusos.
 
-En el mapa se ven la arroba, la foto, la provincia y el cargo. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entra el servidor de la web, por una conexión cifrada en la que comprueba que habla con Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
+En el mapa se ven la arroba, la foto, la provincia y el cargo. En las ideas, quién propone cada una y quién la ha firmado; de quien no sale en el mapa, solo la arroba. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entra el servidor de la web, por una conexión cifrada en la que comprueba que habla con Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
 
 Cada noche se guarda una copia de la lista en el almacén privado de Vercel, sin los topes diarios. Se borra a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
-
-Lo que guarda el juego, que aún no está publicado, está en [su README](lib/juego/README.md).

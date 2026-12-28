@@ -13,7 +13,7 @@ if (PRUEBA_BASE) {
   url.pathname = nombre; process.env.DATABASE_URL = url.href
 } else after((await import('../desarrollo/base.mjs')).cierra)
 export const sql = abre(process.env.DATABASE_URL)
-const TABLAS = new URL('../supabase/migrations/', import.meta.url)
+const TABLAS = new URL('../db/migraciones/', import.meta.url)
 if (PRUEBA_BASE) for (const f of readdirSync(TABLAS).sort()) await sql.unsafe(readFileSync(new URL(f, TABLAS), 'utf8'))
 
 export const vacia = () => sql.unsafe('truncate espera.personas, espera.cargos, espera.dias cascade; update espera.estado set ultimo = 0, abierta = true')

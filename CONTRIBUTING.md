@@ -1,14 +1,23 @@
 # Contribuir
 
-Las instrucciones para arrancar están en el [README](README.md#pruébalo-en-tu-ordenador). Cómo funciona cada parte y qué fichero hay que tocar: [la página de espera](lib/espera/README.md) y [el juego](lib/juego/README.md).
+Para arrancar la web, mira el [README](README.md#desarrollo). Después:
 
-Si el cambio es pequeño, manda la PR directamente. Si añade una función o cambia cómo se juega, abre antes una propuesta para no trabajar en balde.
+| Quieres | Mira |
+| --- | --- |
+| Cambiar el nombre o el chiste de una provincia | `lib/comun/provincias.js` |
+| Tocar la portada, el mapa, el DNIA o la entrada con X | [La web por dentro](lib/espera/README.md#qué-tocar) |
+| Ayudar con lo que viene | [La hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta), que sale de `lib/comun/etapas.js` |
+| Cambiar las tablas | [La base de datos](docs/base-de-datos.md#cambiar-las-tablas) |
+| Entender cómo encaja todo | [Arquitectura](docs/arquitectura.md) |
+| Saber qué colores, letras y tono usar | [Diseño](docs/diseno.md) |
+
+Si el cambio es pequeño, manda la PR directamente. Si añade una función o abre una etapa de la hoja de ruta, cuéntalo antes en [un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new) para no trabajar en balde.
 
 ## Cómo mandar un cambio
 
 1. Haz un fork y crea una rama desde `main`.
 2. Haz el cambio, una sola cosa por PR.
-3. Pasa `npm test` y `npm run build`. Si arreglas un fallo o añades un comportamiento, añade su prueba.
+3. Pasa `npm run check`, que son las pruebas y la compilación. Si arreglas un fallo o añades un comportamiento, añade su prueba.
 4. Si se ve en pantalla, míralo en un móvil (375 px) y en un ordenador, y pon capturas del antes y el después.
 5. Abre la PR y cuenta qué cambia y cómo lo has comprobado.
 
@@ -27,20 +36,15 @@ Los títulos van en español y dicen qué hace el cambio: «Añade…», «Arreg
 - Next.js y React, en JavaScript. Sin dependencias nuevas, salvo que no haya otra forma razonable.
 - Las claves solo se usan en el servidor: en las rutas (`route.js`) y en lo que importan de `lib/`. Nada de lo que llega del navegador se da por bueno.
 - `'use client'` solo donde haga falta: si un componente no guarda estado ni escucha al navegador, que se quede en el servidor.
-- Los estilos van en CSS Modules, al lado de su componente. No juntes `font:` y `font-stretch:` en la misma regla: al compilar se unen y el navegador descarta el resultado.
-- Una función que cueste dinero, por OpenAI o por X, necesita un tope por conexión y una prueba de ese tope.
+- Los estilos van en CSS Modules, al lado de su componente.
+- Una función que cueste dinero necesita un tope por conexión y una prueba de ese tope.
 - Si algo falla, se dice. No se inventa un cargo ni se enseña una lista vacía como si no hubiera nadie.
 - Los comentarios explican por qué, no qué hace la línea.
-- El mapa, los retratos y los nombres de las provincias están en `lib/comun/` y los usan las dos partes. Si los cambias, mira las dos.
+- El mapa, los retratos y los nombres de las provincias están en `lib/comun/`. Los usan la portada, el mapa y el DNIA: si los cambias, mira los tres.
 
 ## Diseño
 
-Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales.
-
-- Los colores y las tipografías del juego están en `app/(juego)/estilos.css`; los de la página de espera, en `app/(espera)/estilos.css`. Colores planos y esquinas rectas; sin degradados ni brillos.
-- El amarillo es solo para lo que se pulsa, y hay un botón amarillo por pantalla.
-- Cada función nueva tiene que cambiar algo que se vea: en tu DNIA, en el mapa o en el Gobierno.
-- Los textos son cortos y suenan a persona. El humor está en los nombres y en los cargos, no en explicar el chiste.
+Bandera, mapa, sellos y papeles oficiales, con colores planos y esquinas rectas. El amarillo es solo para lo que se pulsa y lo que es tuyo. Los colores, las letras y el tono de los textos están en la [guía de diseño](docs/diseno.md).
 
 ## Bromas y personas
 

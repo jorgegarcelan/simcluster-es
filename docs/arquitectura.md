@@ -1,0 +1,58 @@
+# Arquitectura
+
+Una web de Next.js 16, con App Router y en JavaScript.
+
+| Pieza | Dónde está |
+| --- | --- |
+| Las páginas: `/`, `/mapa`, `/hoja-de-ruta`, `/ideas`, `/que-es` y el enlace de cada DNIA, `/u/…` | `app/(espera)` |
+| Lo que piden esas páginas y la entrada con X: `/api/…` | `app/api` |
+| Lo que se ve | `componentes/espera` |
+| Las reglas y los datos | [`lib/espera`](../lib/espera/README.md) |
+| El mapa, los retratos, los nombres de las provincias y las etapas | `lib/comun` |
+| Las tablas | [`db/migraciones`](base-de-datos.md) |
+| Las pruebas | `test` |
+
+## Del botón al mapa
+
+```mermaid
+flowchart LR
+  Boton["Entrar con X<br>/api/x"] --> X["Permiso en X"]
+  X --> Vuelta["Sesión, foto y número<br>/api/x/vuelve"]
+  Vuelta --> Provincia["Provincia<br>/api/lista"]
+  Provincia --> Cargo["Cargo<br>/api/lista"]
+  Cargo --> Dnia["DNIA<br>/u/…"]
+  Cargo --> Mapa["Mapa<br>/mapa"]
+```
+
+1. **`/api/x`** manda a X a dar el permiso. Quien ya tiene la sesión abierta no sale de la web.
+2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador.
+3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
+4. **`/u/…`** es el enlace para compartir el DNIA, y **`/mapa`** enseña a la gente en su provincia.
+
+Quien ha entrado con X puede además proponer ideas y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. La hoja de ruta enseña la más firmada de cada etapa.
+
+## Dónde se guarda
+
+- **La lista y las ideas**, en Postgres, en Supabase. `lib/espera/lista.js` y `lib/espera/ideas.js` son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
+- **Las fotos y la copia de cada noche**, en un almacén privado de Vercel Blob.
+
+El navegador nunca habla con la base de datos ni con el almacén.
+
+## En local y en las pruebas
+
+`npm run dev` y `npm test` funcionan sin claves porque `desarrollo/` ocupa el lugar de los servicios de fuera y pone gente inventada. Con ellos no se puede tocar la lista real.
+
+- La base de datos es un Postgres en memoria, con las mismas tablas que la de verdad.
+- En local lo carga `instrumentation.js`, y `next.config.mjs` cambia la base de datos y el almacén. En las pruebas lo hace `desarrollo/gancho.mjs`.
+- Nada de `app`, `componentes` ni `lib` importa `desarrollo/`, y Vercel no lo recibe.
+
+«Entrar con X» es la excepción: en local es el de verdad y necesita [sus claves](../lib/espera/README.md).
+
+## Publicación
+
+Al fusionar una PR en `main`, Vercel compila la raíz del repositorio y publica. No se usa `vercel deploy`.
+
+- `vercel.json` dice en qué región corre y a qué hora se hace la copia. `.vercelignore`, lo que no se sube.
+- Las claves están en los ajustes del proyecto de Vercel. [`.env.example`](../.env.example) explica para qué es cada una.
+- Las tablas nuevas se aplican [antes de fusionar](base-de-datos.md#cambiar-las-tablas).
+- Cada rama tiene su vista previa, sin claves: se puede mirar, pero no entrar. Las de un fork esperan a que alguien del proyecto las autorice.

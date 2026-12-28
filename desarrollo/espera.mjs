@@ -18,9 +18,25 @@ Request.prototype.json = async function () { const d = await lee.call(this); apu
 pega.tuit = id => { const a = autores.get(id); return a && [a, 'Otro viernes, otro despliegue.'] }
 pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
-const { apunta, entra, nombra, situa, todas } = await import('../lib/espera/lista.js')
+const { apunta, entra, nombra, situa, todas } = await import('../lib/espera/lista.js'), { firma, propone } = await import('../lib/espera/ideas.js')
 const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)]
-if (!(await todas()).length) for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
-  const a = `demo_${n}`, { clave } = await apunta(a); if (i % 10 !== 5) await situa(a, clave, uno(DONDE)) // tres se quedan sin provincia
-  await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) await entra(a, null, clave)
+const IDEAS = [ // [etapa, texto, cuántas firmas]
+  [5, 'Que en los billetes salga, en pequeño, el último despliegue que rompió algo.', 14],
+  [3, 'Que las autonomías se repartan por editor de código y no por provincias.', 11],
+  [4, 'Que cada ministerio publique un changelog al mes. Si un mes no hay cambios, que lo diga.', 9],
+  [5, 'Un periódico que salga solo los viernes y cuente qué se ha caído durante la semana.', 5],
+  [2, 'Si ganara un país nuevo, que cada persona conserve su número de DNIA.', 4],
+  [null, 'Una vista del mapa con la gente que ha llegado esta semana.', 2],
+  [6, 'Una empresa pública de cafés que cotice más cuanto más tarde se acuesta la gente.', 1],
+  [7, 'Que cada vecino inventado pueda poner una queja al mes y que alguien del Gobierno tenga que contestarla.', 0],
+]
+const dentro = [] // quienes pueden proponer y firmar: [arroba, clave]
+if (!(await todas()).length) {
+  for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
+    const a = `demo_${n}`, { clave } = await apunta(a); if (i % 10 !== 5) await situa(a, clave, uno(DONDE)) // tres se quedan sin provincia
+    await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) { await entra(a, null, clave); dentro.push([a, clave]) }
+  }
+  for (const [i, [etapa, texto, firmas]] of IDEAS.entries()) {
+    const { id } = await propone(...dentro[i], { texto, etapa }); for (const quien of dentro.toSpliced(i, 1).toSorted(() => Math.random() - .5).slice(0, firmas)) await firma(...quien, id, true)
+  }
 }

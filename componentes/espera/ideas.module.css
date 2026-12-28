@@ -1,0 +1,60 @@
+.pagina{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:0 clamp(24px,4vw,64px);padding:clamp(24px,4vw,56px) var(--lado) 80px;align-items:start}
+.lado{position:sticky;top:24px}
+.pagina h1{font-size:clamp(36px,3.5vw,56px);line-height:.95;margin:0;text-wrap:balance}
+.entrada{font-size:19px;line-height:1.35;margin-top:16px}
+.entra{margin-top:24px}
+.entra p{margin-top:10px}
+
+.proponer{display:grid;gap:6px;margin-top:24px}
+.proponer textarea{width:100%;padding:12px;border:0;border-radius:0;font:19px/1.35 "Special Gothic","Helvetica Neue",sans-serif;color:#17141f;background:#fff;resize:vertical}
+.proponer select+label,.proponer textarea+label{margin-top:8px}
+.proponer select{width:100%}
+.proponer button{margin-top:10px}
+
+.filtros{display:flex;flex-wrap:wrap;gap:12px}
+.filtros>div{display:grid;gap:6px}
+.filtros select{max-width:100%}
+.estado{margin-top:16px}
+.estado:empty{display:none}
+
+/* Cada idea es un pliego: arriba lo que se pide, y abajo, las firmas */
+.ideas{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px}
+.idea{background:#fff;color:#17141f;padding:24px 28px 16px;scroll-margin:16px}
+.idea:focus{outline:none}
+.idea :focus-visible{outline-color:#17141f}
+.mia{box-shadow:inset 6px 0 #ffc62e}
+.texto{font-size:24px;line-height:1.25;font-weight:600;max-width:34em;overflow-wrap:anywhere}
+.autor{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:16px}
+.autor>a,.autor>span{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:50px;text-decoration:none}
+.autor img{display:block;width:40px;height:50px;object-fit:cover;background:#e3f3ea}
+.autor b,.autor>* span span{display:block;line-height:1.3;overflow-wrap:anywhere}
+.autor a:hover b{text-decoration:underline;text-underline-offset:3px}
+.autor p{display:grid;justify-items:end;font-size:16px;line-height:1.35}
+.pliego{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;margin-top:16px;padding-top:12px;border-top:1px solid #17141f40}
+.firmas{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px;line-height:1.6}
+.firmas span{font:400 22px/1.5 "Nothing You Could Do",cursive;color:#1b3f8f}
+.firmas small{font-size:16px}
+.pliego fieldset{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 20px;flex:none;max-width:100%}
+.firmar{min-height:44px;padding:8px 20px;border:2px solid #17141f;border-radius:0;background:none;color:#17141f;font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer}
+.firmar:hover{background:#17141f;color:#fff}
+.dice{margin-top:8px;font-weight:700}
+.dice:empty{display:none}
+
+/* La tuya se escribe al firmar */
+@media(prefers-reduced-motion:no-preference){
+  .tuya{animation:escribe .5s ease-out}
+  @keyframes escribe{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+}
+
+@media(max-width:860px){
+  .pagina{grid-template-columns:minmax(0,1fr)}
+  .lado{position:static}
+  .lista{margin-top:36px}
+  .filtros{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .filtros select{width:100%}
+  .idea{padding:20px 20px 12px}
+  .texto{font-size:21px}
+  .pliego{flex-wrap:wrap}
+  .pliego fieldset{margin-left:auto}
+  .autor p{display:flex;flex-wrap:wrap;gap:0 14px;font-size:15.5px}
+}

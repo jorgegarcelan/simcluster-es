@@ -1,4 +1,4 @@
-# La página de espera
+# La web por dentro
 
 Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Se entra con X, se elige provincia y se recibe un DNIA con un cargo sacado de sus tuits.
 
@@ -17,7 +17,11 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
 
-**La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta: la conexión está en `base.js`, y las tablas, en [`supabase/migrations`](../../supabase/migrations). Si la base no contesta, se dice y se puede probar otra vez. Las fotos siguen en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
+**La hoja de ruta**, en `/hoja-de-ruta`, sale de `lib/comun/etapas.js`: `AHORA` dice en qué etapa se está. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden.
+
+**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `ideas.js`, las de cualquiera. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+
+**La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos siguen en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
 
 ## Qué tocar
 
@@ -26,13 +30,16 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | La portada | `componentes/espera/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno`, `Dentro` y `Teaser` |
 | La barra de arriba y el menú del perfil | `componentes/espera/Barra.jsx` |
 | El mapa | `componentes/espera/Mapa.jsx` |
+| Las etapas y lo que falta por decidir | `lib/comun/etapas.js`; el dibujo, en `componentes/espera/Ruta.jsx` |
+| Las ideas | `componentes/espera/Ideas.jsx`, `app/api/ideas/route.js` y `lib/espera/ideas.js`; lo que se admite, en `lib/espera/textoDeIdea.js` |
+| La página «Qué es» | `componentes/espera/QueEs.jsx` |
 | Nombres y chistes de las provincias | `lib/comun/provincias.js` |
 | El dibujo del DNIA | `componentes/espera/Dnia.jsx`; en la tarjeta de X, `lib/espera/tarjeta.js` |
 | Lo que sale en X al compartir un enlace | `lib/espera/cabeza.js` |
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `lib/espera/cargo.js` |
 | Entrar con X | `app/api/x`, `lib/espera/x.js` y `lib/espera/galletas.js` |
 | Provincia, cargo, mapa y bajas | `app/api/lista/route.js` y `lib/espera/lista.js` |
-| Las tablas | Un fichero nuevo en `supabase/migrations`: [cómo](../../supabase/README.md#cambiar-las-tablas) |
+| Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](../../docs/base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `lib/espera/copia.js` y `app/api/copia` |
 | Colores | `app/(espera)/estilos.css` |
 
@@ -51,4 +58,4 @@ npm run lista                              # quién hay
 npm run lista -- mapa una_arroba no        # la quita del mapa
 ```
 
-El resto de órdenes están al principio de `scripts/lista.mjs`. Para crear las tablas, restaurar una copia o volver atrás está `npm run base`: mira [supabase/README.md](../../supabase/README.md).
+El resto de órdenes están al principio de `scripts/lista.mjs`. Para crear las tablas, restaurar una copia o volver atrás está `npm run base`: mira [docs/base-de-datos.md](../../docs/base-de-datos.md).

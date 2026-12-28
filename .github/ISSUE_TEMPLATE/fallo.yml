@@ -1,5 +1,5 @@
 name: Algo falla o no se entiende
-description: En la página publicada, en el juego o al arrancarlo en local
+description: En la web publicada o al arrancarla en local
 labels: [bug]
 body:
   - type: textarea

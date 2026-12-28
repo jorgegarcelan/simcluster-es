@@ -9,12 +9,12 @@
   "scripts": {
     "dev": "next dev -p 4175",
     "build": "next build",
+    "check": "npm test && npm run build",
     "start": "next start -p 4175",
     "test": "node --test --test-timeout=20000 \"test/**/*.test.mjs\"",
     "lista": "node --env-file=.env.lista scripts/lista.mjs",
     "base": "node --env-file=.env.lista scripts/base.mjs",
     "pasada": "node --env-file=.env.lista --env-file=.env scripts/pasada.mjs",
-    "juego:prepara": "node --env-file-if-exists=.env scripts/prepara.mjs",
     "geo": "node scripts/geo.mjs"
   },
   "dependencies": {
