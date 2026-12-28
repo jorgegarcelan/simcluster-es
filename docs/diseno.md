@@ -15,7 +15,7 @@ Tiene que parecer la web de una presidencia que se toma en serio una broma: band
 
 - Hay un botón amarillo por pantalla. Si hacen falta dos, el segundo va hueco, con borde blanco.
 - Colores planos y esquinas rectas. Sin degradados, brillos ni sombras; el DNIA lleva la suya porque es una tarjeta.
-- Están en `app/(espera)/estilos.css`.
+- Están en `src/app/estilos.css`.
 
 ## Letras
 
@@ -26,14 +26,14 @@ Tiene que parecer la web de una presidencia que se toma en serio una broma: band
 | Chivo Mono | Las líneas de máquina del DNIA |
 | Nothing You Could Do | Lo que se firma: el DNIA y las ideas |
 
-Se cargan en `componentes/letras.js`. No juntes `font:` y `font-stretch:` en la misma regla: al compilar se unen y el navegador descarta el resultado.
+Se cargan en `src/componentes/comun/letras.js`. No juntes `font:` y `font-stretch:` en la misma regla: al compilar se unen y el navegador descarta el resultado.
 
 ## Bandera y mapa
 
 - La bandera es fija: roja con un «−», verde con un «+» y el escudo entre llaves. Está en `public/bandera.svg`.
 - El mapa va en cinco verdes claros sobre el verde oscuro, repartidos para que no se toquen dos provincias iguales.
 - Los nombres de las provincias se ven siempre, también en el móvil.
-- Un nombre nuevo tiene que caber en el mapa y dejar que se reconozca la provincia. Están en `lib/comun/provincias.js`.
+- Un nombre nuevo tiene que caber en el mapa y dejar que se reconozca la provincia. Están en `src/lib/comun/provincias.js`.
 - Quien no tiene foto lleva un retrato grabado, como el de un billete.
 
 ## Textos

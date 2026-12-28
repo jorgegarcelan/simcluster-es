@@ -1,0 +1,30 @@
+// Entrar con X (OAuth 2.0 con PKCE). Sirve para saber qué cuenta es, con su foto y su bio: el permiso se usa una vez y no se guarda. Preguntarlo cuesta dinero
+import { createHash, randomBytes } from 'node:crypto'
+import { WEB } from '../comun/web.js'
+
+const PERMISOS = 'tweet.read users.read' // lo mínimo que pide X para decir quién es. No deja publicar nada
+export const hayClaves = () => !!(process.env.X_CLIENT_ID && process.env.X_CLIENT_SECRET)
+// Tiene que estar dada de alta en X, letra por letra. X_LOCAL solo existe en `npm run dev`: ver desarrollo/x.mjs
+const vuelta = pet => `${process.env.X_LOCAL ? `http://${pet.headers.get('host')}` : WEB}/api/x/vuelve`
+
+// A dónde hay que ir para dar el permiso, y lo que tiene que recordar el navegador para poder volver
+export function ida(pet) {
+  const estado = randomBytes(16).toString('hex'), secreto = randomBytes(32).toString('base64url')
+  const datos = new URLSearchParams({ response_type: 'code', client_id: process.env.X_CLIENT_ID, redirect_uri: vuelta(pet), scope: PERMISOS, state: estado, code_challenge: createHash('sha256').update(secreto).digest('base64url'), code_challenge_method: 'S256' })
+  return { recuerda: `${estado}.${secreto}`, url: `https://x.com/i/oauth2/authorize?${String(datos).replaceAll('+', '%20')}` }
+}
+
+// Quién ha vuelto con ese código: { a, bio, foto }. Las tres cosas van en la misma consulta y cuestan lo mismo que una
+export async function quien(code, secreto, pet) {
+  const pide = async (ruta, o) => {
+    const r = await fetch('https://api.x.com/2' + ruta, { signal: AbortSignal.timeout(8000), ...o }), d = await r.json().catch(() => ({}))
+    if (!r.ok) throw new Error(`X ha contestado ${r.status} en ${ruta}: ${[d.reason ?? d.error ?? d.title, d.detail ?? d.error_description].filter(Boolean).join('. ').slice(0, 300) || 'sin motivo'}`)
+    return d
+  }
+  const { access_token } = await pide('/oauth2/token', {
+    method: 'POST', body: String(new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: vuelta(pet), code_verifier: secreto })),
+    headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: `Basic ${Buffer.from(`${process.env.X_CLIENT_ID}:${process.env.X_CLIENT_SECRET}`).toString('base64')}` },
+  })
+  const { data } = await pide('/users/me?user.fields=description,profile_image_url', { headers: { authorization: `Bearer ${access_token}` } })
+  return { a: data.username, bio: data.description ?? '', foto: data.profile_image_url }
+}

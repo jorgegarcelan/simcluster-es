@@ -20,5 +20,5 @@ const consulta = db => Object.assign(async (textos, ...v) => {
 
 export default () => Object.assign(consulta(base), { begin: async f => (await base()).transaction(t => f(consulta(() => t))), end: async () => {} })
 
-// Para las pruebas: PGlite deja un reloj de diez segundos en marcha y, si no se cierra, el proceso no acaba hasta que suena. No va en end(), que lib/espera/base.js llama cada vez que cambia de conexión
+// Para las pruebas: PGlite deja un reloj de diez segundos en marcha y, si no se cierra, el proceso no acaba hasta que suena. No va en end(), que src/lib/servidor/base.js llama cada vez que cambia de conexión
 export const cierra = async () => (await globalThis.baseDePega)?.close()

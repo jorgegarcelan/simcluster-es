@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const SE_VE = [/^componentes\//, /^public\//, /^app\/.*\.(jsx|css)$/, /^lib\/comun\//, /^lib\/espera\/(tarjeta|dnia)\.js$/]
+const SE_VE = [/^src\/componentes\//, /^public\//, /^src\/app\/.*\.(jsx|css)$/, /^src\/lib\/comun\//, /^src\/lib\/servidor\/tarjeta\.js$/]
 const CAPTURA = /!\[[^\]]*\]\([^)\s]+|<(img|video)\s[^>]*src=|https:\/\/github\.com\/user-attachments\/assets\//i
 const NADA = /^[\s*_>«-]*sin cambios visibles[*_]*:[*_ \t]*\S.{9,}/im // con su motivo, en la misma línea
 

@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
-const L = await import('../lib/espera/lista.js'), C = await import('../lib/espera/copia.js'), ruta = await import('../app/api/concursos/route.js')
-const { cierra, CONCURSOS, primera } = await import('../lib/comun/concursos.js'), WEB = 'https://ejemplo.test', FECHAS = CONCURSOS.map(c => c.hasta), [moneda, lema] = CONCURSOS
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js')
+const { cierra, CONCURSOS, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', FECHAS = CONCURSOS.map(c => c.hasta), [moneda, lema] = CONCURSOS
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
 

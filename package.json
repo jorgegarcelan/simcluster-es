@@ -15,7 +15,6 @@
     "lista": "node --env-file=.env.lista scripts/lista.mjs",
     "base": "node --env-file=.env.lista scripts/base.mjs",
     "migraciones": "node --env-file=.env.lista db/migra.mjs",
-    "pasada": "node --env-file=.env.lista --env-file=.env scripts/pasada.mjs",
     "geo": "node scripts/geo.mjs"
   },
   "dependencies": {

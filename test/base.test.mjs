@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
-const LISTA = '../lib/espera/lista.js', L = await import(LISTA), C = await import('../lib/espera/copia.js'), ruta = await import('../app/api/copia/route.js'), web = await import('../app/api/lista/route.js')
+const LISTA = '../src/lib/servidor/lista.js', L = await import(LISTA), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/copia/route.js'), web = await import('../src/app/api/lista/route.js')
 const servidores = [L, await import(`${LISTA}?otro`)] // cada uno con su conexión
 const di = console.log; console.log = () => {}; console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
@@ -41,8 +41,8 @@ test('un cargo que no se puede dar no cambia nada', async () => {
 
 test('los cargos preparados esperan a su dueña y nadie más se los queda', async () => {
   await L.entra('ana', null, clave(1)); await L.entra('berto', null, clave(2)); await L.nombra('berto', [cargo('Té')], clave(2))
-  assert.deepEqual(await L.prepara([['Carla', [cargo('Cafés'), cargo('Té'), cargo('Sillas')]], ['ANA', [cargo('Mesas'), cargo('Sillas', 'Fiscal')]], ['berto', [cargo('Pan')]]]), { listos: 3, nuevos: ['ana'], saltadas: ['Notario/a de Té (@Carla)', 'Fiscal de Sillas (@ANA)'] })
-  assert.equal((await L.busca('berto', clave(2))).k[0], 'Notario/a de Té', 'a quien ya tenía no se le cambia'); assert.equal((await L.nombra('ana', [cargo('Cafés')], clave(1))).ninguno, true)
+  await sql`insert into espera.cargos (de, preparado, orden, cargo, porque, asunto) values ('carla', true, 1, 'Notario/a de Cafés', 'Por Cafés', 'cafes'), ('carla', true, 2, 'Notario/a de Sillas', 'Por Sillas', 'sillas')`
+  assert.equal((await L.nombra('ana', [cargo('Cafés')], clave(1))).ninguno, true)
   assert.deepEqual(await L.pon('ana', cargo('Sillas')), { igual: true, otra: 'carla' }); await L.entra('carla', null, clave(3)); const c = await L.busca('carla', clave(3)); assert.deepEqual([c.k[0], c.otro, c.busca], ['Notario/a de Cafés', true, false])
 })
 
@@ -76,15 +76,15 @@ test('con la lista cerrada se mira, pero no se cambia nada', async () => {
   assert.equal((await L.busca('ana', clave(1))).n, 1); assert.equal((await L.enMapa()).length, 1); assert.equal(await todo(), antes); await C.abre(true); assert.equal((await L.situa('ana', clave(1), '28')).p, '28')
 })
 
-// Entre que se publica la web nueva y se copia la lista por última vez, a las tablas les falta gente que ya está dentro
+// Mientras se restaura una copia, a las tablas les puede faltar gente que ya está dentro
 test('con la lista cerrada, a quien falte por copiar no se le cierra la sesión', async () => {
   const vuelve = async c => { const r = await web.GET(new Request('http://localhost/api/lista', { headers: { host: 'localhost', cookie: `sesion=ana.${clave(c)}` } })); return [r.status, r.headers.get('set-cookie')?.split(';')[0]] }
   await C.abre(false); assert.deepEqual(await vuelve(1), [500, undefined], 'aún no está'); await C.abre(true); await L.entra('ana', null, clave(1)); await C.abre(false)
   assert.deepEqual(await vuelve(1), [200, `sesion=ana.${clave(1)}`]); assert.deepEqual(await vuelve(2), [500, undefined], 'está, pero no este navegador'); await C.abre(true); assert.deepEqual(await vuelve(2), [404, 'sesion=.'], 'abierta, sí se le dice')
 })
 
-// Una lista como la que hay en Blob, con todas las rarezas: sin fecha, sellada con un tuit, con las sesiones cerradas, con cargos preparados de quien está y de quien no
-const DE_BLOB = () => ({
+// Una copia con todas las rarezas: sin fecha, sellada con un tuit, con las sesiones cerradas, con cargos preparados de quien está y de quien no
+const COPIA = () => ({
   n: 9, hoy: { dia: new Date().toISOString().slice(0, 10), sal: 'sal', altas: { aa: 2 }, entradas: { aa: 3, bb: 1 }, busca: {} }, listos: { leo: [cargo('Cafés'), cargo('los Cafés', 'Fiscal')], nadie: [cargo('Puertas')] },
   gente: [
     { a: 'Ana_1', n: 1, c: hash(clave('ana')), px: '28' },
@@ -93,26 +93,25 @@ const DE_BLOB = () => ({
     { a: 'iris', n: 8, t: '2026-12-28T10:00:00.000Z', c: hash(clave('iris')), b: 1, j: 1, s: [] },
   ],
 })
-const enBlob = l => almacen.put('lista.json', JSON.stringify(l), { allowOverwrite: true }), deBlob = async () => (await C.trae('lista.json')).lista
 
-test('pasar la lista de Blob a las tablas: no se pierde nada y las sesiones y los enlaces siguen valiendo', async () => {
-  await enBlob(DE_BLOB()); const antes = almacen.lee('lista.json'); await C.abre(false); for (let i = 0; i < 2; i++) { assert.equal(await C.mete(await deBlob()), 4); assert.deepEqual(C.compara(DE_BLOB(), await C.vuelca()), []) } // se puede repetir
-  assert.equal(almacen.lee('lista.json'), antes, 'en Blob no se toca nada'); await C.abre(true)
+test('meter una copia en las tablas: no se pierde nada y las sesiones y los enlaces siguen valiendo', async () => {
+  await C.abre(false); for (let i = 0; i < 2; i++) { assert.equal(await C.mete(COPIA()), 4); assert.deepEqual(C.compara(COPIA(), await C.vuelca()), []) } // se puede repetir
+  await C.abre(true)
   assert.equal((await L.busca('leo', clave('leo2'))).k[0], 'Notario/a de Cafés'); assert.equal((await L.busca('ana_1', clave('ana'))).t, undefined); assert.equal(await L.busca('iris', clave('iris')), null); for (let i = 1; i < 6; i++) assert.equal((await L.busca('eva', clave(`eva${i}`))).n, 7)
   assert.equal((await L.compartida(`leo-${hash(`ver:${hash(clave('leo'))}`).slice(0, 8)}`)).n, 3, 'los enlaces ya publicados'); assert.deepEqual((await L.enMapa()).map(g => g.a), ['Ana_1', 'leo', 'iris']); assert.equal((await L.entra('nueva', null, clave('x'))).n, 10, 'el siguiente número')
   await L.entra('eva', null, clave('eva6')); assert.equal(await L.busca('eva', clave('eva5')), null, 'se cierra la más antigua, que es la primera')
 })
 
 test('si algo no cuadra, se dice qué es y las tablas se quedan como estaban', async () => {
-  await assert.rejects(C.mete(DE_BLOB()), /abierta/); await L.entra('ya', null, clave(1)); await C.abre(false); const antes = await todo()
-  const mal = async (cambia, que) => { const l = DE_BLOB(); cambia(l); await assert.rejects(C.mete(l), e => e.mal.some(m => que.test(m))); assert.equal(await todo(), antes) }
+  await assert.rejects(C.mete(COPIA()), /abierta/); await L.entra('ya', null, clave(1)); await C.abre(false); const antes = await todo()
+  const mal = async (cambia, que) => { const l = COPIA(); cambia(l); await assert.rejects(C.mete(l), e => e.mal.some(m => que.test(m))); assert.equal(await todo(), antes) }
   await mal(l => { l.gente[0].zz = 1 }, /@Ana_1 tiene «zz»/); await mal(l => { l.cosa = 1 }, /«cosa»/); await mal(l => { l.gente[1].a = 'ANA_1' }, /@ANA_1 está dos veces/); await mal(l => { l.gente[1].n = 1 }, /@leo y @Ana_1 tienen el número 1/)
   await mal(l => { l.gente[2].k = cargo('Puertas', 'Fiscal') }, /«Notario\/a de Puertas», de @nadie, se encarga de lo mismo que uno de @eva/); await mal(l => { delete l.gente[0].c }, /@Ana_1 le falta/); await mal(l => { l.n = 5 }, /@Eva tiene el número 7/)
-  const l = DE_BLOB(); l.gente[0].p = 'Madrid'; await assert.rejects(C.mete(l)); assert.equal(await todo(), antes, 'lo que no se mira antes, no lo admite la base')
+  const l = COPIA(); l.gente[0].p = 'Madrid'; await assert.rejects(C.mete(l)); assert.equal(await todo(), antes, 'lo que no se mira antes, no lo admite la base')
 })
 
 test('comparar dice quién falta, quién sobra y en qué cambia, sin enseñar claves', () => {
-  const una = DE_BLOB(), otra = DE_BLOB(); otra.gente.shift(); otra.gente[0].p = '28'; otra.gente[0].s.pop(); otra.gente.push({ a: 'nueva', n: 10, c: clave(1) }); otra.n = 10; otra.hoy.altas.aa++; delete otra.listos.nadie; delete otra.gente[1].o; otra.gente[1].t = '2026-12-28T10:30:00+01:00'
+  const una = COPIA(), otra = COPIA(); otra.gente.shift(); otra.gente[0].p = '28'; otra.gente[0].s.pop(); otra.gente.push({ a: 'nueva', n: 10, c: clave(1) }); otra.n = 10; otra.hoy.altas.aa++; delete otra.listos.nadie; delete otra.gente[1].o; otra.gente[1].t = '2026-12-28T10:30:00+01:00'
   assert.deepEqual(C.compara(una, otra), ['Falta @Ana_1, el número 1.', '@leo: cambia las sesiones, la provincia.', 'Sobra @nueva, el número 10.', 'El último número era 9 y ahora es 10.', 'Cambian los cargos preparados.', 'Cambian los topes de hoy.'])
 })
 
@@ -125,39 +124,17 @@ test('la copia de cada noche: solo con su clave, sin nada de la IP, y las viejas
 })
 
 test('restaurar una copia', async () => {
-  await C.abre(false); await C.mete(DE_BLOB()); await C.abre(true); const { nombre } = await C.guarda(), buena = await C.vuelca(); almacen.envejece(nombre, 20)
+  await C.abre(false); await C.mete(COPIA()); await C.abre(true); const { nombre } = await C.guarda(), buena = await C.vuelca(); almacen.envejece(nombre, 20)
   await L.quita('leo', null); await L.situa('eva', null, '28'); await L.entra('tarde', '8.8.8.8', clave('t')); await assert.rejects(C.restaura(nombre), /abierta/); await C.abre(false); const r = await C.restaura(nombre); assert.equal(r.personas, 4)
   const ahora = await C.vuelca(); assert.deepEqual(C.compara(buena, ahora, { conserva: true }), []); assert.equal(ahora.n, 10, 'el número que se dio después no se vuelve a dar'); assert.equal(Object.values(ahora.hoy.altas).reduce((a, b) => a + b), 3, 'los topes de hoy siguen contando')
   assert.deepEqual((await C.trae(r.antes)).lista.gente.map(g => g.a), ['Ana_1', 'Eva', 'iris', 'tarde'], 'lo que había antes de restaurar se guarda'); assert.ok(almacen.lee(nombre), 'y la que se ha usado no se borra, aunque sea vieja'); await C.abre(true); assert.equal((await L.busca('leo', clave('leo'))).n, 3)
 })
 
-test('la marcha atrás deja la lista de Blob como están las tablas', async () => {
-  await enBlob(DE_BLOB()); await C.abre(false); await C.mete(await deBlob()); await C.abre(true); await L.entra('nueva', '8.8.8.8', clave('n')); await L.situa('nueva', clave('n'), '28'); await assert.rejects(C.vuelve(), /abierta/)
-  await C.abre(false); const { personas, antes } = await C.vuelve(); assert.equal(personas, 5); assert.deepEqual(C.compara(await C.vuelca(), await deBlob()), []); assert.equal((await C.trae(antes)).lista.gente.length, 4)
-  assert.deepEqual((await deBlob()).gente.at(-1), { a: 'nueva', n: 10, t: (await L.busca('nueva', clave('n'))).t, c: hash(clave('n')), p: '28', j: 1, s: [hash(clave('n'))] }, 'con la forma que entiende la versión anterior')
-})
-
-test('la lista antigua solo se borra si ya no hace falta, y la marcha atrás la puede hacer otra vez', async () => {
-  const no = async que => { await assert.rejects(C.borra(), que); assert.ok(almacen.lee('lista.json')) }, hoy = `copias/lista-${new Date().toISOString().slice(0, 10)}.json`
-  await enBlob(DE_BLOB()); await C.abre(false); await no(/cerrada/); await C.abre(true); await no(/no hay nadie/); await C.abre(false); await C.mete(await deBlob()); await C.abre(true); await no(/ninguna copia/)
-  await C.guarda(); almacen.envejece(hoy, 3); await no(/ninguna copia/); await C.guarda('otra'); await no(/ninguna copia/); await C.guarda()
-  const l = DE_BLOB(), otra = { a: 'otra', n: 10, c: hash(clave('otra')) }; await enBlob({ ...l, n: 10, gente: [...l.gente, otra] }); await no(e => /no llegó a pasar/.test(e.message) && e.mal.join() === '@otra, el número 10.'); await L.entra('nueva', null, clave('n')); await no(/no llegó a pasar/)
-  await enBlob(DE_BLOB()); await L.quita('leo', null); assert.deepEqual(await C.borra(), { personas: 4, quedan: 4 }); assert.equal(almacen.lee('lista.json'), undefined); assert.ok(almacen.lee(hoy), 'las copias se quedan')
-  await C.abre(false); assert.deepEqual(await C.vuelve(), { personas: 4, antes: null }); assert.deepEqual(C.compara(await C.vuelca(), await deBlob()), []); assert.ok(!(await deBlob()).gente.some(g => g.a === 'leo'), 'quien se quitó ya no está'); await C.abre(true)
-})
-
-test('volver a pasar la lista después de una marcha atrás', async () => {
-  const I = await import('../lib/espera/ideas.js'); await C.abre(true); for (const a of ['ana', 'berto']) await L.entra(a, null, clave(a)); await enBlob({ ...DE_BLOB(), gente: [], listos: {} })
-  const { id } = await I.propone('ana', clave('ana'), { texto: 'Que haya una idea de cada persona.' }, '8.8.8.8'); await I.firma('berto', clave('berto'), id, true, '8.8.8.8'); await I.propone('berto', clave('berto'), { texto: 'Que haya otra idea de otra persona.' }, '8.8.8.8')
-  await C.abre(false); await C.vuelve(); const l = await deBlob(); l.gente = l.gente.filter(g => g.a !== 'berto'); await assert.rejects(C.mete(l), /no se puede meter/) // en la web anterior, berto se quita, y ahí nadie sabe de sus ideas
-  await C.mete(C.sinQuienSeHaIdo(l)); const { ideas } = await C.vuelca(); assert.deepEqual(ideas.map(i => [i.a, i.f.length]), [['ana', 0]]); await C.abre(true)
-})
-
 test('el programa de administración', async () => {
   const dice = async (...args) => { const l = [], { argv } = process; process.argv = ['node', 'base.mjs', ...args]; console.log = console.error = x => l.push(x); try { await import(`../scripts/base.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = console.error = () => {}; process.exitCode = 0 } return l.join('\n') }
-  await enBlob(DE_BLOB()); await C.abre(false); assert.match(await dice(), /cerrada\. Hay 0 personas/); assert.match(await dice('mira'), /En Blob hay 4 personas, y en las tablas, 0 personas\.[^]*Falta @leo, el número 3/); assert.match(await dice('pasa'), /4 personas en las tablas, igual que en Blob/); assert.match(await dice('mira'), /Son iguales/)
-  await dice('abre'); assert.match(await dice('pasa'), /Ciérrala antes/); const [, copia] = /(copias\/\S+\.json)/.exec(await dice('guarda')); await dice('cierra'); assert.match(await dice('restaura', copia), /4 personas en las tablas/); assert.match(await dice('vuelve'), /4 personas en lista\.json/); await assert.rejects(dice('quema'), /No sé qué es/)
-  assert.match(await dice('borra'), /está cerrada/); await dice('abre'); assert.match(await dice('borra'), /ya no está en Blob\. Tenía 4 personas\. En las tablas hay 4 personas/); assert.match(await dice('borra'), /No está lista\.json/)
+  await C.abre(false); await C.mete(COPIA()); await C.abre(true); assert.match(await dice(), /abierta\. Hay 4 personas y el último número es 9\.[^]*ninguna/); const [, copia] = /(copias\/\S+\.json), con 4 personas/.exec(await dice('guarda')); assert.match(await dice(), /Copias:\n  copias\/lista-/)
+  await L.quita('leo', null); assert.match(await dice('mira', copia), /hay 4 personas, y en las tablas, 3 personas\.[^]*Falta @leo, el número 3/); assert.match(await dice('restaura', copia), /Ciérrala antes/); await dice('cierra'); assert.match(await dice('restaura', copia), /4 personas en las tablas/); assert.match(await dice('mira', copia), /Son iguales/)
+  await dice('abre'); assert.match(await dice(), /abierta\. Hay 4 personas/); assert.match(await dice('mira', 'copias/otra.json'), /No está copias\/otra\.json/); await assert.rejects(dice('mira'), /Di qué copia/); await assert.rejects(dice('restaura'), /Di qué copia/); await assert.rejects(dice('quema'), /No sé qué es/)
 })
 
 test('las migraciones: qué hay puesto, qué falta, y lo que ya está puesto no se toca', async t => {

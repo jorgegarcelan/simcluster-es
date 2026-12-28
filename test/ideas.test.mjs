@@ -6,8 +6,8 @@ import { readFile } from 'node:fs/promises'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
-const L = await import('../lib/espera/lista.js'), I = await import('../lib/espera/ideas.js'), C = await import('../lib/espera/copia.js'), ruta = await import('../app/api/ideas/route.js')
-const { ETAPAS } = await import('../lib/comun/etapas.js'), { limpia, pega } = await import('../lib/espera/textoDeIdea.js'), WEB = 'https://ejemplo.test'
+const L = await import('../src/lib/servidor/lista.js'), I = await import('../src/lib/servidor/ideas.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/ideas/route.js')
+const { ETAPAS } = await import('../src/lib/comun/etapas.js'), { limpia, pega } = await import('../src/lib/comun/textoDeIdea.js'), WEB = 'https://ejemplo.test'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 

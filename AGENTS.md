@@ -8,7 +8,7 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
   | Si vas a cambiar | Lee |
   | --- | --- |
-  | Cualquier parte de la web | [lib/espera/README.md](lib/espera/README.md), que dice cómo funciona y qué fichero tocar |
+  | Cualquier parte de la web | [docs/por-dentro.md](docs/por-dentro.md), que dice cómo funciona y qué fichero tocar |
   | Algo que se ve | [docs/diseno.md](docs/diseno.md) |
   | Las tablas | [docs/base-de-datos.md](docs/base-de-datos.md#cambiar-las-tablas) |
   | Datos, claves o sesiones | [SECURITY.md](SECURITY.md) |
@@ -20,13 +20,13 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 ## Dónde está cada cosa
 
-- `app/(espera)` y `app/api`: las páginas y las rutas. Son `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
-- `componentes/espera`: lo que se ve, con su CSS Module al lado.
-- `lib/espera`: las reglas y los datos. Solo la usa el servidor, menos `dnia.js`, `textoDeIdea.js` y `web.js`, que también van al navegador.
-- `lib/comun`: el mapa, los retratos, las provincias, los concursos y las etapas.
+- `src/app`: las páginas y las rutas. Son `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
+- `src/componentes`: lo que se ve, con una carpeta por página y su CSS Module dentro. En `comun`, lo que usan varias: la barra, el retrato, la sesión y las letras.
+- `src/lib/servidor`: las reglas y los datos. Ningún componente puede importarla: ahí están las claves y la base de datos.
+- `src/lib/comun`: lo que usan el servidor y el navegador. El mapa, los retratos, el DNIA, las provincias, los concursos y las etapas.
 - `db/`: las tablas, en `migraciones/`, y lo que las aplica, `migra.mjs`.
-- `desarrollo/`: la gente inventada y lo que sustituye a los servicios de fuera en local y en las pruebas. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
-- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista y generar el mapa. `docs/`: arquitectura, base de datos y diseño.
+- `desarrollo/`: la gente inventada y lo que sustituye a los servicios de fuera en local y en las pruebas. No se publica, y de `src/` solo lo carga `instrumentation.js`, en desarrollo.
+- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista y generar el mapa. `docs/`: arquitectura, la web por dentro, base de datos y diseño.
 - `.github/`: los checks de las PR, la plantilla y los avisos.
 
 ## Lo que ya está decidido
@@ -35,17 +35,17 @@ No lo cambies de paso, aunque parezca una mejora. Si la tarea lo pide, dilo en l
 
 - Cada cargo sale de los tuits de su persona y no se repite. No hay lista de cargos predefinidos.
 - Se entra solo con X, y de X se guardan la arroba y la foto. En local tampoco hay una entrada de mentira.
-- Para cambiar un dato desde la web se pasa por `lib/espera/lista.js`, que es donde se mira de quién es cada cosa.
+- Para cambiar un dato desde la web se pasa por `src/lib/servidor/lista.js`, que es donde se mira de quién es cada cosa.
 - El voto de un concurso es secreto: la web solo da el recuento. Quien pide salir se va con sus ideas, sus firmas, su candidatura y su voto.
 - El `id` de una etapa o de un concurso no cambia nunca: con él se guardan las ideas y los votos.
 - Una migración que ya está en `main` no se toca. Se añade la siguiente, y solo añade cosas: lo que sobra se quita en otra PR posterior.
 - La bandera, el mapa y la tipografía de los titulares, Special Gothic Expanded One.
 
-Lo que `lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo programes sin que te lo pidan.
+Lo que `src/lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo programes sin que te lo pidan.
 
 ## Límites
 
-- No uses `npm run lista`, `npm run base`, `npm run migraciones` ni `npm run pasada` sin que te lo pidan: tocan datos reales o gastan dinero.
+- No uses `npm run lista`, `npm run base` ni `npm run migraciones` sin que te lo pidan: tocan datos reales.
 - No arranques `npm start` con claves de verdad: a diferencia de `npm run dev`, usa la lista real.
 - El repositorio es público, y lo que se sube se queda en el historial aunque luego se borre. Nada de claves, contraseñas, direcciones de la base con su contraseña, correos ni datos de las cuentas (qué plan tienen, cuánto se paga) en código, pruebas, capturas, commits o textos de la PR. En las pruebas, valores que se vea que son inventados, como `de-pega`.
 - No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`. Si ves una clave donde no debe estar, no la copies: di dónde está, para que se cambie.

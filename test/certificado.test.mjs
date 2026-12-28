@@ -5,7 +5,7 @@ import dns from 'node:dns'
 import net from 'node:net'
 import tls from 'node:tls'
 import { generateKeyPairSync, sign, X509Certificate } from 'node:crypto'
-import { RAICES } from '../lib/espera/certificado.js'
+import { RAICES } from '../src/lib/servidor/certificado.js'
 
 // Un certificado inventado para el nombre que se le diga, firmado por él mismo. Se hace cada vez para no tener una clave privada en el repositorio
 function inventa(nombre) {
@@ -33,7 +33,7 @@ const busca = dns.lookup; dns.lookup = (n, o, f = o) => o?.all ? f(null, [{ addr
 let van = 0
 async function conecta(host, mas = '') { // cada vez, un base.js nuevo, que lee DATABASE_URL al conectar
   oido = ''; process.env.DATABASE_URL = `postgres://postgres.proyecto:contrasena-de-pega@${host}:${servidor.address().port}/postgres${mas}`
-  const { lee } = await import(`../lib/espera/base.js?${++van}`); return lee(sql => sql`select 1`).then(() => null, e => e)
+  const { lee } = await import(`../src/lib/servidor/base.js?${++van}`); return lee(sql => sql`select 1`).then(() => null, e => e)
 }
 
 test('un certificado que no es de Supabase se rechaza antes de mandar nada', async () => {

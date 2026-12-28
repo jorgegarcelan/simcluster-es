@@ -1,4 +1,4 @@
-// La página de espera sin claves, sin red y sin gastar: X, OpenAI y Unavatar son de pega. El almacén está en almacen.mjs, y la base de datos, en base.mjs
+// La web sin claves, sin red y sin gastar: X, OpenAI y Unavatar son de pega. El almacén está en almacen.mjs, y la base de datos, en base.mjs
 // Lo usan `npm run dev` y las pruebas.
 import { createHash, randomBytes } from 'node:crypto'
 

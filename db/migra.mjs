@@ -4,7 +4,7 @@
 // No hace falta hacerlo a mano: al publicar lo hace Vercel, con «publica», que está en vercel.json. Si una falla, no se publica y la web sigue como estaba
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
-import * as base from '../lib/espera/base.js'
+import * as base from '../src/lib/servidor/base.js'
 
 const DONDE = new URL('./migraciones/', import.meta.url), orden = process.argv[2] ?? 'estado'
 const PRIMERA = '20261228180000' // con este nombre se puso la 0001, antes de que se numeraran
