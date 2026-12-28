@@ -1,4 +1,0 @@
-.hyperframes/
-# Los efectos de sonido son de Pixabay y no se pueden redistribuir sueltos. Se copian con «npm run sonidos»
-assets/audio/*
-!assets/audio/musica.mp3

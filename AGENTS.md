@@ -9,7 +9,6 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de cambiar nada. Según lo que toqu
 - `app/(juego)`, `componentes/juego` y `lib/juego`: el juego, en `/juego`. `proxy.js` lo cierra en producción.
 - `lib/comun`: el mapa, los retratos y las provincias. Lo usan las dos.
 - `desarrollo/`: lo que hace que `npm run dev` y las pruebas funcionen sin claves. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
-- `teaser/`: el vídeo, hecho con HyperFrames.
 
 ## Límites
 
