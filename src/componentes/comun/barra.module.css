@@ -1,52 +1,39 @@
-.barra{position:relative;z-index:5;display:flex;align-items:center;gap:0 28px;padding:12px var(--lado)}
-.barra a{min-height:var(--toque);display:inline-flex;align-items:center}
-.casa{gap:12px;font-weight:700;line-height:1.1;text-decoration:none}
-.casa img{display:block;width:60px;height:40px}
-.barra:global(.mesa) .casa img{outline:var(--trazo) solid var(--blanco)}
+/* El archivador es verde oscuro, y cada página, una carpeta con su pestaña. La actual tiene el color de la mesa y se une a ella */
+.barra{position:relative;z-index:5;display:flex;align-items:end;gap:0 var(--sep-3);padding:12px var(--lado) 0;background:var(--verde-oscuro);color:var(--blanco);--texto:var(--blanco)}
+.barra a{display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:none}
+.casa{gap:12px;margin:0 auto 12px 0;font-weight:700;line-height:1.1}
+.casa img{display:block;width:60px;height:40px;outline:var(--trazo) solid var(--blanco)}
 .casa>span>span{white-space:nowrap}
 .casa:hover>span{text-decoration:underline;text-underline-offset:3px}
-.barra .abre{display:none}
-/* El menú es un popover, que el navegador esconde y centra: en el ordenador se deshace todo eso */
-.paginas{position:static;display:flex;gap:24px;width:auto;height:auto;margin:0 0 0 auto;padding:0;border:0;background:none;color:inherit;overflow:visible;font-weight:600}
-.paginas a{text-decoration:none;white-space:nowrap}
-.paginas a:hover{box-shadow:inset 0 -2px}
-.paginas [aria-current]{box-shadow:inset 0 -4px}
-.barra .entra{min-height:var(--toque);padding:8px 16px;white-space:nowrap}
 
-.perfil{position:relative}
-.perfil>button{display:flex;align-items:center;gap:8px;min-height:var(--toque);padding:0;border:0;background:none;color:inherit;font:700 var(--t-texto)/1.1 var(--letra-texto);cursor:pointer}
-.perfil>button:hover>span{text-decoration:underline;text-underline-offset:3px}
-.perfil img{display:block;width:32px;height:40px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--amarillo)}
-.menu{position:absolute;z-index:2;right:0;top:calc(100% + 12px);width:280px;padding:var(--sep-2);box-shadow:var(--sombra-documento)}
-.menu:not([hidden]){display:grid;justify-items:start}
-.menu p{overflow-wrap:anywhere;line-height:1.35}
-.menu p+p{margin-top:8px}
-.menu p:nth-of-type(2){margin-bottom:8px}
-.menu p:empty{display:none}
-.menu b{display:block}
+.paginas{display:flex}
+.paginas a,.yo{position:relative;flex:none;gap:8px;padding:0 16px 4px;border-radius:var(--radio) var(--radio) 0 0;font-weight:600;white-space:nowrap}
+.paginas a:hover,.yo:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.barra [aria-current]{background:var(--verde);text-decoration:none}
+.barra [aria-current]::before,.barra [aria-current]::after{content:"";position:absolute;bottom:0;width:var(--radio);height:var(--radio);background:var(--verde);-webkit-mask:radial-gradient(circle at 0 0,transparent 71%,var(--tinta) 72%) 0 0/100% 100%;mask:radial-gradient(circle at 0 0,transparent 71%,var(--tinta) 72%) 0 0/100% 100%}
+.barra [aria-current]::before{right:100%}
+.barra [aria-current]::after{left:100%;scale:-1 1}
+.paginas b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font-size:var(--t-nota);line-height:1}
 
-@media(max-width:1180px){
-  .barra{gap:0 12px;padding:8px var(--lado)}
-  .casa{margin-right:auto}
+.barra .yo{min-height:52px;padding:4px 16px 8px;font-weight:700}
+.yo>span{overflow:hidden;text-overflow:ellipsis}
+.yo img{display:block;flex:none;width:32px;height:40px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--amarillo)}
+.barra .entra{min-height:var(--toque);margin-bottom:12px;padding:8px 20px;white-space:nowrap}
+
+/* No cabe todo en una fila: las pestañas pasan abajo y, si tampoco caben, se arrastran */
+@media(max-width:1240px){
+  .barra{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 16px;padding-top:8px}
+  .casa{margin:0 0 8px}
   .casa img{width:54px;height:36px}
-  .barra .abre{order:1;display:inline-flex;min-height:var(--toque);padding:8px 12px;font-size:var(--t-nota)}
-  .barra .entra{padding:8px 12px;font-size:var(--t-nota)}
-  .paginas{display:none}
-  .paginas:popover-open{display:grid;position:fixed;inset:60px 0 auto;width:100%;max-height:calc(100dvh - 60px);padding:12px var(--lado) 24px;overflow-y:auto;background:var(--verde);color:var(--blanco);--texto:var(--blanco);font:400 var(--t-titulo-1)/1.1 var(--letra-titular);letter-spacing:-.02em}
-  .paginas:popover-open::backdrop{background:var(--velo)}
-  .paginas a{min-height:52px}
-  .paginas a:hover,.paginas [aria-current]{box-shadow:none;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.16em}
+  .paginas{grid-area:2/1/3/3;margin:0 calc(-1*var(--lado));padding:0 calc(var(--lado) - 4px);overflow-x:auto;scrollbar-width:none}
+  .barra .yo{justify-self:end;max-width:100%;min-height:var(--toque);margin-bottom:8px;padding:0;border-radius:0}
+  .barra .yo[aria-current]{background:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  .barra .yo::before,.barra .yo::after{content:none}
+  .barra .entra{justify-self:end;margin-bottom:8px}
 }
 @media(max-width:620px){
   .casa>span{font-size:var(--t-nota)}
   .casa>span>span{display:block}
-  .perfil>button>span{display:none}
+  .paginas a{padding-inline:12px}
 }
-@media(max-width:430px){.barra:has(.entra) .casa>span{display:none}}
 @media(max-width:350px){.casa>span{display:none}}
-/* Un navegador sin popover no puede abrir el menú: ahí las páginas están siempre a la vista */
-@supports not selector(:popover-open){
-  .barra{flex-wrap:wrap}
-  .barra .abre{display:none}
-  .paginas{order:2;display:flex;flex-wrap:wrap;gap:0 20px;width:100%;margin:0}
-}

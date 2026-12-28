@@ -9,7 +9,7 @@ export const metadata = {
   metadataBase: new URL(WEB),
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
 }
-export const viewport = { themeColor: '#0b5a3c' } // --verde, como la barra. En la portada, --papel
+export const viewport = { themeColor: '#07402b' } // --verde-oscuro, como la barra
 
 export default function Raiz({ children }) {
   return <html lang="es" className={letras}><body><Barra />{children}<Pie /></body></html>
