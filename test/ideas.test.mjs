@@ -44,8 +44,9 @@ test('solo quien ha entrado con X, y desde la web', async () => {
 
 test('lo que se admite en una idea', async () => {
   for (const mal of ['', 'corta', '1234567890 1234567890', 'x'.repeat(281), 'Mirad esto: https://malo.test/a', 'Entrad todos en malo.com ahora', 'Que se encargue @alguien de esto', 'Que se encargue ＠alguien de esto']) assert.ok(pega(limpia(mal)), mal)
-  for (const bien of [TEXTO, 'Que todo esté en Node.js y no en otra cosa', '¿Y si votamos? Yo digo que sí…', 'ñ'.repeat(280)]) assert.equal(pega(limpia(bien)), undefined, bien)
+  for (const bien of [TEXTO, 'Que todo esté en Node.js y no en otra cosa', '¿Y si votamos? Yo digo que sí…', 'Menos quedadas.Es lo que hace falta.', 'ñ'.repeat(280)]) assert.equal(pega(limpia(bien)), undefined, bien)
   assert.equal(limpia('uno\u202e dos\u200b\n\ttres\u0000'), 'uno dos tres')
+  assert.equal(limpia('Pes\u200ceta\u3164 \u200dy\ufe0f duro'), 'Peseta y duro', 'lo que no se ve no sirve para repetir un nombre'); assert.equal(limpia('Un 👩‍💻 y un ❤️'), 'Un 👩‍💻 y un ❤️', 'los emojis se quedan como están')
   const ana = await dentro('ana'); assert.deepEqual(await ana('POST', { texto: 'corta' }), { c: 400, cache: 'no-store', error: 'mal', dice: 'Cuéntala con alguna palabra más.' }); assert.equal((await ana('POST', { texto: { a: 1 } })).c, 400); assert.equal((await ana('POST', { texto: TEXTO, etapa: 99 })).c, 200); assert.equal((await publicas()).ideas[0].etapa, null, 'una etapa que no existe es ninguna'); assert.equal((await ana('POST', { texto: TEXTO })).dice, 'Esa ya la has propuesto.')
 })
 
@@ -55,6 +56,12 @@ test('tres al día por persona, y topes por conexión', async () => {
   const c = []; for (let i = 0; i < 11; i++) c.push((await (await dentro(`p${i}`, 'misma'))('POST', { texto: TEXTO })).c); assert.deepEqual(c, [...Array(10).fill(200), 429])
   const { id } = (await publicas()).ideas[0]; await sql`update espera.topes set veces = 300 where que = 'ideas'`; await ana('PUT', { id, firma: true }); await sql`update espera.topes set veces = 300 where que = 'firmas'`
   assert.equal((await ana('PUT', { id, firma: true })).c, 429); assert.equal((await ana('PUT', { id, firma: false })).c, 200, 'quitarla se puede siempre')
+})
+
+test('las más firmadas y las propias salen aunque haya más de quinientas nuevas', async () => {
+  const ana = await dentro('ana'), berto = await dentro('berto'); await dentro('carla'); const { id } = await ana('POST', { texto: `${TEXTO} Firmada.` }), otra = (await ana('POST', { texto: `${TEXTO} Sin firmas.` })).id; await berto('PUT', { id, firma: true })
+  await sql`update espera.ideas set cuando = cuando - interval '1 day'`; await sql.unsafe(`insert into espera.ideas (id, de, texto) select lpad(to_hex(n), 12, '0'), 'carla', 'Idea número ' || n from generate_series(1, 500) n`)
+  const salen = l => [id, otra].map(x => l.ideas.some(i => i.id === x)); assert.deepEqual(salen(await publicas()), [true, false]); assert.deepEqual(salen(await ana('GET')), [true, true], 'quien la propuso la puede retirar')
 })
 
 test('lo que se enseña a todo el mundo', async () => {

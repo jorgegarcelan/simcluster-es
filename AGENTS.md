@@ -26,7 +26,7 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 - `lib/comun`: el mapa, los retratos, las provincias, los concursos y las etapas.
 - `db/`: las tablas, en `migraciones/`, y lo que las aplica, `migra.mjs`.
 - `desarrollo/`: la gente inventada y lo que sustituye a los servicios de fuera en local y en las pruebas. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
-- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista. `docs/`: arquitectura, base de datos y diseño.
+- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista y generar el mapa. `docs/`: arquitectura, base de datos y diseño.
 - `.github/`: los checks de las PR, la plantilla y los avisos.
 
 ## Lo que ya está decidido
@@ -39,7 +39,7 @@ No lo cambies de paso, aunque parezca una mejora. Si la tarea lo pide, dilo en l
 - El voto de un concurso es secreto: la web solo da el recuento. Quien pide salir se va con sus ideas, sus firmas, su candidatura y su voto.
 - El `id` de una etapa o de un concurso no cambia nunca: con él se guardan las ideas y los votos.
 - Una migración que ya está en `main` no se toca. Se añade la siguiente, y solo añade cosas: lo que sobra se quita en otra PR posterior.
-- La bandera, el mapa y las tipografías.
+- La bandera, el mapa y la tipografía de los titulares, Special Gothic Expanded One.
 
 Lo que `lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo programes sin que te lo pidan.
 
@@ -47,7 +47,8 @@ Lo que `lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo program
 
 - No uses `npm run lista`, `npm run base`, `npm run migraciones` ni `npm run pasada` sin que te lo pidan: tocan datos reales o gastan dinero.
 - No arranques `npm start` con claves de verdad: a diferencia de `npm run dev`, usa la lista real.
-- No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`.
+- El repositorio es público, y lo que se sube se queda en el historial aunque luego se borre. Nada de claves, contraseñas, direcciones de la base con su contraseña, correos ni datos de las cuentas (qué plan tienen, cuánto se paga) en código, pruebas, capturas, commits o textos de la PR. En las pruebas, valores que se vea que son inventados, como `de-pega`.
+- No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`. Si ves una clave donde no debe estar, no la copies: di dónde está, para que se cambie.
 - No metas personas reales en código, pruebas, capturas ni textos de la PR. Usa gente inventada, como `ana` o `demo_lola`.
 - No ejecutes `vercel deploy`. No abras una PR, no fusiones y no publiques sin que te lo pidan.
 - Fusionar en `main` es publicar: sale la web y se aplican en la base real las migraciones que falten. Si la PR lleva alguna, dilo antes.

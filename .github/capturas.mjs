@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const SE_VE = [/^componentes\//, /^public\//, /^app\/.*\.(jsx|css)$/, /^lib\/comun\//, /^lib\/espera\/tarjeta\.js$/]
+const SE_VE = [/^componentes\//, /^public\//, /^app\/.*\.(jsx|css)$/, /^lib\/comun\//, /^lib\/espera\/(tarjeta|dnia)\.js$/]
 const CAPTURA = /!\[[^\]]*\]\([^)\s]+|<(img|video)\s[^>]*src=|https:\/\/github\.com\/user-attachments\/assets\//i
-const NADA = /^[\s*_>-]*sin cambios visibles[*_]*:[*_\s]*\S.{9,}/im // con su motivo
+const NADA = /^[\s*_>«-]*sin cambios visibles[*_]*:[*_ \t]*\S.{9,}/im // con su motivo, en la misma línea
 
 // Los ficheros que se ven, si faltan las capturas. Lo que va en un comentario de la plantilla no cuenta
 export function faltan(ficheros, texto) {

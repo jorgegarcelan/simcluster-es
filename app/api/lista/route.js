@@ -7,8 +7,7 @@ export const maxDuration = 120 // buscar los tuits de alguien puede tardar
 
 const json = (c, o, cookie) => Response.json(o, { status: c, headers: { 'cache-control': 'no-store', ...(cookie && { 'set-cookie': cookie }) } })
 const atiende = f => async pet => {
-  const o = pet.headers.get('origin')
-  if (!o || new URL(o).host !== pet.headers.get('host')) return json(403, { error: 'origen' })
+  if (URL.parse(pet.headers.get('origin') ?? '')?.host !== pet.headers.get('host')) return json(403, { error: 'origen' })
   const d = await pet.json().catch(() => null), a = arroba(d?.arroba); if (!a) return json(400, { error: 'arroba' })
   const s = sesion(pet), clave = /^[0-9a-f]{32}$/.test(d.clave) ? d.clave : s.a?.toLowerCase() === a.toLowerCase() ? s.clave : undefined // quien se apuntó antes de que hubiera cookie la manda en d
   try { return await f(a, d, pet, clave) } catch (e) { console.error(e); return json(500, { error: 'guardar' }) }

@@ -43,6 +43,7 @@ const ORDENES = {
     console.log(l.map(m => `${cuatro(m.numero)}  ${m.nombre.padEnd(24)}  ${m.mal ? `MAL: ${m.mal}` : m.puesta ? `aplicada el ${dia(m.puesta.aplicada)}${m.sinFichero ? ', pero aquí no está su fichero' : ''}` : 'pendiente'}`).join('\n'))
   },
   async aplica() { const l = await aplica(); console.log(l.length ? `Aplicadas: ${l.map(m => `${cuatro(m.numero)} ${m.nombre}`).join(', ')}.` : 'No falta ninguna.') },
-  async publica() { if (process.env.VERCEL_ENV !== 'production') return console.log('No es la web publicada: no se toca ninguna base de datos.'); await ORDENES.aplica() },
+  // Sin VERCEL_ENV no se sabe si es la web publicada. Mejor que falle a que salga sin sus tablas
+  async publica() { const { VERCEL_ENV } = process.env; if (!VERCEL_ENV) throw firme('Falta VERCEL_ENV. En Vercel, en los ajustes del proyecto, activa «Automatically expose System Environment Variables».'); if (VERCEL_ENV !== 'production') return console.log('No es la web publicada: no se toca ninguna base de datos.'); await ORDENES.aplica() },
 }
 try { if (!Object.hasOwn(ORDENES, orden)) throw firme(`No sé qué es «${orden}». Las órdenes están al principio de db/migra.mjs.`); await ORDENES[orden]() } catch (e) { if (!e.firme) throw e; console.error(e.message); process.exitCode = 1 }

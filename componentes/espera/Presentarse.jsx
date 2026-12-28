@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { PORQUE } from '../../lib/comun/concursos.js'
 import { cuenta, limpia, pega } from '../../lib/espera/textoDeIdea.js'
+import { useBorrador } from './participa.js'
 import css from './concursos.module.css'
 
 export function Presentarse({ c, presenta }) {
-  const [texto, ponTexto] = useState(''), [porque, ponPorque] = useState(''), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false)
+  const [texto, ponTexto] = useBorrador(`${c.id}-texto`), [porque, ponPorque] = useBorrador(`${c.id}-porque`), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false)
   const manda = async e => {
     e.preventDefault(); const t = limpia(texto), p = limpia(porque), no = pega(t, c.largo) ?? (p && pega(p, PORQUE)); if (no) return ponMal(no)
-    ponOcupado(true); ponMal(''); const fallo = await presenta({ texto: t, porque: p }); ponOcupado(false); if (fallo) ponMal(fallo)
+    ponOcupado(true); ponMal(''); const fallo = await presenta({ texto: t, porque: p }); ponOcupado(false); if (fallo) ponMal(fallo); else { ponTexto(''); ponPorque('') }
   }
   const sobran = [[texto, c.largo], [porque, PORQUE]].map(([v, { max }]) => cuenta(limpia(v)) - max).find(n => n > 0)
   return (

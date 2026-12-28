@@ -1,5 +1,5 @@
 // Lo que hablan las páginas de las ideas y de los concursos con /api/ideas y /api/concursos
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { refresca, useYo, yo } from './sesion.js'
 
 export async function trae(ruta, mias) {
@@ -14,18 +14,27 @@ async function manda(ruta, metodo, datos) {
 }
 const FALLOS = { fuera: 'Se ha cerrado tu sesión. Entra otra vez con X.', tope: 'Has llegado al tope de hoy. Prueba mañana.', noEsta: 'Ya no está.' }
 
-// g: quién eres, como lo dice useYo. dentro: si has entrado con X. todo: lo que contesta la ruta. manda: devuelve lo que ha pasado si algo va mal, y si va bien llama a luego
+// g: quién eres, como lo dice useYo. dentro: si has entrado con X. todo: lo que contesta la ruta. manda: devuelve lo que ha pasado si algo va mal, y si va bien llama a luego. falta: por qué hay que volver a entrar
 export function useParticipa(ruta) {
-  const g = useYo(), dentro = !!g?.j, [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false)
-  useEffect(() => { refresca() }, [])
-  const pide = useCallback(async () => { try { const r = await trae(ruta, dentro); ponTodo(r); ponFalla(false) } catch { ponFalla(true) } }, [ruta, dentro])
-  useEffect(() => { if (g !== undefined) pide() }, [g === undefined, pide])
+  const g = useYo(), dentro = !!g?.j, [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false), [falta, ponFalta] = useState(null)
+  // A quien le falta la cookie, porque entró antes de que la hubiera, se le espera: sin ella el servidor no sabe quién es
+  const [conCookie, ponConCookie] = useState(false)
+  useEffect(() => { if (!yo()?.clave) ponConCookie(true); refresca().finally(() => ponConCookie(true)) }, [])
+  // Si se pide dos veces, vale la última, aunque la otra tarde más en llegar
+  const vez = useRef(0)
+  const pide = useCallback(async () => { const n = ++vez.current, vale = () => n === vez.current; try { const r = await trae(ruta, dentro); if (vale()) { ponTodo(r); ponFalla(false) } } catch { if (vale()) ponFalla(true) } }, [ruta, dentro])
+  useEffect(() => { if (g !== undefined && conCookie) pide() }, [g === undefined, conCookie, pide])
   const pideYDi = async (metodo, datos, luego) => {
     const [ok, r] = await manda(ruta, metodo, datos); if (ok) { await luego(r); return }
-    if (r.error === 'fuera') yo(null)
+    if (r.error === 'fuera') { ponFalta(FALLOS.fuera); yo(null) }
     return r.dice ?? FALLOS[r.error] ?? 'No se ha podido guardar. Prueba otra vez.'
   }
-  return { g, dentro, todo, ponTodo, falla, pide, manda: pideYDi }
+  return { g, dentro, todo, ponTodo, falla, pide, manda: pideYDi, falta }
+}
+// Lo que se está escribiendo. Se guarda mientras dure la pestaña, para que no se pierda al cambiar de etapa ni al salir a X para entrar otra vez
+export function useBorrador(nombre) {
+  const [v, ponV] = useState(() => { try { return sessionStorage[nombre] ?? '' } catch { return '' } })
+  return [v, t => { ponV(t); try { if (t) sessionStorage[nombre] = t; else sessionStorage.removeItem(nombre) } catch { /* se puede seguir */ } }]
 }
 
 export const firmas = n => n === 1 ? '1 firma' : `${n} firmas`

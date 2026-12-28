@@ -6,7 +6,7 @@ import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
 const L = await import('../lib/espera/lista.js'), C = await import('../lib/espera/copia.js'), ruta = await import('../app/api/concursos/route.js')
-const { cierra, CONCURSOS } = await import('../lib/comun/concursos.js'), WEB = 'https://ejemplo.test', FECHAS = CONCURSOS.map(c => c.hasta), [moneda, lema] = CONCURSOS
+const { cierra, CONCURSOS, primera } = await import('../lib/comun/concursos.js'), WEB = 'https://ejemplo.test', FECHAS = CONCURSOS.map(c => c.hasta), [moneda, lema] = CONCURSOS
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
 
@@ -37,9 +37,9 @@ test('una por persona, y nadie presenta lo que ya está', async () => {
 })
 
 test('lo que se admite', async () => {
-  const ana = await dentro('ana'); for (const texto of ['', 'ab', '123', 'x'.repeat(moneda.largo.max + 1), 'malo.com', 'la @alguien', { a: 1 }]) assert.equal((await ana('POST', { concurso: 'moneda', texto })).c, 400, String(texto))
+  const ana = await dentro('ana'); for (const texto of ['', 'ab', '123', 'x'.repeat(moneda.largo.max + 1), 'malo.com', 'la @alguien', '\u3164\u3164\u3164', '\u2800\u2800\u2800', { a: 1 }]) assert.equal((await ana('POST', { concurso: 'moneda', texto })).c, 400, String(texto))
   for (const porque of ['x'.repeat(141), 'Mira https://malo.test']) assert.equal((await ana('POST', { concurso: 'moneda', texto: 'El duro', porque })).c, 400, porque); assert.equal((await ana('POST', { concurso: 'nada', texto: 'El duro' })).c, 404); assert.equal((await va()).length, 0)
-  assert.ok(await presenta(ana, 'El duro', moneda, { porque: '  ' })); assert.equal('porque' in (await publicos()).concursos[0].candidaturas[0], false)
+  assert.ok(await presenta(ana, 'El Ñu', moneda, { porque: '  ' })); assert.equal('porque' in (await publicos()).concursos[0].candidaturas[0], false)
 })
 
 test('al cerrarse gana la más votada y, si empatan, la que se presentó antes. Ya no cambia nada', async () => {
@@ -49,11 +49,19 @@ test('al cerrarse gana la más votada y, si empatan, la que se presentó antes. 
   assert.deepEqual(await va(), [['El duro', 1], ['El token', 1]]); assert.equal((await jefe('DELETE', { id: duro })).c, 200, 'quien modera sí puede'); assert.deepEqual(await va(), [['El token', 1]])
 })
 
+test('quien se va se lleva su voto, pero no cambia el resultado que ya está apuntado', async () => {
+  const [ana, berto, carla, dani] = await Promise.all(['ana', 'berto', 'carla', 'dani'].map(a => dentro(a))), token = await presenta(ana, 'El token'), duro = await presenta(berto, 'El duro'); await carla('PUT', { id: token, voto: true }); await dani('PUT', { id: token, voto: true }); await ana('PUT', { id: duro, voto: true })
+  const l = async () => (await publicos()).concursos[0].candidaturas; moneda.hasta = new Date(Date.now() - 1000).toISOString(); assert.equal(primera(moneda, await l()).texto, 'El token')
+  await L.quita('carla', clave('carla')); await L.quita('dani', clave('dani')); assert.equal(primera(moneda, await l()).texto, 'El duro', 'sin apuntarlo, el recuento cambia')
+  const apuntado = { ...moneda, gano: 'El token' }, { a, id, votos } = primera(apuntado, await l()); assert.deepEqual([a, id, votos], ['ana', token, undefined]); await L.quita('ana', clave('ana')); assert.deepEqual(primera(apuntado, await l()), { texto: 'El token' })
+  assert.equal(primera(moneda, []), null); assert.equal(primera(moneda, [{ texto: 'El duro', votos: 0 }]), null, 'sin votos no gana nadie')
+})
+
 test('solo quien ha entrado con X, y desde la web', async () => {
   const ana = await dentro('ana'), id = await presenta(ana, 'El duro'), { clave: deAntes } = await L.apunta('carla')
   const otra = (metodo, datos, cookie) => ruta[metodo](new Request(`${WEB}/api/concursos`, { method: metodo, headers: { host: 'ejemplo.test', origin: WEB, ...(cookie && { cookie }) }, body: JSON.stringify(datos) })).then(r => r.status)
   for (const cookie of [null, `sesion=ana.${clave('otra')}`, `sesion=carla.${deAntes}`]) for (const [metodo, datos] of [['POST', { concurso: 'lema', texto: 'Compila y reza' }], ['PUT', { id, voto: true }], ['DELETE', { id }]]) assert.equal(await otra(metodo, datos, cookie), 401)
-  assert.equal((await ana('POST', { concurso: 'lema', texto: 'Compila y reza' }, { origin: 'http://malo' })).c, 403); assert.deepEqual([await va(), await va(lema)], [[['El duro', 0]], []])
+  assert.equal((await ana('POST', { concurso: 'lema', texto: 'Compila y reza' }, { origin: 'http://malo' })).c, 403); assert.equal((await ana('POST', { concurso: 'lema', texto: 'Compila y reza' }, { origin: 'null' })).c, 403); assert.deepEqual([await va(), await va(lema)], [[['El duro', 0]], []])
 })
 
 test('el voto es secreto', async () => {
@@ -71,6 +79,7 @@ test('al irse alguien se van su candidatura y su voto, y las copias lo llevan to
 })
 
 test('los concursos están bien puestos', () => {
+  for (const c of CONCURSOS) if (c.gano) assert.ok(c.gano.length <= c.largo.max && new Date(c.hasta) < new Date(), 'gano se apunta al cerrarse')
   for (const [i, c] of CONCURSOS.entries()) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80); assert.match(FECHAS[i], /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/) }
   assert.equal(new Set(CONCURSOS.map(c => c.id)).size, CONCURSOS.length); assert.equal(cierra({ hasta: '2027-01-10T23:59:59+01:00' }), 'domingo 10 de enero')
 })

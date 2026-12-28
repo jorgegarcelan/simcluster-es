@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { cuenta, LARGO, limpia, pega } from '../../lib/espera/textoDeIdea.js'
+import { useBorrador } from './participa.js'
 import css from './ideas.module.css'
 
 // etapa: la que se está mirando, que sale ya elegida
 export function Proponer({ etapa, propone }) {
-  const [texto, ponTexto] = useState(''), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false), quedan = LARGO.max - cuenta(limpia(texto))
+  const [texto, ponTexto] = useBorrador('idea'), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false), quedan = LARGO.max - cuenta(limpia(texto))
   const manda = async e => {
     e.preventDefault(); const f = new FormData(e.currentTarget), t = limpia(texto), no = pega(t); if (no) return ponMal(no)
     ponOcupado(true); ponMal(''); const fallo = await propone({ texto: t, etapa: f.get('etapa') || null }); ponOcupado(false); if (fallo) ponMal(fallo); else ponTexto('')
