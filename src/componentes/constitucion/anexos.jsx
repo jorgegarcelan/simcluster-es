@@ -53,7 +53,7 @@ function Mapa({ g, gente }) {
 // Una muestra de la tela de la bandera, cortada con tijeras de picos
 const picos = (n, m, p) => [...Array.from({ length: n * 2 }, (_, i) => [i / n / 2 * 100, i % 2 ? 0 : p]), ...Array.from({ length: m * 2 }, (_, i) => [i % 2 ? 100 : 100 - p * .7, i / m / 2 * 100]), ...Array.from({ length: n * 2 }, (_, i) => [100 - i / n / 2 * 100, i % 2 ? 100 : 100 - p]), ...Array.from({ length: m * 2 }, (_, i) => [i % 2 ? 0 : p * .7, 100 - i / m / 2 * 100])].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')
 const CORTE = `polygon(${picos(30, 20, 2.4)})`
-const Tela = () => <div className={css.tela}><div className={css.muestra}><div style={{ clipPath: CORTE }}><img src="/bandera.svg" alt="La bandera de la República" /></div><Grapa /></div><p className="lapiz"><span>rojo, quita</span><span>verde, añade</span></p></div>
+const Tela = () => <div className={css.tela}><div className={css.muestra}><div style={{ clipPath: CORTE }}><img src="/bandera.svg" alt="La bandera de la República" /></div><Grapa /></div><p className="lapiz"><span>#cf2232</span><span>#1a8f5a</span></p></div>
 
 // Mientras se vota el nombre, la moneda está calcada a lápiz. Cuando se cierra, es la de verdad
 function LaMoneda({ todo }) {

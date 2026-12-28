@@ -78,6 +78,11 @@ test('lo que no puede usar variables lleva esos mismos colores', () => {
   }
 })
 
+test('la muestra de la Constitución lleva escritos los colores de la bandera', () => {
+  const franjas = [...lee('public/bandera.svg').matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1]), escritos = [...lee('src/componentes/constitucion/anexos.jsx').matchAll(/#[0-9a-f]{6}\b/g)].map(m => m[0])
+  assert.equal(escritos.length, 2); for (const c of escritos) assert.ok(franjas.includes(c), `la muestra dice ${c}, y la bandera no lleva ese color`)
+})
+
 test('cada concurso tiene su artículo en la Constitución', () => {
   const articulos = lee('src/componentes/constitucion/articulos.jsx')
   for (const c of CONCURSOS) assert.match(articulos, new RegExp(`concurso: '${c.id}', vota: '.+?', dice: `), `falta el artículo de ${c.id}`)
