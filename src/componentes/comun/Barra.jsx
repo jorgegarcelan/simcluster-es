@@ -15,7 +15,7 @@ const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'tr
 export function Barra() {
   const ruta = usePathname(), g = useYo(), dentro = !!g?.j, lista = useRef(null), nuevos = useAvisos()?.filter(x => x.nuevo).length ?? 0
   useEffect(() => { if (g !== undefined) trae('concursos', dentro).then(apunta, () => {}) }, [g === undefined, dentro])
-  useEffect(() => { const l = lista.current, a = l.querySelector('[aria-current]'); if (a) l.scrollLeft = a.offsetLeft - (l.clientWidth - a.offsetWidth) / 2 }, [ruta]) // en el móvil no caben todas y se arrastran
+  useEffect(() => { const l = lista.current, a = l.querySelector('[aria-current]'); if (a) l.scrollLeft = a.offsetLeft - (l.clientWidth - a.offsetWidth) / 2 }, [ruta, nuevos > 0]) // en el móvil no caben todas y se arrastran. El número de avisos llega después, y las empuja
   const casa = ruta === '/' // ahí el nombre ya está en grande
   return (
     <header className={css.barra}>
