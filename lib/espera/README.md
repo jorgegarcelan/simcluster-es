@@ -2,7 +2,7 @@
 
 Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Se entra con X, se elige provincia y se recibe un DNIA con un cargo sacado de sus tuits.
 
-`npm run dev` la abre en `http://localhost:4175` con gente inventada. El almacén de Vercel, los tuits, OpenAI y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
+`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, OpenAI y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
 
 - «Entrar con X» es el de verdad, y cada entrada cuesta 0,01 $. Pon `X_CLIENT_ID` y `X_CLIENT_SECRET` en `.env.local` y da de alta `http://127.0.0.1:4175/api/x/vuelve` en tu app de [console.x.com](https://console.x.com). Sin claves se ve la página, pero no se puede entrar.
 - Para sacar un cargo de un tuit, pega `https://x.com/tu_arroba/status/12345` con tu arroba. Vale cualquier número.
@@ -17,7 +17,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
 
-**La lista** es un solo JSON privado en Vercel Blob. Los campos están explicados en `lista.js`.
+**La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta: la conexión está en `base.js`, y las tablas, en [`supabase/migrations`](../../supabase/migrations). Si la base no contesta, se dice y se puede probar otra vez. Las fotos siguen en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
 
 ## Qué tocar
 
@@ -32,6 +32,8 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `lib/espera/cargo.js` |
 | Entrar con X | `app/api/x`, `lib/espera/x.js` y `lib/espera/galletas.js` |
 | Provincia, cargo, mapa y bajas | `app/api/lista/route.js` y `lib/espera/lista.js` |
+| Las tablas | Un fichero nuevo en `supabase/migrations`: [cómo](../../supabase/README.md#cambiar-las-tablas) |
+| Las copias de seguridad | `lib/espera/copia.js` y `app/api/copia` |
 | Colores | `app/(espera)/estilos.css` |
 
 ## Publicar
@@ -49,4 +51,4 @@ npm run lista                              # quién hay
 npm run lista -- mapa una_arroba no        # la quita del mapa
 ```
 
-El resto de órdenes están al principio de `scripts/lista.mjs`.
+El resto de órdenes están al principio de `scripts/lista.mjs`. Para crear las tablas, restaurar una copia o volver atrás está `npm run base`: mira [supabase/README.md](../../supabase/README.md).

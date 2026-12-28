@@ -11,6 +11,6 @@ export default fase => ({
     ...(fase === PHASE_DEVELOPMENT_SERVER ? [{ source: '/api/x', has: [{ type: 'host', value: 'localhost' }], destination: 'http://127.0.0.1:4175/api/x', permanent: false }] : [])],
   poweredByHeader: false,
   agentRules: false, experimental: { agentUpgrade: false }, // que no escriba en AGENTS.md, que es nuestro
-  // En local, el almacén es de pega siempre: nadie toca la lista real por accidente. Ver desarrollo/
-  ...(fase === PHASE_DEVELOPMENT_SERVER && { allowedDevOrigins: ['127.0.0.1'], turbopack: { resolveAlias: { '@vercel/blob': './desarrollo/almacen.mjs' } } }),
+  // En local, el almacén y la base de datos son de pega siempre: nadie toca la lista real por accidente. Ver desarrollo/
+  ...(fase === PHASE_DEVELOPMENT_SERVER && { allowedDevOrigins: ['127.0.0.1'], serverExternalPackages: ['@napi-rs/canvas', '@electric-sql/pglite'], turbopack: { resolveAlias: { '@vercel/blob': './desarrollo/almacen.mjs', postgres: './desarrollo/base.mjs' } } }),
 })

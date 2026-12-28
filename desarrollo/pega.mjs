@@ -1,11 +1,11 @@
-// La página de espera sin claves, sin red y sin gastar: X, OpenAI y Unavatar son de pega. El almacén está en almacen.mjs
+// La página de espera sin claves, sin red y sin gastar: X, OpenAI y Unavatar son de pega. El almacén está en almacen.mjs, y la base de datos, en base.mjs
 // Lo usan `npm run dev` y las pruebas.
 import { createHash, randomBytes } from 'node:crypto'
 
 // Las de «Entrar con X», que en `npm run dev` son de verdad: ver x.mjs
 const { X_CLIENT_ID, X_CLIENT_SECRET } = process.env
 export const CLAVES_X = X_CLIENT_ID && X_CLIENT_SECRET && X_CLIENT_ID !== 'de-pega' ? { X_CLIENT_ID, X_CLIENT_SECRET } : null
-Object.assign(process.env, { BLOB_READ_WRITE_TOKEN: 'de-pega', OPENAI_API_KEY: 'de-pega', X_CLIENT_ID: 'de-pega', X_CLIENT_SECRET: 'de-pega' }); for (const k of ['X_BEARER_TOKEN', 'X_LOCAL', 'UNAVATAR_KEY', 'LISTA_FICHERO']) delete process.env[k]
+Object.assign(process.env, { DATABASE_URL: 'postgres://localhost/de-pega', BLOB_READ_WRITE_TOKEN: 'de-pega', OPENAI_API_KEY: 'de-pega', X_CLIENT_ID: 'de-pega', X_CLIENT_SECRET: 'de-pega' }); for (const k of ['X_BEARER_TOKEN', 'X_LOCAL', 'UNAVATAR_KEY', 'CRON_SECRET']) delete process.env[k]
 
 export const pega = {
   tuit: id => null, // qué hay en X con ese número: [autor, texto]

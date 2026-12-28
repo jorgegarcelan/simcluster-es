@@ -8,11 +8,12 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de cambiar nada. Según lo que toqu
 - `app/(espera)`, `componentes/espera` y `lib/espera`: la página de espera, que es lo publicado. Sus rutas son `/`, `/mapa`, `/u/…` y `/api/…`.
 - `app/(juego)`, `componentes/juego` y `lib/juego`: el juego, en `/juego`. `proxy.js` lo cierra en producción.
 - `lib/comun`: el mapa, los retratos y las provincias. Lo usan las dos.
+- `supabase/`: las tablas de la lista de espera y [cómo se administran](supabase/README.md).
 - `desarrollo/`: lo que hace que `npm run dev` y las pruebas funcionen sin claves, menos «Entrar con X», que en local es el de verdad. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
 
 ## Límites
 
-- No uses `npm run lista`, `npm run pasada` ni `npm run juego:prepara` sin que te lo pidan: tocan datos reales o gastan dinero.
+- No uses `npm run lista`, `npm run base`, `npm run pasada` ni `npm run juego:prepara` sin que te lo pidan: tocan datos reales o gastan dinero.
 - No arranques `npm start` con claves de verdad: a diferencia de `npm run dev`, usa la lista real.
 - No ejecutes `vercel deploy`. Se publica al fusionar en `main`.
 - No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`.

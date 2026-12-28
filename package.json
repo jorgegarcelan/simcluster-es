@@ -12,6 +12,7 @@
     "start": "next start -p 4175",
     "test": "node --test --test-timeout=20000 \"test/**/*.test.mjs\"",
     "lista": "node --env-file=.env.lista scripts/lista.mjs",
+    "base": "node --env-file=.env.lista scripts/base.mjs",
     "pasada": "node --env-file=.env.lista --env-file=.env scripts/pasada.mjs",
     "juego:prepara": "node --env-file-if-exists=.env scripts/prepara.mjs",
     "geo": "node scripts/geo.mjs"
@@ -20,7 +21,11 @@
     "@napi-rs/canvas": "1.2.1",
     "@vercel/blob": "3.0.1",
     "next": "16.5.3",
+    "postgres": "4.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }

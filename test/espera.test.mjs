@@ -1,11 +1,11 @@
-// La página de espera, contra un almacén en memoria y con X y OpenAI de pega: sin claves y sin red
+// La página de espera, contra una base de datos y un almacén en memoria y con X y OpenAI de pega: sin claves y sin red
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import '../desarrollo/gancho.mjs'
 import { acepta, pega } from '../desarrollo/pega.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
+import { sql, todo, vacia } from './base.mjs'
 
 const LISTA = '../lib/espera/lista.js', L = await import(LISTA), lista = await import('../app/api/lista/route.js'), mapa = await import('../app/api/mapa/route.js')
 const x = await import('../app/api/x/route.js'), vuelve = await import('../app/api/x/vuelve/route.js')
@@ -16,8 +16,8 @@ console.log = () => {}; console.error = () => {} // las funciones apuntan lo que
 // X: los tuits que se van escribiendo. El modelo da un cargo por cada cosa que haya detrás de «dice»
 let tuits, id, visita = 0
 const tuit = (a, t) => { tuits.set(String(++id), [a, t]); return `https://x.com/${a}/status/${id}?s=20` }
-beforeEach(() => {
-  almacen.vacia(); tuits = new Map(); id = 800_000; Object.assign(pega, { sinRed: false, entradas: 0, perfiles: {}, fichas: {}, veces: { busca: 0, cargo: 0, x: 0 } })
+beforeEach(async () => {
+  almacen.vacia(); await vacia(); tuits = new Map(); id = 800_000; Object.assign(pega, { sinRed: false, entradas: 0, perfiles: {}, fichas: {}, veces: { busca: 0, cargo: 0, x: 0 } })
   pega.tuit = n => tuits.get(n)
   pega.suyos = a => [...tuits].filter(([, t]) => t[0].toLowerCase() === a.toLowerCase()).map(([n, t]) => `https://x.com/${t[0]}/status/${n}`)
   pega.cargos = ({ tuits: [{ texto }] }) => texto.includes('FALLA') ? null : texto.split(' dice ')[1].split(', ').map((q, i) => ({ puesto: ['Director/a General', 'Inspector/a General', 'Notario/a'][i], destino: `de ${q}`, porque: `Por decir ${q}`, tuit: 1 }))
@@ -72,8 +72,8 @@ test('si X falla o faltan sus claves, se dice y no se apunta a nadie', async t =
 test('al entrar, X da la foto y la bio: la foto se guarda y la bio solo sirve para el cargo', async () => {
   const cara = n => `https://pbs.twimg.com/profile_images/${n}/cara_normal.jpg`, ve = async a => { const r = await pide(foto, a.ver.replace('?', '/foto?')); return r.status === 200 ? r.text() : r.status }
   pega.fichas = { ana: { description: 'Rompo cosas; en viernes 🚀', profile_image_url: cara(1) } }; tuit('ana', 'hoy dice Bicis'); let lee; const cargos = pega.cargos; pega.cargos = e => { lee = e; return cargos(e) }
-  const [A, a] = await dentro('ana', null); assert.equal(await ve(a), '/profile_images/1/cara_400x400.jpg', 'la grande'); assert.ok(!almacen.lee('lista.json').includes('Rompo')); assert.equal(pega.entradas, 1, 'todo en la misma consulta')
-  await A('PUT', { arroba: 'ana', busca: true }); assert.equal(lee.biografia, 'Rompo cosas; en viernes 🚀'); assert.ok(!almacen.lee('lista.json').includes('Rompo'))
+  const [A, a] = await dentro('ana', null); assert.equal(await ve(a), '/profile_images/1/cara_400x400.jpg', 'la grande'); assert.ok(!(await todo()).includes('Rompo')); assert.equal(pega.entradas, 1, 'todo en la misma consulta')
+  await A('PUT', { arroba: 'ana', busca: true }); assert.equal(lee.biografia, 'Rompo cosas; en viernes 🚀'); assert.ok(!(await todo()).includes('Rompo'))
   const cierra = a => A('DELETE', { arroba: a, sal: true }); pega.fichas.ana.profile_image_url = cara(2); await cierra('ana'); await A.entra('ana'); assert.match(A.puestas.find(g => g.startsWith('bio=')), /^bio=ana\.[\w-]+; Path=\/api; Max-Age=3600; HttpOnly; SameSite=Lax; Secure$/); assert.match(await ve(a), /images\/2\//, 'al volver a entrar se pone al día')
   tuit('berto', 'hoy dice Sillas'); await cierra('ana'); await A.entra('berto'); await A('PUT', { arroba: 'berto', busca: true }); assert.equal(lee.biografia, '', 'en el mismo navegador, la bio de otra persona no vale')
   pega.fichas.ana.profile_image_url = 'https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png'; await cierra('berto'); await A.entra('ana'); assert.equal(await ve(a), 404, 'si la quita en X, se quita aquí')
@@ -87,7 +87,7 @@ test('muchas altas a la vez desde dos servidores: ninguna se pierde ni repite n�
 
 test('20 altas y 30 entradas al día por conexión, y la IP no se guarda', async () => {
   const c = []; for (let i = 0; i < 31; i++) c.push(await navegador('203.0.113.7').entra(i < 21 ? `tope${i}` : 'tope0'))
-  assert.deepEqual(c, [...Array(20).fill('/#x=bien'), '/#x=tope', ...Array(9).fill('/#x=bien'), '/#x=tope']); assert.equal(pega.entradas, 30, 'pasado el tope no se gasta'); assert.ok(!almacen.lee('lista.json').includes('203.0.113.7'))
+  assert.deepEqual(c, [...Array(20).fill('/#x=bien'), '/#x=tope', ...Array(9).fill('/#x=bien'), '/#x=tope']); assert.equal(pega.entradas, 30, 'pasado el tope no se gasta'); assert.ok(!(await todo()).includes('203.0.113.7'))
 })
 
 test('la provincia: se pide a quien le falta y solo la cambia su dueña', async () => {
@@ -101,7 +101,7 @@ test('la provincia: se pide a quien le falta y solo la cambia su dueña', async 
 test('el mapa: sale todo el mundo menos quien se quita, y no enseña nada privado', async () => {
   const [A] = await dentro('Ana'); await dentro('berto', null); assert.equal(await enMapa(), 'Ana,berto')
   assert.equal((await navegador()('PUT', { arroba: 'ana', mapa: false })).c, 404); await A('PUT', { arroba: 'ana', mapa: false }); assert.equal(await enMapa(), 'berto'); await A('PUT', { arroba: 'ana', mapa: true }); assert.equal(await enMapa(), 'Ana,berto')
-  const { gente } = await (await mapa.GET()).json(); assert.deepEqual(new Set(gente.flatMap(Object.keys)), new Set(['a', 'p', 'ver'])); assert.ok(!almacen.lee('lista.json').includes(A.galleta().split('.')[1]), 'las claves se guardan resumidas')
+  const { gente } = await (await mapa.GET()).json(); assert.deepEqual(new Set(gente.flatMap(Object.keys)), new Set(['a', 'p', 'ver'])); const [, clave] = A.galleta().split('.'); assert.ok(clave && !(await todo()).includes(clave), 'las claves se guardan resumidas')
 })
 
 test('si alguien apuntó a otra persona, la pierde cuando esa persona entra', async () => {
@@ -113,7 +113,7 @@ test('si alguien apuntó a otra persona, la pierde cuando esa persona entra', as
 test('quien ya estaba conserva su sesión, su número y su cargo', async () => {
   await L.prepara([['leo', [['Cónsul en Cafés', 'Por algo']]]]); const [O, o] = await deAntes('leo'); assert.deepEqual([o.c, o.j, o.k[0]], [200, false, 'Cónsul en Cafés']); await O.entra('leo'); assert.deepEqual([(await O('GET')).j, (await L.todas()).length], [true, 1])
   // quien selló con un tuit, y quien se apuntó antes de que hubiera cookie y manda su clave
-  const l = JSON.parse(almacen.lee('lista.json')); l.gente[0].j = '1234567890'; await almacen.put('lista.json', JSON.stringify(l), { allowOverwrite: true }); const M = navegador(); await M.entra('leo'); assert.deepEqual([(await O('GET')).c, (await M('GET')).c], [200, 200])
+  await sql`update espera.personas set sello = '1234567890'`; const M = navegador(); await M.entra('leo'); assert.deepEqual([(await O('GET')).c, (await M('GET')).c], [200, 200])
   const { clave } = await L.apunta('eva'), E = navegador(); assert.equal((await E('PUT', { arroba: 'eva', clave })).c, 200); assert.equal(E.galleta(), `eva.${clave}`)
 })
 
@@ -183,5 +183,7 @@ test('la dirección de antes lleva a la nueva, con su ruta', async () => {
 
 test('lo de pega no llega a producción', async () => {
   const lee = f => readFile(new URL(`../${f}`, import.meta.url), 'utf8'); assert.match(await lee('instrumentation.js'), /NODE_ENV === 'development'[^\n]*import\('\.\/desarrollo\//)
-  const { default: config } = await import('../next.config.mjs'); assert.equal(config('phase-production-build').turbopack, undefined); assert.ok(existsSync(new URL(`../${config('phase-development-server').turbopack.resolveAlias['@vercel/blob']}`, import.meta.url)))
+  const { default: config } = await import('../next.config.mjs'); assert.equal(config('phase-production-build').turbopack, undefined)
+  const { resolveAlias: dePega } = config('phase-development-server').turbopack; assert.deepEqual(Object.keys(dePega), ['@vercel/blob', 'postgres'], 'en local no se toca ninguno de los dos de verdad'); for (const f of Object.values(dePega)) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f)
+  const { dependencies, devDependencies } = JSON.parse(await lee('package.json')); assert.ok(dependencies.postgres); assert.ok(!dependencies['@electric-sql/pglite'] && devDependencies['@electric-sql/pglite'], 'el Postgres en memoria es solo de desarrollo')
 })

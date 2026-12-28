@@ -21,6 +21,8 @@ Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quita
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a OpenAI la bio y los tuits que son públicos, con la opción de no almacenar la conversación. OpenAI puede retenerlos hasta 30 días para vigilar abusos.
 
-En el mapa se ven la arroba, la foto, la provincia y el cargo. La lista está en un almacén privado de Vercel y no está en este repositorio.
+En el mapa se ven la arroba, la foto, la provincia y el cargo. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entra el servidor de la web, por una conexión cifrada en la que comprueba que habla con Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
+
+Cada noche se guarda una copia de la lista en el almacén privado de Vercel, sin los topes diarios. Se borra a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
 
 Lo que guarda el juego, que aún no está publicado, está en [su README](lib/juego/README.md).

@@ -11,10 +11,12 @@ export async function put(nombre, datos, { contentType, ifMatch, allowOverwrite 
   await tarda(); const c = cosas.get(nombre)
   if (ifMatch && c?.etag !== ifMatch) throw new BlobPreconditionFailedError('Alguien lo ha cambiado antes')
   if (c && !allowOverwrite) throw new Error('Ya existe')
-  cosas.set(nombre, { datos: Buffer.from(datos), tipo: contentType, etag: `"${Date.now()}-${Math.random()}-${++version}"` })
+  cosas.set(nombre, { datos: Buffer.from(datos), tipo: contentType, cuando: new Date(), etag: `"${Date.now()}-${Math.random()}-${++version}"` })
 }
-export async function del(nombre) { cosas.delete(nombre) }
+export async function del(nombres) { for (const n of [nombres].flat()) cosas.delete(n) }
+export async function list({ prefix = '' } = {}) { await tarda(); return { hasMore: false, blobs: [...cosas].filter(([n]) => n.startsWith(prefix)).map(([pathname, c]) => ({ pathname, etag: c.etag, uploadedAt: c.cuando })) } }
 
 // Solo para las pruebas
 export const vacia = () => cosas.clear()
 export const lee = nombre => cosas.get(nombre)?.datos.toString()
+export const envejece = (nombre, dias) => { cosas.get(nombre).cuando = new Date(Date.now() - dias * 864e5) }
