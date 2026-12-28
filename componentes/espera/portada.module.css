@@ -12,9 +12,12 @@
 
 /* Los formularios: el campo ancho y el botón al lado */
 .portada form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;max-width:480px;margin-top:28px}
-.portada form label,.portada form p,.portada form :global(.entero){grid-column:1/-1}
-.portada form input+label{margin-top:8px}
+.portada form label,.portada form p{grid-column:1/-1}
 .portada form p{font-size:15.5px}
+
+.alta{max-width:480px;margin-top:28px}
+.alta p{font-size:15.5px;margin-top:10px}
+.alta p:empty{display:none}
 
 .dentro,.ajeno{margin-top:28px}
 .dentro form{margin-top:20px}
@@ -49,7 +52,7 @@
   .portada h1{font-size:clamp(34px,10.4vw,64px);margin-top:20px}
   .bandera{width:90px;height:60px}
   .que{margin-top:16px;font-size:19px}
-  .portada form,.dentro,.ajeno{margin-top:20px;max-width:none}
+  .portada form,.alta,.dentro,.ajeno{margin-top:20px;max-width:none}
   .video .ver{position:static;width:100%;margin-top:12px}
   .pie p{padding-left:calc(var(--lado) + 48px)}
   .pie p::before{font-size:40px;top:16px;translate:none}

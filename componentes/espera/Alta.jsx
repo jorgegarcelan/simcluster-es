@@ -1,21 +1,14 @@
-import { Provincias } from './Provincias.jsx'
-import { limpia } from './sesion.js'
 import { NOTAS } from './useLista.jsx'
+import css from './portada.module.css'
 
-export function Alta({ lista, rotulo }) {
-  const aviso = lista.avisos.alta ?? { texto: NOTAS.alta }
-  const datos = e => Object.fromEntries(new FormData(e.currentTarget))
-  const escribe = e => { const { arroba, provincia } = datos(e); lista.escribe({ arroba: limpia(arroba), provincia }) }
-  const manda = e => { e.preventDefault(); const { arroba, provincia } = datos(e); lista.apunta(arroba, provincia) }
-
+// Lo que ve quien no ha entrado. El botón es un enlace normal: la ida a X la hace el servidor
+export function Alta({ lista }) {
+  const aviso = lista.avisos.alta
   return (
-    <form noValidate onInput={escribe} onSubmit={manda}>
-      <label htmlFor="arroba">{rotulo}</label>
-      <input id="arroba" className="entero" name="arroba" placeholder="@tu_arroba" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={60} required aria-describedby="aviso" />
-      <label htmlFor="provincia">Tu provincia</label>
-      <Provincias id="provincia" aria-describedby="aviso" />
-      <button className="boton" disabled={lista.ocupado}>Apúntame</button>
-      <p id="aviso" role="status" className={aviso.mal ? 'mal' : ''}>{aviso.texto}</p>
-    </form>
+    <div className={css.alta}>
+      {!lista.entrando && <a id="entra" className="boton" href="/api/x">Entrar con X</a>}
+      <p role="status" className={aviso?.mal ? 'mal' : ''}>{lista.entrando ? 'Entrando…' : aviso?.texto}</p>
+      {!lista.entrando && <p>{NOTAS.alta}</p>}
+    </div>
   )
 }

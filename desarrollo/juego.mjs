@@ -42,7 +42,8 @@ globalThis.saltaDeFase = async f => {
 const cambia = (o, k, f) => { const antes = o[k]?.antes ?? o[k]; o[k] = Object.assign(function (...x) { return f.call(this, antes, ...x) }, { antes }) }
 const nombre = a => a.replace(/^demo_/, '').replace(/^./, c => c.toUpperCase())
 
-cambia(SITIOS, 'api.x.com', (antes, u) => {
+cambia(SITIOS, 'api.x.com', (antes, u, o) => {
+  if (/oauth2|users\/me$/.test(u.pathname)) return antes(u, o)
   const [, a] = /username\/(\w+)/.exec(u.pathname) ?? [], cuantos = Number(u.searchParams.get('max_results'))
   if (pega.perfiles[a]) return antes(u)
   if (demo.sinSaldo) return Response.json({ type: 'https://api.x.com/2/problems/credits-depleted' }, { status: 402 })

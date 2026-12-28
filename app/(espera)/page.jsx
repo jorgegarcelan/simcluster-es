@@ -4,7 +4,7 @@ import { cabeza } from '../../lib/espera/cabeza.js'
 export const metadata = cabeza({
   ruta: '/',
   titulo: 'República del Simcluster',
-  dice: 'Pones tu arroba y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.',
+  dice: 'Entras con X y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.',
 })
 
 export default function Inicio() { return <Portada /> }

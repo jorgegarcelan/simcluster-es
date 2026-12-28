@@ -24,14 +24,14 @@ export function Portada({ ajena = null }) {
           <img className={css.bandera} src="/bandera.svg" width="120" height="80" alt="" />
           <h1>República del&nbsp;Simcluster</h1>
           <p className={css.cuando}>Coming soon 2027</p>
-          <p className={css.que}>Pones tu arroba y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.</p>
+          <p className={css.que}>Entras con X y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.</p>
           <p className={css.almapa}><Link href="/mapa">Mira quién vive en cada provincia</Link></p>
         </div>
         <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} />
         <div className={css.lista}>
           {lista.r ? <Dentro key={lista.r.a} lista={lista} baja={baja} /> : <>
             {lista.otra && <Ajeno de={lista.otra} conocida={lista.conocida} />}
-            {!lista.conocida && <Alta lista={lista} rotulo={lista.otra ? 'Para sacar el tuyo, tu arroba en X' : 'Tu arroba en X'} />}
+            {!lista.conocida && <Alta lista={lista} />}
           </>}
         </div>
         <Teaser />

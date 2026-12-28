@@ -67,7 +67,7 @@ export function Mapa() {
         <h1>Quién vive en cada provincia</h1>
         <div className={css.lado}>
           <p className={css.resumen} role="status">{gente ? resume(por) : falla && 'No se ha podido cargar quién vive en cada una. Recarga la página.'}</p>
-          {gente && !(mia?.j && !mia.ya) && <Link className={`boton ${css.saca}`} href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>}
+          {gente && !mia?.j && <Link className={`boton ${css.saca}`} href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>}
           <div className={css.campo}>
             <label htmlFor="ir">Ver una provincia</label>
             <select id="ir" value={ahora} onChange={e => mira(e.target.value)}>

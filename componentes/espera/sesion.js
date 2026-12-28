@@ -2,7 +2,7 @@
 // aquí se guarda lo último que contestó, para pintarlo sin esperar.
 export function yo(v) {
   try {
-    if (v === undefined) return JSON.parse(localStorage.lista ?? 'null')
+    if (v === undefined) { const g = JSON.parse(localStorage.lista ?? 'null'); return g?.ya ? null : g } // ya: de cuando se podía escribir la arroba de otra persona
     if (v) localStorage.lista = JSON.stringify(v)
     else localStorage.removeItem('lista')
   } catch { return null } // sin almacenamiento se puede seguir
@@ -10,7 +10,7 @@ export function yo(v) {
 
 // Llama a /api/lista. Devuelve [si ha ido bien, lo que contesta]. Buscar o leer tuits puede tardar
 export async function pide(metodo, datos) {
-  const lento = datos?.busca || datos?.enlace || datos?.sella
+  const lento = datos?.busca || datos?.enlace
   const r = await fetch('/api/lista', {
     method: metodo,
     headers: { 'content-type': 'application/json' },
@@ -20,7 +20,5 @@ export async function pide(metodo, datos) {
   return [r.ok, await r.json()]
 }
 
-// Vale también el enlace de su perfil
-export const limpia = t => t.trim().replace(/^(https?:\/\/)?((www|mobile)\.)?(x|twitter)\.com\//i, '').replace(/^@+/, '').replace(/\W.*$/, '').slice(0, 15)
 export const mismaArroba = (a, b) => a?.toLowerCase() === b?.toLowerCase()
 export const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches
