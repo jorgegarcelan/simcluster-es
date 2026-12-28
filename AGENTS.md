@@ -22,10 +22,26 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 - `app/(espera)` y `app/api`: las páginas y las rutas. Son `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
 - `componentes/espera`: lo que se ve, con su CSS Module al lado.
-- `lib/espera`: las reglas y los datos. Solo la usa el servidor, menos lo que importan los componentes.
-- `lib/comun`: el mapa, los retratos, las provincias, los concursos y las etapas. Lo que en `etapas.js` está por decidir no lo des por decidido ni lo programes sin que te lo pidan.
-- `db/`: las tablas y su control. Una migración que ya está en `main` no se toca: se añade la siguiente.
+- `lib/espera`: las reglas y los datos. Solo la usa el servidor, menos `dnia.js`, `textoDeIdea.js` y `web.js`, que también van al navegador.
+- `lib/comun`: el mapa, los retratos, las provincias, los concursos y las etapas.
+- `db/`: las tablas, en `migraciones/`, y lo que las aplica, `migra.mjs`.
 - `desarrollo/`: la gente inventada y lo que sustituye a los servicios de fuera en local y en las pruebas. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
+- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista. `docs/`: arquitectura, base de datos y diseño.
+- `.github/`: los checks de las PR, la plantilla y los avisos.
+
+## Lo que ya está decidido
+
+No lo cambies de paso, aunque parezca una mejora. Si la tarea lo pide, dilo en la PR.
+
+- Cada cargo sale de los tuits de su persona y no se repite. No hay lista de cargos predefinidos.
+- Se entra solo con X, y de X se guardan la arroba y la foto. En local tampoco hay una entrada de mentira.
+- Para cambiar un dato desde la web se pasa por `lib/espera/lista.js`, que es donde se mira de quién es cada cosa.
+- El voto de un concurso es secreto: la web solo da el recuento. Quien pide salir se va con sus ideas, sus firmas, su candidatura y su voto.
+- El `id` de una etapa o de un concurso no cambia nunca: con él se guardan las ideas y los votos.
+- Una migración que ya está en `main` no se toca. Se añade la siguiente, y solo añade cosas: lo que sobra se quita en otra PR posterior.
+- La bandera, el mapa y las tipografías.
+
+Lo que `lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo programes sin que te lo pidan.
 
 ## Límites
 
@@ -34,12 +50,15 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 - No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`.
 - No metas personas reales en código, pruebas, capturas ni textos de la PR. Usa gente inventada, como `ana` o `demo_lola`.
 - No ejecutes `vercel deploy`. No abras una PR, no fusiones y no publiques sin que te lo pidan.
+- Fusionar en `main` es publicar: sale la web y se aplican en la base real las migraciones que falten. Si la PR lleva alguna, dilo antes.
 
 ## Comprobar un cambio
 
 - `npm run check` pasa las pruebas y compila, como en cada PR. No necesita claves ni red. Mientras trabajas basta con `npm test`, que tarda unos segundos. Si solo cambias documentación, comprueba los enlaces.
 - Si cambia un comportamiento, cambia o añade su prueba. No relajes una prueba, un tope ni una comprobación para que pase tu cambio.
 - Si se ve, míralo con `npm run dev` a 375 y a 1440 px de ancho, con todos sus estados: sin entrar, dentro, vacío y con error.
+- «Entrar con X» en local es el de verdad: necesita claves, cuesta dinero y solo funciona en el puerto 4175. Si no puedes entrar, di qué pantallas de dentro te han quedado sin ver.
+- Si abres una sesión inventada con una ruta temporal, que responda solo en desarrollo y solo a gente `demo_`, y bórrala antes del commit. Publicada, cualquiera entraría con la cuenta de otra persona.
 - Quita lo que hayas puesto solo para probar, como rutas, fechas cambiadas o mensajes en la consola, y dilo.
 
 ## Capturas
@@ -56,6 +75,7 @@ Si la PR cambia algo que se ve, lleva capturas del antes y el después, en móvi
 - Una sola cosa por PR. El título va en español y dice qué hace el cambio: «Añade…», «Arregla…», «Quita…». Es el commit que queda en `main`.
 - Rellena la [plantilla](.github/pull_request_template.md) entera y ponla al día si cambia lo que hace la PR. En «Ayuda de un agente», di qué has hecho tú.
 - Espera a los checks y a la aprobación. No te los saltes.
+- Puede haber otras personas u otros agentes trabajando a la vez. No toques sus ramas ni sus carpetas, no pares sus servidores y no uses `git stash`, que es común a todas las carpetas del repositorio.
 
 ## Estilo
 
