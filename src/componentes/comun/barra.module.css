@@ -20,6 +20,8 @@
 .yo img{display:block;flex:none;width:32px;height:40px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--amarillo)}
 .barra .entra{min-height:var(--toque);margin-bottom:12px;padding:8px 20px;white-space:nowrap}
 
+/* Con una arroba larga no cabría: queda la foto, y la arroba la dice la etiqueta */
+@media(min-width:1240.02px) and (max-width:1400px){.yo>span{display:none}}
 /* No cabe todo en una fila: las pestañas pasan abajo y, si tampoco caben, se arrastran */
 @media(max-width:1240px){
   .barra{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 16px;padding-top:8px}
