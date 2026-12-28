@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-La página de espera sale en [localhost:4175](http://localhost:4175) y el juego, en [localhost:4175/juego](http://localhost:4175/juego). La gente, los tuits y lo que contesta OpenAI son inventados, así que no necesitas claves ni tocas la lista de verdad.
+La página de espera sale en [localhost:4175](http://localhost:4175) y el juego, en [localhost:4175/juego](http://localhost:4175/juego). La gente, los tuits y lo que contesta OpenAI son inventados, así que no tocas la lista de verdad. No necesitas claves, salvo para probar lo que hay después de «Entrar con X»: [cómo ponerlas](lib/espera/README.md).
 
 Las pruebas se pasan con `npm test`.
 

@@ -1,6 +1,6 @@
 import { autorDe, cargosDe, delDnia } from '../../../lib/espera/cargo.js'
-import { abre, sesion } from '../../../lib/espera/galletas.js'
-import { arroba, busca, muestra, nombra, provincia, quita, rota, situa, turno, turnoBusca } from '../../../lib/espera/lista.js'
+import { abre, bioDe, sesion } from '../../../lib/espera/galletas.js'
+import { arroba, busca, cierra, muestra, nombra, provincia, quita, rota, situa, turno, turnoBusca } from '../../../lib/espera/lista.js'
 import { tuitsDe } from '../../../lib/espera/tuits.js'
 
 export const maxDuration = 120 // buscar los tuits de alguien puede tardar
@@ -28,7 +28,8 @@ export const PUT = atiende(async (a, d, pet, clave) => {
   if (d.otro) return da(await rota(a, clave))
   if (d.busca) {
     if (!(await turnoBusca(a, clave, ip)).bien) return json(200, { ...tiene, busca: false })
-    const l = await tuitsDe(suya); return l ? da(await nombra(a, await cargosDe(l), clave)) : json(200, { ...tiene, busca: false })
+    const l = await tuitsDe(suya), bio = bioDe(suya, pet) || l?.bio // la de X, y si no, la que haya encontrado la búsqueda
+    return l ? da(await nombra(a, await cargosDe({ ...l, bio }), clave)) : json(200, { ...tiene, busca: false })
   }
   if (!d.enlace || (g.k && g.quedan < 1)) return json(200, tiene, abre(suya, clave, pet))
   const t = await autorDe(d.enlace); if (t.error) return no(t.error)
@@ -38,8 +39,9 @@ export const PUT = atiende(async (a, d, pet, clave) => {
   if (!(await turno(ip)).bien) return json(429, { error: 'tope' })
   return da(await nombra(a, await cargosDe({ tuits: [t.texto] }), clave))
 })
-// Con sal, solo se cierra la sesión en este navegador
+// Con sal, solo se cierra la sesión en este navegador, y su clave deja de valer
 export const DELETE = atiende(async (a, d, pet, clave) => {
-  const quitada = !d.sal && !!clave && (await quita(a, clave)).quitada
-  return json(200, { quitada }, (quitada || d.sal) && abre('', '', pet))
+  if (d.sal) { if (clave) await cierra(a, clave); return json(200, { quitada: false }, abre('', '', pet)) }
+  const quitada = !!clave && (await quita(a, clave)).quitada
+  return json(200, { quitada }, quitada && abre('', '', pet))
 })

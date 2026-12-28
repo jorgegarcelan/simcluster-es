@@ -21,7 +21,6 @@ export function Portada({ ajena = null }) {
     <>
       <main className={css.portada}>
         <div className={css.titulo}>
-          <img className={css.bandera} src="/bandera.svg" width="120" height="80" alt="" />
           <h1>República del&nbsp;Simcluster</h1>
           <p className={css.cuando}>Coming soon 2027</p>
           <p className={css.que}>Entras con X y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.</p>
@@ -38,7 +37,7 @@ export function Portada({ ajena = null }) {
       </main>
       <footer className={css.pie}>
         <p className={css.menos}>Esto es una broma de <a href="https://x.com/jgarcelan">@jgarcelan</a>. No tiene que ver con el Gobierno de España y el DNIA no sirve para identificarse: sale del <a href="https://x.com/alvarombt/status/2135344853630259272">DNI open source de @alvarombt</a>. Si te han apuntado y no quieres, díselo a @jgarcelan.</p>
-        <p className={css.mas}>Música: <a href="https://freesound.org/people/UNIVERSFIELD/sounds/704530">«Path To Victory»</a>, de UNIVERSFIELD, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, recortada. Las fotos de perfil las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0.</p>
+        <p className={css.mas}>Música: <a href="https://freesound.org/people/UNIVERSFIELD/sounds/704530">«Path To Victory»</a>, de UNIVERSFIELD, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, recortada. Las fotos de perfil son de X. Las de quien aún no ha entrado las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0.</p>
       </footer>
     </>
   )

@@ -1,15 +1,9 @@
 import { useLayoutEffect, useState } from 'react'
-import { grabado } from '../../lib/comun/grabado.js'
 import { enElMar, nombre } from './provinciasDelMapa.js'
+import { figura, foto } from './Retrato.jsx'
 import css from './mapa.module.css'
 
 const ANCHO = 30, ALTO = 37, PASO = 21
-const figuras = new Map()
-export const figura = a => { // para quien no tiene foto
-  if (!figuras.has(a)) figuras.set(a, grabado(a, { w: 96, h: 120, fondo: '#fff', paso: 4, escala: 1 }).toDataURL())
-  return figuras.get(a)
-}
-export const foto = g => g.ver.replace(/\?.*/, '/foto')
 
 const pisa = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))
 // Cerca de su nombre, dentro de su provincia si se puede y donde menos tape

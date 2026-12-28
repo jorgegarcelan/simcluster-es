@@ -16,7 +16,7 @@ const autores = new Map(), lee = Request.prototype.json
 const apuntaTuit = enlace => { const [, a, id] = /x\.com\/(\w+)\/status\/(\d+)/.exec(enlace) ?? []; if (a) autores.set(id, a); return enlace }
 Request.prototype.json = async function () { const d = await lee.call(this); apuntaTuit(String(d?.enlace ?? '')); return d }
 pega.tuit = id => { const a = autores.get(id); return a && [a, 'Otro viernes, otro despliegue.'] }
-pega.suyos = a => a.toLowerCase().startsWith('sin') ? [] : [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)] // a quien empiece por «sin» no se le encuentran tuits, para ver qué pasa
+pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
 const { apunta, entra, nombra, situa, todas } = await import('../lib/espera/lista.js')
 const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)]

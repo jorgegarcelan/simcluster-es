@@ -8,7 +8,7 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de cambiar nada. Según lo que toqu
 - `app/(espera)`, `componentes/espera` y `lib/espera`: la página de espera, que es lo publicado. Sus rutas son `/`, `/mapa`, `/u/…` y `/api/…`.
 - `app/(juego)`, `componentes/juego` y `lib/juego`: el juego, en `/juego`. `proxy.js` lo cierra en producción.
 - `lib/comun`: el mapa, los retratos y las provincias. Lo usan las dos.
-- `desarrollo/`: lo que hace que `npm run dev` y las pruebas funcionen sin claves. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
+- `desarrollo/`: lo que hace que `npm run dev` y las pruebas funcionen sin claves, menos «Entrar con X», que en local es el de verdad. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
 
 ## Límites
 

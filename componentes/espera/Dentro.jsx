@@ -19,7 +19,7 @@ export function Dentro({ lista, baja }) {
   return (
     <div className={css.dentro}>
       <h2 id="puesto" tabIndex={-1}>Vas de número {r.n} en la lista</h2>
-      <p className={css.cabeza} role="status">{lista.cabeza || (k ? enFrase(k) : r.busca ? 'Falta tu cargo. Una IA de OpenAI lee tuits públicos tuyos y no los guardamos.' : '')}</p>
+      <p className={css.cabeza} role="status">{lista.cabeza || (k ? enFrase(k) : r.busca ? 'Falta tu cargo. Una IA de OpenAI lee tu bio y tuits públicos tuyos, y no los guardamos.' : '')}</p>
 
       {pideSitio && <form noValidate onSubmit={alMandar('provincia', lista.situa)}>
         <label htmlFor="donde">¿En qué provincia vives? Sale en tu DNIA y en el mapa</label>
@@ -42,7 +42,6 @@ export function Dentro({ lista, baja }) {
         {!sitio && k && r.quedan > 0 && abierto !== 'cargo' && <button className="enlace" type="button" onClick={() => lista.abre('cargo')}>Pegar otro tuit</button>}
         {!sitio && <button className="enlace" type="button" onClick={baja}>Guardar el DNIA</button>}
         <button className="enlace" type="button" onClick={lista.quita}>Quitarme de la lista</button>
-        {j && <button className="enlace" type="button" onClick={lista.cierra}>Cerrar sesión</button>}
       </fieldset>
       <p className={css.dicho} role="status">{lista.dicho}</p>
 

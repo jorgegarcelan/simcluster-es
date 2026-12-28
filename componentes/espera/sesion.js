@@ -1,23 +1,53 @@
 // Lo que sabe este navegador de ti. Quién eres lo dice una cookie que pone el servidor y que la página no puede leer;
 // aquí se guarda lo último que contestó, para pintarlo sin esperar.
+import { useMemo, useSyncExternalStore } from 'react'
+
+let aparte = null // lo mismo, por si el navegador no deja guardar
+let preguntado = false // si ya ha contestado el servidor. Hasta entonces, que aquí no haya nada no quiere decir que no seas nadie
+const oyen = new Set()
+const avisa = () => { for (const f of oyen) f() }
+const guardado = () => { let t = null; try { t = localStorage.lista } catch { /* se puede seguir */ } return t ?? aparte ?? (preguntado ? null : undefined) }
+const lee = t => { try { const g = JSON.parse(t); return g?.ya ? null : g } catch { return null } } // ya: de cuando se podía escribir la arroba de otra persona
 export function yo(v) {
-  try {
-    if (v === undefined) { const g = JSON.parse(localStorage.lista ?? 'null'); return g?.ya ? null : g } // ya: de cuando se podía escribir la arroba de otra persona
-    if (v) localStorage.lista = JSON.stringify(v)
-    else localStorage.removeItem('lista')
-  } catch { return null } // sin almacenamiento se puede seguir
+  if (v === undefined) return lee(guardado())
+  aparte = v ? JSON.stringify(v) : null
+  try { if (v) localStorage.lista = aparte; else localStorage.removeItem('lista') } catch { /* se puede seguir */ }
+  avisa()
+}
+// Avisa cuando cambia, también desde otra pestaña
+export function oye(f) {
+  const otra = e => { if (e.key === 'lista' || e.key === null) { aparte = null; f() } }
+  oyen.add(f); addEventListener('storage', otra); return () => { oyen.delete(f); removeEventListener('storage', otra) }
+}
+// Quién eres, en un componente. null: nadie. undefined: aún no se sabe
+export function useYo() {
+  const t = useSyncExternalStore(oye, guardado, () => undefined)
+  return useMemo(() => t === undefined ? undefined : lee(t), [t])
 }
 
 // Llama a /api/lista. Devuelve [si ha ido bien, lo que contesta]. Buscar o leer tuits puede tardar
 export async function pide(metodo, datos) {
   const lento = datos?.busca || datos?.enlace
-  const r = await fetch('/api/lista', {
-    method: metodo,
-    headers: { 'content-type': 'application/json' },
-    ...(datos && { body: JSON.stringify({ clave: yo()?.clave, ...datos }) }),
-    signal: AbortSignal.timeout(lento ? 115e3 : 2e4),
-  })
-  return [r.ok, await r.json()]
+  try {
+    const r = await fetch('/api/lista', {
+      method: metodo,
+      headers: { 'content-type': 'application/json' },
+      ...(datos && { body: JSON.stringify({ clave: yo()?.clave, ...datos }) }),
+      signal: AbortSignal.timeout(lento ? 115e3 : 2e4),
+    })
+    return [r.ok, await r.json()]
+  } finally { if (!preguntado) { preguntado = true; avisa() } }
+}
+
+// En las páginas que no son la portada: renueva la cookie, y se entera de si la sesión se ha cerrado
+export async function refresca() {
+  const antes = yo(); if (antes?.clave) return // de antes de que hubiera cookie: se la da la portada
+  const [ok, q] = await pide('GET').catch(() => [false, {}]); if (yo()?.a !== antes?.a) return
+  if (q.a) yo({ ...antes, ...q }); else if (antes && (ok || q.error === 'fuera')) yo(null)
+}
+export async function cierraSesion() {
+  const [ok] = await pide('DELETE', { arroba: yo()?.a, sal: true }).catch(() => [false]); if (ok) yo(null)
+  return ok
 }
 
 export const mismaArroba = (a, b) => a?.toLowerCase() === b?.toLowerCase()

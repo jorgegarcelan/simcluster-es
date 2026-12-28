@@ -2,9 +2,10 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANARIAS, GEO } from '../../lib/comun/geo.js'
-import { Caras, figura, foto } from './Caras.jsx'
+import { Caras } from './Caras.jsx'
 import { enElMar, FALTA, FUERA, nombre, RAROS, rotulo, SITIOS, TIERRA } from './provinciasDelMapa.js'
-import { mismaArroba, quieto, yo } from './sesion.js'
+import { Retrato } from './Retrato.jsx'
+import { mismaArroba, quieto, refresca, useYo } from './sesion.js'
 import css from './mapa.module.css'
 
 const raro = p => RAROS.indexOf(p), PROVINCIAS_Y_RAROS = Object.keys(SITIOS).sort((a, b) => raro(a) - raro(b) || SITIOS[a][0].localeCompare(SITIOS[b][0], 'es'))
@@ -23,12 +24,12 @@ function resume(por) {
 
 // El mapa de la gente. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
 export function Mapa() {
-  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [mia, ponMia] = useState(null), [letras, ponLetras] = useState(false)
-  const svg = useRef(null), marco = useRef(null), ficha = useRef(null)
+  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [letras, ponLetras] = useState(false)
+  const mia = useYo(), svg = useRef(null), marco = useRef(null), ficha = useRef(null)
   const soyYo = g => mismaArroba(g.a, mia?.a)
 
   useEffect(() => {
-    const p = new URLSearchParams(location.search).get('p') ?? '', bien = Object.hasOwn(SITIOS, p) ? p : ''; ponAhora(bien); ponMia(yo())
+    const p = new URLSearchParams(location.search).get('p') ?? '', bien = Object.hasOwn(SITIOS, p) ? p : ''; ponAhora(bien); refresca()
     // En el móvil el mapa es más ancho que la pantalla: se centra en la provincia que se mira, o en Madrid
     const m = marco.current; m.scrollLeft = (GEO[bien] ?? GEO['28']).x / 1008 * m.scrollWidth - m.clientWidth / 2
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(() => ponLetras(true)) // el sitio de las fotos depende de lo que ocupan los nombres
@@ -63,11 +64,10 @@ export function Mapa() {
   return (
     <>
       <main className={css.pagina}>
-        <Link className={css.casa} href="/"><img src="/bandera.svg" width="72" height="48" alt="" />República del Simcluster</Link>
         <h1>Quién vive en cada provincia</h1>
         <div className={css.lado}>
           <p className={css.resumen} role="status">{gente ? resume(por) : falla && 'No se ha podido cargar quién vive en cada una. Recarga la página.'}</p>
-          {gente && !mia?.j && <Link className={`boton ${css.saca}`} href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>}
+          {gente && mia !== undefined && !mia?.j && <Link className={`boton ${css.saca}`} href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>}
           <div className={css.campo}>
             <label htmlFor="ir">Ver una provincia</label>
             <select id="ir" value={ahora} onChange={e => mira(e.target.value)}>
@@ -90,7 +90,7 @@ export function Mapa() {
           </svg>
         </div>
       </main>
-      <footer className={css.pie}><p>Las fotos de perfil las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0. Sale toda la lista. Si estás y no quieres, quítate desde tu DNIA o díselo a <a href="https://x.com/jgarcelan">@jgarcelan</a>.</p></footer>
+      <footer className={css.pie}><p>Las fotos de perfil son de X. Las de quien aún no ha entrado las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0. Sale toda la lista. Si estás y no quieres, quítate desde tu DNIA o díselo a <a href="https://x.com/jgarcelan">@jgarcelan</a>.</p></footer>
     </>
   )
 }
@@ -112,11 +112,10 @@ function Grupo({ p, gente, sola, soyYo }) {
 }
 
 function Persona({ g, tuya }) {
-  const [falla, ponFalla] = useState(false)
   return (
     <li>
       <Link href={g.ver} prefetch={false} className={tuya ? css.tuya : ''}>
-        <img src={falla ? figura(g.a) : foto(g)} onError={() => ponFalla(true)} alt="" width="48" height="60" loading="lazy" />
+        <Retrato de={g} width="48" height="60" loading="lazy" />
         <span><b>@{g.a}</b>{g.k && <span>{g.k}</span>}</span>
       </Link>
     </li>

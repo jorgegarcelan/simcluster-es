@@ -1,9 +1,12 @@
 // «Entrar con X»: manda a X a dar el permiso. La vuelta está en vuelve/
-import { sale } from '../../../lib/espera/galletas.js'
+import { abre, sale, sesion } from '../../../lib/espera/galletas.js'
+import { busca } from '../../../lib/espera/lista.js'
 import { hayClaves, ida } from '../../../lib/espera/x.js'
 
-export function GET(pet) {
-  if (!hayClaves()) return new Response(null, { status: 303, headers: { location: '/#x=cerrado', 'cache-control': 'no-store' } })
-  const { recuerda, url } = ida(pet)
-  return new Response(null, { status: 303, headers: { location: url, 'cache-control': 'no-store', 'set-cookie': sale(recuerda, pet) } })
+export async function GET(pet) {
+  const va = (location, cookie) => new Response(null, { status: 303, headers: { location, 'cache-control': 'no-store', ...(cookie && { 'set-cookie': cookie }) } })
+  // Quien ya ha entrado en este navegador no vuelve a pasar por X, que cobra cada vez
+  const { a, clave } = sesion(pet), g = a && await busca(a, clave).catch(() => null); if (g?.j) return va('/', abre(g.a, clave, pet))
+  if (!hayClaves()) return va('/#x=cerrado')
+  const { recuerda, url } = ida(pet); return va(url, sale(recuerda, pet))
 }

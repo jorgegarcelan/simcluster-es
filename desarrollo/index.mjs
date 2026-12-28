@@ -3,4 +3,4 @@ import './espera.mjs'
 import './juego.mjs'
 import './x.mjs'
 
-console.log('X y OpenAI son de pega. Para sacar un cargo de un tuit, pega https://x.com/tu_arroba/status/12345 con tu arroba.')
+console.log('Los tuits y OpenAI son de pega. Para sacar un cargo de un tuit, pega https://x.com/tu_arroba/status/12345 con tu arroba.')

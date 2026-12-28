@@ -17,7 +17,7 @@ console.log = () => {}; console.error = () => {} // las funciones apuntan lo que
 let tuits, id, visita = 0
 const tuit = (a, t) => { tuits.set(String(++id), [a, t]); return `https://x.com/${a}/status/${id}?s=20` }
 beforeEach(() => {
-  almacen.vacia(); tuits = new Map(); id = 800_000; Object.assign(pega, { sinRed: false, entradas: 0, perfiles: {}, veces: { busca: 0, cargo: 0, x: 0 } })
+  almacen.vacia(); tuits = new Map(); id = 800_000; Object.assign(pega, { sinRed: false, entradas: 0, perfiles: {}, fichas: {}, veces: { busca: 0, cargo: 0, x: 0 } })
   pega.tuit = n => tuits.get(n)
   pega.suyos = a => [...tuits].filter(([, t]) => t[0].toLowerCase() === a.toLowerCase()).map(([n, t]) => `https://x.com/${t[0]}/status/${n}`)
   pega.cargos = ({ tuits: [{ texto }] }) => texto.includes('FALLA') ? null : texto.split(' dice ')[1].split(', ').map((q, i) => ({ puesto: ['Director/a General', 'Inspector/a General', 'Notario/a'][i], destino: `de ${q}`, porque: `Por decir ${q}`, tuit: 1 }))
@@ -32,9 +32,9 @@ function navegador(ip = `10.0.0.${++visita}`) {
     const r = guarda(await lista[metodo](new Request(`${WEB}/api/lista`, { method: metodo, headers: { ...cabeceras(), ...(metodo !== 'GET' && { origin: WEB }), ...mas }, ...(datos !== undefined && { body: typeof datos === 'string' ? datos : JSON.stringify(datos) }) })))
     return { c: r.status, ...await r.json() }
   }
-  const vaAX = () => guarda(x.GET(new Request(`${WEB}/api/x`, { headers: cabeceras() }))).headers.get('location')
+  const vaAX = async () => guarda(await x.GET(new Request(`${WEB}/api/x`, { headers: cabeceras() }))).headers.get('location')
   const vuelveDeX = async url => { const r = guarda(await vuelve.GET(new Request(url, { headers: cabeceras() }))); assert.equal(r.status, 303); return r.headers.get('location') }
-  return Object.assign(pide, { vaAX, vuelveDeX, entra: a => vuelveDeX(acepta(vaAX(), a)), galleta: () => galletas.get('sesion') ?? '', pon: v => galletas.set('sesion', v) })
+  return Object.assign(pide, { vaAX, vuelveDeX, entra: async a => vuelveDeX(acepta(await vaAX(), a)), galleta: () => galletas.get('sesion') ?? '', pon: v => galletas.set('sesion', v) })
 }
 const enMapa = async () => (await L.enMapa()).map(g => g.a).join()
 // Alguien que entra con X y pone su provincia
@@ -57,16 +57,27 @@ test('entrar, volver a entrar y quitarse', async () => {
 })
 
 test('la ida a X pide lo mínimo y la vuelta solo vale en el navegador que salió', async () => {
-  const A = navegador(), u = new URL(A.vaAX()), q = Object.fromEntries(u.searchParams); assert.equal(u.origin + u.pathname, 'https://x.com/i/oauth2/authorize')
+  const A = navegador(), u = new URL(await A.vaAX()), q = Object.fromEntries(u.searchParams); assert.equal(u.origin + u.pathname, 'https://x.com/i/oauth2/authorize')
   assert.deepEqual([q.scope, q.response_type, q.code_challenge_method, q.redirect_uri], ['tweet.read users.read', 'code', 'S256', `${PUBLICA}/api/x/vuelve`]); assert.match(A.puestas[0], /^x=[0-9a-f]{32}\.[\w-]{43}; Path=\/api\/x; Max-Age=600; HttpOnly; SameSite=Lax; Secure$/)
-  const vuelta = acepta(u, 'ana'); assert.equal(await navegador().vuelveDeX(vuelta), '/#x=perdido', 'el enlace de vuelta de otra persona no abre su sesión'); const B = navegador(); B.vaAX(); assert.equal(await B.vuelveDeX(vuelta), '/#x=perdido')
+  const vuelta = acepta(u, 'ana'); assert.equal(await navegador().vuelveDeX(vuelta), '/#x=perdido', 'el enlace de vuelta de otra persona no abre su sesión'); const B = navegador(); await B.vaAX(); assert.equal(await B.vuelveDeX(vuelta), '/#x=perdido')
   assert.equal(pega.entradas, 0); assert.equal(await A.vuelveDeX(vuelta), '/#x=bien'); assert.equal(await A.vuelveDeX(vuelta), '/#x=perdido', 'no vale dos veces')
-  A.vaAX(); assert.equal(await A.vuelveDeX(`${WEB}/api/x/vuelve?error=access_denied`), '/#x=cancelado'); assert.equal((await A('GET')).a, 'ana', 'si cancela, sigue como estaba')
+  await A.vaAX(); assert.equal(await A.vuelveDeX(`${WEB}/api/x/vuelve?error=access_denied`), '/#x=cancelado'); assert.equal((await A('GET')).a, 'ana', 'si cancela, sigue como estaba')
 })
 
 test('si X falla o faltan sus claves, se dice y no se apunta a nadie', async t => {
-  pega.sinRed = true; assert.equal(await navegador().entra('ana'), '/#x=fallo'); pega.sinRed = false; const A = navegador(), vuelta = new URL(acepta(A.vaAX(), 'ana')); vuelta.searchParams.set('code', 'inventado'); assert.equal(await A.vuelveDeX(vuelta), '/#x=fallo')
-  const { X_CLIENT_SECRET } = process.env; t.after(() => { process.env.X_CLIENT_SECRET = X_CLIENT_SECRET }); delete process.env.X_CLIENT_SECRET; assert.equal(navegador().vaAX(), '/#x=cerrado'); assert.equal((await L.todas()).length, 0)
+  pega.sinRed = true; assert.equal(await navegador().entra('ana'), '/#x=fallo'); pega.sinRed = false; const A = navegador(), vuelta = new URL(acepta(await A.vaAX(), 'ana')); vuelta.searchParams.set('code', 'inventado'); assert.equal(await A.vuelveDeX(vuelta), '/#x=fallo')
+  const { X_CLIENT_SECRET } = process.env; t.after(() => { process.env.X_CLIENT_SECRET = X_CLIENT_SECRET }); delete process.env.X_CLIENT_SECRET; assert.equal(await navegador().vaAX(), '/#x=cerrado'); assert.equal((await L.todas()).length, 0)
+})
+
+test('al entrar, X da la foto y la bio: la foto se guarda y la bio solo sirve para el cargo', async () => {
+  const cara = n => `https://pbs.twimg.com/profile_images/${n}/cara_normal.jpg`, ve = async a => { const r = await pide(foto, a.ver.replace('?', '/foto?')); return r.status === 200 ? r.text() : r.status }
+  pega.fichas = { ana: { description: 'Rompo cosas; en viernes 🚀', profile_image_url: cara(1) } }; tuit('ana', 'hoy dice Bicis'); let lee; const cargos = pega.cargos; pega.cargos = e => { lee = e; return cargos(e) }
+  const [A, a] = await dentro('ana', null); assert.equal(await ve(a), '/profile_images/1/cara_400x400.jpg', 'la grande'); assert.ok(!almacen.lee('lista.json').includes('Rompo')); assert.equal(pega.entradas, 1, 'todo en la misma consulta')
+  await A('PUT', { arroba: 'ana', busca: true }); assert.equal(lee.biografia, 'Rompo cosas; en viernes 🚀'); assert.ok(!almacen.lee('lista.json').includes('Rompo'))
+  const cierra = a => A('DELETE', { arroba: a, sal: true }); pega.fichas.ana.profile_image_url = cara(2); await cierra('ana'); await A.entra('ana'); assert.match(A.puestas.find(g => g.startsWith('bio=')), /^bio=ana\.[\w-]+; Path=\/api; Max-Age=3600; HttpOnly; SameSite=Lax; Secure$/); assert.match(await ve(a), /images\/2\//, 'al volver a entrar se pone al día')
+  tuit('berto', 'hoy dice Sillas'); await cierra('ana'); await A.entra('berto'); await A('PUT', { arroba: 'berto', busca: true }); assert.equal(lee.biografia, '', 'en el mismo navegador, la bio de otra persona no vale')
+  pega.fichas.ana.profile_image_url = 'https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png'; await cierra('berto'); await A.entra('ana'); assert.equal(await ve(a), 404, 'si la quita en X, se quita aquí')
+  pega.fichas.ana.profile_image_url = 'nada'; await cierra('ana'); assert.equal(await A.entra('ana'), '/#x=bien', 'sin foto también se entra')
 })
 
 test('muchas altas a la vez desde dos servidores: ninguna se pierde ni repite número', async () => {
@@ -114,6 +125,12 @@ test('la sesión: una cookie que la página no puede leer', async () => {
   const muchos = []; for (let i = 0; i < 6; i++) { const n = navegador(); await n.entra('cai'); muchos.push(n) } assert.deepEqual(await Promise.all(muchos.map(async n => (await n('GET')).c)), [404, 200, 200, 200, 200, 200], 'cinco navegadores: el sexto cierra el más antiguo')
 })
 
+test('con la sesión abierta no se vuelve a X, y cerrarla en un navegador no echa a los demás', async () => {
+  const [A] = await dentro('ana'), [M] = await dentro('ana', null), van = pega.entradas; assert.equal(await A.vaAX(), '/'); assert.match(A.puestas[0], /^sesion=ana\.[0-9a-f]{32}; Path=\/api; Max-Age=34560000;/, 'y se renueva'); assert.equal(pega.entradas, van, 'no cuesta nada')
+  const vieja = A.galleta(); for (let i = 0; i < 6; i++) { await A('DELETE', { arroba: 'ana', sal: true }); assert.equal(await A.entra('ana'), '/#x=bien') } assert.equal((await M('GET')).c, 200, 'el móvil sigue dentro')
+  const R = navegador(); R.pon(vieja); assert.equal((await R('GET')).c, 404, 'la clave cerrada ya no vale'); const [O] = await deAntes('otra'); assert.match(await O.vaAX(), /^https:\/\/x\.com\//, 'quien no ha entrado con X sí va')
+})
+
 test('el cargo sale de un tuit suyo y nadie lleva el de otra persona', async () => {
   await L.prepara([['otra', [['Cónsul en Cafés Raros', 'Por algo']]]]) // uno ya preparado para alguien que aún no ha entrado
   const [A] = await dentro('ana'), [B] = await dentro('berto'), [C] = await dentro('carla'), pon = (n, a, t, de = a) => n('PUT', { arroba: a, enlace: tuit(de, t) })
@@ -152,6 +169,11 @@ test('la página y la foto de cada persona solo se ven con su enlace', async () 
 
 test('la tarjeta para X', async () => {
   const [, a] = await dentro('ana'), r = await pide(tarjeta, a.ver.replace('?', '/dnia.png?')), b = Buffer.from(await r.arrayBuffer()); assert.equal(r.headers.get('content-type'), 'image/png'); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630])
+})
+
+test('en local, X vuelve a la dirección que está abierta, que no puede ser localhost', async t => {
+  t.after(() => { delete process.env.X_LOCAL }); process.env.X_LOCAL = '1'; assert.equal(new URL(await navegador().vaAX()).searchParams.get('redirect_uri'), 'http://ejemplo.test/api/x/vuelve')
+  const { default: config } = await import('../next.config.mjs'), [, r] = await config('phase-development-server').redirects(); assert.deepEqual([r.source, r.has[0].value, r.destination], ['/api/x', 'localhost', 'http://127.0.0.1:4175/api/x'])
 })
 
 test('la dirección de antes lleva a la nueva, con su ruta', async () => {

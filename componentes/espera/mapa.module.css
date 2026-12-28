@@ -1,8 +1,5 @@
-.pagina{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 clamp(24px,3vw,48px);padding:24px var(--lado) 56px;align-items:start}
-.casa{justify-self:start;display:inline-flex;align-items:center;gap:12px;min-height:48px;font-weight:700;text-decoration:none}
-.casa:hover{text-decoration:underline}
-.casa img{display:block;width:72px;height:48px;outline:2px solid #fff}
-.pagina h1{font-size:clamp(32px,3.1vw,46px);line-height:1;margin:24px 0;text-wrap:balance}
+.pagina{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 clamp(24px,3vw,48px);padding:24px var(--lado) 56px;align-items:start}
+.pagina h1{font-size:clamp(32px,3.1vw,46px);line-height:1;margin:0 0 24px;text-wrap:balance}
 .pagina h2{font-size:24px;line-height:1.1;margin:20px 0 0}
 .resumen{font-size:19px;line-height:1.35}
 .saca{margin-top:20px}
@@ -19,7 +16,7 @@
 .gente span span{font-size:15.5px}
 .gente a:hover b{text-decoration:underline;text-underline-offset:3px}
 
-.marco{grid-area:1/2/4/3;position:sticky;top:16px}
+.marco{grid-area:1/2/3/3;position:sticky;top:16px}
 .mapa{display:block;width:100%;height:auto;max-height:calc(100svh - 32px);overflow:visible}
 .recuadro{fill:none;stroke:#ffffff80;stroke-width:1.2}
 .tierra path{stroke:#0b5a3c;stroke-width:1.3;stroke-linejoin:round;cursor:pointer}
@@ -40,7 +37,7 @@
 
 @media(max-width:860px){
   .pagina{grid-template-columns:minmax(0,1fr);padding-top:16px}
-  .pagina h1{margin:16px 0}
+  .pagina h1{margin-bottom:16px}
   .marco{grid-area:auto;position:static;order:1}
   .lado{order:2;margin-top:24px}
 }

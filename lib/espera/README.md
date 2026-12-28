@@ -2,19 +2,18 @@
 
 Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Se entra con X, se elige provincia y se recibe un DNIA con un cargo sacado de sus tuits.
 
-`npm run dev` la abre en `http://localhost:4175` con gente inventada. El almacén de Vercel, X, OpenAI y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías y, si pones una arroba que existe, su foto, que tu navegador le pide a Unavatar.
+`npm run dev` la abre en `http://localhost:4175` con gente inventada. El almacén de Vercel, los tuits, OpenAI y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
 
-- «Entrar con X» lleva a un X de mentira, donde escribes la cuenta que quieras.
-- Para sacar un cargo de un tuit, pega `https://x.com/tu_arroba/status/12345` con la arroba que hayas puesto. Vale cualquier número.
-- Si la arroba empieza por `sin`, no se le encuentran tuits. Sirve para ver qué pasa entonces.
+- «Entrar con X» es el de verdad, y cada entrada cuesta 0,01 $. Pon `X_CLIENT_ID` y `X_CLIENT_SECRET` en `.env.local` y da de alta `http://127.0.0.1:4175/api/x/vuelve` en tu app de [console.x.com](https://console.x.com). Sin claves se ve la página, pero no se puede entrar.
+- Para sacar un cargo de un tuit, pega `https://x.com/tu_arroba/status/12345` con tu arroba. Vale cualquier número.
 
 ## Cómo funciona
 
-**El cargo.** `tuits.js` busca tuits públicos de la persona y `cargo.js` le pide a un modelo de OpenAI tres cargos. Nadie lleva el de otra persona, ni con otro puesto delante. Si no se encuentran tuits, se pide el enlace de uno. Cada alta cuesta unos 0,06 $, y hay topes al día por conexión y entre todo el mundo, en `TOPES`, en `lista.js`.
+**El cargo.** `tuits.js` busca en internet tuits públicos de la persona, y con ellos y su bio de X `cargo.js` le pide a un modelo de OpenAI tres cargos. Nadie lleva el de otra persona, ni con otro puesto delante. Si no se encuentran tuits, se pide el enlace de uno. Cada alta cuesta unos 0,06 $, y hay topes al día por conexión y entre todo el mundo, en `TOPES`, en `lista.js`.
 
-**Entrar con X** demuestra que la cuenta es tuya. X devuelve un código a `/api/x/vuelve`, con él se le pregunta qué cuenta es, y el permiso se tira. Cuesta 0,01 $ por entrada. Antes se demostraba publicando un tuit, y quien lo hizo sigue dentro. A quien apuntó otra persona le basta con entrar para quedarse con su DNIA.
+**Entrar con X** demuestra que la cuenta es tuya. X devuelve un código a `/api/x/vuelve`, con él se le pregunta qué cuenta es, y el permiso se tira. En la misma respuesta vienen la foto, que se guarda en lugar de la que hubiera, y la bio, que va en una cookie de una hora hasta que sale el cargo. Cuesta 0,01 $ por entrada, y la app tiene que estar en el plan «Pay Per Use»: con «Free», X contesta 403. Antes se demostraba publicando un tuit, y quien lo hizo sigue dentro. A quien apuntó otra persona le basta con entrar para quedarse con su DNIA.
 
-**La sesión** es una cookie de 400 días que la página no puede leer. Valen cinco navegadores por persona: al entrar en el sexto se cierra el más antiguo. Va con el dominio: si cambia, hay que entrar otra vez. El dominio está en `lib/espera/web.js`, y también en la app de X y en Vercel.
+**La sesión** es una cookie de 400 días que la página no puede leer. Se renueva en cada visita, y con ella abierta `/api/x` no vuelve a mandar a X, que cobra cada vez. Al cerrarla, la clave de ese navegador deja de valer. Valen cinco navegadores por persona: al entrar en el sexto se cierra el más antiguo. Va con el dominio: si cambia, hay que entrar otra vez. El dominio está en `lib/espera/web.js`, y también en la app de X y en Vercel.
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
 
@@ -25,6 +24,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | Quiero cambiar | Fichero |
 |---|---|
 | La portada | `componentes/espera/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno`, `Dentro` y `Teaser` |
+| La barra de arriba y el menú del perfil | `componentes/espera/Barra.jsx` |
 | El mapa | `componentes/espera/Mapa.jsx` |
 | Nombres y chistes de las provincias | `lib/comun/provincias.js` |
 | El dibujo del DNIA | `componentes/espera/Dnia.jsx`; en la tarjeta de X, `lib/espera/tarjeta.js` |

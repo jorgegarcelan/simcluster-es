@@ -1,0 +1,35 @@
+.barra{display:flex;align-items:center;gap:28px;padding:12px var(--lado);border-bottom:1px solid #ffffff59}
+.barra a{min-height:44px;display:inline-flex;align-items:center}
+.casa{gap:12px;font-weight:700;line-height:1.1;text-decoration:none}
+.casa img{display:block;width:60px;height:40px;outline:2px solid #fff}
+.casa>span>span{white-space:nowrap}
+.casa:hover>span{text-decoration:underline;text-underline-offset:3px}
+.paginas{display:flex;gap:24px}
+.paginas a{text-decoration:none}
+.paginas a:hover{text-decoration:underline}
+.paginas [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+
+.entra{margin-left:auto;padding:8px 16px;white-space:nowrap}
+
+.perfil{position:relative;margin-left:auto}
+.perfil>button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer}
+.perfil>button:hover>span{text-decoration:underline;text-underline-offset:3px}
+.perfil img{display:block;width:32px;height:40px;object-fit:cover;background:#fff;border:2px solid #ffc62e}
+.menu{position:absolute;z-index:2;right:0;top:calc(100% + 12px);width:280px;padding:16px;background:#fff;color:#17141f;border-top:4px solid #cf2232}
+.menu:not([hidden]){display:grid;justify-items:start}
+.menu p{overflow-wrap:anywhere;line-height:1.35}
+.menu p+p{margin-top:8px}
+.menu p:nth-of-type(2){margin-bottom:8px}
+.menu p:empty{display:none}
+.menu b{display:block}
+.menu :focus-visible{outline-color:#17141f}
+
+@media(max-width:620px){
+  .barra{gap:16px}
+  .casa img{width:54px;height:36px}
+  .paginas{gap:16px}
+  .conNombre .paginas{display:none}
+  .casa>span>span{display:block}
+  .entra{padding:8px 12px;font-size:16px}
+  .perfil>button>span{display:none}
+}

@@ -2,14 +2,19 @@
 // Lo usan `npm run dev` y las pruebas.
 import { createHash, randomBytes } from 'node:crypto'
 
-Object.assign(process.env, { BLOB_READ_WRITE_TOKEN: 'de-pega', OPENAI_API_KEY: 'de-pega', X_CLIENT_ID: 'de-pega', X_CLIENT_SECRET: 'de-pega' }); for (const k of ['X_BEARER_TOKEN', 'X_ENTRADA', 'UNAVATAR_KEY', 'LISTA_FICHERO']) delete process.env[k]
+// Las de «Entrar con X», que en `npm run dev` son de verdad: ver x.mjs
+const { X_CLIENT_ID, X_CLIENT_SECRET } = process.env
+export const CLAVES_X = X_CLIENT_ID && X_CLIENT_SECRET && X_CLIENT_ID !== 'de-pega' ? { X_CLIENT_ID, X_CLIENT_SECRET } : null
+Object.assign(process.env, { BLOB_READ_WRITE_TOKEN: 'de-pega', OPENAI_API_KEY: 'de-pega', X_CLIENT_ID: 'de-pega', X_CLIENT_SECRET: 'de-pega' }); for (const k of ['X_BEARER_TOKEN', 'X_LOCAL', 'UNAVATAR_KEY', 'LISTA_FICHERO']) delete process.env[k]
 
 export const pega = {
   tuit: id => null, // qué hay en X con ese número: [autor, texto]
   suyos: arroba => [], // los enlaces que encuentra la búsqueda de tuits de alguien
   cargos: entrada => [], // lo que escribe el modelo: [{ puesto, destino, porque, tuit }]
   perfiles: {}, // lo que contesta la API de X, si se pone X_BEARER_TOKEN: { arroba: { protected, tuits } }
+  fichas: {}, // lo que dice X de quien entra, además de su arroba: { arroba: { description, profile_image_url } }
   sinRed: false, // X no contesta al entrar
+  xDeVerdad: false, // se entra con el X de verdad. Lo enciende x.mjs, y en las pruebas nunca
   entradas: 0, // cuántas veces se ha preguntado a X quién es alguien, que también cuesta
   veces: { busca: 0, cargo: 0, x: 0 }, // cuántas peticiones de las que cuestan dinero se han hecho
 }
@@ -21,7 +26,10 @@ export function acepta(url, arroba) {
 }
 function entrada(u, o) {
   if (pega.sinRed) return new Response('', { status: 503 })
-  if (u.pathname === '/2/users/me') { pega.entradas++; return Response.json({ data: { id: '1', name: 'De pega', username: /^Bearer de-(\w+)$/.exec(o.headers.authorization)[1] } }) }
+  if (u.pathname === '/2/users/me') {
+    pega.entradas++; const username = /^Bearer de-(\w+)$/.exec(o.headers.authorization)[1], pide = u.searchParams.get('user.fields')?.split(',') ?? [] // X solo da lo que se le pide
+    return Response.json({ data: { id: '1', name: 'De pega', username, ...Object.fromEntries(Object.entries(pega.fichas[username] ?? {}).filter(([k]) => pide.includes(k))) } })
+  }
   const q = new URLSearchParams(o.body), c = codigos.get(q.get('code')); codigos.delete(q.get('code'))
   const bien = c && c.vuelta === q.get('redirect_uri') && c.reto === createHash('sha256').update(q.get('code_verifier')).digest('base64url') && o.headers.authorization === `Basic ${btoa('de-pega:de-pega')}`
   return bien ? Response.json({ token_type: 'bearer', expires_in: 7200, access_token: `de-${c.arroba}` }) : Response.json({ error: 'invalid_request' }, { status: 400 })
@@ -35,8 +43,9 @@ export const SITIOS = {
     return Response.json({ author_url: `https://x.com/${t[0]}`, author_name: t[0], html: `<p>${t[1]}</p>` })
   },
   'unavatar.io': () => new Response('', { status: 404 }),
+  'pbs.twimg.com': (u, o) => pega.xDeVerdad ? deVerdad(u, o) : new Response(u.pathname, { headers: { 'content-type': 'image/jpeg' } }), // las fotos de X. La de pega lleva dentro su dirección
   'api.x.com': (u, o) => {
-    if (/oauth2|users\/me$/.test(u.pathname)) return entrada(u, o)
+    if (/oauth2|users\/me$/.test(u.pathname)) return pega.xDeVerdad ? deVerdad(u, o) : entrada(u, o)
     pega.veces.x++; const [, a] = /username\/(\w+)/.exec(u.pathname) ?? [], [, id] = /users\/(\w+)\/tweets/.exec(u.pathname) ?? [], p = pega.perfiles[a ?? id]
     return Response.json({ data: a ? p && { id: a, description: '', protected: !!p.protected } : p.tuits.map(text => ({ text })) })
   },

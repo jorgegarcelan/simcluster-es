@@ -1,6 +1,7 @@
 // La vuelta de X. Si dice quién es, abre la sesión en este navegador. A la portada se le cuenta cómo ha ido detrás de #x=, que no llega a ningún registro
 import { randomBytes } from 'node:crypto'
-import { abre, sale, sesion, viaje } from '../../../../lib/espera/galletas.js'
+import { ponFoto } from '../../../../lib/espera/foto.js'
+import { abre, conBio, sale, sesion, viaje } from '../../../../lib/espera/galletas.js'
 import { arroba, entra, turnoEntra } from '../../../../lib/espera/lista.js'
 import { quien } from '../../../../lib/espera/x.js'
 
@@ -8,16 +9,17 @@ export const maxDuration = 60
 
 export async function GET(pet) {
   const q = new URL(pet.url).searchParams, { estado, secreto } = viaje(pet), ip = pet.headers.get('x-real-ip') ?? 'local'
-  const casa = (como, cookie) => {
-    const h = new Headers({ location: `/#x=${como}`, 'cache-control': 'no-store' }); h.append('set-cookie', sale('', pet)); if (cookie) h.append('set-cookie', cookie)
+  const casa = (como, ...cookies) => {
+    const h = new Headers({ location: `/#x=${como}`, 'cache-control': 'no-store' }); h.append('set-cookie', sale('', pet)); for (const c of cookies) h.append('set-cookie', c)
     return new Response(null, { status: 303, headers: h })
   }
   if (q.get('error')) return casa('cancelado')
   if (!estado || q.get('state') !== estado || !q.get('code')) return casa('perdido') // ha tardado mucho, ha vuelto a otro navegador o no salió de aquí
   try {
     if (!(await turnoEntra(ip)).bien) return casa('tope')
-    const a = arroba(await quien(q.get('code'), secreto, pet)); if (!a) throw new Error('X no ha dicho qué cuenta es')
+    const { bio, foto, ...x } = await quien(q.get('code'), secreto, pet), a = arroba(x.a); if (!a) throw new Error('X no ha dicho qué cuenta es')
     const s = sesion(pet), clave = s.a?.toLowerCase() === a.toLowerCase() ? s.clave : randomBytes(16).toString('hex'), r = await entra(a, ip, clave)
-    return r.tope ? casa('tope') : casa('bien', abre(r.a, clave, pet))
+    if (r.tope) return casa('tope')
+    await ponFoto(r.a, foto); return casa('bien', abre(r.a, clave, pet), conBio(r.a, bio, pet))
   } catch (e) { console.error('No se ha podido entrar con X:', e.message); return casa('fallo') }
 }

@@ -1,10 +1,10 @@
 // Todo lo que pasa en la portada: entrar, poner la provincia, sacar el cargo y quitarse. Los componentes solo pintan lo que sale de aquí
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WEB } from '../../lib/espera/web.js'
-import { mismaArroba, pide, yo } from './sesion.js'
+import { mismaArroba, oye, pide, yo } from './sesion.js'
 
 export const NOTAS = {
-  alta: 'De X solo miramos tu arroba, y no podemos publicar nada por ti. Una IA de OpenAI lee tuits públicos tuyos para darte el cargo y no los guardamos. Sales en el mapa con tu foto y tu cargo, y cualquiera puede ver tu DNIA.',
+  alta: 'De X leemos tu arroba, tu foto y tu bio, y no podemos publicar nada por ti. Una IA de OpenAI lee la bio y tuits públicos tuyos para darte el cargo, y no los guardamos. Sales en el mapa con tu foto y tu cargo, y cualquiera puede ver tu DNIA.',
   cargo: 'En X, pulsa compartir en el tuit y copia el enlace. Lo lee una IA de OpenAI y no lo guardamos.',
 }
 const NO = 'No se ha podido guardar. Prueba otra vez.', NOLEE = 'No se ha podido leer. Prueba otra vez.', FUERA = 'Se ha cerrado tu sesión en este navegador. Entra otra vez con X.'
@@ -89,7 +89,6 @@ export function useLista(ajena) {
   }
   const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? (lleva(q), ponDicho(null)) : ponDicho(NO))
   const quita = () => espera('DELETE', {}, (ok, q) => q.quitada ? sale('Ya no estás en la lista.') : ponDicho('No se ha podido quitar. Recarga la página y prueba otra vez.'))
-  const cierra = () => espera('DELETE', { sal: true }, ok => ok ? sale('Has cerrado la sesión.') : ponDicho('No se ha podido cerrar la sesión. Prueba otra vez.'))
   // Abre X con el tuit escrito. El enlace es el de esa persona, así que debajo sale su DNIA sin adjuntar nada
   const cuenta = () => {
     const web = WEB + (r.ver ?? ''), cc = mismaArroba(r.a, 'jgarcelan') ? '' : '\n\ncc @jgarcelan'
@@ -129,6 +128,9 @@ export function useLista(ajena) {
     return () => { vale = false }
   }, [])
 
+  // La sesión se cierra desde la barra, o en otra pestaña
+  useEffect(() => oye(() => { if (yo()) return; ponConocida(false); if (actual.current) sale('Has cerrado la sesión.') }), [])
+
   // La imagen que enseña X se pide ya, para que esté hecha cuando la necesite
   const ver = r?.ver; useEffect(() => { if (ver) new Image().src = ver.replace('?', '/dnia.png?') }, [ver])
 
@@ -141,6 +143,6 @@ export function useLista(ajena) {
   return {
     r, otra, conocida, entrando, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, buscando: !!borrador.cargo,
     escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: que === 'cargo' ? 'tuit' : 'donde', baja: true }) },
-    buscaMios, leeTuit, otroCargo, situa, muestra, quita, cierra, cuenta,
+    buscaMios, leeTuit, otroCargo, situa, muestra, quita, cuenta,
   }
 }
