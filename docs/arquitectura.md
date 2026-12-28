@@ -4,11 +4,11 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/mapa`, `/hoja-de-ruta`, `/ideas`, `/que-es` y el enlace de cada DNIA, `/u/…` | `app/(espera)` |
+| Las páginas: `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es` y el enlace de cada DNIA, `/u/…` | `app/(espera)` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `app/api` |
 | Lo que se ve | `componentes/espera` |
 | Las reglas y los datos | [`lib/espera`](../lib/espera/README.md) |
-| El mapa, los retratos, los nombres de las provincias y las etapas | `lib/comun` |
+| El mapa, los retratos, los nombres de las provincias, las etapas y los concursos | `lib/comun` |
 | Las tablas | [`db/migraciones`](base-de-datos.md) |
 | Las pruebas | `test` |
 
@@ -29,11 +29,11 @@ flowchart LR
 3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
 4. **`/u/…`** es el enlace para compartir el DNIA, y **`/mapa`** enseña a la gente en su provincia.
 
-Quien ha entrado con X puede además proponer ideas y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. La hoja de ruta enseña la más firmada de cada etapa.
+Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. La hoja de ruta enseña la más firmada de cada etapa.
 
 ## Dónde se guarda
 
-- **La lista y las ideas**, en Postgres, en Supabase. `lib/espera/lista.js` y `lib/espera/ideas.js` son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
+- **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js` y `concursos.js`, en `lib/espera`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
 - **Las fotos y la copia de cada noche**, en un almacén privado de Vercel Blob.
 
 El navegador nunca habla con la base de datos ni con el almacén.
@@ -54,5 +54,5 @@ Al fusionar una PR en `main`, Vercel compila la raíz del repositorio y publica.
 
 - `vercel.json` dice en qué región corre y a qué hora se hace la copia. `.vercelignore`, lo que no se sube.
 - Las claves están en los ajustes del proyecto de Vercel. [`.env.example`](../.env.example) explica para qué es cada una.
-- Las tablas nuevas se aplican [antes de fusionar](base-de-datos.md#cambiar-las-tablas).
+- Las migraciones que falten se aplican [al publicar](base-de-datos.md#cambiar-las-tablas), después de compilar y antes de que se vea la web nueva.
 - Cada rama tiene su vista previa, sin claves: se puede mirar, pero no entrar. Las de un fork esperan a que alguien del proyecto las autorice.

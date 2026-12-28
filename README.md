@@ -14,9 +14,11 @@
   &nbsp;·&nbsp;
   <a href="https://republicadelsimcluster.tech/mapa">Ver el mapa</a>
   &nbsp;·&nbsp;
-  <a href="https://republicadelsimcluster.tech/hoja-de-ruta">Hoja de ruta</a>
+  <a href="https://republicadelsimcluster.tech/concursos">Concursos</a>
   &nbsp;·&nbsp;
   <a href="https://republicadelsimcluster.tech/ideas">Ideas</a>
+  &nbsp;·&nbsp;
+  <a href="https://republicadelsimcluster.tech/hoja-de-ruta">Hoja de ruta</a>
   &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribuir</a>
   &nbsp;·&nbsp;
@@ -43,24 +45,23 @@ Lo demás está por hacer: las autonomías, las elecciones, los billetes, los pe
 
 ## Hoja de ruta
 
-El país se abre por etapas, y cada una deja listo lo que necesita la siguiente.
+El país se abre por etapas, en este orden.
 
 | Etapa | Qué pasa |
 | --- | --- |
 | **1. Proceso constituyente** (ahora) | La gente entra, saca su [DNIA](https://republicadelsimcluster.tech) y sale en el [mapa](https://republicadelsimcluster.tech/mapa). |
-| **2. ¿Este país u otro?** | Se decide si seguimos con la República del Simcluster o fundamos un país nuevo. |
-| **3. Autonomías** | Se decide si las hay y, si las hay, cómo se agrupan las provincias. |
-| **4. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
-| **5. Concursos** | Los billetes, las televisiones públicas, los periódicos y lo que se os ocurra. |
-| **6. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
-| **7. Población simulada** | Llegan vecinos inventados, y lo que se decide les afecta. |
+| **2. Concursos** (ahora) | La gente propone y vota el [nombre de la moneda](https://republicadelsimcluster.tech/concursos/moneda) y el [lema](https://republicadelsimcluster.tech/concursos/lema). Después, los billetes, las televisiones públicas y los periódicos. |
+| **3. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
+| **4. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
+| **5. Población simulada** | Llegan vecinos inventados, y lo que se decide les afecta. |
 
-Cómo funcionará cada una está por hablar. En la [hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta) están las preguntas abiertas y la idea con más firmas de cada etapa.
+Cómo funcionarán las que faltan está por hablar. En la [hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta) están las preguntas abiertas y la idea con más firmas de cada etapa.
 
 ## Cómo sumarte
 
 Solo la última pide programar:
 
+- **Preséntate a un concurso o vota.** [Los que hay abiertos](https://republicadelsimcluster.tech/concursos) tienen fecha de cierre, y lo que gana se usa.
 - **Da tu idea.** Para una etapa, un concurso o la propia web. Se propone [en la web](https://republicadelsimcluster.tech/ideas), entrando con X, y la gente la firma.
 - **Rebautiza una provincia.** Si el nombre de la tuya es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml).
 - **Avisa de un fallo.** Cuenta también [lo que no se entienda](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml).
@@ -73,9 +74,9 @@ Es una web de Next.js, en JavaScript. Verás carpetas llamadas `espera` porque e
 | Directorio | Qué contiene |
 | --- | --- |
 | [`app`](app) | Las páginas y las rutas. |
-| [`componentes`](componentes) | Lo que se ve: la portada, el mapa, el DNIA y las ideas. |
-| [`lib`](lib) | Las reglas y los datos. El mapa, los nombres de las provincias y las etapas están en `comun`. |
-| [`db`](db) | Las tablas de la base de datos. |
+| [`componentes`](componentes) | Lo que se ve: la portada, el mapa, el DNIA, los concursos y las ideas. |
+| [`lib`](lib) | Las reglas y los datos. El mapa, los nombres de las provincias, las etapas y los concursos están en `comun`. |
+| [`db`](db) | Las migraciones de la base de datos y su control. |
 | [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
 | [`test`](test) | Las pruebas. |
 | [`scripts`](scripts) | Las órdenes para administrar la lista y generar el mapa. |

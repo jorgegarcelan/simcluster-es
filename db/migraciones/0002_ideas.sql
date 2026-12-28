@@ -4,7 +4,7 @@
 create table espera.ideas (
   id text primary key check (id ~ '^[0-9a-f]{12}$'), -- al azar, para que una copia se pueda restaurar sin chocar con las nuevas
   de text not null references espera.personas on delete cascade,
-  etapa integer check (etapa > 0), -- la de la hoja de ruta, de lib/comun/etapas.js. Vacía si no es de ninguna
+  etapa text check (etapa ~ '^[a-z]{1,20}$'), -- la de la hoja de ruta: su id en lib/comun/etapas.js. Vacía si no es de ninguna
   texto text not null check (char_length(texto) between 1 and 280),
   cuando timestamptz not null default now(),
   unique (de, texto) -- por si se pulsa dos veces

@@ -8,6 +8,7 @@
 .cuando{font-size:clamp(24px,2.4vw,38px);line-height:1.15;font-weight:600;margin-top:16px}
 .que{font-size:21px;line-height:1.35;max-width:24em;margin-top:28px}
 .almapa{margin-top:12px}
+.avotar{margin-top:8px}
 
 /* Los formularios: el campo ancho y el botón al lado */
 .portada form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;max-width:480px;margin-top:28px}

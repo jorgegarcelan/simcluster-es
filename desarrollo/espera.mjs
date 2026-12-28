@@ -1,4 +1,5 @@
 // La lista de espera llena de gente inventada, para `npm run dev`. Al parar, se borra
+import { randomBytes } from 'node:crypto'
 import { PROVINCIAS } from '../lib/comun/provincias.js'
 import { pega } from './pega.mjs'
 
@@ -18,18 +19,22 @@ Request.prototype.json = async function () { const d = await lee.call(this); apu
 pega.tuit = id => { const a = autores.get(id); return a && [a, 'Otro viernes, otro despliegue.'] }
 pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
-const { apunta, entra, nombra, situa, todas } = await import('../lib/espera/lista.js'), { firma, propone } = await import('../lib/espera/ideas.js')
+const { apunta, entra, nombra, situa, todas } = await import('../lib/espera/lista.js'), { firma, propone } = await import('../lib/espera/ideas.js'), { cambia } = await import('../lib/espera/base.js')
 const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)]
 const IDEAS = [ // [etapa, texto, cuántas firmas]
-  [5, 'Que en los billetes salga, en pequeño, el último despliegue que rompió algo.', 14],
-  [3, 'Que las autonomías se repartan por editor de código y no por provincias.', 11],
-  [4, 'Que cada ministerio publique un changelog al mes. Si un mes no hay cambios, que lo diga.', 9],
-  [5, 'Un periódico que salga solo los viernes y cuente qué se ha caído durante la semana.', 5],
-  [2, 'Si ganara un país nuevo, que cada persona conserve su número de DNIA.', 4],
+  ['concursos', 'Que en los billetes salga, en pequeño, el último despliegue que rompió algo.', 14],
+  ['elecciones', 'Que los debates electorales sean en un canal de voz y gane quien menos diga «alineado».', 11],
+  ['elecciones', 'Que cada ministerio publique un changelog al mes. Si un mes no hay cambios, que lo diga.', 9],
+  ['concursos', 'Un periódico que salga solo los viernes y cuente qué se ha caído durante la semana.', 5],
+  ['constituyente', 'Que el número del DNIA se pueda heredar, pero solo a quien sepa salir de Vim.', 4],
   [null, 'Una vista del mapa con la gente que ha llegado esta semana.', 2],
-  [6, 'Una empresa pública de cafés que cotice más cuanto más tarde se acuesta la gente.', 1],
-  [7, 'Que cada vecino inventado pueda poner una queja al mes y que alguien del Gobierno tenga que contestarla.', 0],
+  ['empresas', 'Una empresa pública de cafés que cotice más cuanto más tarde se acuesta la gente.', 1],
+  ['poblacion', 'Que cada vecino inventado pueda poner una queja al mes y que alguien del Gobierno tenga que contestarla.', 0],
 ]
+const PRESENTADAS = { // [texto, por qué, cuántos votos]
+  moneda: [['El token', 'Ya lo gastamos todos los días.', 7], ['El duro', 'Porque lo es.', 5], ['La perra chica', null, 3], ['El commit', 'Porque cuesta hacerlo y luego nadie lo lee.', 1]],
+  lema: [['En local funciona', 'Es lo único en lo que estamos de acuerdo.', 9], ['Compila y reza', null, 4], ['Mañana lo documentamos', 'Lo llevamos diciendo desde el principio.', 2]],
+}
 const dentro = [] // quienes pueden proponer y firmar: [arroba, clave]
 if (!(await todas()).length) {
   for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
@@ -39,4 +44,14 @@ if (!(await todas()).length) {
   for (const [i, [etapa, texto, firmas]] of IDEAS.entries()) {
     const { id } = await propone(...dentro[i], { texto, etapa }); for (const quien of dentro.toSpliced(i, 1).toSorted(() => Math.random() - .5).slice(0, firmas)) await firma(...quien, id, true)
   }
+  // Directamente en las tablas, para que haya algo que ver también cuando el concurso se haya cerrado
+  await cambia(async sql => {
+    for (const [concurso, l] of Object.entries(PRESENTADAS)) {
+      const votan = dentro.toSorted(() => Math.random() - .5)
+      for (const [i, [texto, porque, votos]] of l.entries()) {
+        const id = randomBytes(6).toString('hex'), [de] = dentro[i + 8]; await sql`insert into espera.candidaturas (id, concurso, de, texto, porque) values (${id}, ${concurso}, ${de}, ${texto}, nullif(${porque ?? ''}, ''))`
+        for (const [a] of votan.splice(0, votos).filter(([a]) => a !== de)) await sql`insert into espera.votos (concurso, de, candidatura) values (${concurso}, ${a}, ${id})`
+      }
+    }
+  })
 }

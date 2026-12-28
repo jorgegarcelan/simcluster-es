@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { AHORA, ETAPAS } from '../../lib/comun/etapas.js'
 import { Muestra } from './Muestra.jsx'
 import css from './quees.module.css'
 
@@ -7,7 +6,6 @@ const REPO = 'https://github.com/jorgegarcelan/simcluster-es'
 
 // Lo que hay que saber antes de entrar
 export function QueEs() {
-  const ahora = ETAPAS.find(e => e.n === AHORA)
   return (
     <main className={css.pagina}>
       <div className={css.arriba}>
@@ -32,13 +30,13 @@ export function QueEs() {
       </section>
       <section>
         <h2>Cómo se decide</h2>
-        <p>El país se abre por etapas. La de ahora es «{ahora.titulo}», y las siguientes están en la <Link href="/hoja-de-ruta">hoja de ruta</Link>.</p>
-        <p>Quien ha entrado con X puede proponer <Link href="/ideas">ideas</Link> y firmar las de otras personas. Cómo se votará cada cosa está por decidir.</p>
+        <p>Quien ha entrado con X se puede presentar a los <Link href="/concursos">concursos</Link> y votar, con un voto secreto en cada uno. También puede proponer <Link href="/ideas">ideas</Link> y firmar las de otras personas.</p>
+        <p>El resto del país se abre por etapas. Están en la <Link href="/hoja-de-ruta">hoja de ruta</Link>, con lo que falta por decidir en cada una.</p>
       </section>
       <section>
         <h2>Qué se ve de ti</h2>
-        <p>En el mapa, tu arroba, tu foto, tu provincia y tu cargo. En las ideas, las que propongas y las que firmes. Tus tuits y tu bio no se guardan.</p>
-        <p>Desde tu DNIA puedes salir del mapa o quitarte de la lista. Al quitarte se borran también tu foto, tu cargo, tus ideas y tus firmas. El detalle está en <a href={`${REPO}/blob/main/SECURITY.md`}>Seguridad y datos</a>.</p>
+        <p>En el mapa, tu arroba, tu foto, tu provincia y tu cargo. En las ideas, las que propongas y las que firmes. En los concursos, lo que presentes, pero no a quién votas. Tus tuits y tu bio no se guardan.</p>
+        <p>Desde tu DNIA puedes salir del mapa o quitarte de la lista. Al quitarte se borran también tu foto, tu cargo, tus ideas, tus firmas, tus candidaturas y tus votos. El detalle está en <a href={`${REPO}/blob/main/SECURITY.md`}>Seguridad y datos</a>.</p>
       </section>
       <section>
         <h2>Quién lo hace</h2>

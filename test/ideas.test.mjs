@@ -7,7 +7,7 @@ import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
 const L = await import('../lib/espera/lista.js'), I = await import('../lib/espera/ideas.js'), C = await import('../lib/espera/copia.js'), ruta = await import('../app/api/ideas/route.js')
-const { AHORA, ETAPAS } = await import('../lib/comun/etapas.js'), { limpia, pega } = await import('../lib/espera/textoDeIdea.js'), WEB = 'https://ejemplo.test'
+const { ETAPAS } = await import('../lib/comun/etapas.js'), { limpia, pega } = await import('../lib/espera/textoDeIdea.js'), WEB = 'https://ejemplo.test'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
@@ -23,9 +23,9 @@ const publicas = async () => { const r = await ruta.GET(new Request(`${WEB}/api/
 const TEXTO = 'Que los ministerios publiquen un changelog.'
 
 test('proponer, firmar, quitar la firma y retirar', async () => {
-  const ana = await dentro('Ana'), berto = await dentro('berto'); const { c, id } = await ana('POST', { texto: `  ${TEXTO}\n\n `, etapa: 4 }); assert.equal(c, 200)
+  const ana = await dentro('Ana'), berto = await dentro('berto'); const { c, id } = await ana('POST', { texto: `  ${TEXTO}\n\n `, etapa: 'elecciones' }); assert.equal(c, 200)
   assert.deepEqual(await berto('PUT', { id, firma: true }), { c: 200, cache: 'no-store', firmada: true }); assert.equal((await berto('PUT', { id, firma: true })).c, 200, 'dos veces es lo mismo que una')
-  const [i] = (await berto('GET')).ideas; assert.deepEqual([i.a, i.texto, i.etapa, i.firmas, i.ultimas, i.mia, i.firmada], ['Ana', TEXTO, 4, 1, ['berto'], false, true]); assert.equal((await ana('GET')).ideas[0].mia, true)
+  const [i] = (await berto('GET')).ideas; assert.deepEqual([i.a, i.texto, i.etapa, i.firmas, i.ultimas, i.mia, i.firmada], ['Ana', TEXTO, 'elecciones', 1, ['berto'], false, true]); assert.equal((await ana('GET')).ideas[0].mia, true)
   assert.equal((await ana('PUT', { id, firma: true })).c, 400, 'nadie firma la suya'); await berto('PUT', { id, firma: false }); assert.equal((await publicas()).ideas[0].firmas, 0)
   assert.equal((await berto('DELETE', { id })).c, 404, 'la de otra persona no se retira'); assert.equal((await publicas()).ideas.length, 1); assert.equal((await ana('DELETE', { id })).retirada, true); assert.equal((await publicas()).ideas.length, 0); assert.equal((await berto('PUT', { id, firma: true })).c, 404)
 })
@@ -58,7 +58,7 @@ test('tres al día por persona, y topes por conexión', async () => {
 })
 
 test('lo que se enseña a todo el mundo', async () => {
-  const ana = await dentro('ana', '8.8.8.8'), berto = await dentro('berto'); await L.nombra('ana', [['Notario/a de Cafés', 'Por los cafés']], clave('ana')); const { id } = await ana('POST', { texto: TEXTO, etapa: 2 }); await berto('PUT', { id, firma: true })
+  const ana = await dentro('ana', '8.8.8.8'), berto = await dentro('berto'); await L.nombra('ana', [['Notario/a de Cafés', 'Por los cafés']], clave('ana')); const { id } = await ana('POST', { texto: TEXTO, etapa: 'concursos' }); await berto('PUT', { id, firma: true })
   const r = await publicas(); assert.match(r.cache, /s-maxage=15/); assert.deepEqual(Object.keys(r), ['cache', 'ideas']); assert.deepEqual(Object.keys(r.ideas[0]).sort(), ['a', 'etapa', 'firmas', 'id', 'k', 't', 'texto', 'ultimas', 'ver']); assert.equal((await ana('GET')).cache, 'no-store', 'la de cada persona no se guarda en ningún sitio')
   await L.muestra('ana', clave('ana'), false); assert.deepEqual(Object.keys((await publicas()).ideas[0]).sort(), ['a', 'etapa', 'firmas', 'id', 't', 'texto', 'ultimas'], 'de quien no sale en el mapa, solo la arroba')
 })
@@ -69,15 +69,15 @@ test('al irse alguien se van sus ideas y sus firmas', async () => {
 })
 
 test('las copias llevan las ideas, y las de antes de que las hubiera no se las llevan por delante', async () => {
-  const ana = await dentro('Ana'), berto = await dentro('berto'); await dentro('carla'); const { id } = await ana('POST', { texto: TEXTO, etapa: 5 }); await berto('PUT', { id, firma: true }); const { nombre } = await C.guarda(), buena = await C.vuelca(); assert.equal(buena.ideas[0].f.length, 1)
+  const ana = await dentro('Ana'), berto = await dentro('berto'); await dentro('carla'); const { id } = await ana('POST', { texto: TEXTO, etapa: 'poblacion' }); await berto('PUT', { id, firma: true }); const { nombre } = await C.guarda(), buena = await C.vuelca(); assert.equal(buena.ideas[0].f.length, 1)
   await ana('DELETE', { id }); await berto('POST', { texto: `${TEXTO} Otra.` }); assert.deepEqual(C.compara(buena, await C.vuelca(), { conserva: true }), ['Cambian las ideas o sus firmas.'])
-  await C.abre(false); assert.equal((await ana('POST', { texto: TEXTO })).c, 500, 'con la lista cerrada no se propone'); await C.restaura(nombre); assert.deepEqual(C.compara(buena, await C.vuelca(), { conserva: true }), []); const [i] = (await publicas()).ideas; assert.deepEqual([i.id, i.a, i.etapa, i.firmas, i.t], [id, 'Ana', 5, 1, new Date(buena.ideas[0].t).toISOString()])
+  await C.abre(false); assert.equal((await ana('POST', { texto: TEXTO })).c, 500, 'con la lista cerrada no se propone'); await C.restaura(nombre); assert.deepEqual(C.compara(buena, await C.vuelca(), { conserva: true }), []); const [i] = (await publicas()).ideas; assert.deepEqual([i.id, i.a, i.etapa, i.firmas, i.t], [id, 'Ana', 'poblacion', 1, new Date(buena.ideas[0].t).toISOString()])
   const { ideas, ...vieja } = JSON.parse(almacen.lee(nombre)); vieja.gente = vieja.gente.filter(g => g.a !== 'berto'); await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.restaura('copias/vieja.json'); assert.deepEqual((await publicas()).ideas.map(x => [x.id, x.firmas]), [[id, 0]], 'se queda la de Ana, sin la firma de quien ya no está')
   assert.match(C.revisa({ ...vieja, ideas }).join(), /berto/)
 })
 
 test('las etapas dicen lo mismo en la web y en el README', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8'), filas = [...readme.matchAll(/^\| \*\*(\d+)\. (.+?)\*\*( \(ahora\))? \|/gm)]
-  assert.deepEqual(filas.map(f => [+f[1], f[2], !!f[3]]), ETAPAS.map(e => [e.n, e.titulo, e.n === AHORA])); assert.deepEqual(ETAPAS.map(e => e.n), ETAPAS.map((_, i) => i + 1))
-  assert.ok(readme.includes(`Etapa: ${ETAPAS.find(e => e.n === AHORA).titulo.toLowerCase()}`), 'la insignia'); assert.equal(I.etapa(AHORA), AHORA)
+  assert.deepEqual(filas.map(f => [+f[1], f[2], !!f[3]]), ETAPAS.map(e => [e.n, e.titulo, !!e.ahora])); assert.deepEqual(ETAPAS.map(e => e.n), ETAPAS.map((_, i) => i + 1))
+  assert.ok(readme.includes(`Etapa: ${ETAPAS.find(e => e.ahora).titulo.toLowerCase()}`), 'la insignia'); for (const e of ETAPAS) assert.equal(I.etapa(e.id), e.id)
 })

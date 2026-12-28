@@ -5,15 +5,15 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de cambiar nada. Lee también [lib/
 ## Dónde está cada cosa
 
 - Una sola web con Next.js 16 (App Router, JavaScript sin TypeScript). Hay cosas que han cambiado respecto a versiones anteriores: antes de usar una API de Next.js, mira su guía en `node_modules/next/dist/docs/`.
-- `app/(espera)`, `app/api`, `componentes/espera` y `lib/espera`: la web publicada. Sus rutas son `/`, `/mapa`, `/hoja-de-ruta`, `/ideas`, `/que-es`, `/u/…` y `/api/…`.
-- `lib/comun`: el mapa, los retratos, las provincias y las etapas.
-- `db/`: las tablas. [Cómo se administran](docs/base-de-datos.md).
+- `app/(espera)`, `app/api`, `componentes/espera` y `lib/espera`: la web publicada. Sus rutas son `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
+- `lib/comun`: el mapa, los retratos, las provincias, las etapas y los concursos.
+- `db/`: las tablas y su control. Una migración que ya está en `main` no se toca: se añade [la siguiente](docs/base-de-datos.md#cambiar-las-tablas).
 - `lib/comun/etapas.js`: las etapas de la hoja de ruta. Lo que ahí está por decidir no lo des por decidido ni lo programes sin que te lo pidan.
 - `desarrollo/`: lo que hace que `npm run dev` y las pruebas funcionen sin claves, menos «Entrar con X», que en local es el de verdad. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
 
 ## Límites
 
-- No uses `npm run lista`, `npm run base` ni `npm run pasada` sin que te lo pidan: tocan datos reales o gastan dinero.
+- No uses `npm run lista`, `npm run base`, `npm run migraciones` ni `npm run pasada` sin que te lo pidan: tocan datos reales o gastan dinero.
 - No arranques `npm start` con claves de verdad: a diferencia de `npm run dev`, usa la lista real.
 - No ejecutes `vercel deploy`. Se publica al fusionar en `main`.
 - No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`.

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
-import { firmas } from './ideas.js'
+import { firmas } from './participa.js'
 import { Retrato } from './Retrato.jsx'
 import { mismaArroba } from './sesion.js'
 import css from './ideas.module.css'
@@ -19,7 +19,7 @@ export function Idea({ i, yo, modera, firma, retira }) {
       <p className={css.texto}>{i.texto}</p>
       <div className={css.autor}>
         {i.ver ? <Link href={i.ver} prefetch={false}>{quien}</Link> : <span>{quien}</span>}
-        <p><span>{ETAPAS.find(e => e.n === i.etapa)?.titulo ?? OTRA}</span> <time dateTime={i.t}>{dia.format(new Date(i.t))}</time></p>
+        <p><span>{ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA}</span> <time dateTime={i.t}>{dia.format(new Date(i.t))}</time></p>
       </div>
       <div className={css.pliego}>
         <p className={css.firmas}><b>{i.firmas ? firmas(i.firmas) : 'Sin firmas todavía'}</b>{i.ultimas.map(a => <span key={a} className={mismaArroba(a, yo) ? css.tuya : ''}>{a}</span>)}{mas > 0 && <small>y {mas} más</small>}</p>

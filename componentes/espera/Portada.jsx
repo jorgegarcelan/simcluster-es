@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useRef } from 'react'
 import { Ajeno } from './Ajeno.jsx'
 import { Alta } from './Alta.jsx'
+import { AVotar } from './AVotar.jsx'
 import { Dentro } from './Dentro.jsx'
 import { Dnia } from './Dnia.jsx'
 import { Teaser } from './Teaser.jsx'
@@ -25,6 +26,7 @@ export function Portada({ ajena = null }) {
           <p className={css.cuando}>Coming soon 2027</p>
           <p className={css.que}>Entras con X y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.</p>
           <p className={css.almapa}><Link href="/mapa">Mira quién vive en cada provincia</Link></p>
+          <AVotar />
         </div>
         <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} />
         <div className={css.lista}>

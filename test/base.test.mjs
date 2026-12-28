@@ -2,6 +2,7 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
@@ -53,7 +54,7 @@ test('la base no deja repetir arroba, número ni cargo, se pida como se pida', a
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'espera'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 8); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'espera'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 10); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
   const [v] = await sql`select reloptions::text as o from pg_class where oid = 'espera.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
 })
 
@@ -140,4 +141,23 @@ test('el programa de administración', async () => {
   const dice = async (...args) => { const l = [], { argv } = process; process.argv = ['node', 'base.mjs', ...args]; console.log = console.error = x => l.push(x); try { await import(`../scripts/base.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = console.error = () => {}; process.exitCode = 0 } return l.join('\n') }
   await enBlob(DE_BLOB()); await C.abre(false); assert.match(await dice(), /cerrada\. Hay 0 personas/); assert.match(await dice('mira'), /En Blob hay 4 personas, y en las tablas, 0 personas\.[^]*Falta @leo, el número 3/); assert.match(await dice('pasa'), /4 personas en las tablas, igual que en Blob/); assert.match(await dice('mira'), /Son iguales/)
   await dice('abre'); assert.match(await dice('pasa'), /Ciérrala antes/); const [, copia] = /(copias\/\S+\.json)/.exec(await dice('guarda')); await dice('cierra'); assert.match(await dice('restaura', copia), /4 personas en las tablas/); assert.match(await dice('vuelve'), /4 personas en lista\.json/); await assert.rejects(dice('borra'), /No sé qué es/)
+})
+
+test('las migraciones: qué hay puesto, qué falta, y lo que ya está puesto no se toca', async t => {
+  const dice = async (...args) => { const l = [], { argv } = process; process.argv = ['node', 'migra.mjs', ...args]; console.log = console.error = x => l.push(x); try { await import(`../db/migra.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = console.error = () => {}; process.exitCode = 0 } return l.join('\n') }
+  const limpia = () => sql.unsafe('drop schema if exists control cascade; drop schema if exists supabase_migrations cascade'), total = readdirSync(new URL('../db/migraciones/', import.meta.url)).length
+  // La base de las pruebas ya tiene todas las tablas. Se parte de otra vacía: la misma, sin ellas
+  await limpia(); await sql.unsafe('drop schema espera cascade'); t.after(limpia)
+  assert.equal((await dice()).match(/pendiente/g).length, total); assert.match(await dice('publica'), /no se toca ninguna/); assert.equal((await dice()).match(/pendiente/g).length, total, 'mirar no cambia nada')
+  assert.match(await dice('aplica'), /^Aplicadas: 0001 lista_de_espera, 0002/); assert.equal(await dice('aplica'), 'No falta ninguna.'); assert.equal((await dice()).match(/aplicada el/g).length, total)
+  // Al publicar
+  await sql.unsafe('drop schema espera cascade; drop schema control cascade'); process.env.VERCEL_ENV = 'production'; try { assert.match(await dice('publica'), /^Aplicadas: 0001/) } finally { delete process.env.VERCEL_ENV }
+  // Alguien ha cambiado una que ya estaba, o se ha saltado una
+  await sql`update control.migraciones set huella = 'otra' where numero = 1`; assert.match(await dice(), /0001 .*MAL: ha cambiado/); assert.match(await dice('aplica'), /No se ha aplicado nada/)
+  await sql`delete from control.migraciones where numero = 1`; assert.match(await dice('aplica'), /0001 lista_de_espera: falta, y ya hay otra posterior/)
+  // La de verdad: la 0001 está puesta con el nombre de antes
+  await limpia(); await sql.unsafe(`drop schema espera cascade; create schema supabase_migrations; create table supabase_migrations.schema_migrations (version text primary key, statements text[], name text); insert into supabase_migrations.schema_migrations (version) values ('20261228180000')`)
+  await sql.unsafe(readFileSync(new URL('../db/migraciones/0001_lista_de_espera.sql', import.meta.url), 'utf8')); await sql`insert into espera.personas (arroba, numero, clave) values ('ana', 1, ${clave(1)})`
+  assert.match(await dice(), /0001 .*aplicada el 28\/12\/2026\n0002 .*pendiente/); assert.match(await dice('aplica'), /^Aplicadas: 0002/); assert.equal((await sql`select 1 from espera.personas`).length, 1, 'la gente sigue'); assert.equal(await dice('aplica'), 'No falta ninguna.')
+  const [c] = await sql`select relrowsecurity as rls from pg_class where oid = 'control.migraciones'::regclass`; assert.equal(c.rls, true); await C.abre(true)
 })

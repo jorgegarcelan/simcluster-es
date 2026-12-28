@@ -21,6 +21,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Las migraciones que ya están en main no se tocan: para cambiar algo se añade otra
+      - if: github.event_name == 'pull_request'
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$GITHUB_BASE_REF"
+          git diff --exit-code --name-status --diff-filter=MDR FETCH_HEAD HEAD -- db/migraciones
       - run: npm ci
       - run: npm test
       - run: npm run build

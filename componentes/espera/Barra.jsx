@@ -6,16 +6,17 @@ import { Retrato } from './Retrato.jsx'
 import { cierraSesion, useYo } from './sesion.js'
 import css from './barra.module.css'
 
-const PAGINAS = [['/', 'DNIA'], ['/mapa', 'Mapa'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/ideas', 'Ideas'], ['/que-es', 'Qué es']]
+// La dirección, el nombre y, si no cabe en el móvil, otro más corto
+const PAGINAS = [['/', 'DNIA'], ['/mapa', 'Mapa'], ['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/hoja-de-ruta', 'Hoja de ruta', 'Ruta'], ['/que-es', 'Qué es']]
 
 // Arriba, en todas las páginas. En la portada el nombre ya está en grande, así que solo va la bandera
 export function Barra() {
-  const ruta = usePathname(), g = useYo(), conNombre = PAGINAS.some(([r]) => r !== '/' && r === ruta)
+  const ruta = usePathname(), g = useYo(), conNombre = PAGINAS.some(([r]) => r !== '/' && (r === ruta || ruta.startsWith(`${r}/`)))
   return (
     <header className={css.barra}>
       <Link className={css.casa} href="/"><img src="/bandera.svg" width="60" height="40" alt={conNombre ? '' : 'República del Simcluster'} />{conNombre && <span>República <span>del Simcluster</span></span>}</Link>
       <nav className={css.paginas} aria-label="Páginas">
-        {PAGINAS.map(([r, nombre]) => <Link key={r} href={r} aria-current={ruta === r ? 'page' : undefined}>{nombre}</Link>)}
+        {PAGINAS.map(([r, nombre, corto]) => <Link key={r} href={r} aria-current={ruta === r || r !== '/' && ruta.startsWith(`${r}/`) ? 'page' : undefined}>{corto ? <><span className={css.largo}>{nombre}</span><span className={css.corto}>{corto}</span></> : nombre}</Link>)}
       </nav>
       {g ? <Perfil key={g.a} g={g} /> : g === null && <a className={`boton hueco ${css.entra}`} href="/api/x">Entrar con X</a>}
     </header>
