@@ -1,0 +1,15 @@
+.articulo h2,.concurso h2,.concurso h3{margin:0;font-weight:400;letter-spacing:0;line-height:1}
+.articulo :global(.gotica),.concurso :global(.gotica){display:block;font-size:var(--t-titulo-2);line-height:1.05}
+.articulo h2 :global(.libro),.concurso h2 :global(.libro),.concurso h3 :global(.libro){display:block;font-size:var(--t-lectura);margin-top:8px}
+.articulo>p{font-size:var(--t-lectura);line-height:1.5;margin-top:12px}
+.falta>p{color:var(--sepia-suave)}
+
+/* El hueco ocupa todo el ancho del papel, porque es lo que está por decidir */
+.concurso{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;scroll-margin-top:24px}
+.concurso h2,.concurso h3{grid-column:1/-1}
+.frase{grid-column:1/-1;font-size:var(--t-entrada);line-height:1.2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5em}
+.raya{flex:1 1 5em;min-height:1.3em;font-size:max(40px,7.4cqw);line-height:1.15;border-bottom:var(--trazo) solid var(--sepia)}
+.raya span{display:inline-block;padding:0 .1em}
+.raya .largo{font-size:.72em}
+.margen{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;font-size:var(--t-texto)}
+@container (max-width:720px){.margen{flex-direction:column;align-items:start}}

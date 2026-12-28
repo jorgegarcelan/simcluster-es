@@ -101,7 +101,7 @@ test('la provincia: se pide a quien le falta y solo la cambia su dueña', async 
 test('el mapa: sale todo el mundo menos quien se quita, y no enseña nada privado', async () => {
   const [A] = await dentro('Ana'); await dentro('berto', null); assert.equal(await enMapa(), 'Ana,berto')
   assert.equal((await navegador()('PUT', { arroba: 'ana', mapa: false })).c, 404); await A('PUT', { arroba: 'ana', mapa: false }); assert.equal(await enMapa(), 'berto'); await A('PUT', { arroba: 'ana', mapa: true }); assert.equal(await enMapa(), 'Ana,berto')
-  const { gente } = await (await mapa.GET()).json(); assert.deepEqual(new Set(gente.flatMap(Object.keys)), new Set(['a', 'p', 'ver'])); const [, clave] = A.galleta().split('.'); assert.ok(clave && !(await todo()).includes(clave), 'las claves se guardan resumidas')
+  const { gente } = await (await mapa.GET()).json(); assert.deepEqual(new Set(gente.flatMap(Object.keys)), new Set(['a', 'p', 'ver', 'j'])); const [, clave] = A.galleta().split('.'); assert.ok(clave && !(await todo()).includes(clave), 'las claves se guardan resumidas')
 })
 
 test('si alguien apuntó a otra persona, la pierde cuando esa persona entra', async () => {

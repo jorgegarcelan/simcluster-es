@@ -1,8 +1,7 @@
-// Cómo se dibuja cada provincia en el mapa. La forma y los colores salen de lib/comun/geo.js; los nombres, de lib/comun/provincias.js
+// Dónde va el nombre de cada provincia en el mapa. La forma sale de lib/comun/geo.js; los nombres, de lib/comun/provincias.js
 import { GEO } from '../../lib/comun/geo.js'
 import { PROVINCIAS } from '../../lib/comun/provincias.js'
 
-export const TIERRA = ['#bfe6cd', '#a3d9b8', '#d5f0de', '#8ccba6', '#e6f7ec']
 export const FUERA = '00', FALTA = 'xx', RAROS = [FUERA, FALTA] // fuera de España, y quien todavía no ha dicho dónde vive
 export const SITIOS = { ...PROVINCIAS, [FALTA]: ['Sin provincia', 'Sin empadronar', 'Falta que digan dónde viven.'] }
 export const nombre = p => SITIOS[p][1]

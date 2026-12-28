@@ -9,7 +9,7 @@ Para arrancar la web, mira el [README](README.md#desarrollo). Después:
 | Ayudar con lo que viene | [La hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta), que sale de `lib/comun/etapas.js` |
 | Cambiar las tablas | [La base de datos](docs/base-de-datos.md#cambiar-las-tablas) |
 | Entender cómo encaja todo | [Arquitectura](docs/arquitectura.md) |
-| Saber qué colores, letras y tono usar | [Diseño](docs/diseno.md) |
+| Cambiar algo que se ve | [Diseño](DESIGN.md) |
 
 Si el cambio es pequeño, manda la PR directamente. Si añade una función o abre una etapa de la hoja de ruta, cuéntalo antes en [un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new) para no trabajar en balde.
 
@@ -55,15 +55,15 @@ Si la pantalla es nueva, basta con el después. Si cambias una animación, pon u
 - No subas claves, contraseñas ni datos privados o de las cuentas del proyecto, tampoco en una captura o en un commit que luego borres: el historial es público. Si se te escapa una, cámbiala y avisa.
 - Las claves solo se usan en el servidor: en las rutas (`route.js`) y en lo que importan de `lib/`. Nada de lo que llega del navegador se da por bueno.
 - `'use client'` solo donde haga falta: si un componente no guarda estado ni escucha al navegador, que se quede en el servidor.
-- Los estilos van en CSS Modules, al lado de su componente.
+- Los estilos van en CSS Modules, al lado de su componente, con las variables de `componentes/diseno/variables.css`. No definas colores, letras ni medidas propias: `npm test` lo mira.
 - Una función que cueste dinero necesita un tope por conexión y una prueba de ese tope.
 - Si algo falla, se dice. No se inventa un cargo ni se enseña una lista vacía como si no hubiera nadie.
 - Los comentarios explican por qué, no qué hace la línea.
-- El mapa, los retratos y los nombres de las provincias están en `lib/comun/`. Los usan la portada, el mapa y el DNIA: si los cambias, mira los tres.
+- El mapa, los retratos y los nombres de las provincias están en `lib/comun/`. Los usan la portada, el mapa, el DNIA y los sellos de Fundadores: si los cambias, míralos todos.
 
 ## Diseño
 
-Bandera, mapa, sellos y papeles oficiales, con colores planos y esquinas rectas. El amarillo es solo para lo que se pulsa y lo que es tuyo. Los colores, las letras y el tono de los textos están en la [guía de diseño](docs/diseno.md).
+Papeles oficiales sobre una mesa verde: documentos, papeletas, sellos y firmas. Las variables, las piezas ya hechas y el tono de los textos están en [DESIGN.md](DESIGN.md), con un ejemplo de página nueva para copiar. Si te falta algo, se añade ahí primero.
 
 ## Bromas y personas
 

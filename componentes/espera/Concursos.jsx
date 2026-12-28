@@ -1,6 +1,9 @@
 'use client'
 import Link from 'next/link'
 import { cierra, CONCURSOS, DESPUES, primera } from '../../lib/comun/concursos.js'
+import { Documento } from '../diseno/Documento.jsx'
+import { Lacre } from '../diseno/Lacre.jsx'
+import { Titular } from '../diseno/Titular.jsx'
 import { useParticipa, votos } from './participa.js'
 import css from './concursos.module.css'
 
@@ -8,11 +11,11 @@ import css from './concursos.module.css'
 export function Concursos() {
   const { todo, falla, pide } = useParticipa('concursos')
   return (
-    <main className={css.pagina}>
-      <h1>Concursos</h1>
-      <p className={css.entrada}>Lo que le falta al país lo propone y lo vota su gente. Lo que gana se usa.</p>
+    <main className={`mesa ${css.pagina}`}>
+      <Titular>Concursos</Titular>
+      <p className={css.entrada}>Lo que le falta al país lo propone y lo vota su gente. Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link>.</p>
       {falla && <p role="status" className={css.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-      <ul className={css.carteles}>{CONCURSOS.map(c => <Cartel key={c.id} c={c} de={todo?.concursos.find(x => x.id === c.id)} />)}</ul>
+      <ul className={css.bandos}>{CONCURSOS.map(c => <Bando key={c.id} c={c} de={todo?.concursos.find(x => x.id === c.id)} />)}</ul>
       <div className={css.resto}>
         <section>
           <h2>Los que vienen</h2>
@@ -33,15 +36,21 @@ export function Concursos() {
   )
 }
 
-function Cartel({ c, de }) {
+// Una convocatoria: qué se pide, cómo va y hasta cuándo. Al cerrarse lleva el lacre
+function Bando({ c, de }) {
   const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, salen = cerrado ? [primera(c, l)].filter(Boolean) : l.slice(0, 3)
   return (
-    <li className={`${css.cartel} ${cerrado ? css.cerrado : ''}`}>
-      <p className={css.plazo}>{cerrado ? 'Se cerró el' : 'Hasta el'} {cierra(c)}</p>
-      <h2>{c.titulo}</h2>
-      <p>{c.que} {c.gana}</p>
-      {de && (salen.length ? <ol>{salen.map(x => <li key={x.texto}><b>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}
-      <p className={css.ir}><Link className="boton" href={`/concursos/${c.id}`} aria-label={`${cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}: ${c.titulo}`}>{cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}</Link>{l.length > 1 && <span>{l.length} candidaturas</span>}</p>
-    </li>
+    <Documento as="li" className={css.bando}>
+      <div className={css.dentro}>
+        <h2>{c.titulo}</h2>
+        <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
+        {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}
+        <div className={css.plazo}>
+          <p>{cerrado ? 'Se cerró el' : 'Se vota hasta el'} {cierra(c)}.{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
+          <Link className="boton" href={`/concursos/${c.id}`} aria-label={`${cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}: ${c.titulo}`}>{cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}</Link>
+        </div>
+        {cerrado && <Lacre className={css.lacre} />}
+      </div>
+    </Documento>
   )
 }

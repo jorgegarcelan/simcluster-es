@@ -9,7 +9,7 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
   | Si vas a cambiar | Lee |
   | --- | --- |
   | Cualquier parte de la web | [lib/espera/README.md](lib/espera/README.md), que dice cómo funciona y qué fichero tocar |
-  | Algo que se ve | [docs/diseno.md](docs/diseno.md) |
+  | Algo que se ve | [DESIGN.md](DESIGN.md) |
   | Las tablas | [docs/base-de-datos.md](docs/base-de-datos.md#cambiar-las-tablas) |
   | Datos, claves o sesiones | [SECURITY.md](SECURITY.md) |
 
@@ -20,13 +20,13 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 ## Dónde está cada cosa
 
-- `app/(espera)` y `app/api`: las páginas y las rutas. Son `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
-- `componentes/espera`: lo que se ve, con su CSS Module al lado.
+- `app/(espera)` y `app/api`: las páginas y las rutas. Son `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
+- `componentes/diseno`: las variables del CSS y las piezas comunes. `componentes/espera`: lo que se ve de cada página, con su CSS Module al lado.
 - `lib/espera`: las reglas y los datos. Solo la usa el servidor, menos `dnia.js`, `textoDeIdea.js` y `web.js`, que también van al navegador.
 - `lib/comun`: el mapa, los retratos, las provincias, los concursos y las etapas.
 - `db/`: las tablas, en `migraciones/`, y lo que las aplica, `migra.mjs`.
 - `desarrollo/`: la gente inventada y lo que sustituye a los servicios de fuera en local y en las pruebas. No se publica, y nada de `app`, `componentes` ni `lib` puede importarlo.
-- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista y generar el mapa. `docs/`: arquitectura, base de datos y diseño.
+- `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista y para dibujar el mapa y la orla. `docs/`: arquitectura y base de datos.
 - `.github/`: los checks de las PR, la plantilla y los avisos.
 
 ## Lo que ya está decidido
@@ -82,6 +82,7 @@ Si la PR cambia algo que se ve, lleva capturas del antes y el después, en móvi
 
 - Código, comentarios, commits y PR en español. Los nombres de funciones y variables, también.
 - Sigue el estilo del fichero que toques y no reformatees lo que no cambias.
+- En el CSS no definas colores, letras ni medidas propias: usa las variables y las piezas de `componentes/diseno`. Si falta una, añádela antes en `DESIGN.md` y en `variables.css`.
 - Los comentarios explican por qué, no qué hace la línea.
 
 ## Al acabar

@@ -1,21 +1,26 @@
-.pagina{padding:clamp(24px,4vw,56px) var(--lado) 80px}
-.arriba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px clamp(24px,4vw,64px);align-items:center;margin-bottom:clamp(40px,4vw,64px)}
-.pagina h1{font-size:clamp(32px,3.5vw,56px);line-height:1;margin:0;text-wrap:balance}
-.entrada{font-size:21px;line-height:1.35;max-width:28em;margin-top:20px}
-.muestra :global(.boton){margin-top:16px}
+.pagina{padding-bottom:var(--sep-4);overflow-x:clip}
+.arriba{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:24px var(--sep-3);align-items:center;padding:var(--sep-2) var(--lado) 0}
+.pagina h1{font-size:var(--t-titulo-1);line-height:.95;text-wrap:balance}
+.entrada{font-size:var(--t-entrada);line-height:1.35;max-width:28em;margin-top:.9em}
+.arriba :global(.boton){margin-top:var(--sep-2)}
+/* El DNIA pisa el papel que hay debajo */
+.muestra{position:relative;z-index:1;align-self:end;margin-bottom:calc(-1.6*var(--sep-4));rotate:3deg}
+.muestra canvas{display:block;width:100%;height:auto;filter:var(--sombra-objeto)}
 
-.pagina section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 clamp(24px,4vw,64px);padding:28px 0;border-top:1px solid #ffffff59}
-.pagina h2{grid-row:1/9;font-size:clamp(22px,2.1vw,32px);line-height:1.1;margin:0;text-wrap:balance}
-.pagina section>p,.pagina section>ol{font-size:19px;line-height:1.45;max-width:36em}
-.pagina section>p+p{margin-top:12px}
-.pagina ol{margin:0;padding:0 0 0 24px}
-.pagina ol li+li{margin-top:10px}
-.pagina li::marker{font-weight:700}
+.documento{margin:var(--sep-4) var(--lado) 0}
+.texto section{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 var(--sep-3);padding:var(--sep-3) 0}
+.texto section+section{border-top:1.5px solid var(--linea)}
+.texto h2{grid-row:1/9;font-size:var(--t-titulo-3);line-height:1.02;text-wrap:balance}
+.texto section>p,.texto ol{font-size:var(--t-lectura);line-height:1.5;max-width:var(--renglon)}
+.texto section>p+p{margin-top:.7em}
+.texto ol{margin:0;padding:0 0 0 1.3em}
+.texto li+li{margin-top:.6em}
+.texto li::marker{font-weight:700}
 
 @media(max-width:860px){
-  .arriba{grid-template-columns:minmax(0,1fr);gap:0}
-  .entrada{font-size:19px;margin-top:16px}
-  .pagina section{grid-template-columns:minmax(0,1fr);padding:24px 0}
-  .pagina h2{grid-row:auto;margin-bottom:12px}
-  .pagina section>p,.pagina section>ol{font-size:17px}
+  .arriba{grid-template-columns:minmax(0,1fr);gap:28px}
+  .texto{padding-top:32px}
+  .documento{margin-inline:8px}
+  .texto section{grid-template-columns:minmax(0,1fr)}
+  .texto h2{grid-row:auto;margin-bottom:12px}
 }

@@ -8,9 +8,13 @@ export function Teaser() {
   const empieza = () => { ponQuieto(false); video.current.focus(); video.current.play() }
 
   return (
-    <div className={css.video}>
-      <video ref={video} src="/teaser.mp4" poster="/portada.jpg" width="1920" height="1080" controls={!quieto} playsInline preload="none" onPlay={() => ponQuieto(false)} onClick={quieto ? empieza : undefined} aria-label="Teaser de la República del Simcluster, 36 segundos, sin voz" />
-      <button className={`boton ${css.ver}`} type="button" onClick={empieza} style={{ visibility: quieto ? 'visible' : 'hidden' }}>Ver el teaser</button>
-    </div>
+    <section className={css.teaser} aria-labelledby="teaser">
+      <div>
+        <h2 id="teaser">El teaser</h2>
+        <p>Dura 36 segundos y no hay voz.</p>
+        <button className="boton hueco" type="button" onClick={empieza} style={{ visibility: quieto ? 'visible' : 'hidden' }}>Ver el teaser</button>
+      </div>
+      <video ref={video} src="/teaser.mp4" poster="/cartel.jpg" width="1920" height="1080" controls={!quieto} playsInline preload="none" onPlay={() => ponQuieto(false)} onClick={quieto ? empieza : undefined} aria-label="Teaser de la República del Simcluster, 36 segundos, sin voz" />
+    </section>
   )
 }

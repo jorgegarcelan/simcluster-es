@@ -1,0 +1,15 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'
+import { quieto } from '../espera/sesion.js'
+import { ondea } from './bandera.js'
+
+// caja: dónde va la tela dentro del lienzo, según lo que mida. Donde no hay WebGL2 sale la bandera de siempre
+export function Bandera({ caja, className }) {
+  const hueco = useRef(null), [falla, ponFalla] = useState(false)
+  useEffect(() => { // el lienzo se crea aquí: uno que ya ha perdido su contexto no se puede volver a usar
+    const cv = document.createElement('canvas'); hueco.current.replaceChildren(cv)
+    const para = ondea(cv, { caja, quieta: quieto() }); if (!para) { cv.remove(); ponFalla(true) }
+    return () => para?.()
+  }, [])
+  return <div className={className} ref={hueco} role="img" aria-label="La bandera de la República, roja con un menos arriba y verde con un más abajo">{falla && <img src="/bandera.svg" alt="" />}</div>
+}

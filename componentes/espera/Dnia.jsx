@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { dnia, fuentes, tampon } from '../../lib/espera/dnia.js'
 import { quieto } from './sesion.js'
-import css from './portada.module.css'
 
 // La foto que guarda el servidor; si no la tiene, la de Unavatar, y si tampoco, se queda la figura grabada
 function useFoto(a, ver) {
@@ -48,5 +47,5 @@ export function Dnia({ d, golpe, foco, ref }) {
     const c = ref.current.getBoundingClientRect(); if (c.top < 0 || c.bottom > innerHeight) ref.current.scrollIntoView({ behavior: quieto() ? 'instant' : 'smooth', block: 'center' })
   }, [foco])
 
-  return <canvas ref={ref} className={css.dnia} width="1600" height="1000" role="img" aria-label={d.numero ? `DNIA de @${d.arroba}, número ${d.numero} en la lista${d.cargo ? `, ${d.cargo}` : ''}` : 'Tu DNIA'} />
+  return <canvas ref={ref} width="1600" height="1000" role="img" aria-label={d.numero ? `DNIA de @${d.arroba}, número ${d.numero} en la lista${d.cargo ? `, ${d.cargo}` : ''}` : 'Tu DNIA'} />
 }

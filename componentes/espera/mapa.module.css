@@ -1,48 +1,36 @@
-.pagina{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 clamp(24px,3vw,48px);padding:24px var(--lado) 56px;align-items:start}
-.pagina h1{font-size:clamp(32px,3.1vw,46px);line-height:1;margin:0 0 24px;text-wrap:balance}
-.pagina h2{font-size:24px;line-height:1.1;margin:20px 0 0}
-.resumen{font-size:19px;line-height:1.35}
+.cuerpo{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:0 var(--sep-3);align-items:start;padding:var(--sep-3) var(--lado) var(--sep-5)}
+.cuerpo h2{font-size:var(--t-entrada);line-height:1.1;margin-top:24px}
+.resumen{font-size:var(--t-lectura);line-height:1.35}
 .saca{margin-top:20px}
-.campo{display:grid;gap:6px;margin-top:20px}
-.campo select{width:100%}
-.ficha{margin-top:28px;border-top:2px solid #fff}
-.frase{margin-top:6px}
+.campo{display:grid;gap:8px;margin-top:20px}
+.ficha{margin-top:var(--sep-3);border-top:var(--trazo) solid var(--tinta)}
+.frase{margin-top:4px}
 
-.gente{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.gente{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .gente a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 12px;align-items:center;min-height:60px;text-decoration:none}
-.gente img{display:block;width:48px;height:60px;object-fit:cover;background:#fff;border:2px solid #fff}
-.gente .tuya img{border-color:#ffc62e}
+.gente img{display:block;width:48px;height:60px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--verde)}
+.gente .tuya b{background:var(--amarillo);width:fit-content;padding:0 .25em}
 .gente b,.gente span span{display:block;overflow-wrap:anywhere;line-height:1.3}
-.gente span span{font-size:15.5px}
+.gente span span{font-size:var(--t-nota)}
 .gente a:hover b{text-decoration:underline;text-underline-offset:3px}
 
-.marco{grid-area:1/2/3/3;position:sticky;top:16px}
+.marco{position:sticky;top:16px}
 .mapa{display:block;width:100%;height:auto;max-height:calc(100svh - 32px);overflow:visible}
-.recuadro{fill:none;stroke:#ffffff80;stroke-width:1.2}
-.tierra path{stroke:#0b5a3c;stroke-width:1.3;stroke-linejoin:round;cursor:pointer}
-.tierra path:hover{fill:#fff}
-.tierra .sel,.tierra .sel:hover{fill:#cf2232}
 .letras{pointer-events:none}
-/* Sin el atajo «font»: al compilar se junta con font-stretch y el navegador lo descarta */
-.letras text{font-weight:700;font-size:13.5px;font-stretch:80%;text-anchor:middle;fill:#17141f}
-.letras .mar,.letras .sel{fill:#fff}
-.guia{stroke:#ffffffb0;fill:none}
+.letras text{font:700 13.5px var(--letra-texto);text-anchor:middle;fill:var(--tinta);stroke:var(--papel);stroke-width:4.5px;stroke-linejoin:round;paint-order:stroke}
+.letras .sel{fill:var(--blanco);stroke:var(--rojo)}
+.guia{fill:none;stroke:var(--tinta);stroke-width:1.2}
 .caras g{cursor:pointer}
-.caras rect{fill:#fff}
-.caras .tuya{fill:#ffc62e}
-.caras text{font:700 15px "Special Gothic","Helvetica Neue",sans-serif;text-anchor:middle;fill:#17141f}
-
-.pie{font-size:16px}
-.pie p{padding:16px var(--lado);background:#12784a}
+.caras rect{fill:var(--blanco);stroke:var(--verde)}
+.caras .tuya{fill:var(--amarillo)}
+.caras text{font:700 15px var(--letra-texto);text-anchor:middle;fill:var(--tinta)}
 
 @media(max-width:860px){
-  .pagina{grid-template-columns:minmax(0,1fr);padding-top:16px}
-  .pagina h1{margin-bottom:16px}
-  .marco{grid-area:auto;position:static;order:1}
-  .lado{order:2;margin-top:24px}
+  .cuerpo{grid-template-columns:minmax(0,1fr)}
+  .marco{position:static;order:-1;margin-bottom:24px}
 }
 /* En el móvil el mapa es más ancho que la pantalla, para que se lean los nombres, y se arrastra */
 @media(max-width:620px){
-  .marco{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 calc(-1*var(--lado))}
-  .mapa{width:840px;max-height:none;overflow:hidden}
+  .marco{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-8px calc(-1*var(--lado)) 16px}
+  .mapa{width:900px;max-height:none;overflow:hidden}
 }

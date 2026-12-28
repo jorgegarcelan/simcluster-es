@@ -12,7 +12,7 @@ export function Proponer({ etapa, propone }) {
     ponOcupado(true); ponMal(''); const fallo = await propone({ texto: t, etapa: f.get('etapa') || null }); ponOcupado(false); if (fallo) ponMal(fallo); else ponTexto('')
   }
   return (
-    <form className={css.proponer} noValidate onSubmit={manda}>
+    <form className={`hoja ${css.proponer}`} noValidate onSubmit={manda}>
       <label htmlFor="idea">Tu idea</label>
       <textarea id="idea" rows={4} value={texto} aria-describedby="cabe" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
       <label htmlFor="de">Etapa</label>

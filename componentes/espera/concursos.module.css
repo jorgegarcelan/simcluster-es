@@ -1,86 +1,100 @@
-.pagina{padding:clamp(24px,4vw,56px) var(--lado) 80px}
-.pagina h1{font-size:clamp(36px,4.1vw,68px);line-height:.95;margin:0;text-wrap:balance}
-.entrada{font-size:21px;line-height:1.35;max-width:34em;margin-top:20px}
-.falla{margin-top:16px}
+.pagina{padding-bottom:var(--sep-5);overflow-x:clip}
+.entrada{padding:var(--sep-2) var(--lado) 0;font-size:var(--t-entrada);line-height:1.35;max-width:calc(38em + 2*var(--lado))}
+.falla{padding:16px var(--lado) 0}
 
-/* Cada concurso es un cartel, con el plazo arriba */
-.carteles{list-style:none;margin:clamp(32px,4vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.cartel{display:flex;flex-direction:column;padding:0 28px 28px;background:#fff;color:#17141f}
-.cartel :focus-visible,.papeleta :focus-visible{outline-color:#17141f}
-.plazo{margin:0 -28px;padding:12px 28px;background:#cf2232;color:#fff;font-weight:700}
-.cerrado .plazo{background:#12784a}
-.cartel h2{font-size:clamp(26px,2.7vw,44px);line-height:1;margin:24px 0 0;text-wrap:balance}
-.cartel>h2+p{font-size:19px;line-height:1.4;margin-top:12px;max-width:32em}
-.cartel ol{margin:20px 0 0;padding:0;list-style:none;counter-reset:puesto}
-.cartel ol li{counter-increment:puesto;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:10px 0;border-top:1px solid #17141f40}
-.cartel ol li::before{content:counter(puesto) "."}
-.cartel ol b{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
-.cartel ol span{white-space:nowrap}
-.nadie{margin-top:20px;padding-top:10px;border-top:1px solid #17141f40}
-.ir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:auto;padding-top:20px}
+/* Cada concurso es una convocatoria. Las dos miden lo mismo, y el plazo queda siempre abajo */
+.bandos{--orla:var(--orla-fina);list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-3)}
+.bando{display:grid}
+.dentro{position:relative;container-type:inline-size;display:flex;flex-direction:column}
+.dentro h2{font-size:var(--t-titulo-2);line-height:1;text-wrap:balance}
+.pide{font-size:var(--t-lectura);line-height:1.5;margin-top:.9em}
+.dentro ol{list-style:none;margin:var(--sep-2) 0 0;padding:0;counter-reset:puesto}
+.dentro ol li{counter-increment:puesto;display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--linea)}
+.dentro ol li::before{content:counter(puesto) ".";font:400 var(--t-lectura)/1 var(--letra-libro)}
+.dentro ol b{font-size:var(--t-titulo-3);font-weight:400;line-height:1.25;overflow-wrap:anywhere}
+.dentro ol span{white-space:nowrap}
+.dentro .resultado li{grid-template-columns:minmax(0,1fr) auto}
+.dentro .resultado li::before{content:none}
+.nadie{margin-top:var(--sep-2);padding:12px 0;border-block:1px solid var(--linea)}
+.plazo{display:grid;justify-items:start;gap:12px;margin-top:auto;padding-top:var(--sep-3)}
+.plazo p{font-weight:700}
+.lacre{position:absolute;right:0;bottom:0;width:max(84px,18cqw);height:auto}
 
-.resto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 24px;margin-top:56px}
-.resto h2{font-size:clamp(24px,2.1vw,34px);line-height:1.05;margin:0}
-.resto ul{margin:16px 0 0;padding:0 0 0 18px;font-size:19px;line-height:1.4;max-width:32em}
-.resto li+li{margin-top:8px}
+.resto{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:var(--sep-4) var(--sep-2);padding:var(--sep-5) var(--lado) 0}
+.resto h2{font-size:var(--t-titulo-3);line-height:1.05}
+.resto ul{margin:16px 0 0;padding:0 0 0 1.1em;font-size:var(--t-lectura);line-height:1.4;max-width:var(--renglon)}
+.resto li+li{margin-top:.4em}
 .resto section>p{margin-top:8px}
-.resto section>p a{min-height:44px;display:inline-flex;align-items:center}
+.resto section>p a{min-height:var(--toque);display:inline-flex;align-items:center}
 
-/* Un concurso */
-.uno{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:0 clamp(24px,4vw,64px);align-items:start}
+/* Un concurso: a la izquierda, de qué va y tu candidatura; a la derecha, la papeleta */
+.uno{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,9fr);gap:0 var(--sep-3);align-items:start;padding:var(--sep-2) var(--lado) 0}
 .lado{position:sticky;top:24px}
-.lado>p:first-child a{min-height:44px;display:inline-flex;align-items:center}
-.uno h1{font-size:clamp(36px,3.5vw,56px);margin-top:4px}
-.uno .entrada{font-size:19px;margin-top:16px}
+.lado>p:first-child a{min-height:var(--toque);display:inline-flex;align-items:center}
+.lado .de{font-size:var(--t-lectura);line-height:1.4;margin-top:4px}
 .fecha{margin-top:12px;font-weight:700}
 .tuya{margin-top:24px;overflow-wrap:anywhere}
-.tuya :global(.boton)+p{margin-top:10px}
+.tuya :global(.boton)+p{margin-top:12px}
 .tuya p+:global(.boton){margin-top:12px}
-p.tuya{font-size:21px;line-height:1.35;font-weight:600}
+p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 
-.presentarse{display:grid;gap:6px;margin-top:24px}
-.presentarse input,.presentarse textarea{width:100%}
-.presentarse textarea{padding:12px;border:0;border-radius:0;font:17px/1.35 "Special Gothic","Helvetica Neue",sans-serif;color:#17141f;background:#fff;resize:vertical}
+.presentarse{display:grid;gap:8px;margin-top:24px;padding:var(--sep-2)}
 .presentarse input+label{margin-top:8px}
 .presentarse label span{font-weight:400}
-.presentarse button{margin-top:10px}
+.presentarse button{margin-top:8px}
+.presentarse p{font-size:var(--t-nota)}
 
-.orden{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+/* La papeleta es como la del Senado: una sola hoja de color, con una casilla por candidatura, y se marca con una equis */
+.papeleta{--fondo:var(--papel-voto);padding:var(--sep-2)}
+.cabeza{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-bottom:var(--sep-1);border-bottom:var(--trazo) solid var(--tinta)}
+.cabeza h2{font-size:var(--t-titulo-3);line-height:1}
+.orden{display:flex;align-items:center;gap:12px}
+.orden select{width:auto}
+.estado{padding-top:20px;font-size:var(--t-lectura)}
 .estado:empty{display:none}
-.candidaturas{list-style:none;margin:0;padding:0;display:grid;gap:16px}
-.papeleta{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:0 28px;padding:24px 28px;background:#fff;color:#17141f;scroll-margin:16px}
-.papeleta:focus{outline:none}
-.mia{box-shadow:inset 6px 0 #ffc62e}
-.gana{border-top:8px solid #cf2232}
-.ganadora{font-weight:700;margin-bottom:8px}
-.que h2{font-size:clamp(24px,2.3vw,36px);line-height:1.05;margin:0;text-wrap:balance}
-.que h2+p{font-size:19px;line-height:1.4;margin-top:10px;max-width:34em;overflow-wrap:anywhere}
-.autor{margin-top:16px}
+.candidaturas{list-style:none;margin:0;padding:0}
+.candidatura{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 var(--sep-2);align-items:start;padding:var(--sep-2) 0;border-bottom:1px solid var(--linea);scroll-margin:16px}
+.candidatura:last-child{border-bottom:0;padding-bottom:4px}
+.candidatura:focus{outline:none}
+
+.votar{display:grid;justify-items:center;gap:8px;width:76px;padding:0;border:0;background:none;color:inherit;font:700 var(--t-nota)/1.1 var(--letra-texto);cursor:pointer}
+.votar svg{display:block;width:60px;height:60px;border:var(--trazo) solid var(--tinta);background:var(--blanco);overflow:visible}
+.votar:hover svg{background:var(--amarillo-claro)}
+.votar[aria-pressed=true] svg{background:var(--amarillo)}
+.votar path{fill:none;stroke:var(--boli);stroke-width:4.5;stroke-linecap:round;visibility:hidden}
+.votar[aria-pressed=true] path{visibility:visible}
+.gano{display:block;width:76px;height:auto}
+.mia h3{display:inline;background:linear-gradient(var(--amarillo) 0 0) no-repeat 0 85%/100% .5em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.que h3{font:400 var(--t-titulo-3)/1.05 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.ganadora{font-weight:700;margin-bottom:4px}
+.candidatura .porque{font:400 var(--t-lectura)/1.45 var(--letra-libro);margin-top:8px;max-width:var(--renglon);overflow-wrap:anywhere}
+.autor{margin-top:12px}
 .autor>*{display:inline-grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:50px;text-decoration:none}
-.autor img{display:block;width:40px;height:50px;object-fit:cover;background:#e3f3ea}
+.autor img{display:block;width:40px;height:50px;object-fit:cover;background:var(--blanco)}
 .autor b,.autor span span{display:block;line-height:1.3;overflow-wrap:anywhere}
 .autor a:hover b{text-decoration:underline;text-underline-offset:3px}
-.urna{display:grid;align-content:start;justify-items:stretch;gap:12px;padding-left:28px;border-left:1px solid #17141f40;text-align:center}
-.urna b{display:block;font:400 40px/1 "Special Gothic Expanded One","Arial Black",sans-serif;font-variant-numeric:tabular-nums}
-.votar{min-height:48px;padding:8px 12px;border:2px solid #17141f;border-radius:0;background:none;color:#17141f;font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer}
-.votar:hover{background:#17141f;color:#fff}
-.votar[aria-pressed=true]{background:#ffc62e;color:#17141f}
-.votar[aria-pressed=true]:hover{background:#ffd45f}
-.dice{grid-column:1/-1;margin-top:12px;font-weight:700}
+.cuenta{text-align:right}
+.cuenta b{display:block;font:400 var(--t-titulo-2)/.9 var(--letra-titular);letter-spacing:-.02em}
+.manejo{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:0 20px}
+.manejo:empty{display:none}
+.dice{grid-column:2/-1;margin-top:8px;font-weight:700}
 .dice:empty{display:none}
 
+/* La equis se hace al votar, trazo a trazo */
+@media (prefers-reduced-motion:no-preference){
+  .votar[aria-pressed=true] path{stroke-dasharray:70;animation:marca .16s ease-out both}
+  .votar[aria-pressed=true] path+path{animation-delay:.2s}
+}
+@keyframes marca{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
+
 @media(max-width:860px){
-  .entrada{font-size:19px;margin-top:16px}
-  .carteles,.resto,.uno{grid-template-columns:minmax(0,1fr)}
-  .cartel{padding:0 20px 20px}
-  .plazo{margin:0 -20px;padding:10px 20px}
-  .cartel>h2+p,.resto ul{font-size:17px}
+  .bandos{grid-template-columns:minmax(0,1fr);padding-inline:8px}
+  .resto,.uno{grid-template-columns:minmax(0,1fr)}
   .lado{position:static}
-  .lista{margin-top:36px}
-  .papeleta{grid-template-columns:minmax(0,1fr);padding:20px}
-  .que h2+p{font-size:17px}
-  .urna{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:16px;padding:12px 0 0;border-left:0;border-top:1px solid #17141f40}
-  .urna p{display:flex;align-items:baseline;gap:8px;margin-right:auto}
-  .urna b{font-size:28px}
-  .votar{min-width:110px}
+  .papeleta{margin:var(--sep-4) calc(8px - var(--lado)) 0}
+  .candidatura{grid-template-columns:64px minmax(0,1fr);gap:0 12px}
+  .votar,.gano{width:64px}
+  .votar svg{width:52px;height:52px}
+  .cuenta{grid-column:2;display:flex;align-items:baseline;gap:8px;margin-top:8px;text-align:left}
 }

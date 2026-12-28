@@ -42,8 +42,8 @@ export function DeLaGente({ etapa }) {
   const mejor = l?.filter(i => i.firmas).toSorted((a, b) => b.firmas - a.firmas)[0]
 
   return <>
-    {mejor && <figure className={css.idea}>
-      <blockquote>{mejor.texto}</blockquote>
+    {mejor && <figure className={`hoja ${css.idea}`}>
+      <blockquote className="libro">{mejor.texto}</blockquote>
       <figcaption>La idea más firmada, de @{mejor.a}. Lleva {firmas(mejor.firmas)}.</figcaption>
     </figure>}
     <p className={css.acciones}><Link href={`/ideas?etapa=${etapa}`}>{!l?.length ? 'Dar una idea para esta etapa' : l.length === 1 ? 'Ver la idea que hay o dar otra' : `Ver las ${l.length} ideas o dar otra`}</Link></p>

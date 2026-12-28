@@ -1,0 +1,41 @@
+/* Lo que es igual en toda la web: letras, campos, botones, enlaces y los dos fondos. Lo de una sola página va en su CSS Module */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--papel);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
+h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
+h3{margin:0}
+p{margin:0;text-wrap:pretty}
+fieldset{margin:0;padding:0;border:0}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+label{font-weight:700}
+input,select,textarea{width:100%;min-height:var(--boton);padding:8px 12px;border:1px solid var(--tinta);border-radius:0;background:var(--blanco);color:var(--tinta);font:var(--t-texto)/1.35 var(--letra-texto)}
+textarea{padding:12px;resize:vertical}
+::placeholder{color:var(--tinta-suave);opacity:1}
+:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+
+/* El amarillo es para lo principal de cada bloque. Lo que lo acompaña va hueco: class="boton hueco" */
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--boton);padding:8px 20px;border:0;border-radius:0;background:var(--amarillo);color:var(--tinta);font:700 var(--t-texto)/1.1 var(--letra-texto);text-decoration:none;cursor:pointer}
+.boton:hover{background:var(--amarillo-claro)}
+.hueco{border:var(--trazo) solid currentColor;background:none;color:inherit}
+.hueco:hover{border-color:var(--texto);background:var(--texto);color:var(--fondo)}
+/* Un botón que parece un enlace, para lo que se hace poco */
+.enlace{min-height:var(--toque);padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.enlace:hover{text-decoration-thickness:2px}
+.boton:disabled,.enlace:disabled{opacity:.6;cursor:default}
+.mal{font-weight:700}
+/* Solo para quien usa un lector de pantalla */
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* La mesa es verde, y encima hay papeles */
+.mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo);color:var(--texto)}
+.hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
+
+.gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}
+.libro{font-family:var(--letra-libro)}
+.lapiz{font-family:var(--letra-lapiz);color:var(--lapiz)}
+
+/* Lo que se escribe a pluma aparece de izquierda a derecha al llegar a la vista. Sin JavaScript o con menos movimiento, ya está escrito */
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .pluma{clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%)}
+  .visto .pluma,.visto.pluma{clip-path:polygon(-2% -40%,112% -40%,106% 140%,-8% 140%);transition:clip-path var(--tarda,var(--tiempo-pluma)) var(--curva-pluma) var(--espera,0s)}
+}

@@ -2,7 +2,7 @@
 
 Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Se entra con X, se elige provincia y se recibe un DNIA con un cargo sacado de sus tuits.
 
-`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, OpenAI y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
+`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, OpenAI, GitHub y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
 
 - «Entrar con X» es el de verdad, y X cobra cada entrada. Pon `X_CLIENT_ID` y `X_CLIENT_SECRET` en `.env.local` y da de alta `http://127.0.0.1:4175/api/x/vuelve` en tu app de [console.x.com](https://console.x.com). Sin claves se ve la página, pero no se puede entrar.
 - Para sacar un cargo de un tuit, pega `https://x.com/tu_arroba/status/12345` con tu arroba. Vale cualquier número.
@@ -19,7 +19,11 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La hoja de ruta**, en `/hoja-de-ruta`, sale de `lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 
-**Los concursos**, en `/concursos`, salen de `lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. Lo que gana se pone en la web a mano.
+**La Constitución**, en `/constitucion`, sale de `componentes/espera/articulos.jsx`. Los artículos que están en concurso tienen un hueco, que se rellena solo: a lápiz con lo que va ganando y a tinta cuando se cierra. La firma quien ha entrado con X y sale en el mapa. No se guarda aparte: quien se quita del mapa o de la lista se lleva su firma.
+
+**Los fundadores**, en `/fundadores`, son quienes han dejado algo hecho, por orden de llegada: un cambio en `main`, un nombre de provincia que se ha quedado o un concurso ganado. Los dos primeros salen de GitHub. Para que cuente un nombre, su aviso tiene que llevar la etiqueta `provincias` y cerrarse como completado. La respuesta vale una hora, porque GitHub deja preguntar sesenta veces por hora.
+
+**Los concursos**, en `/concursos`, salen de `lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo; en el resto de la web se pone a mano. No están en el menú: se llega desde la Constitución, la portada y la hoja de ruta.
 
 **Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
@@ -29,12 +33,15 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 | Quiero cambiar | Fichero |
 |---|---|
-| La portada | `componentes/espera/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno`, `Dentro` y `Teaser` |
-| La barra de arriba y el menú del perfil | `componentes/espera/Barra.jsx` |
-| El mapa | `componentes/espera/Mapa.jsx` |
+| Colores, letras, medidas y piezas comunes | `componentes/diseno`: [la guía](../../DESIGN.md) |
+| La portada | `componentes/espera/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno`, `Dentro`, `Ficha`, `EnElMapa` y `Teaser` |
+| La barra de arriba, el menú y el pie | `componentes/espera/Barra.jsx` y `Pie.jsx` |
+| El mapa | `componentes/espera/Mapa.jsx`; el dibujo, en `Territorio.jsx` |
+| Los artículos de la Constitución | `componentes/espera/articulos.jsx`; la página, en `Constitucion.jsx` |
+| Los fundadores | `componentes/espera/Fundadores.jsx`, `app/api/fundadores/route.js` y `lib/espera/fundadores.js` |
 | Las etapas y lo que falta por decidir | `lib/comun/etapas.js`; el dibujo, en `componentes/espera/Ruta.jsx` |
 | Las ideas | `componentes/espera/Ideas.jsx`, `app/api/ideas/route.js` y `lib/espera/ideas.js`; lo que se admite, en `lib/espera/textoDeIdea.js` |
-| Abrir un concurso, o cambiar su fecha o sus textos | `lib/comun/concursos.js` |
+| Abrir un concurso, o cambiar su fecha o sus textos | `lib/comun/concursos.js`. Si es nuevo, también su artículo en `componentes/espera/articulos.jsx` |
 | Cómo se ven y cómo funcionan los concursos | `componentes/espera/Concurso.jsx` y `Concursos.jsx`, `app/api/concursos/route.js` y `lib/espera/concursos.js` |
 | La página «Qué es» | `componentes/espera/QueEs.jsx` |
 | Nombres y chistes de las provincias | `lib/comun/provincias.js` |
@@ -45,7 +52,6 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | Provincia, cargo, mapa y bajas | `app/api/lista/route.js` y `lib/espera/lista.js` |
 | Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](../../docs/base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `lib/espera/copia.js` y `app/api/copia` |
-| Colores | `app/(espera)/estilos.css` |
 
 ## Publicar
 

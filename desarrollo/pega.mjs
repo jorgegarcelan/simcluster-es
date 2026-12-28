@@ -13,6 +13,7 @@ export const pega = {
   cargos: entrada => [], // lo que escribe el modelo: [{ puesto, destino, porque, tuit }]
   perfiles: {}, // lo que contesta la API de X, si se pone X_BEARER_TOKEN: { arroba: { protected, tuits } }
   fichas: {}, // lo que dice X de quien entra, además de su arroba: { arroba: { description, profile_image_url } }
+  github: { commits: [], issues: [] }, // lo que contesta GitHub del repositorio. Sin nada, dice que se ha llegado al tope
   sinRed: false, // X no contesta al entrar
   xDeVerdad: false, // se entra con el X de verdad. Lo enciende x.mjs, y en las pruebas nunca
   entradas: 0, // cuántas veces se ha preguntado a X quién es alguien, que también cuesta
@@ -49,6 +50,7 @@ export const SITIOS = {
     pega.veces.x++; const [, a] = /username\/(\w+)/.exec(u.pathname) ?? [], [, id] = /users\/(\w+)\/tweets/.exec(u.pathname) ?? [], p = pega.perfiles[a ?? id]
     return Response.json({ data: a ? p && { id: a, description: '', protected: !!p.protected } : p.tuits.map(text => ({ text })) })
   },
+  'api.github.com': u => u.searchParams.get('page') > 1 ? Response.json([]) : pega.github ? Response.json(pega.github[u.pathname.split('/').at(-1)] ?? []) : new Response('', { status: 403 }),
   'api.openai.com': async (u, { body }) => {
     const pide = JSON.parse(body)
     if (!pide.tools) { pega.veces.cargo++; const cargos = await pega.cargos(JSON.parse(pide.input)); return cargos ? deOpenAI({ cargos }) : Response.json({ error: { code: 'de_pega' } }, { status: 400 }) }

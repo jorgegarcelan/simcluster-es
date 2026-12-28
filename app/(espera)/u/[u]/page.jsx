@@ -7,6 +7,7 @@ import { cabezaDe } from '../../../../lib/espera/cabeza.js'
 import { compartida } from '../../../../lib/espera/lista.js'
 
 export const dynamic = 'force-dynamic'
+export const viewport = { themeColor: '#f1ecd9' } // --papel, como su barra
 const busca = cache(async params => compartida((await params).u))
 
 export async function generateMetadata({ params }) {

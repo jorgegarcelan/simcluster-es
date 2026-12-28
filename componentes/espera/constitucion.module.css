@@ -1,0 +1,37 @@
+.pagina{overflow-x:clip;padding-bottom:var(--sep-4)}
+.documento{margin:0 var(--lado)}
+.texto{container-type:inline-size}
+.preambulo :global(.gotica){display:block;font-size:calc(100cqw/6.25);line-height:.95;white-space:nowrap}
+.preambulo :global(.pluma){display:inline-block}
+.preambulo :global(.libro){display:block;font-size:var(--t-entrada);line-height:1.45;margin-top:.6em}
+.texto article[id]{margin-top:var(--sep-5)}
+.pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-4) var(--sep-5);margin-top:var(--sep-5)}
+/* Si son impares, el primero va a todo el ancho */
+.pares>:first-child:nth-last-child(odd){grid-column:1/-1}
+
+.firmantes{margin-top:var(--sep-5)}
+.fe{font-size:var(--t-entrada);line-height:1.45}
+.tuya{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,17cqw,230px);gap:0 var(--sep-4);align-items:end;margin-top:var(--sep-2)}
+.renglon{container-type:inline-size}
+.raya{display:flex;align-items:end;height:clamp(96px,11cqw,150px);padding:0 0 8px 8px;border-bottom:var(--trazo) solid var(--sepia)}
+.escribe{font-size:calc(2.4*var(--t-firma))}
+.renglon>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:12px}
+.lacre{display:block;width:100%;height:auto}
+.firmantes dl{columns:3;column-gap:var(--sep-4);margin:var(--sep-4) 0 0}
+.firmantes dl>div{break-inside:avoid;display:grid;grid-template-columns:minmax(6.6em,2fr) minmax(0,5fr);align-items:center;gap:0 12px;padding-bottom:24px}
+.firmantes dt{font-size:var(--t-texto);line-height:1.2;text-align:right}
+.firmantes dd{container-type:inline-size;margin:0;display:grid;justify-items:start;gap:4px;padding:4px 0 4px 12px;border-left:1.5px solid var(--sepia);font-size:var(--t-firma);line-height:1}
+.redacta{margin-top:20px;text-align:center;font-size:var(--t-lectura)}
+
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .cae{scale:1.6;opacity:0;rotate:-14deg}
+  :global(.visto) .cae{scale:1;opacity:1;rotate:0deg;transition:scale .32s var(--curva-golpe) var(--tiempo-pluma),rotate .32s var(--curva-golpe) var(--tiempo-pluma),opacity .1s linear var(--tiempo-pluma)}
+}
+@media(max-width:1000px){.firmantes dl{columns:2}}
+@media(max-width:860px){
+  .documento{margin:0 8px}
+  .pares{grid-template-columns:minmax(0,1fr)}
+  .tuya{grid-template-columns:minmax(0,1fr);gap:20px}
+  .lacre{order:-1;width:120px;margin:8px 0 0 auto}
+  .firmantes dl{columns:1}
+}

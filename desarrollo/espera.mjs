@@ -12,6 +12,15 @@ const baraja = () => COSAS.flatMap(c => PEROS.map(p => `${c} ${p}`)).toSorted(()
 const inventa = puestos => Array.from({ length: 3 }, () => { if (!quedan.length) quedan = baraja(); const que = quedan.pop(); return { puesto: uno(puestos), destino: `de ${que}`, porque: `Por ser la prueba de que hay ${que.toLowerCase()}`, tuit: 1 } })
 pega.cargos = e => inventa(e.puestos_libres)
 
+// Los fundadores: [quién, qué hizo, qué día de diciembre]. Los que rebautizan una provincia llegan por un aviso, y los demás, por un cambio
+const deGithub = login => ({ login, type: 'User', avatar_url: null })
+const CAMBIOS = [['lola', 'Enciende el servidor', 20], ['iker', 'Traza el mapa', 21], ['nuria', 'Diseña el DNIA', 21], ['lola', 'Apaga el servidor sin querer', 22], ['saul', 'Hace que el DNIA se guarde en el iPhone', 22], ['hugo', 'Escribe las pruebas', 23], ['clara', 'Encuentra Canarias', 24], ['ines', 'Quita una dependencia', 26], ['raul', 'Corrige una tilde', 27]]
+const NOMBRES_NUEVOS = [['vera', 'Teruel', 23], ['leo', 'Badajoz', 25]], dia = n => `2026-12-${n}T10:00:00Z`
+pega.github = {
+  commits: CAMBIOS.map(([a, message, n]) => ({ author: deGithub(`demo_${a}`), commit: { message, author: { date: dia(n) } } })).reverse(),
+  issues: NOMBRES_NUEVOS.map(([a, p, n]) => ({ user: deGithub(`demo_${a}`), title: `Provincia: ${p}`, state_reason: 'completed', closed_at: dia(n) })),
+}
+
 // El tuit vale con cualquier número: https://x.com/tu_arroba/status/12345. Es de quien diga el enlace, que se sabe por lo que se manda a /api/lista
 const autores = new Map(), lee = Request.prototype.json
 const apuntaTuit = enlace => { const [, a, id] = /x\.com\/(\w+)\/status\/(\d+)/.exec(enlace) ?? []; if (a) autores.set(id, a); return enlace }

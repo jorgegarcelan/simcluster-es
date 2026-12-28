@@ -1,15 +1,19 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CANARIAS, GEO } from '../../lib/comun/geo.js'
+import { GEO } from '../../lib/comun/geo.js'
+import { Titular } from '../diseno/Titular.jsx'
+import { useVisto } from '../diseno/useVisto.js'
 import { Caras } from './Caras.jsx'
-import { enElMar, FALTA, FUERA, nombre, RAROS, rotulo, SITIOS, TIERRA } from './provinciasDelMapa.js'
+import { FALTA, FUERA, nombre, RAROS, rotulo, SITIOS } from './provinciasDelMapa.js'
 import { Retrato } from './Retrato.jsx'
 import { mismaArroba, quieto, refresca, useYo } from './sesion.js'
+import { Territorio } from './Territorio.jsx'
 import css from './mapa.module.css'
 
 const raro = p => RAROS.indexOf(p), PROVINCIAS_Y_RAROS = Object.keys(SITIOS).sort((a, b) => raro(a) - raro(b) || SITIOS[a][0].localeCompare(SITIOS[b][0], 'es'))
 const largo = p => p === FUERA ? 'Fuera de España' : SITIOS[p][0]
+const IZQUIERDA = -40, ANCHO = 1090 // lo que se ve del dibujo: las provincias van de 0 a 1008, y alrededor están las líneas del mar
 const varias = (n, una, otras) => n === 1 ? una : otras
 
 function resume(por) {
@@ -25,13 +29,13 @@ function resume(por) {
 // El mapa de la gente. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
 export function Mapa() {
   const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [letras, ponLetras] = useState(false)
-  const mia = useYo(), svg = useRef(null), marco = useRef(null), ficha = useRef(null)
+  const mia = useYo(), svg = useRef(null), marco = useRef(null), ficha = useRef(null), abre = useVisto()
   const soyYo = g => mismaArroba(g.a, mia?.a)
 
   useEffect(() => {
     const p = new URLSearchParams(location.search).get('p') ?? '', bien = Object.hasOwn(SITIOS, p) ? p : ''; ponAhora(bien); refresca()
     // En el móvil el mapa es más ancho que la pantalla: se centra en la provincia que se mira, o en Madrid
-    const m = marco.current; m.scrollLeft = (GEO[bien] ?? GEO['28']).x / 1008 * m.scrollWidth - m.clientWidth / 2
+    const m = marco.current; m.scrollLeft = ((GEO[bien] ?? GEO['28']).x - IZQUIERDA) / ANCHO * m.scrollWidth - m.clientWidth / 2
     Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(() => ponLetras(true)) // el sitio de las fotos depende de lo que ocupan los nombres
   }, [])
 
@@ -60,12 +64,12 @@ export function Mapa() {
     eligio.current = ahora
   }, [ahora])
 
-  const ids = Object.keys(GEO), conRotulo = [...ids, ...RAROS.filter(p => por.has(p))]
+  const conRotulo = [...Object.keys(GEO), ...RAROS.filter(p => por.has(p))]
   return (
-    <>
-      <main className={css.pagina}>
-        <h1>Quién vive en cada provincia</h1>
-        <div className={css.lado}>
+    <main>
+      <Titular>Quién vive en cada provincia</Titular>
+      <div className={css.cuerpo}>
+        <div>
           <p className={css.resumen} role="status">{gente ? resume(por) : falla && 'No se ha podido cargar quién vive en cada una. Recarga la página.'}</p>
           {gente && mia !== undefined && !mia?.j && <Link className={`boton ${css.saca}`} href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>}
           <div className={css.campo}>
@@ -81,17 +85,14 @@ export function Mapa() {
           </div>}
         </div>
         <div className={css.marco} ref={marco}>
-          <svg ref={svg} className={css.mapa} viewBox="0 34 1008 722" role="img" aria-label="Mapa de las 52 provincias con las fotos de quien vive en cada una. La misma gente está en la lista.">
-            <path d={CANARIAS} className={css.recuadro} />
-            {/* La elegida va la última, para que su borde quede encima */}
-            <g className={css.tierra}>{ids.toSorted((a, b) => (a === ahora) - (b === ahora)).map(id => <path key={id} data-id={id} d={GEO[id].d} fill={TIERRA[GEO[id].c]} className={id === ahora ? css.sel : ''} onClick={() => mira(id)} />)}</g>
+          <div ref={abre}><svg ref={svg} className={css.mapa} viewBox={`${IZQUIERDA} -6 ${ANCHO} 800`} role="img" aria-label="Mapa de las 52 provincias con las fotos de quien vive en cada una. La misma gente está en la lista.">
+            <Territorio por={por} elegida={ahora} mira={mira} />
             <g className={css.letras}>{conRotulo.map(id => <Rotulo key={id} id={id} elegido={id === ahora} />)}</g>
             {letras && <Caras svg={svg} por={por} soyYo={soyYo} mira={mira} />}
-          </svg>
+          </svg></div>
         </div>
-      </main>
-      <footer className={css.pie}><p>Las fotos de perfil son de X. Las de quien aún no ha entrado las sirve <a href="https://unavatar.io">Unavatar</a>. Límites provinciales del Instituto Geográfico Nacional, CC BY 4.0. Sale toda la lista. Si estás y no quieres, quítate desde tu DNIA o díselo a <a href="https://x.com/jgarcelan">@jgarcelan</a>.</p></footer>
-    </>
+      </div>
+    </main>
   )
 }
 
@@ -99,7 +100,7 @@ function Rotulo({ id, elegido }) {
   const { x, guia, lineas } = rotulo(id)
   return <>
     {guia && <path d={guia} className={css.guia} />}
-    <text data-rotulo={id} className={`${enElMar(id) ? css.mar : ''} ${elegido ? css.sel : ''}`}>{lineas.map(l => <tspan key={l.y} x={x} y={l.y}>{l.texto}</tspan>)}</text>
+    <text data-rotulo={id} className={elegido ? css.sel : ''}>{lineas.map(l => <tspan key={l.y} x={x} y={l.y}>{l.texto}</tspan>)}</text>
   </>
 }
 

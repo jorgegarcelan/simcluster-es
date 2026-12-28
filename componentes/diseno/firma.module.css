@@ -1,0 +1,7 @@
+.firma{display:inline-block;color:var(--boli);font-size:min(1em,100cqw/var(--largo));line-height:1;white-space:nowrap}
+.firma>span{display:inline-block;font-size:calc(var(--cuerpo)*var(--letra-crece)*1em);rotate:var(--gira)}
+.una{font-family:var(--letra-firma-1);--letra-crece:1}
+.dos{font-family:var(--letra-firma-2);--letra-crece:1.32}
+.tres{font-family:var(--letra-firma-3);--letra-crece:1.36}
+/* La tuya va subrayada con rotulador */
+.tuya{background:linear-gradient(var(--amarillo) 0 0) no-repeat 0 80%/100% .34em}

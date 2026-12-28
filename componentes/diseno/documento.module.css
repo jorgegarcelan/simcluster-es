@@ -1,0 +1,11 @@
+.documento{--fondo:var(--papel);--texto:var(--sepia);position:relative;padding:calc(var(--orla) + var(--margen));background:url(./roseta.svg) no-repeat 50% calc(var(--orla) + 2vw)/min(76%,1000px) var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
+.orla{position:absolute;inset:0;font-size:var(--orla);pointer-events:none}
+.orla canvas{position:absolute;display:block}
+.orla canvas:nth-child(odd){left:0;width:100%;height:1em}
+.orla canvas:nth-child(even){top:0;width:1em;height:100%}
+.orla canvas:nth-child(1){top:0}
+.orla canvas:nth-child(2){right:0;scale:-1 1}
+.orla canvas:nth-child(3){bottom:0;scale:1 -1}
+.orla canvas:nth-child(4){left:0}
+.orla::after{content:"";position:absolute;inset:0;background:url(./esquina-menos.svg) 0 0,url(./esquina-menos.svg) 100% 0,url(./esquina-mas.svg) 0 100%,url(./esquina-mas.svg) 100% 100%;background-size:1em 1em;background-repeat:no-repeat}
+.orla~*{position:relative}

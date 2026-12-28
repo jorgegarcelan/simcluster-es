@@ -14,6 +14,8 @@
   &nbsp;·&nbsp;
   <a href="https://republicadelsimcluster.tech/mapa">Ver el mapa</a>
   &nbsp;·&nbsp;
+  <a href="https://republicadelsimcluster.tech/constitucion">Constitución</a>
+  &nbsp;·&nbsp;
   <a href="https://republicadelsimcluster.tech/concursos">Concursos</a>
   &nbsp;·&nbsp;
   <a href="https://republicadelsimcluster.tech/ideas">Ideas</a>
@@ -32,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, con retratos en 404 Teruel, A Corrutina, MLaga y otras provincias. La gente de la captura es inventada"></a>
+  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, grabado a línea, con más tinta donde vive más gente y retratos en 404 Teruel, RAMdrid, SeVIMlla y otras provincias. La gente de la captura es inventada"></a>
 </p>
 
 ## El país
@@ -41,7 +43,7 @@ La República del Simcluster tiene bandera, 52 provincias rebautizadas y ningún
 
 Quien entra con X se empadrona en su provincia y recibe un cargo sacado de sus propios tuits, que no puede tener nadie más. Con eso sale en el mapa y se lleva su DNIA, el Documento Nacional de Identidad Artificial, válido hasta que se caiga producción.
 
-Lo demás está por hacer: la moneda, las elecciones, los periódicos, las empresas públicas. Eso se decide y se hace entre todos.
+Lo demás está por hacer: la moneda, las elecciones, los periódicos, las empresas públicas. Eso se decide y se hace entre todos, y se escribe en la [Constitución](https://republicadelsimcluster.tech/constitucion).
 
 ## Hoja de ruta
 
@@ -59,9 +61,9 @@ Cómo funcionarán las que faltan está por hablar. En la [hoja de ruta](https:/
 
 ## Cómo sumarte
 
-Solo la última pide programar:
+Solo la última pide programar. Quien gana un concurso, rebautiza una provincia o manda código queda en el álbum de [fundadores](https://republicadelsimcluster.tech/fundadores).
 
-- **Preséntate a un concurso o vota.** [Los que hay abiertos](https://republicadelsimcluster.tech/concursos) tienen fecha de cierre, y lo que gana se usa.
+- **Preséntate a un concurso o vota.** [Los que hay abiertos](https://republicadelsimcluster.tech/concursos) tienen fecha de cierre, y lo que gana entra en la Constitución.
 - **Da tu idea.** Para una etapa, un concurso o la propia web. Se propone [en la web](https://republicadelsimcluster.tech/ideas), entrando con X, y la gente la firma.
 - **Rebautiza una provincia.** Si el nombre de la tuya es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml).
 - **Avisa de un fallo.** Cuenta también [lo que no se entienda](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml).
@@ -74,13 +76,13 @@ Es una web de Next.js, en JavaScript. Verás carpetas llamadas `espera` porque e
 | Directorio | Qué contiene |
 | --- | --- |
 | [`app`](app) | Las páginas y las rutas. |
-| [`componentes`](componentes) | Lo que se ve: la portada, el mapa, el DNIA, los concursos y las ideas. |
+| [`componentes`](componentes) | Lo que se ve. En `diseno` están los colores, las letras y las piezas comunes; en `espera`, cada página. |
 | [`lib`](lib) | Las reglas y los datos. El mapa, los nombres de las provincias, las etapas y los concursos están en `comun`. |
 | [`db`](db) | Las migraciones de la base de datos y su control. |
 | [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
 | [`test`](test) | Las pruebas. |
-| [`scripts`](scripts) | Las órdenes para administrar la lista y generar el mapa. |
-| [`docs`](docs) | La arquitectura, la guía de diseño y la base de datos. |
+| [`scripts`](scripts) | Las órdenes para administrar la lista y para dibujar el mapa y la orla. |
+| [`docs`](docs) | La arquitectura y la base de datos. |
 
 ## Desarrollo
 
@@ -98,7 +100,7 @@ npm run check    # las pruebas y la compilación, como en cada PR
 
 - [Contribuir](CONTRIBUTING.md): cómo mandar un cambio y qué tiene que cumplir.
 - [Arquitectura](docs/arquitectura.md): cómo encajan las piezas y cómo se publica.
-- [Diseño](docs/diseno.md): colores, letras, mapa y tono de los textos.
+- [Diseño](DESIGN.md): las variables, las piezas y el tono de los textos.
 - [La web por dentro](lib/espera/README.md): cómo funciona cada parte y qué fichero tocar.
 - [La base de datos](docs/base-de-datos.md): las tablas, las copias de seguridad y cómo se administra.
 - [Seguridad y datos](SECURITY.md): qué se guarda, cómo salir de la lista y cómo avisar de un fallo.

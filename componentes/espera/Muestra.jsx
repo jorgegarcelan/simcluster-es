@@ -11,10 +11,6 @@ const EJEMPLO = { cargo: 'Notario/a de Pestañas Abiertas', provincia: '28' }
 export function Muestra() {
   const g = useYo(), lienzo = useRef(null); useEffect(() => { refresca() }, [])
   const d = useMemo(() => g ? { arroba: g.a, numero: g.n, fecha: g.t ? +new Date(g.t) : Date.UTC(2026, 11, 27, 12), cargo: g.k?.[0], provincia: g.p, sellado: g.j, ver: g.ver } : EJEMPLO, [g])
-  return (
-    <div className={css.muestra}>
-      <Dnia ref={lienzo} d={d} golpe={0} />
-      {g === null && <Link className="boton" href="/">Saca el tuyo</Link>}
-    </div>
-  )
+  return <div className={css.muestra}><Dnia ref={lienzo} d={d} golpe={0} /></div>
 }
+export function Saca() { return useYo() === null && <Link className="boton" href="/">Saca tu DNIA</Link> }

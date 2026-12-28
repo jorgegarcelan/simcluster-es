@@ -1,0 +1,15 @@
+.trama rect{fill:var(--papel)}
+.trama path{stroke:var(--verde);stroke-width:var(--gordo)}
+.mar{fill:none;stroke-linejoin:round}
+.mar use:first-child{stroke:var(--verde)}
+.mar use:last-child{stroke:var(--papel)}
+.recuadro{fill:none;stroke:var(--verde);stroke-width:1.2}
+.tierra path{stroke:var(--verde);stroke-width:1.3;stroke-linejoin:round}
+.sepulsa path{cursor:pointer}
+.sepulsa path:hover{stroke-width:3.4}
+.tierra .elegida{fill:var(--rojo);stroke:var(--rojo-oscuro)}
+/* La tinta entra cuando el mapa llega a la vista */
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .trama path{stroke-width:.01;transition:stroke-width 1.6s var(--curva-pluma)}
+  :global(.visto) .trama path{stroke-width:var(--gordo)}
+}

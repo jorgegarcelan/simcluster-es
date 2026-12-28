@@ -33,7 +33,7 @@ export function Caras({ svg, por, soyYo, mira }) {
     <g key={id} onClick={() => mira(id)}>
       <title>{titulo}</title>
       {mas > 0 && <>
-        <rect x={x + ve.length * PASO} y={y} width={ANCHO} height={ALTO} stroke="#0b5a3c" />
+        <rect x={x + ve.length * PASO} y={y} width={ANCHO} height={ALTO} />
         <text x={x + ve.length * PASO + ANCHO - PASO / 2} y={y + ALTO / 2 + 5} style={mas > 99 ? { fontSize: 11 } : undefined}>+{mas}</text>
       </>}
       {ve.map((v, i) => <Cara key={v.a} v={v} x={x + i * PASO} y={y} tuya={soyYo(v)} />).reverse()}
@@ -44,7 +44,7 @@ export function Caras({ svg, por, soyYo, mira }) {
 function Cara({ v, x, y, tuya }) {
   const [falla, ponFalla] = useState(false)
   return <>
-    <rect className={tuya ? css.tuya : ''} x={x} y={y} width={ANCHO} height={ALTO} stroke="#0b5a3c" />
-    <image href={falla ? figura(v.a) : foto(v)} onError={() => ponFalla(true)} x={x + 2} y={y + 2} width={ANCHO - 4} height={ALTO - 4} preserveAspectRatio="xMidYMid slice" />
+    <rect className={tuya ? css.tuya : ''} x={x} y={y} width={ANCHO} height={ALTO} />
+    <image href={falla ? figura(v.a, ANCHO - 4) : foto(v)} onError={() => ponFalla(true)} x={x + 2} y={y + 2} width={ANCHO - 4} height={ALTO - 4} preserveAspectRatio="xMidYMid slice" />
   </>
 }

@@ -4,9 +4,10 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/mapa`, `/concursos`, `/ideas`, `/hoja-de-ruta`, `/que-es` y el enlace de cada DNIA, `/u/…` | `app/(espera)` |
+| Las páginas: `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es` y el enlace de cada DNIA, `/u/…` | `app/(espera)` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `app/api` |
-| Lo que se ve | `componentes/espera` |
+| Lo que se ve de cada página | `componentes/espera` |
+| Los colores, las letras y las piezas comunes | [`componentes/diseno`](../DESIGN.md) |
 | Las reglas y los datos | [`lib/espera`](../lib/espera/README.md) |
 | El mapa, los retratos, los nombres de las provincias, las etapas y los concursos | `lib/comun` |
 | Las tablas | [`db/migraciones`](base-de-datos.md) |
@@ -30,6 +31,8 @@ flowchart LR
 4. **`/u/…`** es el enlace para compartir el DNIA, y **`/mapa`** enseña a la gente en su provincia.
 
 Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. La hoja de ruta enseña la más firmada de cada etapa.
+
+La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/api/concursos`, y las firmas son la gente de `/api/mapa` que ha entrado con X. Los fundadores tampoco: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
 
 ## Dónde se guarda
 

@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
+import { Titular } from '../diseno/Titular.jsx'
 import { Idea } from './Idea.jsx'
 import { useParticipa } from './participa.js'
 import { Proponer } from './Proponer.jsx'
@@ -31,31 +32,33 @@ export function Ideas() {
   useEffect(() => { if (nueva) document.getElementById(nueva)?.focus() }, [nueva, puestos])
 
   return (
-    <main className={css.pagina}>
-      <div className={css.lado}>
-        <h1>Ideas para el país</h1>
-        <p className={css.entrada}>Di qué falta, qué sobra o qué harías en una etapa de la <Link href="/hoja-de-ruta">hoja de ruta</Link>. Las ideas que te gusten se firman.</p>
-        {g !== undefined && (dentro ? <Proponer key={etapa} etapa={etapa} propone={propone} /> : <div className={css.entra}>
-          <a className="boton" href="/api/x">Entrar con X</a>
-          <p role="status">{falta ?? (g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Hace falta para proponer y para firmar.')}</p>
-        </div>)}
-      </div>
-
-      <section className={css.lista} aria-label="Ideas">
-        <div className={css.filtros}>
-          <div><label htmlFor="ver">Ver las de</label>
-            <select id="ver" value={etapa} onChange={e => mira(e.target.value)}>
-              <option value="">Todas las etapas ({cuantas('')})</option>
-              {ETAPAS.map(e => <option key={e.id} value={e.id}>{e.n}. {e.titulo} ({cuantas(e.id)})</option>)}
-              <option value="otra">{OTRA} ({cuantas('otra')})</option>
-            </select></div>
-          <div><label htmlFor="orden">Orden</label>
-            <select id="orden" value={orden} onChange={e => ponOrden(e.target.value)}><option value="firmas">Más firmadas</option><option value="nuevas">Más nuevas</option></select></div>
+    <main className={`mesa ${css.pagina}`}>
+      <Titular>Ideas para el país</Titular>
+      <div className={css.cuerpo}>
+        <div className={css.lado}>
+          <p className={css.entrada}>Di qué falta, qué sobra o qué harías en una etapa de la <Link href="/hoja-de-ruta">hoja de ruta</Link>. Las ideas que te gusten se firman.</p>
+          {g !== undefined && (dentro ? <Proponer key={etapa} etapa={etapa} propone={propone} /> : <div className={css.entra}>
+            <a className="boton" href="/api/x">Entrar con X</a>
+            <p role="status">{falta ?? (g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Hace falta para proponer y para firmar.')}</p>
+          </div>)}
         </div>
-        <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las ideas.' : !todo ? 'Cargando las ideas…' : !l.length ? etapa ? 'Nadie ha propuesto nada para esta etapa todavía.' : 'Nadie ha propuesto nada todavía.' : ''}</p>
-        {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
-        <ul className={css.ideas}>{l.map(i => <Idea key={i.id} i={i} yo={dentro ? g.a : null} modera={!!todo.modera} firma={firma} retira={retira} />)}</ul>
-      </section>
+
+        <section className={css.lista} aria-label="Ideas">
+          <div className={css.filtros}>
+            <div><label htmlFor="ver">Ver las de</label>
+              <select id="ver" value={etapa} onChange={e => mira(e.target.value)}>
+                <option value="">Todas las etapas ({cuantas('')})</option>
+                {ETAPAS.map(e => <option key={e.id} value={e.id}>{e.n}. {e.titulo} ({cuantas(e.id)})</option>)}
+                <option value="otra">{OTRA} ({cuantas('otra')})</option>
+              </select></div>
+            <div><label htmlFor="orden">Orden</label>
+              <select id="orden" value={orden} onChange={e => ponOrden(e.target.value)}><option value="firmas">Más firmadas</option><option value="nuevas">Más nuevas</option></select></div>
+          </div>
+          <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las ideas.' : !todo ? 'Cargando las ideas…' : !l.length ? etapa ? 'Nadie ha propuesto nada para esta etapa todavía.' : 'Nadie ha propuesto nada todavía.' : ''}</p>
+          {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
+          <ul className={css.ideas}>{l.map(i => <Idea key={i.id} i={i} yo={dentro ? g.a : null} modera={!!todo.modera} firma={firma} retira={retira} />)}</ul>
+        </section>
+      </div>
     </main>
   )
 }
