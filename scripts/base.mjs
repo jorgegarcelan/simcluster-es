@@ -16,7 +16,7 @@ const falta = que => { if (!copia) throw new Error(`Di qué copia: npm run base 
 
 const ORDENES = {
   async estado() {
-    const [{ abierta, ultimo }] = await base.lee(sql => sql`select abierta, ultimo from espera.estado`), { gente } = await vuelca(), l = await copias()
+    const [{ abierta, ultimo }] = await base.lee(sql => sql`select abierta, ultimo from republica.estado`), { gente } = await vuelca(), l = await copias()
     console.log(`La lista está ${abierta ? 'abierta' : 'cerrada'}. Hay ${cuantas(gente.length)} y el último número es ${ultimo}.\n\nCopias:\n${lineas(l.map(c => `${c.pathname}  ${c.uploadedAt.toLocaleString('es-ES', { timeZone: 'Europe/Madrid' })}`)) || '  ninguna'}`)
   },
   async mira() {

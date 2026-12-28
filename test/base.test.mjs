@@ -41,21 +41,29 @@ test('un cargo que no se puede dar no cambia nada', async () => {
 
 test('los cargos preparados esperan a su dueña y nadie más se los queda', async () => {
   await L.entra('ana', null, clave(1)); await L.entra('berto', null, clave(2)); await L.nombra('berto', [cargo('Té')], clave(2))
-  await sql`insert into espera.cargos (de, preparado, orden, cargo, porque, asunto) values ('carla', true, 1, 'Notario/a de Cafés', 'Por Cafés', 'cafes'), ('carla', true, 2, 'Notario/a de Sillas', 'Por Sillas', 'sillas')`
+  await sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto) values ('carla', true, 1, 'Notario/a de Cafés', 'Por Cafés', 'cafes'), ('carla', true, 2, 'Notario/a de Sillas', 'Por Sillas', 'sillas')`
   assert.equal((await L.nombra('ana', [cargo('Cafés')], clave(1))).ninguno, true)
   assert.deepEqual(await L.pon('ana', cargo('Sillas')), { igual: true, otra: 'carla' }); await L.entra('carla', null, clave(3)); const c = await L.busca('carla', clave(3)); assert.deepEqual([c.k[0], c.otro, c.busca], ['Notario/a de Cafés', true, false])
 })
 
 test('la base no deja repetir arroba, número ni cargo, se pida como se pida', async () => {
   await L.entra('Ana', null, clave(1)); await L.entra('berto', null, clave(2)); await L.nombra('ana', [cargo('Cafés')], clave(1)); const mal = (codigo, q) => assert.rejects(q, e => e.code === codigo)
-  await mal('23505', sql`insert into espera.personas (arroba, numero, clave) values ('ANA', 9, ${clave(9)})`); await mal('23505', sql`insert into espera.personas (arroba, numero, clave) values ('carla', 2, ${clave(9)})`)
-  await mal('23P01', sql`insert into espera.cargos (de, orden, cargo, porque, asunto) values ('berto', 1, 'Fiscal contra Cafés', 'x', 'cafes')`); await mal('23P01', sql`insert into espera.cargos (de, preparado, orden, cargo, porque, asunto) values ('nadie', true, 1, 'Fiscal contra Cafés', 'x', 'cafes')`)
-  await mal('23503', sql`insert into espera.cargos (de, orden, cargo, porque, asunto) values ('nadie', 1, 'Fiscal contra Té', 'x', 'te')`); await mal('23514', sql`insert into espera.personas (arroba, numero, clave) values ('<b>', 9, ${clave(9)})`)
+  await mal('23505', sql`insert into republica.personas (arroba, numero, clave) values ('ANA', 9, ${clave(9)})`); await mal('23505', sql`insert into republica.personas (arroba, numero, clave) values ('carla', 2, ${clave(9)})`)
+  await mal('23P01', sql`insert into republica.cargos (de, orden, cargo, porque, asunto) values ('berto', 1, 'Fiscal contra Cafés', 'x', 'cafes')`); await mal('23P01', sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto) values ('nadie', true, 1, 'Fiscal contra Cafés', 'x', 'cafes')`)
+  await mal('23503', sql`insert into republica.cargos (de, orden, cargo, porque, asunto) values ('nadie', 1, 'Fiscal contra Té', 'x', 'te')`); await mal('23514', sql`insert into republica.personas (arroba, numero, clave) values ('<b>', 9, ${clave(9)})`)
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'espera'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 10); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
-  const [v] = await sql`select reloptions::text as o from pg_class where oid = 'espera.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 10); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const [v] = await sql`select reloptions::text as o from pg_class where oid = 'republica.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
+})
+
+// La web anterior sigue viva mientras se publica la nueva, y se puede volver a ella. Se quita a la vez que las vistas
+test('los nombres de antes siguen valiendo para leer y para escribir', async () => {
+  const de = async (esquema, tipos) => (await sql`select relname as n from pg_class where relnamespace = ${esquema}::regnamespace and position(relkind::text in ${tipos}) > 0 order by 1`).map(t => t.n); assert.deepEqual(await de('espera', 'v'), await de('republica', 'rv')); assert.deepEqual(await de('espera', 'r'), [], 'ahí no hay datos')
+  assert.equal((await sql`select 1 from pg_class where relnamespace = 'espera'::regnamespace and reloptions::text !~ 'security_invoker=true'`).length, 0)
+  await sql`insert into espera.personas (arroba, numero, clave) values ('Ana', 9, ${clave(1)})`; await sql`insert into espera.sesiones (persona, clave, orden) values ('ana', ${hash(clave(1))}, 1)`; await sql`update espera.personas set sello = 'x', provincia = '28' where id = 'ana'`; await L.entra('berto', null, clave(2))
+  assert.equal((await L.busca('ana', clave(1))).p, '28'); assert.deepEqual((await sql`select arroba from espera.gente order by arroba`).map(g => g.arroba), ['Ana', 'berto']); await sql`delete from espera.personas where id = 'ana'`; assert.deepEqual((await L.todas()).map(g => g.a), ['berto']); assert.equal((await sql`select 1 from republica.sesiones`).length, 1, 'y se va con todo lo suyo')
 })
 
 test('cinco sesiones por persona aunque se abran a la vez, y se cierra la más antigua', async () => {
@@ -65,9 +73,9 @@ test('cinco sesiones por persona aunque se abran a la vez, y se cierra la más a
 
 test('los topes aguantan aunque lleguen todas a la vez, y al día siguiente se borran con su sal', async () => {
   const r = await aLaVez(40, S => S.turnoEntra('8.8.8.8')); assert.equal(r.filter(x => x.bien).length, 30, 'por conexión'); assert.deepEqual(await L.turnoEntra('8.8.4.4'), { bien: true })
-  await sql`insert into espera.topes (dia, que, conexion, veces) select dia, 'cargos', '*', 995 from espera.dias`; const c = await aLaVez(12, (S, i) => S.turno(`7.7.7.${i}`)); assert.equal(c.filter(x => x.bien).length, 5, 'entre todo el mundo')
-  const [{ sal }] = await sql`select sal from espera.dias`; await sql`alter table espera.topes drop constraint topes_dia_fkey`; await sql`update espera.dias set dia = dia - 1`; await sql`update espera.topes set dia = dia - 1`; await sql`alter table espera.topes add constraint topes_dia_fkey foreign key (dia) references espera.dias on delete cascade`
-  assert.deepEqual(await L.turnoEntra('8.8.8.8'), { bien: true }); assert.ok(!(await todo()).includes(sal)); assert.deepEqual((await sql`select que, veces from espera.topes`).map(t => [t.que, t.veces]), [['entradas', 1], ['entradas', 1]], 'la suya y la de todo el mundo')
+  await sql`insert into republica.topes (dia, que, conexion, veces) select dia, 'cargos', '*', 995 from republica.dias`; const c = await aLaVez(12, (S, i) => S.turno(`7.7.7.${i}`)); assert.equal(c.filter(x => x.bien).length, 5, 'entre todo el mundo')
+  const [{ sal }] = await sql`select sal from republica.dias`; await sql`alter table republica.topes drop constraint topes_dia_fkey`; await sql`update republica.dias set dia = dia - 1`; await sql`update republica.topes set dia = dia - 1`; await sql`alter table republica.topes add constraint topes_dia_fkey foreign key (dia) references republica.dias on delete cascade`
+  assert.deepEqual(await L.turnoEntra('8.8.8.8'), { bien: true }); assert.ok(!(await todo()).includes(sal)); assert.deepEqual((await sql`select que, veces from republica.topes`).map(t => [t.que, t.veces]), [['entradas', 1], ['entradas', 1]], 'la suya y la de todo el mundo')
 })
 
 test('con la lista cerrada se mira, pero no se cambia nada', async () => {
@@ -118,7 +126,7 @@ test('comparar dice quién falta, quién sobra y en qué cambia, sin enseñar cl
 test('la copia de cada noche: solo con su clave, sin nada de la IP, y las viejas se borran', async t => {
   const pide = c => ruta.GET(new Request('https://ejemplo.test/api/copia', { headers: c ? { authorization: `Bearer ${c}` } : {} })); assert.equal((await pide('undefined')).status, 401, 'sin CRON_SECRET no hay copia que valga')
   t.after(() => { delete process.env.CRON_SECRET }); process.env.CRON_SECRET = 'secreta'; assert.deepEqual([(await pide()).status, (await pide('otra')).status], [401, 401]); assert.equal((await pide('secreta')).status, 500, 'una lista vacía no se guarda')
-  await L.entra('ana', '8.8.8.8', clave(1)); const [{ sal }] = await sql`select sal from espera.dias`; for (const [n, dias] of [['copias/lista-2020-01-01.json', 15], ['copias/lista-2020-01-02.json', 13], ['foto-ana', 99]]) { await almacen.put(n, '{}'); almacen.envejece(n, dias) }
+  await L.entra('ana', '8.8.8.8', clave(1)); const [{ sal }] = await sql`select sal from republica.dias`; for (const [n, dias] of [['copias/lista-2020-01-01.json', 15], ['copias/lista-2020-01-02.json', 13], ['foto-ana', 99]]) { await almacen.put(n, '{}'); almacen.envejece(n, dias) }
   const r = await (await pide('secreta')).json(), nombre = `copias/lista-${new Date().toISOString().slice(0, 10)}.json`; assert.deepEqual(r, { nombre, personas: 1, borradas: 1 }); assert.deepEqual((await C.copias()).map(c => c.pathname), ['copias/lista-2020-01-02.json', nombre]); assert.ok(almacen.lee('foto-ana'))
   const copia = almacen.lee(nombre); assert.ok(!copia.includes(sal)); assert.deepEqual(JSON.parse(copia).hoy, { dia: '', sal: '', altas: {} }); assert.equal((await pide('secreta')).status, 200, 'si Vercel la pide dos veces, no pasa nada')
 })
@@ -139,19 +147,19 @@ test('el programa de administración', async () => {
 
 test('las migraciones: qué hay puesto, qué falta, y lo que ya está puesto no se toca', async t => {
   const dice = async (...args) => { const l = [], { argv } = process; process.argv = ['node', 'migra.mjs', ...args]; console.log = console.error = x => l.push(x); try { await import(`../db/migra.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = console.error = () => {}; process.exitCode = 0 } return l.join('\n') }
-  const limpia = () => sql.unsafe('drop schema if exists control cascade; drop schema if exists supabase_migrations cascade'), total = readdirSync(new URL('../db/migraciones/', import.meta.url)).length
+  const limpia = () => sql.unsafe('drop schema if exists control cascade; drop schema if exists supabase_migrations cascade'), sinTablas = () => sql.unsafe('drop schema if exists espera cascade; drop schema if exists republica cascade'), total = readdirSync(new URL('../db/migraciones/', import.meta.url)).length
   // La base de las pruebas ya tiene todas las tablas. Se parte de otra vacía: la misma, sin ellas
-  await limpia(); await sql.unsafe('drop schema espera cascade'); t.after(async () => { delete process.env.VERCEL_ENV; await limpia() })
+  await limpia(); await sinTablas(); t.after(async () => { delete process.env.VERCEL_ENV; await limpia() })
   assert.equal((await dice()).match(/pendiente/g).length, total); assert.match(await dice('publica'), /^Falta VERCEL_ENV/); process.env.VERCEL_ENV = 'preview'; assert.match(await dice('publica'), /no se toca ninguna/); delete process.env.VERCEL_ENV; assert.equal((await dice()).match(/pendiente/g).length, total, 'mirar no cambia nada')
   assert.match(await dice('aplica'), /^Aplicadas: 0001 lista_de_espera, 0002/); assert.equal(await dice('aplica'), 'No falta ninguna.'); assert.equal((await dice()).match(/aplicada el/g).length, total)
   // Al publicar
-  await sql.unsafe('drop schema espera cascade; drop schema control cascade'); process.env.VERCEL_ENV = 'production'; try { assert.match(await dice('publica'), /^Aplicadas: 0001/) } finally { delete process.env.VERCEL_ENV }
+  await sinTablas(); await limpia(); process.env.VERCEL_ENV = 'production'; try { assert.match(await dice('publica'), /^Aplicadas: 0001/) } finally { delete process.env.VERCEL_ENV }
   // Alguien ha cambiado una que ya estaba, o se ha saltado una
   await sql`update control.migraciones set huella = 'otra' where numero = 1`; assert.match(await dice(), /0001 .*MAL: ha cambiado/); assert.match(await dice('aplica'), /No se ha aplicado nada/)
   await sql`delete from control.migraciones where numero = 1`; assert.match(await dice('aplica'), /0001 lista_de_espera: falta, y ya hay otra posterior/)
   // La de verdad: la 0001 está puesta con el nombre de antes
-  await limpia(); await sql.unsafe(`drop schema espera cascade; create schema supabase_migrations; create table supabase_migrations.schema_migrations (version text primary key, statements text[], name text); insert into supabase_migrations.schema_migrations (version) values ('20261228180000')`)
+  await limpia(); await sinTablas(); await sql.unsafe(`create schema supabase_migrations; create table supabase_migrations.schema_migrations (version text primary key, statements text[], name text); insert into supabase_migrations.schema_migrations (version) values ('20261228180000')`)
   await sql.unsafe(readFileSync(new URL('../db/migraciones/0001_lista_de_espera.sql', import.meta.url), 'utf8')); await sql`insert into espera.personas (arroba, numero, clave) values ('ana', 1, ${clave(1)})`
-  assert.match(await dice(), /0001 .*aplicada el 28\/12\/2026\n0002 .*pendiente/); assert.match(await dice('aplica'), /^Aplicadas: 0002/); assert.equal((await sql`select 1 from espera.personas`).length, 1, 'la gente sigue'); assert.equal(await dice('aplica'), 'No falta ninguna.')
+  assert.match(await dice(), /0001 .*aplicada el 28\/12\/2026\n0002 .*pendiente/); assert.match(await dice('aplica'), /^Aplicadas: 0002/); assert.equal((await sql`select 1 from republica.personas`).length, 1, 'la gente sigue'); assert.equal(await dice('aplica'), 'No falta ninguna.')
   const [c] = await sql`select relrowsecurity as rls from pg_class where oid = 'control.migraciones'::regclass`; assert.equal(c.rls, true); await C.abre(true)
 })

@@ -10,7 +10,7 @@ import { sql, todo, vacia } from './base.mjs'
 const LISTA = '../src/lib/servidor/lista.js', L = await import(LISTA), lista = await import('../src/app/api/lista/route.js'), mapa = await import('../src/app/api/mapa/route.js')
 const x = await import('../src/app/api/x/route.js'), vuelve = await import('../src/app/api/x/vuelve/route.js')
 const foto = await import('../src/app/u/[u]/foto/route.js'), tarjeta = await import('../src/app/u/[u]/dnia.png/route.js'), { cabezaDe } = await import('../src/lib/servidor/cabeza.js')
-const { asunto } = await import('../src/lib/servidor/cargo.js'), preparado = (a, cargo) => sql`insert into espera.cargos (de, preparado, orden, cargo, porque, asunto) values (${a}, true, 1, ${cargo}, 'Por algo', ${asunto(cargo)})`
+const { asunto } = await import('../src/lib/servidor/cargo.js'), preparado = (a, cargo) => sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto) values (${a}, true, 1, ${cargo}, 'Por algo', ${asunto(cargo)})`
 const { numeroDnia } = await import('../src/lib/comun/dnia.js'), WEB = 'https://ejemplo.test', { WEB: PUBLICA } = await import('../src/lib/comun/web.js')
 console.log = () => {}; console.error = () => {} // las funciones apuntan lo que gastan y lo que falla
 
@@ -114,7 +114,7 @@ test('si alguien apuntó a otra persona, la pierde cuando esa persona entra', as
 test('quien ya estaba conserva su sesión, su número y su cargo', async () => {
   await preparado('leo', 'Cónsul en Cafés'); const [O, o] = await deAntes('leo'); assert.deepEqual([o.c, o.j, o.k[0]], [200, false, 'Cónsul en Cafés']); await O.entra('leo'); assert.deepEqual([(await O('GET')).j, (await L.todas()).length], [true, 1])
   // quien selló con un tuit, y quien se apuntó antes de que hubiera cookie y manda su clave
-  await sql`update espera.personas set sello = '1234567890'`; const M = navegador(); await M.entra('leo'); assert.deepEqual([(await O('GET')).c, (await M('GET')).c], [200, 200])
+  await sql`update republica.personas set sello = '1234567890'`; const M = navegador(); await M.entra('leo'); assert.deepEqual([(await O('GET')).c, (await M('GET')).c], [200, 200])
   const { clave } = await L.apunta('eva'), E = navegador(); assert.equal((await E('PUT', { arroba: 'eva', clave })).c, 200); assert.equal(E.galleta(), `eva.${clave}`)
 })
 

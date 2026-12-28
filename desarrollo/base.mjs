@@ -7,7 +7,7 @@ import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist'
 async function crea() {
   const db = await PGlite.create({ extensions: { btree_gist } }), donde = join(process.cwd(), 'db/migraciones')
   for (const f of readdirSync(donde).filter(f => f.endsWith('.sql')).sort()) await db.exec(readFileSync(join(donde, f), 'utf8'))
-  await db.exec('update espera.estado set abierta = true'); return db // en producción nace cerrada, hasta que se copia la lista anterior
+  await db.exec('update republica.estado set abierta = true'); return db // en producción nace cerrada, hasta que se copia la lista anterior
 }
 const base = () => globalThis.baseDePega ??= crea() // global: Next.js carga este fichero una vez por cada ruta
 

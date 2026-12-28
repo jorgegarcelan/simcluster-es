@@ -7,7 +7,7 @@ export const id = a => a.toLowerCase()
 export const modera = a => MODERA.includes(id(a))
 // Solo quien ha demostrado que la cuenta es suya. f recibe el sql y la sal del día
 export const conX = (a, clave, f) => toca(a, clave, (sql, g, sal) => g.j ? f(sql, sal) : { igual: true, fuera: true })
-// De quien no sale en el mapa solo se enseña la arroba. filas: las de espera.gente
+// De quien no sale en el mapa solo se enseña la arroba. filas: las de republica.gente
 export const autores = filas => new Map(filas.map(f => { const g = persona(f); return [f.id, { a: g.a, ...(!g.x && { ver: ver(g), k: g.k?.[0] }) }] }))
 
 export const json = (c, o, cache = 'no-store') => Response.json(o, { status: c, headers: { 'cache-control': cache } })

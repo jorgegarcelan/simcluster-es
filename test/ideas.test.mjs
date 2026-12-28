@@ -52,15 +52,15 @@ test('lo que se admite en una idea', async () => {
 
 test('tres al día por persona, y topes por conexión', async () => {
   const ana = await dentro('ana'), r = []; for (let i = 0; i < 4; i++) r.push((await ana('POST', { texto: `${TEXTO} ${i}` })).c); assert.deepEqual(r, [200, 200, 200, 429])
-  await sql`update espera.ideas set cuando = cuando - interval '25 hours'`; assert.equal((await ana('POST', { texto: `${TEXTO} 5` })).c, 200, 'al día siguiente, otra vez')
+  await sql`update republica.ideas set cuando = cuando - interval '25 hours'`; assert.equal((await ana('POST', { texto: `${TEXTO} 5` })).c, 200, 'al día siguiente, otra vez')
   const c = []; for (let i = 0; i < 11; i++) c.push((await (await dentro(`p${i}`, 'misma'))('POST', { texto: TEXTO })).c); assert.deepEqual(c, [...Array(10).fill(200), 429])
-  const { id } = (await publicas()).ideas[0]; await sql`update espera.topes set veces = 300 where que = 'ideas'`; await ana('PUT', { id, firma: true }); await sql`update espera.topes set veces = 300 where que = 'firmas'`
+  const { id } = (await publicas()).ideas[0]; await sql`update republica.topes set veces = 300 where que = 'ideas'`; await ana('PUT', { id, firma: true }); await sql`update republica.topes set veces = 300 where que = 'firmas'`
   assert.equal((await ana('PUT', { id, firma: true })).c, 429); assert.equal((await ana('PUT', { id, firma: false })).c, 200, 'quitarla se puede siempre')
 })
 
 test('las más firmadas y las propias salen aunque haya más de quinientas nuevas', async () => {
   const ana = await dentro('ana'), berto = await dentro('berto'); await dentro('carla'); const { id } = await ana('POST', { texto: `${TEXTO} Firmada.` }), otra = (await ana('POST', { texto: `${TEXTO} Sin firmas.` })).id; await berto('PUT', { id, firma: true })
-  await sql`update espera.ideas set cuando = cuando - interval '1 day'`; await sql.unsafe(`insert into espera.ideas (id, de, texto) select lpad(to_hex(n), 12, '0'), 'carla', 'Idea número ' || n from generate_series(1, 500) n`)
+  await sql`update republica.ideas set cuando = cuando - interval '1 day'`; await sql.unsafe(`insert into republica.ideas (id, de, texto) select lpad(to_hex(n), 12, '0'), 'carla', 'Idea número ' || n from generate_series(1, 500) n`)
   const salen = l => [id, otra].map(x => l.ideas.some(i => i.id === x)); assert.deepEqual(salen(await publicas()), [true, false]); assert.deepEqual(salen(await ana('GET')), [true, true], 'quien la propuso la puede retirar')
 })
 

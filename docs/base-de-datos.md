@@ -5,7 +5,8 @@ La lista, las ideas y los concursos están en Postgres, en un proyecto de Supaba
 Para colaborar no hace falta nada de esto: `npm run dev` y `npm test` llevan su propio Postgres en memoria, con estas mismas tablas.
 
 - Solo la lee el servidor, con `DATABASE_URL`. El navegador nunca habla con Supabase, y no se usa Supabase Auth: se entra con X, como siempre.
-- Las tablas van en el esquema `espera`, que se llama así porque la web empezó siendo una lista de espera. La API de Supabase no lo enseña. Por si alguien lo expone sin querer, tienen RLS sin ninguna política: con las claves públicas no se ve ni se cambia nada.
+- Las tablas van en el esquema `republica`, que la API de Supabase no enseña. Por si alguien lo expone sin querer, tienen RLS sin ninguna política: con las claves públicas no se ve ni se cambia nada.
+- El esquema `espera` es el nombre de antes. Solo tiene vistas de esas mismas tablas, por si hay que volver a una versión anterior de la web. No lo uses: se quitará en otra migración.
 - Las fotos y las copias de seguridad siguen en Vercel Blob, en el almacén privado.
 - Que no se repitan la arroba, el número ni el cargo lo garantiza la base, aunque dos personas pidan lo mismo a la vez.
 

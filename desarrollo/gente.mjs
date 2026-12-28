@@ -49,8 +49,8 @@ if (!(await todas()).length) {
     for (const [concurso, l] of Object.entries(PRESENTADAS)) {
       const votan = dentro.toSorted(() => Math.random() - .5)
       for (const [i, [texto, porque, votos]] of l.entries()) {
-        const id = randomBytes(6).toString('hex'), [de] = dentro[i + 8]; await sql`insert into espera.candidaturas (id, concurso, de, texto, porque) values (${id}, ${concurso}, ${de}, ${texto}, nullif(${porque ?? ''}, ''))`
-        for (const [a] of votan.splice(0, votos).filter(([a]) => a !== de)) await sql`insert into espera.votos (concurso, de, candidatura) values (${concurso}, ${a}, ${id})`
+        const id = randomBytes(6).toString('hex'), [de] = dentro[i + 8]; await sql`insert into republica.candidaturas (id, concurso, de, texto, porque) values (${id}, ${concurso}, ${de}, ${texto}, nullif(${porque ?? ''}, ''))`
+        for (const [a] of votan.splice(0, votos).filter(([a]) => a !== de)) await sql`insert into republica.votos (concurso, de, candidatura) values (${concurso}, ${a}, ${id})`
       }
     }
   })
