@@ -1,0 +1,45 @@
+/* El taller: la moneda y el billete, grandes, y debajo de cada uno lo que se puede cambiar */
+.taller{display:grid;gap:var(--sep-4);padding:var(--sep-3) var(--lado) 0}
+.pieza{display:grid;gap:var(--sep-1)}
+.vista{display:grid;align-items:center;justify-items:center}
+.moneda{max-width:184px}
+.mandos{display:grid;gap:var(--sep-2);align-content:start}
+.mandos h2{font-size:var(--t-titulo-3);line-height:1.05}
+
+.motivos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:420px}
+.motivos label{padding:8px;border-color:transparent;border-radius:50%;aspect-ratio:1}
+.motivos label:hover{background:none;box-shadow:0 0 0 var(--trazo) var(--texto)}
+.motivos label:has(:checked){background:none;box-shadow:inset 0 0 0 4px var(--amarillo)}
+.gota{display:block;flex:none;width:20px;height:20px;margin-right:8px;border:1px solid var(--blanco);border-radius:50%}
+
+.guias{display:grid;gap:4px var(--sep-3)}
+.guias legend{padding:0 0 8px;font-weight:700}
+.guias label{font-weight:400}
+
+.firma{display:grid;gap:var(--sep-1) var(--sep-2);padding:var(--sep-2)}
+.firma>div{display:grid;gap:8px;align-content:start}
+.firma label span{font-weight:400}
+.firma p{font-size:var(--t-nota);line-height:1.35}
+
+/* Un diseño ya hecho */
+.dice{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
+
+@media(max-width:860px){
+  /* Lo que se está cambiando no se pierde de vista mientras se baja por sus mandos */
+  .pieza .vista{position:sticky;top:0;z-index:1;margin-inline:calc(-1*var(--lado));padding:12px var(--lado);background:var(--fondo)}
+  .expuesto{gap:var(--sep-2)}
+}
+@media(min-width:861px){
+  .taller{grid-template:"moneda billete" auto "demoneda debillete" auto "demoneda firma" 1fr/minmax(0,5fr) minmax(0,11fr);gap:var(--sep-3) var(--sep-4)}
+  .pieza{display:contents}
+  .vista{grid-area:moneda}
+  .mandos{grid-area:demoneda}
+  .pieza+.pieza .vista,.vista+.vista{grid-area:billete}
+  .pieza+.pieza .mandos{grid-area:debillete}
+  .moneda{max-width:400px}
+  .guias{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .firma{grid-area:firma;align-self:end;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+  .firma .manda{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+  .firma p{flex:1 1 16em}
+  .dice{grid-column:1/-1}
+}

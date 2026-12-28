@@ -2,7 +2,7 @@
 // Lo de la hoja de ruta que cambia solo: cuánta gente hay y qué se ha propuesto para cada etapa
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { CONCURSOS, primera } from '../../lib/comun/concursos.js'
+import { comoSeLlama, CONCURSOS, primera } from '../../lib/comun/concursos.js'
 import { firmas, trae, votos } from '../comun/participa.js'
 import { RAROS } from '../mapa/provinciasDelMapa.js'
 import { refresca, useYo } from '../comun/sesion.js'
@@ -30,15 +30,13 @@ export function DeConcursos() {
   useEffect(() => { trae('concursos').then(r => ponL(r.concursos), () => {}) }, [])
   return <ul className={css.concursos}>{CONCURSOS.map(c => {
     const de = l?.find(x => x.id === c.id), va = primera(c, de?.candidaturas)
-    return <li key={c.id}><Link href={`/concursos/${c.id}`}>{c.titulo}</Link>{de && <span>{!va ? de.abierto ? 'Está abierto. Aún no hay votos.' : 'Cerrado, sin votos.' : `${de.abierto ? 'Va ganando' : 'Ha ganado'} «${va.texto}»${va.votos ? `, con ${votos(va.votos)}` : ''}.`}</span>}</li>
+    return <li key={c.id}><Link href={`/concursos/${c.id}`}>{c.titulo}</Link>{de && <span>{!va ? de.abierto ? 'Está abierto. Aún no hay votos.' : 'Cerrado, sin votos.' : `${de.abierto ? 'Va ganando' : 'Ha ganado'} «${comoSeLlama(c, va.texto)}»${va.votos ? `, con ${votos(va.votos)}` : ''}.`}</span>}</li>
   })}</ul>
 }
 
-// Todas las etapas piden lo mismo, así que se pide una vez
-let pedidas
 export function DeLaGente({ etapa }) {
   const [l, ponL] = useState(null)
-  useEffect(() => { let vale = true; pedidas ??= trae('ideas').finally(() => setTimeout(() => { pedidas = null }, 5000)); pedidas.then(r => { if (vale) ponL(r.ideas.filter(i => i.etapa === etapa)) }, () => {}); return () => { vale = false } }, [etapa])
+  useEffect(() => { trae('ideas').then(r => ponL(r.ideas.filter(i => i.etapa === etapa)), () => {}) }, [etapa])
   const mejor = l?.filter(i => i.firmas).toSorted((a, b) => b.firmas - a.firmas)[0]
 
   return <>

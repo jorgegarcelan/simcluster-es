@@ -1,6 +1,6 @@
 // Las candidaturas de cada concurso y los votos. Verlas puede cualquiera; presentarse y votar, quien ha entrado con X. Qué concursos hay está en src/lib/comun/concursos.js
 import { randomBytes } from 'node:crypto'
-import { concurso, CONCURSOS, PORQUE } from '../comun/concursos.js'
+import { concurso, CONCURSOS, pegaEn, PORQUE } from '../comun/concursos.js'
 import * as base from './base.js'
 import { cabe } from './lista.js'
 import { autores, conX, id, modera } from './participa.js'
@@ -21,7 +21,7 @@ export const concursos = yo => base.lee(async sql => {
 export function presenta(a, clave, { concurso: cual, texto, porque }, ip) {
   const c = concurso(cual), t = limpia(texto), p = limpia(porque); if (!c) return { noEsta: true }
   if (!abierto(c)) return CERRADO
-  const mal = pega(t, c.largo) ?? (p && pega(p, PORQUE)); if (mal) return { mal }
+  const mal = pegaEn(c, t) ?? (p && pega(p, PORQUE)); if (mal) return { mal }
   return conX(a, clave, async (sql, sal) => {
     if ((await sql`select 1 from republica.candidaturas where concurso = ${c.id} and de = ${id(a)}`).length) return { mal: 'Ya te has presentado. Para cambiarla, retira antes la que tienes.' }
     if (!await cabe(sql, sal, 'candidaturas', ip)) return { igual: true, tope: true }

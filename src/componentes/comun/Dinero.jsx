@@ -1,0 +1,47 @@
+import { useRef } from 'react'
+import { billete, calcada, canto, fuentes, moneda, relieve } from '../../lib/comun/dinero.js'
+import { cuentaBillete, cuentaMoneda } from '../../lib/comun/disenos.js'
+import { quieto } from './sesion.js'
+import { useFoto } from './useFoto.js'
+import { useLienzo } from './useLienzo.js'
+import css from './dinero.module.css'
+
+// Una cara de la moneda. d: el diseño, como lo da lee(). nombre: cómo se llama la moneda. cruz: la cara del número. sola: sin letras ni cenefa, para enseñarla muy pequeña. lapiz: calcada en un papel, mientras no es de verdad
+// Cuando cambia lo que lleva, un relieve se convierte en el otro
+export function Moneda({ d, nombre, cruz = false, sola = false, lapiz = false, className = '', ...mas }) {
+  const antes = useRef(null), { motivo, metal, forma, vale, leyenda } = d
+  const ref = useLienzo(cv => {
+    const h = relieve(d, cruz, sola), de = antes.current, pinta = alturas => (lapiz ? calcada : moneda)(cv, d, { h: alturas, cruz, nombre, sola }); antes.current = h
+    if (!de || de === h || quieto()) return pinta(h)
+    let turno, va; const t0 = performance.now(), entre = new Float32Array(h.length)
+    const paso = t => { const q = Math.min(1, Math.max(0, t - t0) / 420), s = q * q * (3 - 2 * q); if (q === 1) return pinta(va = h); for (let i = 0; i < h.length; i++) entre[i] = de[i] + (h[i] - de[i]) * s; pinta(va = entre); turno = requestAnimationFrame(paso) }
+    paso(t0); return () => { cancelAnimationFrame(turno); antes.current = va } // si se corta a medias, el siguiente sale de donde se quedó
+  }, [motivo, metal, forma, vale, leyenda, nombre, cruz, sola, lapiz], fuentes)
+  return <canvas ref={ref} className={`${css.moneda} ${className}`} role="img" aria-label={cuentaMoneda(d)} {...mas} />
+}
+
+// La moneda entera, con sus dos caras y su canto. Se inclina hacia el ratón y se le da la vuelta al pulsarla. cruz: qué cara se enseña
+export function MonedaEntera({ d, nombre, cruz, vuelta, className = '' }) {
+  const inclina = e => {
+    if (e.pointerType !== 'mouse' || quieto()) return
+    const r = e.currentTarget.getBoundingClientRect(), s = e.currentTarget.style; s.setProperty('--ry', `${(((e.clientX - r.left) / r.width - .5) * 44).toFixed(1)}deg`); s.setProperty('--rx', `${((.5 - (e.clientY - r.top) / r.height) * 32).toFixed(1)}deg`)
+  }
+  const suelta = e => { e.currentTarget.style.removeProperty('--ry'); e.currentTarget.style.removeProperty('--rx') }, callada = { role: undefined, 'aria-label': undefined }
+  return (
+    <button className={`${css.entera} ${cruz ? css.cruz : ''} ${className}`} type="button" onClick={vuelta} onPointerMove={inclina} onPointerLeave={suelta} aria-label={`${cuentaMoneda(d)}. Se ve la ${cruz ? 'cruz' : 'cara'}: darle la vuelta`}>
+      <span className={css.disco}>
+        {[0, .2, .4, .6, .8, 1].map(i => <Canto key={i} d={d} i={i} />)}
+        <Moneda d={d} nombre={nombre} className={css.frente} {...callada} />
+        <Moneda d={d} nombre={nombre} className={css.dorso} cruz {...callada} />
+      </span>
+    </button>
+  )
+}
+function Canto({ d, i }) { const ref = useLienzo(cv => canto(cv, d), [d.metal, d.forma]); return <canvas ref={ref} style={{ '--i': i }} /> }
+
+// El billete. de: de quién es la cara, { a, ver }. suelta: si hace falta, pide la foto fuera
+export function Billete({ d, nombre, de, suelta = false, className = '', ...mas }) {
+  const foto = useFoto(de?.a, de?.ver, suelta), { motivo, tinta, billete: vale, puntas, cruce, hondura, leyenda } = d
+  const ref = useLienzo(cv => { billete(cv, d, { nombre, a: de?.a, foto }) }, [motivo, tinta, vale, puntas, cruce, hondura, leyenda, nombre, de?.a, foto], fuentes)
+  return <canvas ref={ref} className={`${css.billete} ${className}`} role="img" aria-label={cuentaBillete(d, de?.a)} {...mas} />
+}

@@ -42,7 +42,7 @@ const IDEAS = [ // [etapa, texto, cuántas firmas]
 ]
 const PRESENTADAS = { // [texto, por qué, cuántos votos]
   moneda: [['El token', 'Ya lo gastamos todos los días.', 7], ['El duro', 'Porque lo es.', 5], ['La perra chica', null, 3], ['El commit', 'Porque cuesta hacerlo y luego nadie lo lee.', 1]],
-  lema: [['En local funciona', 'Es lo único en lo que estamos de acuerdo.', 9], ['Compila y reza', null, 4], ['Mañana lo documentamos', 'Lo llevamos diciendo desde el principio.', 2]],
+  diseno: [['botijo-cobre-doce-25-azul-50-12-3-6 En local funciona', 'Es lo único en lo que estamos de acuerdo.', 9], ['jamon-oro-redonda-100-rojo-500-7-3-5 Compila y reza', null, 6], ['pato-dos-flor-5-ocre-20-16-2-4 Explícaselo al pato', 'El pato ha resuelto más incidencias que nadie.', 4], ['prompt-plata-agujero-1-negro-404-9-4-7 Yo no he sido', null, 2]],
 }
 const dentro = [] // quienes pueden proponer y firmar: [arroba, clave]
 if (!(await todas()).length) {

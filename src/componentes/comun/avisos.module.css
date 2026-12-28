@@ -1,0 +1,6 @@
+/* Notas pegadas sobre los papeles */
+.avisos{list-style:none;margin:0;padding:0;display:grid;gap:12px;justify-items:start}
+.avisos li{max-width:24em;padding:12px 20px;background:var(--amarillo);color:var(--tinta);box-shadow:var(--sombra-hoja);font-weight:700;line-height:1.3;rotate:-.6deg}
+.avisos li:nth-child(even){rotate:.5deg}
+.avisos a{display:block;margin:-12px -20px;padding:12px 20px}
+.avisos a:hover{background:var(--amarillo-claro)}

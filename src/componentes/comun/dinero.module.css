@@ -1,0 +1,12 @@
+/* La moneda y el billete se dibujan en un lienzo. Aquí solo van su tamaño, su sombra y la vuelta de la moneda */
+.moneda{display:block;width:100%;aspect-ratio:1}
+.billete{display:block;width:100%;aspect-ratio:16/7;box-shadow:var(--sombra-hoja)}
+
+/* La moneda entera: las dos caras y, entre ellas, el canto, que son varias siluetas apiladas */
+.entera{--rx:0deg;--ry:0deg;display:block;position:relative;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;color:inherit;perspective:1100px;filter:var(--sombra-objeto);cursor:pointer;touch-action:manipulation}
+.disco{--grueso:14px;--cara:0deg;position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--cara)))}
+.cruz .disco{--cara:180deg}
+.disco canvas{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(calc(var(--grueso)*(var(--i) - .5)))}
+.disco .frente,.disco .dorso{backface-visibility:hidden;transform:translateZ(calc(var(--grueso)*.5 + .5px))}
+.disco .dorso{transform:rotateY(180deg) translateZ(calc(var(--grueso)*.5 + .5px))}
+@media (prefers-reduced-motion:no-preference){.disco{transition:transform .7s var(--curva-vuelta)}}
