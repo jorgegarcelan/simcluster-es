@@ -38,7 +38,7 @@ PRUEBA_BASE=postgres://postgres:clave@localhost:5432/postgres npm test
 
 ## Copias de seguridad
 
-El plan gratis de Supabase no las hace. Cada noche, a las 4:00 UTC, Vercel llama a [`/api/copia`](../app/api/copia/route.js), que guarda la lista entera en `copias/lista-AAAA-MM-DD.json`, en el almacén privado de Blob. Está en otra empresa que la base, así que un fallo de una no se lleva las dos cosas.
+Las hace la web. Cada noche, a las 4:00 UTC, Vercel llama a [`/api/copia`](../app/api/copia/route.js), que guarda la lista entera en `copias/lista-AAAA-MM-DD.json`, en el almacén privado de Blob. Está en otra empresa que la base, así que un fallo de una no se lleva las dos cosas.
 
 - Se borran a los 14 días, para que quien se quita de la lista desaparezca también de ellas.
 - No llevan los topes del día, que son lo único que sale de la IP.
@@ -72,12 +72,6 @@ Si se pierde el proyecto de Supabase, se crea otro, se cambia `DATABASE_URL` en 
 5. Si se te ha pasado apagar la API al crear el proyecto, está en «Integrations → Data API».
 
 Las variables de Vercel solo valen para lo que se publique después de ponerlas.
-
-## Lo que hay que saber del plan gratis de Supabase
-
-Cada persona puede tener dos proyectos gratis activos entre todas sus organizaciones. Los que están en pausa no cuentan.
-
-Son 500 MB, de sobra para la lista. Supabase para los proyectos que pasan una semana casi sin uso, y avisa antes por correo. Las visitas y la copia de cada noche cuentan como uso.
 
 ## El certificado
 
@@ -148,10 +142,19 @@ npm run base -- cierra
 npm run base -- vuelve
 ```
 
-`vuelve` deja `lista.json` como están las tablas, y guarda antes en `copias/` lo que hubiera. Después, «Instant Rollback». Mientras tanto la web sigue cerrada, así que no se pierde nada.
+`vuelve` deja `lista.json` como están las tablas, y guarda antes en `copias/` lo que hubiera. Si ya se había borrado, lo hace de nuevo. Después, «Instant Rollback». Mientras tanto la web sigue cerrada, así que no se pierde nada.
 
 Dos cosas del «Instant Rollback»: con la versión anterior no hay copia de cada noche, y lo que llegue a `main` no se publica solo hasta que se deshaga, aunque sus migraciones sí se aplican. Se deshace eligiendo otra publicación con «Promote».
 
 Para volver a intentarlo, se empieza otra vez por `pasa`.
 
-Cuando lleve un par de semanas bien, hay que decidir si se borra `lista.json` de Blob. Se queda como el día del cambio, también con quien se haya quitado después.
+## Borrar la lista antigua
+
+`lista.json` se queda en Blob como el día del cambio, también con quien se haya quitado después. Cuando se dé por buena la base, se borra:
+
+```bash
+npm run base -- mira     # en qué se diferencian. Falta quien se ha quitado y sobra quien ha entrado después
+npm run base -- borra    # no se puede deshacer
+```
+
+Solo se borra con la lista abierta, con gente en las tablas y con una copia de las tablas de hace menos de dos días, y si nadie se quedó en Blob sin pasar a las tablas. Con la lista cerrada no, porque la web podría haber vuelto a la versión que la usa. Si hiciera falta volver atrás después, `vuelve` la hace otra vez con lo que haya en las tablas, y al terminar hay que borrarla de nuevo.

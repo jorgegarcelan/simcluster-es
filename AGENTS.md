@@ -47,7 +47,7 @@ Lo que `lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo program
 
 - No uses `npm run lista`, `npm run base`, `npm run migraciones` ni `npm run pasada` sin que te lo pidan: tocan datos reales o gastan dinero.
 - No arranques `npm start` con claves de verdad: a diferencia de `npm run dev`, usa la lista real.
-- El repositorio es público, y lo que se sube se queda en el historial aunque luego se borre. Nada de claves, contraseñas, direcciones de la base con su contraseña, correos ni datos de las cuentas en código, pruebas, capturas, commits o textos de la PR. En las pruebas, valores que se vea que son inventados, como `de-pega`.
+- El repositorio es público, y lo que se sube se queda en el historial aunque luego se borre. Nada de claves, contraseñas, direcciones de la base con su contraseña, correos ni datos de las cuentas (qué plan tienen, cuánto se paga) en código, pruebas, capturas, commits o textos de la PR. En las pruebas, valores que se vea que son inventados, como `de-pega`.
 - No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`. Si ves una clave donde no debe estar, no la copies: di dónde está, para que se cambie.
 - No metas personas reales en código, pruebas, capturas ni textos de la PR. Usa gente inventada, como `ana` o `demo_lola`.
 - No ejecutes `vercel deploy`. No abras una PR, no fusiones y no publiques sin que te lo pidan.
