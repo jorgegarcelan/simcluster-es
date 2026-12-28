@@ -23,7 +23,6 @@ export function Portada({ ajena = null }) {
       <main className={css.portada}>
         <div className={css.titulo}>
           <h1>República del&nbsp;Simcluster</h1>
-          <p className={css.cuando}>Coming soon 2027</p>
           <p className={css.que}>Entras con X y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.</p>
           <p className={css.almapa}><Link href="/mapa">Mira quién vive en cada provincia</Link></p>
           <AVotar />
