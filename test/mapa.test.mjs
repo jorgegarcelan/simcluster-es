@@ -3,13 +3,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { COLUMNAS, RENGLONES, reparte } from '../src/componentes/constitucion/reparte.js'
 import { halla } from '../src/componentes/mapa/halla.js'
-import { alto, DIBUJOS, nombre, rotulo, SITIOS } from '../src/componentes/mapa/provinciasDelMapa.js'
+import { DIBUJOS, nivel, nombre, rotulo, SITIOS } from '../src/componentes/mapa/provinciasDelMapa.js'
 import { GEO } from '../src/lib/comun/geo.js'
 
 test('cada provincia tiene su dibujo y su nombre', () => {
   assert.equal(Object.keys(GEO).length, 52); assert.deepEqual(Object.keys(DIBUJOS).sort(), Object.keys(SITIOS).sort())
-  for (const p in SITIOS) for (const n of [0, 1, 500]) { const { x, lineas } = rotulo(p, n); assert.ok(x > 0 && lineas.every(l => l.texto && l.y > 0), `${p} con ${n}`) }
-  assert.equal(alto(0), 0); assert.ok(alto(1) > 0 && alto(2) > alto(1) && alto(5000) <= 24, 'el montón crece, pero no sin tope')
+  for (const p in SITIOS) { const { x, lineas } = rotulo(p); assert.ok(x > 0 && lineas.every(l => l.texto && l.y > 0), p) }
+  assert.deepEqual([0, 1, 2, 3, 5, 6, 11, 12, 5000].map(nivel), [0, 1, 1, 2, 2, 3, 3, 4, 4], 'cuanta más gente, más clara, hasta un tope')
 })
 
 test('se busca por el nombre de siempre, por el de la República y por la arroba, con tildes o sin ellas', () => {

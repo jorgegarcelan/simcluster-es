@@ -2,13 +2,12 @@ import { Retrato } from '../comun/Retrato.jsx'
 import { nombre } from './provinciasDelMapa.js'
 import css from './censo.module.css'
 
-const CABEN = 24, varias = (n, una, otras) => n === 1 ? una : otras
+const CABEN = 4, varias = (n, una, otras) => n === 1 ? una : otras
 
-// Las provincias con gente, de más a menos. Cada renglón es una barra hecha con sus fotos: todas van a la misma distancia, así que la más larga es la que tiene más
+// Las provincias con gente, de más a menos, con las primeras fotos de cada una
 export function Censo({ por, soyYo, mira }) {
-  const paso = Math.min(15, 126 / Math.max(1, Math.min(CABEN, Math.max(...[...por.values()].map(l => l.length))) - 1))
   return (
-    <ol className={css.censo} style={{ '--paso': `${paso}px` }}>
+    <ol className={css.censo}>
       {[...por].map(([p, l]) => (
         <li key={p}><button type="button" id={`c${p}`} className={l.some(soyYo) ? css.tuya : ''} onClick={() => mira(p)}>
           <b>{nombre(p)}</b>

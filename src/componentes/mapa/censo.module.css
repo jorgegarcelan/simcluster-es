@@ -5,6 +5,6 @@
 .censo button{scroll-margin-block:12px}
 .censo button:hover b{text-decoration:underline;text-underline-offset:3px}
 .censo .tuya b{justify-self:start;padding:0 .25em;margin-left:-.25em;background:var(--amarillo)}
-.tira{display:flex;padding-right:calc(24px - var(--paso))}
-.tira img{flex:none;width:24px;height:30px;margin-right:calc(var(--paso) - 24px);object-fit:cover;background:var(--blanco);border:1px solid var(--verde)}
+.tira{display:flex;gap:4px}
+.tira img{flex:none;width:24px;height:30px;object-fit:cover;background:var(--blanco)}
 .cuantas{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}

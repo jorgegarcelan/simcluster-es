@@ -8,7 +8,7 @@ import { Caras } from './Caras.jsx'
 import { Censo } from './Censo.jsx'
 import { Ficha } from './Ficha.jsx'
 import { DIBUJOS, FALTA, FUERA, nombre, RAROS, SITIOS, VISTA } from './provinciasDelMapa.js'
-import { Mesa, Montones, Rotulos } from './Territorio.jsx'
+import { Rotulos, Tierra } from './Territorio.jsx'
 import css from './mapa.module.css'
 
 const raro = p => RAROS.indexOf(p), varias = (n, una, otras) => n === 1 ? una : otras
@@ -24,11 +24,11 @@ function resume(por) {
   ].filter(Boolean).join(' ')
 }
 
-// El mapa de la gente: un puzle que se va completando, con una hoja por persona. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
+// El mapa de la gente. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
 export function Mapa() {
   const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [busco, ponBusco] = useState(''), [letras, ponLetras] = useState(false), [cerca, ponCerca] = useState(false), [llega, ponLlega] = useState(null)
   const mia = useYo(), svg = useRef(null), marco = useRef(null), vuelo = useRef(null), tocado = useRef(false)
-  const turnos = useRef(new Map()), cuando = g => turnos.current.get(g.a) ?? 0 // en qué momento de la entrada cae la hoja de cada cual, de 0 a 1. Quien llegue después no espera
+  const turnos = useRef(new Map()), cuando = g => turnos.current.get(g.a) ?? 0 // en qué momento de la entrada sale cada cual, de 0 a 1. Quien llegue después no espera
   const soyYo = g => mismaArroba(g.a, mia?.a)
 
   useEffect(() => {
@@ -89,11 +89,10 @@ export function Mapa() {
         <Busca gente={gente} por={por} elige={mira} />
         <div className={css.marco} ref={marco} onClick={e => mira(e.target.closest('[data-p]')?.dataset.p ?? '')} onPointerOver={alza} onPointerLeave={alza}>
           <div className={css.vuelo} ref={vuelo}>
-            <svg {...LIENZO} aria-hidden="true"><Mesa por={por} elegida={ahora} /></svg>
-            <svg {...LIENZO} ref={svg} className={css.encima} role="img" aria-label="Mapa de las 52 provincias, con una hoja por persona. Para saber quién vive en una, elígela en la lista o búscala.">
-              <Montones por={por} elegida={ahora} soyYo={soyYo} cuando={cuando} />
-              <Rotulos key={`r${cerca}`} por={por} elegida={ahora} cerca={cerca} />
-              {letras && <Caras key={`c${cerca}`} svg={svg} por={por} soyYo={soyYo} elegida={ahora} cuando={cuando} cerca={cerca} />}
+            <svg {...LIENZO} ref={svg} role="img" aria-label="Mapa de las 52 provincias, con la foto de quien vive en cada una. Para verlas todas, elige una en la lista o búscala.">
+              <Tierra por={por} elegida={ahora} soyYo={soyYo} cuando={cuando} cerca={cerca} />
+              <Rotulos key={`r${cerca}`} por={por} elegida={ahora} soyYo={soyYo} cerca={cerca} />
+              {letras && <Caras key={`c${cerca}`} svg={svg} por={por} soyYo={soyYo} cuando={cuando} cerca={cerca} />}
             </svg>
           </div>
           {llega && <Llega key={llega.a} g={llega} mira={mira} quita={() => ponLlega(null)} />}
@@ -109,7 +108,7 @@ export function Mapa() {
   )
 }
 
-// Quien se apunta mientras se está mirando. Su hoja cae en su montón y se dice quién es
+// Quien se apunta mientras se está mirando. Sale en su provincia y se dice quién es
 function Llega({ g, mira, quita }) {
   useEffect(() => { const t = setTimeout(quita, 12e3); return () => clearTimeout(t) }, [])
   return <p role="status" className={css.llega}><button type="button" onClick={e => { e.stopPropagation(); quita(); mira(g.p ?? FALTA, g.a) }}><b>@{g.a}</b> {g.p === FUERA ? 'acaba de llegar, y vive fuera' : g.p ? `acaba de empadronarse en ${nombre(g.p)}` : 'acaba de llegar'}</button></p>
