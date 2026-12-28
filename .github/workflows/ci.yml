@@ -17,15 +17,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
       # Las migraciones que ya están en main no se tocan: para cambiar algo se añade otra
       - if: github.event_name == 'pull_request'
-        run: |
-          git fetch --quiet --no-tags --depth=1 origin "$GITHUB_BASE_REF"
-          git diff --exit-code --name-status --diff-filter=MDR FETCH_HEAD HEAD -- db/migraciones
+        run: git diff --exit-code --name-status --diff-filter=MDR HEAD^1 HEAD -- db/migraciones
       - run: npm ci
       - run: npm test
       - run: npm run build
