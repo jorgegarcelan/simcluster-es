@@ -153,6 +153,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | **Retrato** | `<Retrato de={persona} />` | La foto de carné. Quien no tiene foto lleva una figura grabada |
 | **DNIA** | `<Dnia d={…} />` | Se dibuja en un lienzo. El ancho se lo da la página |
 | **Escribir al llegar** | `useVisto()` y `class="pluma"` | Lo que lleva `pluma` se escribe cuando entra en la pantalla. Para firmas y para lo escrito a mano |
+| **Que un texto quepa** | `style={{ '--mide': mide(texto) }}` | Lo que ocupa en la letra de los titulares. Con `font-size:min(var(--t-titulo-1),100cqw/var(--mide))`, encoge si no cabe en su caja |
 | **Solo para lectores de pantalla** | `class="oculto"` | Cuando lo que se ve no basta para entenderlo |
 
 Una página nueva suele ser esto. En `src/componentes/presupuestos/Presupuestos.jsx`:
@@ -206,7 +207,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 
 | Página | Qué papel es |
 | --- | --- |
-| `/` y `/u/…` | Papel, sin mesa. Manda la bandera: el nombre va por detrás y el DNIA, por delante. Debajo, los artículos en concurso y el mapa |
+| `/` y `/u/…` | Papel, sin mesa. Manda la bandera: el nombre va por detrás y el DNIA, por delante. Si ya es de alguien, el DNIA va en grande y encima del escudo, para verlo sin bajar. Debajo, los artículos en concurso y el mapa |
 | `/constitucion` | Un documento. Los artículos escritos van de dos en dos. Los que están en concurso, solos y con un hueco, que se rellena a lápiz y, al cerrarse, a tinta. Abajo se firma por provincias |
 | `/concursos` | Una convocatoria por concurso, con los tres primeros a lápiz |
 | `/concursos/…` | Una papeleta con una casilla por candidatura. Se vota marcando una equis |
@@ -236,7 +237,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 
 Antes de mandar un cambio que se ve:
 
-- [ ] Está mirado a 375 y a 1440 px, y nada se sale por los lados.
+- [ ] Está mirado a 375 y a 1440 px, y nada se sale por los lados. Tampoco con una arroba de 15 letras, que es lo más que deja X.
 - [ ] El texto pasa de 4,5:1 sobre el fondo que lleve debajo, y las cifras muy grandes, de 3:1.
 - [ ] Lo que se pulsa mide al menos 44 px de alto, salvo un enlace dentro de una frase, y se llega a ello con el teclado, con el foco a la vista.
 - [ ] Un campo tiene su `label`. Un botón que no se explica solo, su `aria-label`.
