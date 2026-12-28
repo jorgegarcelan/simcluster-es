@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
+import { aQueVa } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { firmas } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
@@ -23,7 +24,7 @@ export function Idea({ i, yo, modera, firma, retira }) {
         <p className={`libro ${css.texto}`}>{i.texto}</p>
         <div className={css.autor}>
           {i.ver ? <Link href={i.ver} prefetch={false}>{quien}</Link> : <span>{quien}</span>}
-          <p><span>{ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA}</span> <time dateTime={i.t}>{dia.format(new Date(i.t))}</time></p>
+          <p>{i.articulo ? <Link href={`/constitucion#${i.articulo}`}>{aQueVa(i.articulo)}</Link> : <span>{ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA}</span>} <time dateTime={i.t}>{dia.format(new Date(i.t))}</time></p>
         </div>
       </div>
       <div className={css.pliego}>

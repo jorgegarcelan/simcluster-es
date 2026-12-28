@@ -14,7 +14,7 @@ export function Fe({ g, cuantas, falla }) {
   const firmo = !!g?.j && g.m !== false
   return (
     <div className={css.fe}>
-      <p className="libro">Dada en localhost, por consentimiento unánime de quienes estaban conectados. Entra en vigor cuando pase las pruebas. En fe de lo cual la firmamos.</p>
+      <p className="libro">Dada en localhost, por consentimiento unánime de quienes estaban conectados. En fe de lo cual la firmamos.</p>
       <Lacre className={`${css.lacre} ${firmo ? css.cae : ''}`} />
       <p className={css.raya}>{firmo && <span key={g.a} className={`pluma ${css.escribe}`}><Firma a={g.a} tuya /></span>}</p>
       {g !== undefined && !firmo && (g?.j ? <p>Para firmarla tienes que <Link href="/perfil">salir en el mapa</Link>.</p> : <a className="boton" href="/api/x">Entrar con X para firmar</a>)}

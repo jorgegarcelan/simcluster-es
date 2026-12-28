@@ -49,6 +49,8 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | `--rojo` | `#b81c2c` | El lacre, las rosetas y el nombre de la provincia elegida | 5,5:1 sobre `--papel`, 6,5:1 con `--blanco` |
 | `--rojo-oscuro` | `#8c0f1e` | Los bordes de lo rojo, las tapas del pasaporte y la bandera donde le da la sombra | 9,5:1 con `--blanco` |
 | `--rojo-bandera` | `#c81f30` | La franja roja de la bandera grabada | |
+| `--piel` | `#6d1220` | Las tapas de la Constitución, su lomo y sus pestañas | |
+| `--oro` | `#e2bd63` | Lo que va dorado sobre esa piel, el canto de las hojas y las anillas. No es el amarillo: no dice que algo se pulse | 6,7:1 sobre `--piel` |
 | `--amarillo` | `#ffc62e` | Lo que se pulsa y lo que es tuyo | |
 | `--amarillo-claro` | `#ffd45f` | Lo mismo, al pasar por encima | |
 | `--lapiz` | `#4b4a55` | Lo escrito a lápiz | 7,4:1 sobre `--papel` |

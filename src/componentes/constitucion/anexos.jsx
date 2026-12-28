@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useRef } from 'react'
 import { cierra, concurso, dinero } from '../../lib/comun/concursos.js'
+import { aQueVa } from '../../lib/comun/constitucion.js'
 import { MUESTRA } from '../../lib/comun/disenos.js'
 import { GEO } from '../../lib/comun/geo.js'
 import { semilla } from '../../lib/comun/grabado.js'
@@ -12,6 +13,7 @@ import { mismaArroba } from '../comun/sesion.js'
 import { Cantoneras, Celo, Clip, Grapa } from '../diseno/Pegado.jsx'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
+import { caben } from './dibujos.jsx'
 import css from './anexos.module.css'
 
 // Lo que hay pegado en la hoja de al lado de cada artículo. Los nombres son los de «anexo», en articulos.jsx
@@ -86,9 +88,14 @@ const Prensa = () => (
 // Las esquinas ya están pegadas. Faltan las fotos
 const Gobierno = () => <ul className={css.gobierno}>{['Presidencia', 'Ministerio', 'Ministerio', 'Ministerio', 'Ministerio'].map((t, i) => <li key={i}><Cantoneras /><span className="lapiz">{t}</span></li>)}</ul>
 
-function Enmienda({ ideas }) {
-  const x = ideas?.toSorted((a, b) => b.firmas - a.firmas)[0]
-  return ideas && <div className={css.enmienda}>{x ? <><p className="libro">{x.texto}</p><p><b>@{x.a}</b> {x.firmas ? firmas(x.firmas) : 'Sin firmas todavía'}</p></> : <p className="libro">Todavía no hay ninguna propuesta.</p>}<Link className="boton hueco" href="/ideas">{x ? 'Firmarla' : 'Escribir la primera'}</Link><Clip /></div>
+// Las enmiendas más firmadas, vayan al artículo que vayan
+function Enmiendas({ ideas }) {
+  const l = ideas?.filter(i => i.articulo).toSorted((a, b) => b.firmas - a.firmas)
+  return ideas && <div className={css.enmiendas}>
+    {caben(l, 14).map((x, i) => <article key={x.id} style={gira(x.id, 1.6)}><h3>{aQueVa(x.articulo)}</h3><p className="libro">{x.texto}</p><p><b>@{x.a}</b> {x.firmas ? firmas(x.firmas) : 'Sin firmas todavía'}</p>{!i && <Clip />}</article>)}
+    {!l.length && <article><p className="libro">Todavía no hay ninguna enmienda.</p><Clip /></article>}
+    <Link className="boton hueco" href="/ideas?etapa=enmiendas">{l.length ? 'Ver las enmiendas' : 'Escribir la primera'}</Link>
+  </div>
 }
 
-export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, mapa: Mapa, tela: Tela, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmienda: Enmienda }
+export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, mapa: Mapa, tela: Tela, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmiendas: Enmiendas }

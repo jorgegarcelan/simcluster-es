@@ -1,0 +1,88 @@
+/* Como en anexos.module.css, todo va en partes del ancho de la hoja */
+
+/* Papel continuo: una franja sí y otra no, y los agujeros del arrastre a los lados */
+.registro{--agujeros:radial-gradient(circle,color-mix(in srgb,var(--tinta) 30%,transparent) 1.35cqw,transparent 1.5cqw);list-style:none;margin:0;padding:0 7cqw;background:var(--agujeros) 0 0/6cqw 6.4cqw repeat-y,var(--agujeros) 100% 0/6cqw 6.4cqw repeat-y,var(--blanco);box-shadow:var(--sombra-hoja);font-family:var(--letra-maquina);rotate:-.8deg}
+.registro li{display:grid;gap:.4cqw;min-height:12.8cqw;align-content:center;padding:1.6cqw 2.4cqw}
+.registro li:nth-child(odd){background:color-mix(in srgb,var(--verde-bandera) 14%,transparent)}
+.registro b{font-size:max(14px,3.6cqw);font-weight:500;line-height:1.25;display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.registro span{font-size:max(12px,3cqw);line-height:1.3;color:var(--tinta-suave)}
+
+.diccionario{position:relative;rotate:.8deg;filter:var(--sombra-objeto)}
+.diccionario>div{display:grid;gap:.7em;padding:6cqw 7cqw 9cqw;background:var(--papel);font-size:max(15px,4.3cqw);line-height:1.4;hyphens:auto;clip-path:polygon(0 0,100% 0,100% 96%,91% 98.6%,78% 96.4%,63% 99%,47% 97%,31% 100%,15% 97.4%,0 99%)}
+.diccionario p:not(.guias){padding-left:1em;text-indent:-1em}
+.guias{display:flex;justify-content:space-between;padding-bottom:.4em;border-bottom:1px solid var(--sepia);font-weight:700}
+.diccionario svg{position:absolute;left:6cqw;top:24.6cqw;width:21cqw;overflow:visible;fill:none;stroke:var(--rojo);stroke-width:5;stroke-linecap:round}
+
+.postal{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:3/2;margin:0 -2cqw;background:var(--blanco);box-shadow:var(--sombra-documento);rotate:-3deg}
+.postal>*{padding:5cqw}
+.postal>p{font-size:max(15px,5cqw);line-height:1.4;color:var(--boli)}
+.postal>div{display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.postal>div::before{content:"";position:absolute;top:5cqw;bottom:5cqw;left:0;border-left:1px solid var(--lapiz)}
+.franqueo{position:relative;align-self:end;width:21cqw}
+.franqueo img{display:block;width:100%;height:14cqw;padding:1.2cqw;object-fit:cover;background:var(--papel-claro);outline:.5cqw dotted var(--lapiz);outline-offset:-.2cqw}
+.franqueo svg{position:absolute;right:28%;top:-1.5cqw;width:34cqw;overflow:visible;rotate:-9deg;fill:none;stroke:var(--tinta);stroke-width:2;opacity:.8}
+.franqueo text{fill:var(--tinta);stroke:none;font:700 13px var(--letra-texto);text-anchor:middle}
+.postal ul{list-style:none;margin:0;padding:0;font-size:max(15px,4.6cqw);line-height:1.2;color:var(--boli)}
+.postal li{padding-top:2cqw;border-bottom:1px solid var(--lapiz)}
+
+.balanza{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:var(--sepia);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.balanza pattern{stroke-width:.8}
+.sombreado{fill:url(#rayado);stroke:none}
+.tecla path{fill:var(--papel)}
+.tecla rect{fill:var(--blanco)}
+.tecla text{fill:var(--sepia);stroke:none;font:500 15px var(--letra-texto)}
+
+.plano{position:relative;rotate:1deg}
+.plano svg{display:block;width:100%;height:auto;background:var(--blanco);box-shadow:var(--sombra-documento);fill:none;stroke:var(--boli);stroke-width:1.3}
+.cuadros{stroke-width:.4;opacity:.4}
+.muro{stroke-width:6}
+.ventana{stroke:var(--blanco);stroke-width:3}
+.plano text{fill:var(--boli);stroke:none;font:500 14px var(--letra-maquina);text-anchor:middle}
+.plano .chico text{font-size:12px}
+.plano .cota{stroke:var(--blanco);stroke-width:8;paint-order:stroke}
+.plano :is(.cajetin,.pegado) text{text-anchor:start}
+.plano .cajetin text{font:400 19px var(--letra-titular)}
+
+/* Un taco: la hoja de hoy y el canto de las que quedan */
+.calendario{display:grid;justify-items:center;width:72%;margin:0 auto;padding:4cqw 5cqw 6cqw;border-top:4.4cqw solid var(--rojo);background:var(--blanco);box-shadow:0 .5cqw 0 var(--papel),0 .7cqw 0 var(--lapiz),0 1.2cqw 0 var(--papel),0 1.4cqw 0 var(--lapiz),0 1.9cqw 0 var(--papel),0 2.1cqw 0 var(--lapiz),0 2.6cqw 0 var(--papel),var(--sombra-documento);text-align:center;rotate:-1.4deg}
+.calendario p{font-size:max(15px,4.2cqw);line-height:1.35}
+.calendario p:first-child{font-weight:700}
+.calendario p:first-child::first-letter{text-transform:uppercase}
+.calendario b{min-height:1em;font:400 40cqw/1 var(--letra-titular);letter-spacing:-.05em;color:var(--rojo)}
+.calendario .viernes{margin-bottom:.4em;font:400 8.6cqw/1 var(--letra-titular)}
+.calendario p+:global(.libro)+:global(.libro){margin-top:.6em;padding-top:.6em;border-top:1px solid var(--linea)}
+
+.votacion{display:grid;gap:6cqw;justify-items:center}
+.sobre{position:relative;width:94%;padding-top:30cqw;rotate:-2deg}
+.papeleta{position:absolute;top:0;left:9%;right:9%;height:64cqw;padding:5cqw 6cqw;background:var(--papel-voto);box-shadow:var(--sombra-hoja);rotate:1.6deg}
+.papeleta p{font-size:max(16px,5cqw);line-height:1.2}
+.papeleta i{display:block;width:92%;height:5cqw;margin-top:2.4cqw;background:var(--tinta)}
+.papeleta i+i{width:58%}
+.frente{position:relative;display:grid;align-content:center;justify-items:center;aspect-ratio:1.65;background:var(--papel-claro);box-shadow:var(--sombra-documento);text-align:center}
+.frente::before{content:"";position:absolute;inset:0 0 auto;height:3cqw;background:linear-gradient(color-mix(in srgb,var(--sepia) 16%,transparent),transparent)}
+.frente svg{width:20cqw;height:20cqw}
+.frente p{font-size:max(15px,4cqw);font-weight:700;line-height:1.3}
+.frente p+p{font-size:max(17px,6cqw);font-weight:400}
+.votacion>p{font-size:max(17px,5cqw);line-height:1.25;text-align:center;rotate:-1.5deg}
+
+.letra{position:relative;display:grid;gap:4cqw}
+.muestra{display:flex;justify-content:center;gap:3cqw;height:62cqw;overflow:clip;background:linear-gradient(var(--lapiz) 0 0) 0 15.6cqw/100% 1px,linear-gradient(var(--lapiz) 0 0) 0 24.6cqw/100% 1px,linear-gradient(var(--lapiz) 0 0) 0 54.6cqw/100% 1px;background-repeat:no-repeat}
+.muestra span{font:400 54cqw/70cqw var(--letra-titular);letter-spacing:-.04em}
+.nombre{font:400 5.3cqw/1.1 var(--letra-titular)}
+.abecedario{font:400 max(15px,5.2cqw)/1.35 var(--letra-titular);overflow-wrap:anywhere}
+.tampon{position:absolute;right:0;top:48cqw;padding:.25em .5em .2em;border:.12em solid var(--rojo);border-radius:.25em;color:var(--rojo);background:color-mix(in srgb,var(--papel-claro) 70%,transparent);font:400 9cqw/1.1 var(--letra-titular);rotate:-9deg}
+
+.derogado{position:relative;padding:9cqw 5cqw 7cqw;background:var(--blanco);box-shadow:var(--sombra-hoja);rotate:-1deg}
+.derogado ol{margin:0;padding:0 0 0 2.2em;font:400 max(14px,4cqw)/2 var(--letra-maquina)}
+.derogado li::marker{color:var(--tinta-suave)}
+.derogado span{position:relative;color:var(--tinta-suave)}
+.derogado span::after{content:"";position:absolute;left:-.4em;right:-.5em;top:50%;height:.16em;border-radius:50%;background:var(--rojo);rotate:var(--torcido)}
+
+.propuestos{list-style:none;margin:0;padding:0;display:grid;gap:6cqw}
+.propuestos li{position:relative;padding:6cqw 6cqw 4cqw;background:var(--blanco);box-shadow:var(--sombra-hoja)}
+.propuestos p{font-size:max(17px,4.9cqw);line-height:1.35}
+.propuestos p+p{margin-top:.3em;font-size:max(15px,3.8cqw)}
+
+.lapiz{display:block;width:100%;height:auto;overflow:visible;fill:var(--blanco);stroke:var(--sepia);stroke-width:1.7;stroke-linejoin:round}
+.renglon{stroke:var(--lapiz);stroke-width:1;opacity:.6}
+.mina{fill:var(--tinta)}

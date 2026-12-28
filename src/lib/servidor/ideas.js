@@ -1,5 +1,6 @@
 // Las ideas para el país y sus firmas. Verlas puede cualquiera; proponer, firmar y retirar, quien ha entrado con X
 import { randomBytes } from 'node:crypto'
+import { seEnmienda } from '../comun/constitucion.js'
 import { ETAPAS } from '../comun/etapas.js'
 import * as base from './base.js'
 import { cabe } from './lista.js'
@@ -13,7 +14,7 @@ export const etapa = v => ETAPAS.some(e => e.id === v) ? v : null
 
 // yo: la arroba de quien mira, ya comprobada, para decirle cuáles son suyas y cuáles ha firmado. Las suyas salen siempre, para que las pueda retirar
 export const ideas = yo => base.lee(async sql => {
-  const l = await sql`select i.id, i.de, i.etapa, i.texto, i.cuando, (select count(*)::int from republica.firmas where idea = i.id) as firmas,
+  const l = await sql`select i.id, i.de, i.etapa, i.articulo, i.texto, i.cuando, (select count(*)::int from republica.firmas where idea = i.id) as firmas,
       (select coalesce(jsonb_agg(arroba order by cuando), '[]') from (select p.arroba, f.cuando from republica.firmas f join republica.personas p on p.id = f.de where f.idea = i.id order by f.cuando desc limit ${ULTIMAS}) u) as ultimas,
       exists (select from republica.firmas where idea = i.id and de = ${yo ? id(yo) : ''}) as firmada
     from republica.ideas i where i.de = ${yo ? id(yo) : ''}
@@ -21,15 +22,17 @@ export const ideas = yo => base.lee(async sql => {
       or i.id in (select idea from republica.firmas group by idea order by count(*) desc, max(cuando) desc limit ${VISTAS})
     order by i.cuando desc`
   const gente = autores(await sql`select * from republica.gente where id in (select de from republica.ideas)`)
-  return l.filter(i => gente.has(i.de)).map(i => ({ id: i.id, ...gente.get(i.de), etapa: i.etapa, texto: i.texto, t: new Date(i.cuando).toISOString(), firmas: i.firmas, ultimas: i.ultimas, ...(yo && { mia: i.de === id(yo), firmada: i.firmada }) }))
+  return l.filter(i => gente.has(i.de)).map(i => ({ id: i.id, ...gente.get(i.de), etapa: i.etapa, ...(i.articulo && { articulo: i.articulo }), texto: i.texto, t: new Date(i.cuando).toISOString(), firmas: i.firmas, ultimas: i.ultimas, ...(yo && { mia: i.de === id(yo), firmada: i.firmada }) }))
 })
 
-export function propone(a, clave, { texto, etapa: e }, ip) {
+// articulo: el que enmienda, si es una enmienda a la Constitución. Las enmiendas son siempre del proceso constituyente
+export function propone(a, clave, { texto, etapa: e, articulo = null }, ip) {
   const t = limpia(texto), mal = pega(t); if (mal) return { mal }
+  if (articulo !== null && !seEnmienda(articulo)) return { mal: 'Ese artículo no se puede enmendar.' }
   return conX(a, clave, async (sql, sal) => {
     const [{ hoy }] = await sql`select count(*)::int as hoy from republica.ideas where de = ${id(a)} and cuando > now() - interval '1 day'`
     if (hoy >= AL_DIA || !await cabe(sql, sal, 'ideas', ip)) return { igual: true, tope: true }
-    const [i] = await sql`insert into republica.ideas (id, de, etapa, texto) values (${randomBytes(6).toString('hex')}, ${id(a)}, ${etapa(e)}, ${t}) on conflict (de, texto) do nothing returning id`
+    const [i] = await sql`insert into republica.ideas (id, de, etapa, articulo, texto) values (${randomBytes(6).toString('hex')}, ${id(a)}, ${articulo ? 'constituyente' : etapa(e)}, ${articulo}, ${t}) on conflict (de, texto) do nothing returning id`
     return i ? { id: i.id } : { mal: 'Esa ya la has propuesto.' }
   })
 }

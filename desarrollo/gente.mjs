@@ -32,7 +32,13 @@ pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
 const { apunta, entra, nombra, situa, todas } = await import('../src/lib/servidor/lista.js'), { firma, propone } = await import('../src/lib/servidor/ideas.js'), { cambia } = await import('../src/lib/servidor/base.js')
 const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)]
-const IDEAS = [ // [etapa, texto, cuántas firmas]
+const IDEAS = [ // [etapa, texto, cuántas firmas]. O, en vez de la etapa, { articulo }: una enmienda a ese artículo
+  [{ articulo: 'capital' }, 'La capital será localhost, pero en verano se trasladará a 0.0.0.0 para que la vea todo el mundo.', 12],
+  [{ articulo: 'descanso' }, 'Donde dice «viernes», que diga «viernes, vísperas de festivo y el día antes de irse de vacaciones».', 10],
+  [{ articulo: 'nuevo' }, 'Del café. Todas las personas tienen derecho a un café antes de la primera reunión, y nadie les hablará hasta que lo terminen.', 8],
+  [{ articulo: 'nuevo' }, 'De las reuniones. Toda reunión que podría haber sido un mensaje será un mensaje.', 7],
+  [{ articulo: 'igualdad' }, 'Que se añada el tema claro. También es gente.', 6],
+  [{ articulo: 'descanso' }, 'Que quien despliegue en viernes lo haga con público.', 3],
   ['concursos', 'Que en los billetes salga, en pequeño, el último despliegue que rompió algo.', 14],
   ['elecciones', 'Que los debates electorales sean en un canal de voz y gane quien menos diga «alineado».', 11],
   ['elecciones', 'Que cada ministerio publique un changelog al mes. Si un mes no hay cambios, que lo diga.', 9],
@@ -53,8 +59,8 @@ if (!(await todas()).length) {
     const a = `demo_${n}`, { clave } = await apunta(a); if (i % 10 !== 5) await situa(a, clave, uno(DONDE)) // tres se quedan sin provincia
     await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) { await entra(a, null, clave); dentro.push([a, clave]) }
   }
-  for (const [i, [etapa, texto, firmas]] of IDEAS.entries()) {
-    const { id } = await propone(...dentro[i], { texto, etapa }); for (const quien of dentro.toSpliced(i, 1).toSorted(() => Math.random() - .5).slice(0, firmas)) await firma(...quien, id, true)
+  for (const [i, [de, texto, firmas]] of IDEAS.entries()) {
+    const { id } = await propone(...dentro[i], { texto, ...(de?.articulo ? de : { etapa: de }) }); for (const quien of dentro.toSpliced(i, 1).toSorted(() => Math.random() - .5).slice(0, firmas)) await firma(...quien, id, true)
   }
   // Directamente en las tablas, para que haya algo que ver también cuando el concurso se haya cerrado
   await cambia(async sql => {

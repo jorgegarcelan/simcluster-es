@@ -17,6 +17,8 @@ select{appearance:none;padding-right:40px;background:linear-gradient(45deg,trans
   select::picker-icon{display:none}
   ::picker(select){max-height:min(440px,60vh);margin-block:4px;padding:4px;border:1px solid var(--tinta);border-radius:var(--radio);background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-documento)}
   option{min-height:var(--toque);padding:8px 12px;gap:12px;align-items:center;border-radius:calc(var(--radio) - 4px);white-space:normal;cursor:pointer}
+  optgroup{padding-top:8px;font-weight:700}
+  optgroup option{font-weight:400}
   option:checked{background:var(--amarillo);font-weight:700}
   option:hover:not(:checked){background:color-mix(in srgb,currentColor 10%,transparent)}
   option:focus-visible{outline:var(--trazo) solid var(--tinta);outline-offset:-2px}

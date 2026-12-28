@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom'
 import { quieto } from '../comun/sesion.js'
 import { Documento } from '../diseno/Documento.jsx'
-import { Escudo } from '../diseno/Escudo.jsx'
+import { Aguas, Cuero, Filtros, Lomo, Piel } from './Encuadernado.jsx'
 import { hojaQueVuela } from './hojaQueVuela.js'
 import css from './carpeta.module.css'
 
@@ -11,14 +11,17 @@ const deDos = () => matchMedia('(min-width:1000px)').matches // si caben las dos
 const seToca = e => !!e.target.closest('a,button,input,select,textarea,label')
 const sale = q => 1 - (1 - q) ** 3, va = q => q < .5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2
 
-// Una carpeta de anillas. Se pasa con las pestañas, con los botones, con las flechas del teclado o arrastrando la hoja
-// pliegos: [{ id, pestana, nombre, papel, texto, anexo }]: texto va en la página de la derecha y anexo, en la de la izquierda; en el móvil, uno debajo de otro. alReves: se lee antes la izquierda. pestana: lo que pone en la suya; si no tiene, va con la de antes. tapa: lo que lleva pegado
+// Una carpeta de anillas encuadernada en piel. Se pasa con las pestañas, con los botones, con las flechas del teclado o arrastrando la hoja
+// pliegos: [{ id, pestana, nombre, papel, texto, anexo }]: texto va en la página de la derecha y anexo, en la de la izquierda; en el móvil, uno debajo de otro. alReves: se lee antes la izquierda. pestana: lo que pone en la suya, y titulo, cómo se llama; si no tiene, va con la de antes. pie: lo que pone al pie de la hoja. guarda: su cara izquierda es la tapa por dentro
+// alAbrir: lo que se dice al lado mientras está cerrada
 // Sin JavaScript, al imprimirla o si se pide, sale seguida, como un documento
-export function Carpeta({ pliegos, tapa }) {
+export function Carpeta({ pliegos, alAbrir }) {
   const [i, ponI] = useState(0), [abierta, ponAbierta] = useState(null), [giro, ponGiro] = useState(null), [seguida, ponSeguida] = useState(false)
-  // abierta: null hasta que se abre sola; false, si alguien la ha cerrado
-  const libro = useRef(null), hueco = useRef(null), vuela = useRef(null), mano = useRef(null), aqui = useRef(0), indice = useRef(null); aqui.current = i
+  // abierta: null hasta que el navegador se pone en marcha. Sin JavaScript no hay carpeta que abrir
+  const libro = useRef(null), hueco = useRef(null), vuela = useRef(null), mano = useRef(null), aqui = useRef(0), indice = useRef(null), abre = useRef(null), alante = useRef(null); aqui.current = i
   const nodo = k => libro.current.querySelector(`[data-pliego="${k}"]`), fin = pliegos.length - 1
+
+  const pon = si => { flushSync(() => ponAbierta(si)); (si ? alante : abre).current?.focus({ preventScroll: true }) } // el botón que se ha pulsado desaparece, y el foco va al que toca
 
   // ---------- Pasar la hoja. giro: { a, b, s, suelta }: entre qué pliegos está, hacia dónde va y si la lleva la mano
   const anima = (hasta, luego, curva = va, base = 260, largo = 640) => {
@@ -29,7 +32,7 @@ export function Carpeta({ pliegos, tapa }) {
   const recoge = () => { const v = vuela.current; if (v) { cancelAnimationFrame(v.turno); v.hoja.quita(); vuela.current = null } ponGiro(null) }
   const sube = () => { const y = libro.current?.getBoundingClientRect().top; if (y < 0) scrollTo({ top: scrollY + y - 8, behavior: quieto() ? 'instant' : 'smooth' }) } // en el móvil las hojas son más largas que la pantalla, y la nueva se lee desde arriba
   const pasa = useCallback(j => {
-    if (j < 0) return ponAbierta(false); ponAbierta(true); if (j > fin || j === aqui.current) return
+    if (j < 0) return pon(false); ponAbierta(true); if (j > fin || j === aqui.current) return
     recoge(); sube(); const k = aqui.current; if (!quieto() && libro.current) ponGiro({ a: Math.min(j, k), b: Math.max(j, k), s: Math.sign(j - k) })
     ponI(j)
   }, [fin])
@@ -68,11 +71,11 @@ export function Carpeta({ pliegos, tapa }) {
   }
   const pasaYa = s => { const j = i + s; vuela.current.va = true; sube(); anima(s > 0 ? 1 : 0, () => { recoge(); ponI(j) }, sale, 200, 620) }
 
-  // ---------- Al llegar se abre sola, por el artículo que diga la dirección
+  // ---------- Al llegar está cerrada, salvo que la dirección sea la de un artículo: entonces se abre por él
   const busca = useCallback(() => pliegos.findIndex(p => p.id === location.hash.slice(1)), [pliegos.length])
   useEffect(() => {
-    const k = busca(); if (k > 0) ponI(k); if (quieto()) { ponAbierta(true); return }
-    const turno = setTimeout(() => ponAbierta(true), k > 0 ? 250 : 900); return () => clearTimeout(turno)
+    const k = busca(); if (k < 0) return ponAbierta(false); ponI(k); if (quieto()) { ponAbierta(true); return }
+    const turno = setTimeout(() => ponAbierta(true), 250); return () => clearTimeout(turno)
   }, [])
   const llegan = useRef(pliegos.length)
   useEffect(() => {
@@ -92,30 +95,31 @@ export function Carpeta({ pliegos, tapa }) {
     addEventListener('keydown', f); return () => removeEventListener('keydown', f)
   }, [seguida, abierta, pasa])
 
-  const pestana = Math.max(...pliegos.map((p, k) => p.pestana && k <= i ? k : 0)), actual = pliegos[i], Caja = seguida ? Documento : 'div'
+  const conPestana = pliegos.filter(p => p.pestana), pestana = Math.max(...pliegos.map((p, k) => p.pestana && k <= i ? k : 0)), actual = pliegos[i], Caja = seguida ? Documento : 'div'
   const clase = k => giro ? k === giro.a ? css.queda : k === giro.b ? css.llega : '' : k === i ? css.abierto : Math.abs(k - i) === 1 ? css.cerca : ''
   const escrita = giro ? giro.s > 0 ? giro.a : giro.b : i // la que se va sigue escrita; la que llega se escribe al llegar
   const monta = k => seguida || Math.abs(k - escrita) < 2 || giro && (k === giro.a || k === giro.b) // lo pegado en las hojas lejanas no se dibuja, y lo de la siguiente espera a que se pose la que está en el aire
-  const cara = (p, k, lado) => <div key={lado} className={`${css.pagina} ${css[lado]}`} data-cara={lado}>{lado === 'derecha' ? p.texto : monta(k) && p.anexo}</div>
+  const cara = (p, k, lado) => <div key={lado} className={`${css.pagina} ${css[lado]} ${p.guarda && lado === 'izquierda' ? css.guarda : ''}`} data-cara={lado}>{lado === 'derecha' ? p.texto : monta(k) && p.anexo}{p.pie && lado === 'derecha' && <p className={`libro ${css.folio}`}>{p.pie}</p>}</div>
   return (
-    <div className={`${css.marco} ${seguida ? '' : css.carpeta} ${abierta ? css.abierta : css.cerrada}`} style={{ '--cuantas': pliegos.filter(p => p.pestana).length }}>
+    <div className={`${css.marco} ${seguida ? '' : `${css.carpeta} ${abierta ? css.abierta : css.cerrada}`}`} style={{ '--cuantas': conPestana.length }} data-seguida={seguida || undefined}>
       <Caja className={css.libro} ref={seguida ? undefined : libro} {...!seguida && { onPointerDown: baja, onPointerMove: mueve, onPointerUp: suelta, onPointerCancel: suelta, onPointerLeave: () => { if (giro?.mano && !mano.current && !vuela.current?.va) deja() }, 'data-borde': giro?.mano ? giro.s : undefined }}>
-        <nav className={css.indice} aria-label="Artículos"><ol ref={indice}>{pliegos.map((p, k) => p.pestana && (
-          <li key={p.id} data-va={k} data-papel={p.papel} className={`${css.pestana} ${k < pestana ? css.pasada : ''} ${p.papel === 'voto' ? css.vota : ''} ${giro && k >= giro.a && k < giro.b ? css.volando : ''}`} style={{ '--k': k }}><a href={`#${p.id}`} aria-label={p.nombre} aria-current={k === pestana ? 'true' : undefined} onClick={e => { if (seguida || e.metaKey || e.ctrlKey) return; e.preventDefault(); pasa(k) }}>{p.pestana}</a></li>
+        <nav className={css.indice} aria-label="Títulos"><ol ref={indice}>{pliegos.map((p, k) => p.pestana && (
+          <li key={p.id} data-va={k} data-papel={p.papel} className={`${css.pestana} ${k < pestana ? css.pasada : ''} ${p.papel === 'voto' ? css.vota : ''} ${giro && k >= giro.a && k < giro.b ? css.volando : ''}`} style={{ '--k': conPestana.indexOf(p) }}><a href={`#${p.id}`} aria-label={p.titulo ?? p.nombre} aria-current={k === pestana ? 'true' : undefined} onClick={e => { if (seguida || e.metaKey || e.ctrlKey) return; e.preventDefault(); pasa(k) }}>{p.pestana}</a></li>
         ))}</ol></nav>
-        <div className={css.pasta} aria-hidden="true"><Jaspe /><i className={css.canto} /><i className={css.lomera}><b /></i></div>
+        <div className={css.pasta} aria-hidden="true"><Cuero /><i className={css.canto} /><Lomo /></div>
         <div className={css.riel} aria-hidden="true" />
         <div className={`${css.taco} ${css.leidas}`} style={{ '--n': i }} aria-hidden="true" /><div className={`${css.taco} ${css.porLeer}`} style={{ '--n': fin - i }} aria-hidden="true" />
-        {pliegos.map((p, k) => <section key={p.id} id={p.suyo ? undefined : p.id} data-pliego={k} data-papel={p.papel} className={`${css.pliego} ${clase(k)} ${k === escrita ? 'visto' : ''}`} aria-label={p.nombre} inert={abierta === false}>{p.alReves ? [cara(p, k, 'izquierda'), cara(p, k, 'derecha')] : [cara(p, k, 'derecha'), cara(p, k, 'izquierda')]}</section>)}
+        {pliegos.map((p, k) => <section key={p.id} id={p.suyo ? undefined : p.id} data-pliego={k} data-papel={p.papel} className={`${css.pliego} ${clase(k)} ${k === escrita ? 'visto' : ''}`} aria-label={p.nombre} inert={!seguida && abierta === false}>{p.alReves ? [cara(p, k, 'izquierda'), cara(p, k, 'derecha')] : [cara(p, k, 'derecha'), cara(p, k, 'izquierda')]}</section>)}
         <div className={css.vuelo} ref={hueco} aria-hidden="true" inert />
         <div className={css.anillas} aria-hidden="true">{[0, 1, 2, 3].map(k => <Anilla key={k} />)}</div>
-        <button className={css.tapa} type="button" onClick={() => ponAbierta(true)} tabIndex={abierta ? -1 : 0} aria-hidden={abierta} aria-label="Abrir la Constitución"><span className={css.fuera}><Jaspe />{tapa}</span><span className={css.dentro}><Jaspe /></span></button>
+        <button className={css.tapa} type="button" onClick={() => pon(true)} tabIndex={-1} aria-hidden="true"><span className={css.fuera}><Piel cerrada={!abierta} /></span><span className={css.dentro}><Cuero /><Aguas /></span></button>
       </Caja>
-      <Ruido />
+      <Filtros />
+      {!seguida && <div className={css.alLado} inert={!!abierta}>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button></div>}
       <div className={css.mandos}>
-        <button className={`${css.flecha} ${css.atras}`} type="button" onClick={() => pasa(i - 1)} aria-label={i ? 'Hoja anterior' : 'Cerrar la carpeta'} disabled={!abierta || !i && quieto()}><Punta /></button>
+        <button className={`${css.flecha} ${css.atras}`} type="button" onClick={() => pasa(i - 1)} aria-label={i ? 'Hoja anterior' : 'Cerrar la carpeta'} disabled={!abierta}><Punta /></button>
         <p role="status">{actual.nombre}</p>
-        <button className={`${css.flecha} ${css.alante}`} type="button" onClick={() => abierta ? pasa(i + 1) : ponAbierta(true)} aria-label={abierta ? 'Hoja siguiente' : 'Abrir la carpeta'} disabled={i === fin}><Punta /></button>
+        <button className={`${css.flecha} ${css.alante}`} type="button" ref={alante} onClick={() => abierta ? pasa(i + 1) : ponAbierta(true)} aria-label={abierta ? 'Hoja siguiente' : 'Abrir la carpeta'} disabled={i === fin}><Punta /></button>
       </div>
       <button className={`enlace ${css.modo}`} type="button" onClick={() => { recoge(); ponSeguida(!seguida) }}>{seguida ? 'Volver a la carpeta' : 'Leerla seguida'}</button>
     </div>
@@ -124,16 +128,3 @@ export function Carpeta({ pliegos, tapa }) {
 
 const Punta = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20" /></svg>
 const Anilla = () => <svg viewBox="0 0 84 30"><path d="M8 22C8 3 76 3 76 22" /><path d="M8 22C8 3 76 3 76 22" /><path d="M12 14C24 5 52 5 66 10" /></svg>
-
-// El papel jaspeado de los archivadores: manchas sacadas del ruido, con los colores de las variables
-const Jaspe = () => <svg className={css.jaspe} aria-hidden="true"><rect width="100%" height="100%" filter="url(#jaspe)" /></svg>
-const Ruido = () => (
-  <svg className={css.ruido} width="0" height="0" aria-hidden="true">
-    <filter id="jaspe" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="5" seed="8" result="ruido" />
-      <feColorMatrix in="ruido" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 22 0 0 -12.4" result="blancas" /><feFlood style={{ floodColor: 'var(--papel)' }} /><feComposite in2="blancas" operator="in" result="a" />
-      <feColorMatrix in="ruido" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  16 0 0 0 -8.6" result="grises" /><feFlood style={{ floodColor: 'var(--tinta-suave)' }} /><feComposite in2="grises" operator="in" result="b" />
-      <feMerge><feMergeNode in="b" /><feMergeNode in="a" /></feMerge>
-    </filter>
-  </svg>
-)

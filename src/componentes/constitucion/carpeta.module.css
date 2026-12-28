@@ -1,8 +1,8 @@
 /* ---------- Seguida: como sale sin JavaScript, al imprimirla o si se pide. La carpeta se monta encima, más abajo */
 .marco{margin:0 var(--lado)}
 .carpeta>.libro{--fondo:var(--papel);--texto:var(--sepia);position:relative;padding:var(--sep-4);background:var(--fondo);color:var(--texto)}
-.indice,.pasta,.riel,.taco,.vuelo,.anillas,.tapa{display:none}
-.ruido{position:absolute}
+.indice,.pasta,.riel,.taco,.vuelo,.anillas,.tapa,.alLado,.folio,.guarda{display:none}
+.filtros{position:absolute}
 .pliego{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sep-3) var(--sep-4);align-items:center;padding-top:var(--sep-5)}
 .pagina:empty{display:none}
 .mandos{display:none}
@@ -16,16 +16,16 @@
 
 /* ---------- La carpeta. --u es la centésima parte del ancho de una hoja: con ella se mide lo que va dentro, así que crece y encoge entera */
 @media screen and (scripting:enabled){
-  .carpeta{--borde:16px;--hueco:22px;--grueso:52px;--u:calc(var(--ancho)/100);--acero:color-mix(in srgb,var(--tinta) 42%,var(--blanco));position:relative;perspective:2200px;margin:0 auto}
+  .carpeta{--columna:none;--borde:16px;--hueco:22px;--grueso:64px;--u:calc(var(--ancho)/100);--laton:color-mix(in srgb,var(--oro) 82%,var(--sepia));position:relative;perspective:2200px;margin:0 auto}
   .carpeta>.libro{position:relative;padding:0;background:none;transform-style:preserve-3d;touch-action:pan-y pinch-zoom}
   .carpeta .libro[data-borde]{cursor:grab}
-  .carpeta :is(.indice,.pasta,.tapa){display:block}
+  .carpeta :is(.indice,.pasta,.tapa,.folio){display:block}
   .carpeta .vuelo{display:block;pointer-events:none;transform-style:preserve-3d}
   .carpeta .anillas{display:block;position:absolute;pointer-events:none;transform:translateZ(26px)}
   .anillas svg{position:absolute;width:84px;height:30px;overflow:visible;fill:none;stroke-linecap:round;filter:drop-shadow(0 4px 2px var(--sombra-suelta))}
   .anillas{--sombra-suelta:color-mix(in srgb,var(--tinta) 45%,transparent)}
-  .anillas path{stroke:var(--tinta-suave);stroke-width:9}
-  .anillas path:nth-child(2){stroke:var(--acero);stroke-width:6.5}
+  .anillas path{stroke:color-mix(in srgb,var(--oro) 35%,var(--sepia));stroke-width:9}
+  .anillas path:nth-child(2){stroke:var(--laton);stroke-width:6.5}
   .anillas path:nth-child(3){stroke:var(--blanco);stroke-width:2}
   .anillas svg:nth-child(1){top:9.6%}.anillas svg:nth-child(2){top:36.5%}.anillas svg:nth-child(3){top:63.5%}.anillas svg:nth-child(4){top:90.4%}
 
@@ -40,7 +40,7 @@
   .carpeta .cerca{visibility:hidden}
   .carpeta .pagina{color:var(--texto)}
   /* Dentro de una hoja, los tamaños de letra van con ella */
-  .carpeta .pagina{--t-nota:max(15px,calc(2.9*var(--u)));--t-texto:max(16px,calc(3.3*var(--u)));--t-lectura:max(18px,calc(5.6*var(--u)));--t-entrada:max(19px,calc(6*var(--u)));--t-titulo-2:calc(15.4*var(--u));--t-firma:max(26px,calc(6*var(--u)))}
+  .carpeta .pagina{--t-nota:max(15px,calc(2.9*var(--u)));--t-texto:max(16px,calc(3.3*var(--u)));--t-lectura:max(17px,calc(4.4*var(--u)));--t-entrada:max(19px,calc(5.6*var(--u)));--t-titulo-2:calc(12.4*var(--u));--t-firma:max(26px,calc(6*var(--u)))}
 
   /* La hoja que se pasa */
   .tira{position:absolute;top:0;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform}
@@ -48,29 +48,30 @@
   .reverso{transform:rotateY(180deg)}
   .sombra{position:absolute;top:0;background:color-mix(in srgb,var(--tinta) 45%,transparent);filter:blur(14px);opacity:0}
 
-  /* La tapa y el papel jaspeado */
-  .tapa{position:absolute;padding:0;border:0;background:none;color:var(--tinta);font:inherit;text-align:center;transform:rotateY(-180deg) translateZ(2px);transform-style:preserve-3d;transform-origin:0 50%;cursor:pointer}
+  /* La tapa: por fuera, piel; por dentro, el papel de aguas con la piel vuelta alrededor y un hilo de oro */
+  .tapa{position:absolute;padding:0;border:0;background:none;transform:rotateY(-180deg) translateZ(2px);transform-style:preserve-3d;transform-origin:0 50%;cursor:pointer}
   .abierta .tapa{pointer-events:none}
-  .fuera,.dentro{position:absolute;inset:0;overflow:clip;border-radius:4px 12px 12px 4px;background:var(--tinta);backface-visibility:hidden}
-  .dentro{transform:rotateY(180deg);border-radius:12px 4px 4px 12px}
-  .dentro::after{content:"";position:absolute;inset:var(--borde) var(--hueco) var(--borde) var(--borde);background:var(--papel-claro)}
-  .jaspe{position:absolute;inset:0;width:100%;height:100%}
-  /* El lomo y las cantoneras, de tela */
-  .fuera::before{content:"";position:absolute;inset:0 auto 0 0;z-index:1;width:15%;background:var(--rojo-oscuro)}
-  .fuera::after{content:"";position:absolute;inset:0;z-index:1;background:var(--rojo-oscuro);clip-path:polygon(82% 0,100% 0,100% 14.4%,100% 85.6%,100% 100%,82% 100%,100% 85.6%,100% 14.4%)}
-  .pasta{position:absolute;border-radius:4px 12px 12px 4px;background:var(--tinta);box-shadow:var(--sombra-documento);transform:translateZ(-2px);transform-style:preserve-3d}
-  .pasta .jaspe{border-radius:inherit}
-  .canto{position:absolute;inset:100% 3px auto 0;height:var(--grueso);transform:rotateX(90deg) scaleY(0);transform-origin:50% 0;background:repeating-linear-gradient(var(--papel) 0 2px,color-mix(in srgb,var(--sepia) 30%,var(--papel)) 2px 3px)}
-  .lomera{position:absolute;inset:0 100% 0 auto;width:var(--grueso);transform:rotateY(90deg) scaleX(0);transform-origin:100% 50%;background:var(--rojo-oscuro)}
-  .lomera b{position:absolute;left:50%;bottom:14%;translate:-50%;width:30px;aspect-ratio:1;border:5px solid var(--acero);border-radius:50%;background:var(--tinta)}
+  .fuera,.dentro{position:absolute;inset:0;overflow:clip;border-radius:3px 8px 8px 3px;background:var(--piel);backface-visibility:hidden}
+  .dentro{transform:rotateY(180deg);border-radius:8px 3px 3px 8px}
+  .cuero,.cuero canvas{position:absolute;inset:0;width:100%;height:100%}
+  .aguas{position:absolute;inset:var(--borde) 0 var(--borde) var(--borde);width:calc(100% - var(--borde));height:calc(100% - 2*var(--borde));box-shadow:0 0 0 1px var(--oro),0 0 0 4px var(--piel),0 0 0 5px var(--oro)}
+  .pasta{position:absolute;border-radius:3px 8px 8px 3px;background:var(--piel);box-shadow:var(--sombra-documento);transform:translateZ(-2px);transform-style:preserve-3d}
+  .pasta .cuero{border-radius:inherit}
+  /* El canto de las hojas, dorado */
+  .canto{position:absolute;inset:100% 3px auto 0;height:var(--grueso);transform:rotateX(90deg) scaleY(0);transform-origin:50% 0;background:repeating-linear-gradient(var(--oro) 0 2px,var(--laton) 2px 3px)}
+  /* El lomo, con sus nervios y el tejuelo del escudo */
+  .lomera{position:absolute;inset:0 100% 0 auto;width:var(--grueso);overflow:clip;transform:rotateY(90deg) scaleX(0);transform-origin:100% 50%;background:var(--piel)}
+  .lomera::after{--n:color-mix(in srgb,var(--piel) 60%,var(--tinta));content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 calc(16.6% - 12px),var(--oro) 0 calc(16.6% - 11px),transparent 0 calc(16.6% - 8px),var(--n) 0 calc(16.6% - 7px),color-mix(in srgb,var(--piel) 70%,var(--oro)) 0 calc(16.6% - 5px),var(--piel) 0 calc(16.6% - 2px),var(--n) 0 16.6%,transparent 0 calc(16.6% + 3px),var(--oro) 0 calc(16.6% + 4px),transparent 0 calc(16.6% + 5px))}
+  .tejuelo{position:absolute;top:20%;left:6px;right:6px;height:11%;display:grid;place-items:center;border:1px solid var(--oro);background:var(--verde);color:var(--oro)}
+  .tejuelo svg{width:80%}
 
   .indice ol{list-style:none;margin:0;padding:0}
-  .pestana a{display:grid;place-items:center;background:var(--papel-voto);box-shadow:var(--sombra-hoja);color:var(--tinta);font:400 var(--t-texto)/1 var(--letra-titular);text-decoration:none}
+  .pestana a{display:grid;place-items:center;background:var(--piel);box-shadow:var(--sombra-hoja);color:var(--oro);font:400 var(--t-texto)/1 var(--letra-titular);text-decoration:none}
   .pestana a:hover{text-decoration:underline;text-decoration-thickness:2px}
   .pestana svg{width:28px;height:28px}
-  .vota a{background:var(--amarillo)}
+  .vota a{background:var(--amarillo);color:var(--tinta)}
   /* La de la hoja abierta es del mismo papel que ella */
-  .carpeta .pestana [aria-current]{background:var(--hoja)}
+  .carpeta .pestana [aria-current]{background:var(--hoja);color:var(--tinta)}
   .carpeta .volando{visibility:hidden}
 
   .carpeta .mandos{display:flex;align-items:center;justify-content:center;gap:20px;padding-top:20px}
@@ -83,7 +84,7 @@
 
 /* Con sitio, las dos páginas. Lo que se resta al alto es la barra, el título, que crece con el ancho, y los botones: así se ve entera sin bajar */
 @media screen and (scripting:enabled) and (min-width:1000px){
-  .carpeta{--alto:clamp(500px,calc(100svh - 224px - 10.9vw),900px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 70px));width:calc(2*(var(--ancho) + var(--hueco) + var(--borde)))}
+  .carpeta{--alto:clamp(540px,calc(100svh - 224px - 10.9vw),900px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 70px));width:calc(2*(var(--ancho) + var(--hueco) + var(--borde)))}
   .carpeta>.libro{height:calc(var(--alto) + 2*var(--borde))}
   .carpeta .pliego{position:absolute;inset:var(--borde);grid-template-columns:var(--ancho) var(--ancho);justify-content:space-between}
   .carpeta .pagina{position:relative;grid-row:1;height:var(--alto);padding:calc(7*var(--u)) calc(8*var(--u));background:var(--papel-claro);box-shadow:0 0 0 .5px color-mix(in srgb,var(--sepia) 40%,transparent)}
@@ -94,6 +95,11 @@
   .carpeta [data-papel=portada] .derecha{padding:calc(4*var(--u)) calc(4*var(--u)) calc(4*var(--u)) calc(8*var(--u))}
   .carpeta [data-papel=oficial] .derecha::before{content:"";position:absolute;inset:calc(4*var(--u)) calc(4*var(--u)) calc(4*var(--u)) calc(8*var(--u));border:var(--trazo) solid var(--verde);outline:1px solid var(--verde);outline-offset:4px;pointer-events:none}
   .carpeta [data-papel=borrador] .derecha{background-image:linear-gradient(90deg,transparent calc(10*var(--u)),color-mix(in srgb,var(--rojo) 45%,transparent) 0 calc(10*var(--u) + 1px),transparent 0),repeating-linear-gradient(var(--cuadro) 0 1px,transparent 1px calc(4*var(--u))),repeating-linear-gradient(90deg,var(--cuadro) 0 1px,transparent 1px calc(4*var(--u)))}
+  /* La primera hoja, a su izquierda, no tiene página: se ve la guarda, y en ella la etiqueta del ejemplar */
+  .carpeta .guarda{background:none;box-shadow:none}
+  .carpeta .guarda::after{content:none}
+  /* El título, al pie, corta el filete */
+  .carpeta .folio{position:absolute;left:calc(8*var(--u));right:calc(4*var(--u));bottom:calc(4*var(--u) - .7em);width:fit-content;margin:0 auto;padding:0 12px;background:var(--hoja);font-size:var(--t-nota);line-height:1.4;white-space:nowrap}
   /* Los agujeros, donde entran las anillas */
   .carpeta .pagina::after{--a:radial-gradient(circle,var(--agujero) 5.4px,transparent 6px);content:"";position:absolute;top:0;bottom:0;left:4px;width:16px;background:var(--a) 0 calc(9.6% - 7px),var(--a) 0 calc(36.5% - 3px),var(--a) 0 calc(63.5% + 3px),var(--a) 0 calc(90.4% + 7px);background-size:16px 16px;background-repeat:no-repeat}
   .carpeta .izquierda::after{left:auto;right:4px}
@@ -113,7 +119,7 @@
 
   .pasta,.tapa{inset:0 0 0 50%}
   /* El riel de las anillas, entre las dos páginas */
-  .carpeta .riel{display:block;position:absolute;inset:0 auto 0 50%;width:44px;translate:-50%;background:linear-gradient(90deg,var(--rojo-oscuro) 0 10px,var(--tinta-suave) 10px 11px,var(--acero) 11px 33px,var(--tinta-suave) 33px 34px,var(--rojo-oscuro) 34px)}
+  .carpeta .riel{display:block;position:absolute;inset:0 auto 0 50%;width:44px;translate:-50%;background:linear-gradient(90deg,var(--piel) 0 10px,var(--sepia) 10px 11px,var(--laton) 11px 14px,var(--oro) 14px 30px,var(--laton) 30px 33px,var(--sepia) 33px 34px,var(--piel) 34px)}
 
   /* Las pestañas: a la derecha, las de las hojas que faltan por leer; a la izquierda, las leídas */
   .carpeta .pestana{--h:calc((var(--alto) - 8px)/var(--cuantas));position:absolute;top:calc(var(--borde) + 4px + var(--h)*var(--k));left:calc(50% + var(--hueco) + var(--ancho) - 1px);width:58px;height:calc(var(--h) - 4px)}
@@ -128,7 +134,7 @@
 }
 /* Los botones, a los lados si caben. Aquí la barra ya va en una fila */
 @media screen and (scripting:enabled) and (min-width:1240.02px){
-  .carpeta{--alto:clamp(500px,calc(100svh - 112px - min(10.9vw,198px)),900px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 140px))}
+  .carpeta{--alto:clamp(540px,calc(100svh - 112px - min(10.9vw,198px)),900px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 140px))}
   .carpeta .flecha{position:absolute;top:calc(var(--alto)/2 - 12px)}
   .atras{left:calc(50% - 50vw + var(--lado))}
   .alante{right:calc(50% - 50vw + var(--lado))}
@@ -147,6 +153,7 @@
   .carpeta .pliego::after{--a:radial-gradient(circle,var(--agujero) 5.4px,transparent 6px);content:"";position:absolute;top:0;bottom:0;left:14px;width:16px;background:var(--a) 0 calc(9.6% - 7px),var(--a) 0 calc(36.5% - 3px),var(--a) 0 calc(63.5% + 3px),var(--a) 0 calc(90.4% + 7px);background-size:16px 16px;background-repeat:no-repeat}
   .carpeta .pliego[data-papel=oficial]{padding:32px 24px 32px 52px}
   .carpeta .pliego[data-papel=oficial]::before{content:"";position:absolute;inset:10px 10px 10px 36px;border:var(--trazo) solid var(--verde);outline:1px solid var(--verde);outline-offset:3px;pointer-events:none}
+  .carpeta .folio{position:absolute;left:36px;right:10px;bottom:0;width:fit-content;margin:0 auto;padding:0 12px;background:var(--hoja);font-size:var(--t-nota);line-height:20px;white-space:nowrap}
   .carpeta .pliego[data-papel=borrador]{background-image:repeating-linear-gradient(var(--cuadro) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,var(--cuadro) 0 1px,transparent 1px 16px)}
   .queda{opacity:0}
   .carpeta .vuelo{width:0;height:0}
@@ -154,7 +161,7 @@
   .sombra{height:100%}
   .carpeta .anillas{width:0;height:100%}
   .anillas svg{left:-54px;translate:0 -73%}
-  .carpeta .riel{display:block;width:8px;margin-left:-8px;background:var(--rojo-oscuro)}
+  .carpeta .riel{display:block;width:8px;margin-left:-8px;background:var(--piel)}
   /* Cerrada cabe en la pantalla, aunque la hoja de dentro sea más larga */
   .carpeta{--alto:min(calc(var(--ancho)*1.3),calc(100svh - 240px))}
   .carpeta .tapa,.carpeta .pasta{align-self:start;width:100%;height:var(--alto)}
@@ -163,33 +170,54 @@
   .mandos p{display:block;flex:1;text-align:center;font-weight:700;line-height:1.3;text-wrap:balance}
 }
 
-/* ---------- Al llegar está cerrada sobre la mesa, y se abre */
+/* Mientras está cerrada, al lado se dice cómo va y está el botón de abrirla */
+@media screen and (scripting:enabled){
+  .carpeta .alLado{display:grid;justify-items:start;gap:20px;font-size:var(--t-entrada);line-height:1.35}
+  .abierta .alLado{visibility:hidden;opacity:0}
+}
+@media screen and (scripting:enabled) and (min-width:1000px){
+  .alLado{position:absolute;top:calc(var(--borde) + var(--alto)*.5);left:calc(50% + var(--ancho)*.42);right:0;max-width:20em;translate:0 -50%}
+}
+@media screen and (scripting:enabled) and (max-width:999.98px){
+  .carpeta .alLado{padding:20px 8px}
+  .abierta .alLado{display:none}
+  .cerrada .pliego{height:var(--alto);min-height:0;overflow:clip}
+}
+
+/* ---------- Cómo se abre y se cierra. Con menos movimiento pasa de una cosa a la otra sin moverse */
 @media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){
   .carpeta>.libro,.carpeta .tapa,.carpeta .pasta,.carpeta .canto,.carpeta .lomera{transition:transform 1.35s var(--curva-vuelta)}
-  .cerrada>.libro{transform:translateY(24px) rotateX(36deg) rotateZ(-13deg) scale(.78)}
-  .cerrada .tapa{transform:translateZ(30px)}
-  .cerrada .pasta{transform:translateZ(calc(30px - var(--grueso)))}
   /* La página de la izquierda va pegada a la tapa: mientras gira solo se ve su papel, y lo demás aparece cuando se posa */
   .anillas,.riel,.leidas{transition:opacity 0s .3s}
-  .cerrada .anillas,.cerrada .riel,.cerrada .leidas{opacity:0;transition-delay:.45s}
   .carpeta .izquierda{clip-path:inset(-90px);transition:clip-path 0s .85s}
   .carpeta .izquierda>*{transition:opacity .3s linear .85s}
-  .cerrada .izquierda{clip-path:inset(100%);transition-delay:0s}
-  .cerrada .izquierda>*{opacity:0;transition:none}
-  .cerrada .mandos p{visibility:hidden}
-  .cerrada .canto{transform:rotateX(90deg) scaleY(1)}
-  .cerrada .lomera{transform:rotateY(90deg) scaleX(1)}
   /* Lo que va a pluma se escribe cuando se llega a la hoja */
   .carpeta.cerrada :global(.pluma),.carpeta .pliego:not(:global(.visto)) :global(.pluma),.cara:not(:global(.visto)) :global(.pluma){clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%);transition:none}
 }
 @media screen and (scripting:enabled) and (max-width:999.98px) and (prefers-reduced-motion:no-preference){
-  .carpeta>.libro{transform-origin:50% calc(44px + var(--alto)/2)}
   .carpeta .pliego{clip-path:inset(-90px);transition:clip-path .5s var(--curva-vuelta) .5s}
-  .carpeta.abierta .tapa{opacity:0;transition:transform 1.35s var(--curva-vuelta),opacity 0s 1.35s}
+  .carpeta.abierta .tapa{transition:transform 1.35s var(--curva-vuelta),opacity 0s 1.35s}
+}
+
+/* Cerrada sobre la mesa */
+@media screen and (scripting:enabled){
+  .cerrada>.libro{transform:translateY(24px) rotateX(36deg) rotateZ(-13deg) scale(.78)}
+  .cerrada .tapa{transform:translateZ(30px)}
+  .cerrada .pasta{transform:translateZ(calc(30px - var(--grueso)))}
+  .cerrada .canto{transform:rotateX(90deg) scaleY(1)}
+  .cerrada .lomera{transform:rotateY(90deg) scaleX(1)}
+  .cerrada .anillas,.cerrada .riel,.cerrada .leidas{opacity:0;transition-delay:.45s}
+  .cerrada .izquierda{clip-path:inset(100%);transition-delay:0s}
+  .cerrada .izquierda>*{opacity:0;transition:none}
+  .cerrada .mandos p{visibility:hidden}
+}
+@media screen and (scripting:enabled) and (max-width:999.98px){
+  .carpeta>.libro{transform-origin:50% calc(44px + var(--alto)/2)}
+  .carpeta.abierta .tapa{opacity:0}
   .cerrada .pliego{clip-path:inset(0 0 calc(100% - var(--alto)) 0);transition:none}
   .cerrada .mandos{visibility:hidden}
 }
-@media screen and (scripting:enabled) and (min-width:1000px) and (prefers-reduced-motion:no-preference){
+@media screen and (scripting:enabled) and (min-width:1000px){
   .carpeta>.libro{transform-origin:75% 50%}
-  .cerrada>.libro{transform:translateX(-25%) rotateX(36deg) rotateZ(-13deg) scale(.94)}
+  .cerrada>.libro{transform:translateX(-46%) translateY(-6px) rotateX(32deg) rotateZ(-10deg) scale(.92)}
 }

@@ -1,26 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { enFrase, NUEVO, TITULOS } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { cuenta, LARGO, limpia, pega } from '../../lib/comun/textoDeIdea.js'
 import { useBorrador } from '../comun/participa.js'
 import css from './ideas.module.css'
 
-// etapa: la que se está mirando, que sale ya elegida
-export function Proponer({ etapa, propone }) {
-  const [texto, ponTexto] = useBorrador('idea'), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false), quedan = LARGO.max - cuenta(limpia(texto))
+// para: de qué es lo que se está mirando, que sale ya elegido: el id de una etapa, o «articulo:» y el del artículo que se enmienda
+export function Proponer({ para, propone }) {
+  const [texto, ponTexto] = useBorrador('idea'), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false), [de, ponDe] = useState(para), quedan = LARGO.max - cuenta(limpia(texto)), caja = useRef(null)
+  const articulo = de.startsWith('articulo:') ? de.slice(9) : null
+  useEffect(() => { if (location.hash === '#idea') caja.current.focus() }, []) // quien viene de la Constitución a enmendar algo
   const manda = async e => {
-    e.preventDefault(); const f = new FormData(e.currentTarget), t = limpia(texto), no = pega(t); if (no) return ponMal(no)
-    ponOcupado(true); ponMal(''); const fallo = await propone({ texto: t, etapa: f.get('etapa') || null }); ponOcupado(false); if (fallo) ponMal(fallo); else ponTexto('')
+    e.preventDefault(); const t = limpia(texto), no = pega(t); if (no) return ponMal(no)
+    ponOcupado(true); ponMal(''); const fallo = await propone(articulo ? { texto: t, etapa: 'constituyente', articulo } : { texto: t, etapa: de || null }); ponOcupado(false); if (fallo) ponMal(fallo); else ponTexto('')
   }
   return (
     <form className={`hoja ${css.proponer}`} noValidate onSubmit={manda}>
-      <label htmlFor="idea">Tu idea</label>
-      <textarea id="idea" rows={4} value={texto} aria-describedby="cabe" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
-      <label htmlFor="de">Etapa</label>
-      <select id="de" name="etapa" defaultValue={etapa === 'otra' ? '' : etapa}>
+      <label htmlFor="de">Para qué</label>
+      <select id="de" value={de} onChange={e => { ponDe(e.target.value); ponMal('') }}>
         <option value="">{OTRA}</option>
-        {ETAPAS.map(e => <option key={e.id} value={e.id}>{e.n}. {e.titulo}</option>)}
+        <optgroup label="Una etapa">{ETAPAS.map(e => <option key={e.id} value={e.id}>{e.n}. {e.titulo}</option>)}</optgroup>
+        <optgroup label="Una enmienda a la Constitución">
+          <option value={`articulo:${NUEVO}`}>Añadir un artículo</option>
+          {TITULOS.flatMap(t => t.articulos).filter(x => !x.fijo).map(x => <option key={x.id} value={`articulo:${x.id}`}>{enFrase(x).replace('a', 'A')}</option>)}
+        </optgroup>
       </select>
-      <button className="boton" disabled={ocupado}>Proponer</button>
+      <label htmlFor="idea">{!articulo ? 'Tu idea' : articulo === NUEVO ? 'Qué diría' : 'Cómo quedaría, o qué le cambiarías'}</label>
+      <textarea id="idea" ref={caja} rows={4} value={texto} aria-describedby="cabe" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
+      <button className="boton" disabled={ocupado}>{articulo ? 'Presentar la enmienda' : 'Proponer'}</button>
       <p id="cabe" role="status" className={mal ? 'mal' : ''}>{mal || (quedan < 0 ? `Sobran ${-quedan} caracteres.` : texto ? `Quedan ${quedan} caracteres.` : 'Sale con tu arroba. Sin enlaces ni menciones, y tres al día como mucho.')}</p>
     </form>
   )

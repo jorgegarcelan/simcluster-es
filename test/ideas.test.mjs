@@ -83,6 +83,21 @@ test('las copias llevan las ideas, y las de antes de que las hubiera no se las l
   assert.match(C.revisa({ ...vieja, ideas }).join(), /berto/)
 })
 
+test('una enmienda dice a qué artículo va, y no a todos se les puede poner', async () => {
+  const ana = await dentro('ana'), berto = await dentro('berto'), carla = await dentro('carla')
+  assert.equal((await ana('POST', { texto: TEXTO, etapa: 'elecciones', articulo: 'capital' })).c, 200); assert.equal((await berto('POST', { texto: TEXTO, articulo: 'nuevo' })).c, 200); await carla('POST', { texto: TEXTO, etapa: 'elecciones' })
+  const de = async () => Object.fromEntries((await publicas()).ideas.map(i => [i.a, [i.etapa, i.articulo]])); assert.deepEqual(await de(), { ana: ['constituyente', 'capital'], berto: ['constituyente', 'nuevo'], carla: ['elecciones', undefined] }, 'todas son del proceso constituyente')
+  for (const articulo of ['bandera', 'moneda', 'intocable', 'inventado', '', 4, { a: 1 }, ['capital']]) assert.deepEqual([articulo, (await carla('POST', { texto: `${TEXTO} Otra.`, articulo })).dice], [articulo, 'Ese artículo no se puede enmendar.'])
+  const { nombre } = await C.guarda(); await L.quita('ana', clave('ana')); await C.abre(false); await C.restaura(nombre); assert.deepEqual((await de()).ana, ['constituyente', 'capital'], 'vuelve con la copia')
+})
+
+test('los artículos: cada uno con su id, su texto y su sitio', async () => {
+  const { ARTICULOS, NUEVO, TITULOS, aQueVa, seEnmienda } = await import('../src/lib/comun/constitucion.js'), ids = ARTICULOS.map(x => x.id)
+  assert.equal(new Set([...ids, NUEVO]).size, ids.length + 1); for (const id of [...ids, NUEVO]) assert.match(id, /^[a-z]{1,20}$/, 'lo exige la base de datos'); assert.deepEqual(ARTICULOS.map(x => x.n), ids.map((_, i) => i + 1)); assert.equal(new Set(TITULOS.map(t => t.id)).size, TITULOS.length)
+  const textos = await readFile(new URL('../src/componentes/constitucion/articulos.jsx', import.meta.url), 'utf8'); for (const id of ids) assert.match(textos, new RegExp(`^  ${id}: \\{`, 'm'), `${id} no tiene texto`)
+  assert.deepEqual(ids.filter(id => !seEnmienda(id)), ['bandera', 'moneda', 'intocable']); assert.deepEqual(['capital', NUEVO, 'yanoesta'].map(aQueVa), ['Enmienda al artículo 4, de la capital', 'Enmienda para añadir un artículo', 'Enmienda a la Constitución'])
+})
+
 test('las etapas dicen lo mismo en la web y en el README', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8'), filas = [...readme.matchAll(/^\| \*\*(\d+)\. (.+?)\*\*( \(ahora\))? \|/gm)]
   assert.deepEqual(filas.map(f => [+f[1], f[2], !!f[3]]), ETAPAS.map(e => [e.n, e.titulo, !!e.ahora])); assert.deepEqual(ETAPAS.map(e => e.n), ETAPAS.map((_, i) => i + 1))
