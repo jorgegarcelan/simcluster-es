@@ -112,13 +112,13 @@ export function Ficha({ lista, css }) {
   )
 }
 
-export function Teaser({ css, children }) {
+export function Teaser({ css, children, cartel = '/portada.jpg' }) {
   const video = useRef(null), [quieto, ponQuieto] = useState(false)
   useEffect(() => { ponQuieto(video.current.paused) }, [])
   const empieza = () => { ponQuieto(false); video.current.focus(); video.current.play() }
   return (
     <section className={css.teaser} aria-label="Teaser">
-      <video ref={video} src="/teaser.mp4" poster="/portada.jpg" width="1920" height="1080" controls={!quieto} playsInline preload="none" onPlay={() => ponQuieto(false)} onClick={quieto ? empieza : undefined} aria-label="Teaser de la República del Simcluster, 36 segundos, sin voz" />
+      <video ref={video} src="/teaser.mp4" poster={cartel} width="1920" height="1080" controls={!quieto} playsInline preload="none" onPlay={() => ponQuieto(false)} onClick={quieto ? empieza : undefined} aria-label="Teaser de la República del Simcluster, 36 segundos, sin voz" />
       <div className={css.bajo}>
         <button className="boton hueco" type="button" onClick={empieza} style={{ visibility: quieto ? 'visible' : 'hidden' }}>Ver el teaser</button>
         {children}

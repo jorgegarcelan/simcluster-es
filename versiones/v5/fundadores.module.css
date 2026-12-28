@@ -1,0 +1,32 @@
+.pagina{background:var(--verde);color:#fff;padding-bottom:clamp(40px,5vw,80px)}
+.titular h1{font-size:calc(100cqw/15.6);line-height:.95;padding-bottom:.35em}
+.tira,.album,.libres ul{list-style:none;margin:0;padding:0 var(--lado)}
+.tira{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,56px)}
+.tira>li>p,.album>li>p{margin-top:14px;font-size:clamp(17px,1.35vw,21px);line-height:1.3;text-wrap:balance}
+.tira>li>p>b,.album>li>p>b{display:block;overflow-wrap:anywhere}
+.tira>li>p{font-size:clamp(18px,1.7vw,28px)}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(150px,15vw,250px)),1fr));gap:clamp(28px,3vw,52px) clamp(16px,2vw,36px);margin-top:clamp(40px,4.6vw,80px)}
+.album>li>div{transition:translate .18s ease-out}
+.album>li:hover>div{translate:0 -5px}
+
+.libres{margin-top:clamp(56px,6vw,100px)}
+.libres h2{font-size:clamp(30px,4.3vw,76px);line-height:1;padding:0 var(--lado)}
+.libres ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,36px);margin-top:clamp(20px,2.4vw,40px)}
+.libres li{border:2px dashed #ffffffa6;padding:clamp(18px,1.8vw,30px)}
+.libres li>div{display:grid;justify-items:start;height:100%;grid-template-rows:auto 1fr auto}
+.libres b{font:400 clamp(64px,8vw,140px)/.8 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.03em;color:#ffffff40}
+.libres p{font-size:clamp(17px,1.35vw,21px);line-height:1.35;margin:clamp(20px,2.4vw,40px) 0 8px}
+.libres strong{display:block;font-size:1.25em}
+.libres a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+
+@media(max-width:860px){
+  .titular h1{white-space:normal;font-size:calc(100cqw/6.95);line-height:.9;padding-bottom:.4em}
+  .titular h1 span{display:block;font-size:calc(100cqw/9.2);margin-left:.02em;margin-top:.1em}
+  .libres ul{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+  .tira{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+  .tira>li:first-child{grid-column:1/-1}
+  .album{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.album>li>div{transition:none}.album>li:hover>div{translate:none}}
