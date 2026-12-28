@@ -19,7 +19,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La hoja de ruta**, en `/hoja-de-ruta`, sale de `lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 
-**Los concursos**, en `/concursos`, salen de `lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Lo que gana se pone en la web a mano.
+**Los concursos**, en `/concursos`, salen de `lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. Lo que gana se pone en la web a mano.
 
 **Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
