@@ -1,0 +1,50 @@
+.cabecera{padding:20px var(--lado) 0}
+.casa{container-type:inline-size;display:flex;align-items:center;gap:16px;text-decoration:none;width:100%}
+.casa img{display:block;flex:none;width:72px;height:48px}
+.nombre{font:400 30px/1 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+/* En la portada, la bandera y el nombre llenan el ancho entre los dos */
+.grande .casa{gap:0}
+.grande .casa img{width:calc(100cqw*.0935);height:auto}
+.grande .nombre{font-size:calc(100cqw*.885/13.97);margin-left:calc(100cqw*.018)}
+.secciones{display:flex;align-items:center;justify-content:space-between;gap:0 28px;margin-top:20px;border-top:6px solid #17141f;border-bottom:1px solid #17141f;padding:6px 0}
+.paginas{display:flex;gap:28px;font-weight:600}
+.paginas a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.paginas a:hover{text-decoration:underline}
+.paginas [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.entra{min-height:44px;padding:8px 16px;white-space:nowrap}
+
+.perfil{position:relative}
+.perfil>button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer}
+.perfil>button:hover>span{text-decoration:underline;text-underline-offset:3px}
+.perfil img{display:block;width:32px;height:40px;object-fit:cover;background:#fff;border:2px solid #ffc62e}
+.menu{position:absolute;z-index:2;right:0;top:calc(100% + 7px);width:280px;padding:16px;background:#fff;border:1px solid #17141f;border-top:6px solid #17141f}
+.menu:not([hidden]){display:grid;justify-items:start}
+.menu p{overflow-wrap:anywhere;line-height:1.35}
+.menu p+p{margin-top:8px}
+.menu p:nth-of-type(2){margin-bottom:8px}
+.menu p:empty{display:none}
+.menu b{display:block}
+.menu a{min-height:44px;display:inline-flex;align-items:center}
+
+.pie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,64px);margin:0 var(--lado);padding:16px 0 32px;border-top:6px solid #17141f;font-size:15.5px}
+.pie p{display:block}
+.pie p::before{display:block;width:44px;margin-bottom:12px;color:#fff;font:400 28px/36px "Special Gothic Expanded One","Arial Black",sans-serif;text-align:center}
+.menos::before{content:"−";background:#cf2232}
+.mas::before{content:"+";background:#12784a}
+
+@media(max-width:860px){
+  .cabecera{padding-top:12px}
+  .casa{gap:12px}
+  .casa img,.grande .casa img{width:60px;height:40px}
+  .nombre{font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;letter-spacing:0;white-space:normal}
+  .grande .nombre{font-family:"Special Gothic Expanded One","Arial Black",sans-serif;font-weight:400;letter-spacing:-.02em}
+  .nombre span{display:block}
+  .grande .casa{display:block}
+  .grande .nombre{font-size:calc(100cqw/5.6);line-height:.94;margin:14px 0 0 -.045em}
+  .grande .nombre span{font-size:calc(100cqw/8.06);margin-left:.025em}
+  .secciones{flex-wrap:wrap;margin-top:12px;padding:4px 0}
+  .paginas{width:100%;justify-content:space-between;gap:0 8px;font-size:16px;font-stretch:88%}
+  .secciones>:last-child:not(nav){position:absolute;right:var(--lado);top:10px}
+  .perfil>button>span{display:none}
+  .pie{grid-template-columns:minmax(0,1fr);gap:20px}
+}

@@ -1,0 +1,62 @@
+.cartel{container-type:inline-size;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:0 clamp(24px,4vw,64px);margin:0 var(--lado)}
+/* El nombre ocupa todo el ancho: 13,97 es lo que mide por cada píxel de letra */
+.cartel h1{grid-column:1/-1;font-size:calc(100cqw/13.97);line-height:1;white-space:nowrap;margin:4px 0 28px -.045em}
+.dnia{grid-column:2;margin-bottom:-72px}
+.dnia canvas{display:block;margin:0;width:100%;height:auto;filter:drop-shadow(0 2px 3px #17141f40)}
+
+.fuera,.dentro{padding-bottom:32px}
+.cuando{font:600 34px/1 "Special Gothic","Helvetica Neue",sans-serif}
+.cuando b{display:block;font:400 calc(100cqw*.345/3.128)/.8 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.02em;margin:12px 0 0 -.02em}
+.que{font-size:21px;line-height:1.35;max-width:24em;margin:24px 0 20px}
+.aviso{margin-top:10px}
+.aviso:empty{display:none}
+.nota{font-size:15.5px;margin-top:12px}
+
+.dentro form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin-top:20px}
+.dentro form label,.dentro form p{grid-column:1/-1}
+.dentro form p{font-size:15.5px}
+/* Tu número va en amarillo porque es tuyo */
+.dentro h2{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;font:600 34px/1 "Special Gothic","Helvetica Neue",sans-serif;letter-spacing:0}
+.dentro h2 span:first-child{width:100%}
+.dentro h2 b{font:400 calc(100cqw*.345/3.128)/.73 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.02em;color:#ffc62e;margin-left:-.02em}
+.dentro h2:focus{outline:none}
+.cabeza{font-size:21px;line-height:1.35;margin-top:28px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.dicho{margin-top:8px}
+.dicho:empty{display:none}
+.vota{font-size:15.5px;margin-top:12px}
+
+/* La banda blanca empieza por debajo del DNIA */
+.banda{background:#fff;color:#17141f;padding:calc(72px + clamp(32px,4vw,56px)) var(--lado) clamp(40px,5vw,72px)}
+.banda :focus-visible{outline-color:#17141f}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px clamp(24px,4vw,64px);margin-bottom:clamp(32px,4vw,56px)}
+.ficha p{display:flex;flex-wrap:wrap;align-content:start;gap:0 20px;padding-top:12px;border-top:4px solid #17141f}
+.ficha p>span{width:100%;font-weight:700;font-size:19px}
+.ficha a{min-height:44px;display:inline-flex;align-items:center}
+.teaser{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:0 clamp(24px,4vw,64px)}
+.teaser video{grid-area:1/2;display:block;width:100%;height:auto;aspect-ratio:16/9;background:#062b1e}
+.bajo{grid-area:1/1;display:grid;justify-items:start;align-content:space-between;gap:16px}
+.bajo a{order:-1;font:400 clamp(24px,2.5vw,38px)/1.05 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.02em;text-wrap:balance;text-underline-offset:.14em;text-decoration-thickness:3px}
+.bajo :global(.hueco){color:#17141f;border-color:#17141f}
+.bajo :global(.hueco):hover{background:#17141f;color:#fff}
+
+@media(max-width:860px){
+  .cartel{grid-template-columns:minmax(0,1fr)}
+  /* Tres líneas, y cada una llena el ancho */
+  .cartel h1{white-space:normal;font-size:calc(100cqw/5.6);line-height:.94;margin:8px 0 0 -.045em}
+  .cartel h1 span{display:block;font-size:calc(100cqw/8.06);margin-left:.025em}
+  .fuera{display:contents}
+  .fuera>*{order:2;justify-self:start}
+  .fuera>.cuando{order:0;font:400 calc(100cqw/10.7)/1 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.02em;margin:4px 0 0 -.035em}
+  .cuando b{display:inline;font:inherit;margin:0}
+  .dnia{grid-column:1;order:1;margin:20px 0 0}
+  .dentro{order:2;padding-top:24px}
+  .dentro h2 b{font-size:112px}
+  .que{font-size:19px;margin:20px 0 16px}
+  .fuera .nota{margin-bottom:32px}
+  .cabeza{font-size:19px}
+  .banda{padding-top:32px}
+  .teaser{grid-template-columns:minmax(0,1fr);gap:16px}
+  .teaser video,.bajo{grid-area:auto}
+  .bajo a{font-size:24px;margin:0}
+}

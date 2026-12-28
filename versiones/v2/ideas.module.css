@@ -1,0 +1,63 @@
+.pagina{display:grid;grid-template-columns:minmax(260px,3fr) minmax(0,10fr);padding:28px var(--lado) clamp(32px,4vw,56px);align-items:start}
+.pagina h1{grid-column:1/-1;font-size:clamp(40px,5vw,78px);line-height:.95;margin:0 0 24px -.045em;padding-bottom:0}
+.lado{position:sticky;top:16px;padding-right:28px}
+.entrada{font-size:19px;line-height:1.35;font-weight:600}
+.entra{margin-top:20px}
+.entra p{margin-top:10px;font-size:15.5px}
+.proponer{display:grid;gap:12px;margin-top:20px}
+.proponer>div{display:grid;gap:6px}
+.proponer textarea{width:100%;resize:vertical;font-size:19px}
+.proponer>p{font-size:15.5px}
+
+.lista{padding-left:28px;border-left:1px solid #17141f}
+.filtros{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}
+.filtros>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.filtros select{max-width:100%;min-height:44px}
+.estado{margin:12px 0}
+.estado:empty{display:none}
+
+/* Un registro: una fila por idea, con las mismas columnas */
+.ideas{list-style:none;margin:0;padding:0;border-top:6px solid #17141f}
+.ideas>li{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,250px) auto;gap:0 24px;padding:16px 0;border-bottom:1px solid #17141f;scroll-margin:16px}
+.ideas>li:focus{outline:none}
+.cuenta{line-height:1.2}
+.cuenta b{display:block;font:400 52px/.8 "Special Gothic Expanded One","Arial Black",sans-serif;letter-spacing:-.02em;margin-bottom:8px}
+.texto{font-size:21px;line-height:1.25;font-weight:600;overflow-wrap:anywhere;text-wrap:pretty}
+.firmas{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;margin-top:6px}
+.firmas span{font:400 19px/1.45 "Nothing You Could Do",cursive;color:#1b3f8f}
+.firmas small{font-size:15.5px}
+.dice{margin-top:6px;font-weight:700}
+.dice:empty{display:none}
+.autor{font-size:15.5px;line-height:1.35}
+.autor>a,.autor>span{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 10px;align-items:start;min-height:44px;text-decoration:none}
+.autor img{display:block;width:32px;height:40px;object-fit:cover}
+.autor b,.autor>* span span{display:block;line-height:1.3;overflow-wrap:anywhere}
+.autor a:hover b{text-decoration:underline;text-underline-offset:3px}
+.autor>p{margin:6px 0 0 42px}
+.autor time{display:block}
+.ideas fieldset{display:grid;justify-items:end;align-content:start}
+.firmar{min-height:44px;padding:8px 16px;border:2px solid #17141f;background:none;color:#17141f;font:700 16px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer}
+.firmar:hover{background:#17141f;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+  .tuya{animation:escribe .5s ease-out}
+  @keyframes escribe{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+}
+
+@media(max-width:1100px){.ideas>li{grid-template-columns:84px minmax(0,1fr) auto}.autor{grid-column:2/4;margin-top:12px}.ideas fieldset{grid-area:1/3}}
+@media(max-width:860px){
+  .pagina{grid-template-columns:minmax(0,1fr);padding-top:16px}
+  .pagina h1{font-size:44px;margin-bottom:14px}
+  .lado{position:static;padding:0 0 28px}
+  .lista{padding:0;border:0}
+  .filtros{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .filtros>div{display:grid}
+  .filtros select{width:100%}
+}
+@media(max-width:620px){
+  .ideas>li{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}
+  .cuenta{display:flex;align-items:flex-end;gap:10px;font-weight:700;line-height:1}
+  .cuenta b{margin:0}
+  .pide,.autor{grid-column:1/-1}
+  .ideas fieldset{grid-area:1/2}
+  .autor{margin:0}
+}

@@ -1,0 +1,19 @@
+/* Versión 3, «Documento»: cada página tiene las partes del DNIA: cabecera roja, papel de seguridad y pie verde con líneas de máquina */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:#f4fbf6;color:#17141f;font:17px/1.45 "Special Gothic","Helvetica Neue",sans-serif;color-scheme:light;--lado:max(clamp(16px,3vw,48px),calc((100vw - 1560px)/2))}
+h1,h2{font-family:"Special Gothic Expanded One","Arial Black",sans-serif;font-weight:400;letter-spacing:-.02em;margin:0}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+label{font-size:17px;color:#3d6f58}
+input,select,textarea{min-height:48px;font:17px/1.35 "Special Gothic","Helvetica Neue",sans-serif;color:#17141f;background:#fff;border:1px solid #3d6f58;border-radius:0;padding:8px 12px}
+::placeholder{color:#6b6577;opacity:1}
+fieldset{margin:0;padding:0;border:0}
+.boton{min-height:48px;padding:8px 20px;border:0;border-radius:0;background:#ffc62e;color:#17141f;font:700 17px/1.1 "Special Gothic","Helvetica Neue",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.boton:hover{background:#ffd45f}
+.hueco{background:none;color:#17141f;border:2px solid #17141f}
+.hueco:hover{background:#17141f;color:#fff}
+.enlace{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
+.boton:disabled,.enlace:disabled{opacity:.6;cursor:default}
+.mal{font-weight:700}
+:focus-visible{outline:3px solid #17141f;outline-offset:2px}

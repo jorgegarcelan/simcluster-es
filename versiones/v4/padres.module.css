@@ -1,0 +1,28 @@
+.entrada{font-size:clamp(20px,1.8vw,26px);line-height:1.45;text-align:center;text-wrap:balance}
+.orla{list-style:none;margin:clamp(24px,3vw,44px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(28px,3vw,44px) 0;text-align:center;line-height:1.35}
+.orla>li{width:20%;padding:0 10px}
+.orla>.grande{width:33.33%}
+/* El marco de una lámina: un filete gordo y otro fino */
+.ovalo{width:min(100%,180px);margin:0 auto;border:1px solid var(--tinta);border-radius:50%;padding:5px}
+.grande .ovalo{width:min(100%,260px)}
+.ovalo>div{border:3px solid var(--tinta);border-radius:50%;overflow:clip;aspect-ratio:4/5}
+.ovalo canvas{display:block;width:100%;height:100%;object-fit:cover}
+.rubrica{height:56px;display:grid;place-items:center;margin:8px 0 2px}
+.grande .rubrica{height:72px}
+.orla b{display:block;overflow-wrap:anywhere}
+.grande>p:last-child{font-size:19px}
+
+.llega{margin-top:clamp(36px,4vw,60px);padding-top:clamp(28px,3vw,44px);border-top:1px solid var(--tinta)}
+.llega h2{font-size:clamp(26px,2.6vw,40px);line-height:1.05;text-wrap:balance}
+.llega ul{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(24px,3.5vw,52px);font-size:19px;line-height:1.4}
+.llega b{display:block}
+.llega a{display:flex;width:fit-content;align-items:center;min-height:44px}
+
+@media(max-width:860px){
+  .orla>li,.orla>.grande{width:50%}
+  .orla>.grande:first-child{width:100%}
+  .orla>.grande:first-child .ovalo{width:min(100%,220px)}
+  .grande>p:last-child{font-size:17px}
+  .grande .rubrica{height:60px}
+  .llega ul{grid-template-columns:minmax(0,1fr);font-size:17px}
+}
