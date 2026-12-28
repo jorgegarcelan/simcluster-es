@@ -35,9 +35,8 @@ ul+.solicita{margin-top:32px}
 .obra a{display:grid;gap:16px;text-decoration:none}
 .obra a:hover b{text-decoration:underline}
 .obra span b{display:block;font-size:var(--t-lectura)}
-.dinero{position:relative;flex:0 1 480px}
-.dinero canvas+canvas{position:absolute;right:-20px;top:92px;width:132px}
-.dinero span{padding-right:120px}
+.dinero{flex:0 1 auto;max-width:480px}
+.dinero img{width:auto;max-width:100%;max-height:260px;box-shadow:var(--sombra-hoja)}
 .nombre{flex:0 1 232px}
 .nombre canvas{width:176px}
 .idea{flex:1 1 280px;max-width:440px}
@@ -63,5 +62,4 @@ ul+.solicita{margin-top:32px}
   .tramite{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
   .tramite>div{justify-content:start;margin-top:8px}
   .tramite form,.tramite .ancho{grid-column:1}
-  .dinero canvas+canvas{right:-4px;top:auto;bottom:0;width:104px}
 }

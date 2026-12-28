@@ -36,11 +36,20 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:var(--trazo) s
 .boton:hover{background:var(--amarillo-claro)}
 .hueco{border:var(--trazo) solid currentColor;background:none;color:inherit}
 .hueco:hover{border-color:var(--texto);background:var(--texto);color:var(--fondo)}
+/* Un botón que es solo un dibujo: cerrar, pasar a la siguiente. Lleva dentro un svg de 24 × 24 */
+.redondo{display:grid;place-items:center;flex:none;width:var(--boton);height:var(--boton);padding:0;border:var(--trazo) solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.redondo:hover:not(:disabled){border-color:var(--texto);background:var(--texto);color:var(--fondo)}
+.redondo:disabled{opacity:.35;cursor:default}
+.redondo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 /* Un botón que parece un enlace, para lo que se hace poco */
 .enlace{min-height:var(--toque);padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
 .enlace:hover{text-decoration-thickness:2px}
 .boton:disabled,.enlace:disabled{opacity:.6;cursor:default}
 .mal{font-weight:700}
+/* Lo que se abre encima de la página */
+dialog{color:inherit}
+dialog::backdrop{background:var(--velo)}
+:root:has(dialog[open]){overflow:hidden}
 /* Solo para quien usa un lector de pantalla */
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 

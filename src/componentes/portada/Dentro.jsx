@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
 import { PideProvincia, PideTuit } from './Formularios.jsx'
 import css from './portada.module.css'
 
@@ -12,8 +11,6 @@ export function Dentro({ lista, baja }) {
   const pideTuit = !sitio && !k && !r.busca, faltaBuscar = !sitio && !k && r.busca
   // Un solo botón amarillo a la vez
   const antes = sitio || pideTuit || faltaBuscar
-  // Quien dibuja la moneda sin haber entrado vuelve de X aquí, y su diseño sigue guardado en la pestaña
-  const [aMedias, ponAMedias] = useState(false); useEffect(() => { try { ponAMedias(!!sessionStorage['diseno-texto']) } catch { /* sin guardar */ } }, [])
 
   return (
     <div className={css.dentro}>
@@ -31,7 +28,6 @@ export function Dentro({ lista, baja }) {
       </fieldset>
       <p className={css.dicho} role="status">{lista.dicho}</p>
 
-      {j && !sitio && aMedias && <p className={css.vota}>Tu diseño de la moneda sigue a medias. <Link href="/concursos/diseno">Seguir con él</Link></p>}
       {!j && <p className={css.vota}><a href="/api/x">Entra con X</a> para sellar tu DNIA y verlo también en el móvil.</p>}
       {!sitio && <p className={css.vota}>Las votaciones para darte un ministerio abren en 2027.{r.n !== 1 && <> Sigue a <a href="https://x.com/jgarcelan" target="_blank" rel="noopener">@jgarcelan</a> en X para saber cuándo.</>}</p>}
     </div>

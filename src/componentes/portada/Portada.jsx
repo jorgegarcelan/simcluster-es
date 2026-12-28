@@ -1,8 +1,8 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { dinero } from '../../lib/comun/concursos.js'
-import { Billete, Moneda } from '../comun/Dinero.jsx'
+import { Dinero } from '../comun/Dinero.jsx'
 import { guarda } from '../comun/guarda.js'
 import { inclina } from '../comun/inclina.js'
 import { trae } from '../comun/participa.js'
@@ -25,7 +25,7 @@ export function Portada() {
   const lista = useLista(null), lienzo = useRef(null), abre = useVisto(), [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false)
   // Con trae y no con useParticipa, que también guarda tu sesión: aquí de eso se encarga useLista, y al volver de X se estorbarían
   useEffect(() => { trae('concursos').then(ponTodo, () => ponFalla(true)) }, [])
-  const { nombre, d, de } = useMemo(() => dinero(todo?.concursos), [todo])
+  const va = dinero(todo?.concursos)
 
   return (
     <main>
@@ -43,7 +43,7 @@ export function Portada() {
             <h2 className="gotica"><span className="pluma">Nosotros, la&nbsp;gente</span></h2>
             <p className="libro">del Simcluster, a fin de formar un timeline más perfecto, estamos escribiendo una Constitución. Cada hueco lo rellena quien gana su concurso.</p>
             {ARTICULOS.filter(x => x.concurso).map(x => <Hueco key={x.n} x={x} todo={todo} falla={falla} titulo="h3" />)}
-            {de && <Link className={css.dinero} href="/concursos/diseno" aria-label={`El dinero de @${de.a}, que va ganando`}><Billete d={d} nombre={nombre} de={de} aria-hidden="true" /><Moneda d={d} nombre={nombre} aria-hidden="true" /></Link>}
+            {va && <Link className={css.dinero} href="/concursos/moneda" aria-label={`El dinero de @${va.a}, que va ganando`}><Dinero x={va} aria-hidden="true" /></Link>}
             <p className={css.entera}><Link href="/constitucion">Leer la Constitución entera</Link></p>
           </div>
         </Documento>

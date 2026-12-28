@@ -1,10 +1,15 @@
-/* El taller: la moneda y el billete, grandes, y debajo de cada uno lo que se puede cambiar */
-.taller{display:grid;gap:var(--sep-4);padding:var(--sep-3) var(--lado) 0}
+/* El taller se abre encima del formulario: la moneda y el billete, grandes, y debajo de cada uno lo que se puede cambiar */
+.caja{width:min(100%,1280px);max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0}
+.caja[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cabeza{display:flex;align-items:center;justify-content:space-between;padding:12px var(--sep-3)}
+.cabeza h2{font-size:var(--t-titulo-3);line-height:1.05}
+.pie{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px var(--sep-3);border-top:1px solid var(--linea)}
+.taller{display:grid;gap:var(--sep-4);align-content:start;padding:var(--sep-1) var(--sep-3) var(--sep-3);overflow-y:auto;overscroll-behavior:contain}
 .pieza{display:grid;gap:var(--sep-1)}
 .vista{display:grid;align-items:center;justify-items:center}
 .moneda{max-width:184px}
 .mandos{display:grid;gap:var(--sep-2);align-content:start}
-.mandos h2{font-size:var(--t-titulo-3);line-height:1.05}
+.mandos h3{font:400 var(--t-titulo-3)/1.05 var(--letra-titular);letter-spacing:-.02em}
 
 .motivos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:420px}
 .motivos label{padding:8px;border-color:transparent;border-radius:50%;aspect-ratio:1}
@@ -16,30 +21,17 @@
 .guias legend{padding:0 0 8px;font-weight:700}
 .guias label{font-weight:400}
 
-.firma{display:grid;gap:var(--sep-1) var(--sep-2);padding:var(--sep-2)}
-.firma>div{display:grid;gap:8px;align-content:start}
-.firma label span{font-weight:400}
-.firma p{font-size:var(--t-nota);line-height:1.35}
-
-/* Un diseño ya hecho */
-.dice{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
+.leyenda{display:grid;gap:8px;max-width:420px}
 
 @media(max-width:860px){
   /* Lo que se está cambiando no se pierde de vista mientras se baja por sus mandos */
-  .pieza .vista{position:sticky;top:0;z-index:1;margin-inline:calc(-1*var(--lado));padding:12px var(--lado);background:var(--fondo)}
-  .expuesto{gap:var(--sep-2)}
+  .pieza .vista{position:sticky;top:calc(-1*var(--sep-1));z-index:1;margin-inline:calc(-1*var(--sep-3));padding:12px var(--sep-3);background:var(--fondo)}
 }
 @media(min-width:861px){
-  .taller{grid-template:"moneda billete" auto "demoneda debillete" auto "demoneda firma" 1fr/minmax(0,5fr) minmax(0,11fr);gap:var(--sep-3) var(--sep-4)}
-  .pieza{display:contents}
-  .vista{grid-area:moneda}
-  .mandos{grid-area:demoneda}
-  .pieza+.pieza .vista,.vista+.vista{grid-area:billete}
-  .pieza+.pieza .mandos{grid-area:debillete}
-  .moneda{max-width:400px}
+  .taller{grid-template-columns:minmax(0,5fr) minmax(0,9fr);gap:var(--sep-3) var(--sep-4)}
+  .pieza{grid-template-rows:auto 1fr;gap:var(--sep-3)}
+  .vista{height:clamp(200px,32vh,340px)}
+  .vista .moneda{width:auto;height:100%;max-width:none}
+  .vista>canvas{width:auto;height:100%}
   .guias{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .firma{grid-area:firma;align-self:end;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
-  .firma .manda{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
-  .firma p{flex:1 1 16em}
-  .dice{grid-column:1/-1}
 }

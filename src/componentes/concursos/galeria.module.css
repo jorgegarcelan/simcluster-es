@@ -1,0 +1,28 @@
+/* Filas de la misma altura: cada imagen crece según su forma, y lo que sobra en la última lo ocupa un hueco. --baja: menos altura cuanto más apaisadas son, para que ocupen lo mismo unas que otras */
+.galeria{--base:clamp(104px,13.4vw,240px);--alto:calc(var(--base)*var(--baja));list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.galeria[data-son="1"]{--base:clamp(230px,32vw,480px)}
+.galeria[data-son="2"]{--base:clamp(150px,19vw,300px)}
+.galeria::after{content:"";flex:9999 1 0}
+.galeria li{flex:var(--forma) 1 calc(var(--forma)*var(--alto));max-width:calc(var(--forma)*var(--alto)*1.6)}
+.galeria button{display:block;width:100%;padding:0;border:0;background:none;box-shadow:var(--sombra-hoja);cursor:zoom-in}
+.galeria button:hover{outline:var(--trazo) solid var(--texto);outline-offset:2px}
+.galeria img{display:block;width:100%;height:auto}
+
+/* La primera, grande, y las demás debajo */
+.destacada{--base:clamp(68px,6.4vw,96px)}
+.destacada::after{content:none}
+.destacada li{max-width:calc(var(--forma)*var(--alto)*2.4)}
+.destacada li:first-child{flex:0 0 100%;max-width:calc(var(--forma)*min(420px,64vw))}
+
+.visor{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--verde-oscuro)}
+.visor[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cabeza{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px var(--lado)}
+.cabeza b{font:400 var(--t-titulo-3)/1.1 var(--letra-titular);letter-spacing:-.02em;margin-right:.3em;overflow-wrap:anywhere}
+.tira{grid-row:2;display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-rows:minmax(0,1fr);list-style:none;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tira:focus{outline:none}
+.tira li{display:grid;place-items:center;grid-template-rows:minmax(0,1fr);padding:4px var(--lado);scroll-snap-align:center;scroll-snap-stop:always}
+.tira img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.pie{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px var(--lado) 20px}
+.pie p{min-width:4em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.visor[open]{animation:abre .2s ease-out}}
+@keyframes abre{from{opacity:0}}

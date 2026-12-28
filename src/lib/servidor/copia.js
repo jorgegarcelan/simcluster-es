@@ -1,5 +1,5 @@
 // Las copias de la lista: guardarlas, compararlas y restaurarlas. Una copia es la lista entera en un JSON:
-//   n: el último número dado; gente: las personas, como las explica lista.js; listos: los cargos preparados, por arroba en minúsculas; hoy: los topes del día, { dia, sal, altas: { conexión: veces }, busca, cargos, entradas… }; ideas: [{ id, a: de quién, e: etapa, x: texto, t: cuándo, f: [[quién firma, cuándo]…] }], que falta en las copias de antes de que las hubiera; candidaturas: [{ id, c: concurso, a: de quién, x: texto, q: por qué, t: cuándo, v: [[quién la vota, cuándo]…] }], lo mismo
+//   n: el último número dado; gente: las personas, como las explica lista.js; listos: los cargos preparados, por arroba en minúsculas; hoy: los topes del día, { dia, sal, altas: { conexión: veces }, busca, cargos, entradas… }; ideas: [{ id, a: de quién, e: etapa, m: el artículo que enmienda, x: texto, t: cuándo, f: [[quién firma, cuándo]…] }], que falta en las copias de antes de que las hubiera; candidaturas: [{ id, c: concurso, a: de quién, x: texto, q: por qué, i: los nombres de sus imágenes, t: cuándo, v: [[quién la vota, cuándo]…] }], lo mismo
 import { del, get, list, put } from '@vercel/blob'
 import * as base from './base.js'
 import { asunto } from './cargo.js'
@@ -15,8 +15,8 @@ async function saca(sql) {
     (select coalesce(jsonb_object_agg(de, suyos), '{}') from (select de, jsonb_agg(jsonb_build_array(cargo, porque) order by orden) as suyos from republica.cargos where preparado group by de) c) as listos,
     (select jsonb_build_object('dia', dia, 'sal', sal) from republica.dias order by dia desc limit 1) as dia,
     (select coalesce(jsonb_object_agg(que, veces), '{}') from (select que, jsonb_object_agg(conexion, veces) as veces from republica.topes where dia = (select max(dia) from republica.dias) and conexion <> '*' group by que) t) as topes,
-    (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'a', i.de, 'e', i.etapa, 'x', i.texto, 't', i.cuando, 'f', (select coalesce(jsonb_agg(jsonb_build_array(f.de, f.cuando) order by f.cuando, f.de), '[]') from republica.firmas f where f.idea = i.id)) order by i.cuando, i.id), '[]') from republica.ideas i) as ideas,
-    (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'c', c.concurso, 'a', c.de, 'x', c.texto, 'q', c.porque, 't', c.cuando, 'v', (select coalesce(jsonb_agg(jsonb_build_array(v.de, v.cuando) order by v.cuando, v.de), '[]') from republica.votos v where v.concurso = c.concurso and v.candidatura = c.id)) order by c.cuando, c.id), '[]') from republica.candidaturas c) as candidaturas`
+    (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'a', i.de, 'e', i.etapa, 'm', i.articulo, 'x', i.texto, 't', i.cuando, 'f', (select coalesce(jsonb_agg(jsonb_build_array(f.de, f.cuando) order by f.cuando, f.de), '[]') from republica.firmas f where f.idea = i.id)) order by i.cuando, i.id), '[]') from republica.ideas i) as ideas,
+    (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'c', c.concurso, 'a', c.de, 'x', c.texto, 'q', c.porque, 'i', c.imagenes, 't', c.cuando, 'v', (select coalesce(jsonb_agg(jsonb_build_array(v.de, v.cuando) order by v.cuando, v.de), '[]') from republica.votos v where v.concurso = c.concurso and v.candidatura = c.id)) order by c.cuando, c.id), '[]') from republica.candidaturas c) as candidaturas`
   return { n: f.n, gente: f.gente.map(persona), hoy: { ...SIN_HOY, ...f.dia, ...f.topes }, listos: f.listos, ideas: f.ideas, candidaturas: f.candidaturas }
 }
 export const vuelca = () => base.lee(saca)
@@ -41,9 +41,9 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
   await sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto)
     select * from jsonb_to_recordset(${json([...lista.gente.flatMap(g => cargos(g.a, false, g.k ? [g.k, ...(g.o ?? [])] : [])), ...Object.entries(lista.listos ?? {}).flatMap(([a, l]) => cargos(a, true, l))])}::jsonb)
     as x (de text, preparado boolean, orden int, cargo text, porque text, asunto text)`
-  await sql`insert into republica.ideas (id, de, etapa, texto, cuando) select * from jsonb_to_recordset(${json(ideas)}::jsonb) as x (id text, a text, e text, x text, t timestamptz)`
+  await sql`insert into republica.ideas (id, de, etapa, articulo, texto, cuando) select * from jsonb_to_recordset(${json(ideas)}::jsonb) as x (id text, a text, e text, m text, x text, t timestamptz)`
   await sql`insert into republica.firmas (idea, de, cuando) select * from jsonb_to_recordset(${json(ideas.flatMap(i => i.f.map(([de, cuando]) => ({ idea: i.id, de, cuando }))))}::jsonb) as x (idea text, de text, cuando timestamptz)`
-  await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, cuando) select * from jsonb_to_recordset(${json(candidaturas)}::jsonb) as x (id text, c text, a text, x text, q text, t timestamptz)`
+  await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, imagenes, cuando) select id, c, a, x, q, coalesce(i, '[]'), t from jsonb_to_recordset(${json(candidaturas)}::jsonb) as x (id text, c text, a text, x text, q text, i jsonb, t timestamptz)`
   await sql`insert into republica.votos (concurso, candidatura, de, cuando) select * from jsonb_to_recordset(${json(candidaturas.flatMap(c => c.v.map(([de, cuando]) => ({ concurso: c.c, candidatura: c.id, de, cuando }))))}::jsonb) as x (concurso text, candidatura text, de text, cuando timestamptz)`
   if (!conserva) {
     const { dia, sal, ...topes } = lista.hoy; await sql`delete from republica.dias`
@@ -63,7 +63,7 @@ const CAMPOS = { a: 'la arroba', n: 'el número', t: 'la fecha', c: 'la clave de
 const valor = (g, c) => JSON.stringify(c === 't' && g.t ? +new Date(g.t) : Array.isArray(g[c]) && !g[c].length ? null : g[c] || null)
 const iguales = (x, y) => JSON.stringify(ordena(x)) === JSON.stringify(ordena(y)), ordena = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map(k => [k, ordena(o[k])])) : o
 const llenos = (o = {}) => Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'object' ? Object.keys(v).length : v))
-const porMomento = (l, c) => l.map(i => ({ ...i, t: +new Date(i.t), [c]: i[c].map(([de, t]) => [de, +new Date(t)]) })).sort((x, y) => x.id < y.id ? -1 : 1)
+const porMomento = (l, c) => l.map(({ m, i: imagenes, ...i }) => ({ ...i, ...(m && { m }), ...(imagenes?.length && { i: imagenes }), t: +new Date(i.t), [c]: i[c].map(([de, t]) => [de, +new Date(t)]) })).sort((x, y) => x.id < y.id ? -1 : 1)
 // Lo que tiene de distinto la segunda respecto a la primera. Dice en qué se diferencian, sin enseñar claves
 export function compara(una, otra, { conserva } = {}) {
   const deUna = new Map(una.gente.map(g => [id(g.a), g])), deOtra = new Map(otra.gente.map(g => [id(g.a), g])), r = []

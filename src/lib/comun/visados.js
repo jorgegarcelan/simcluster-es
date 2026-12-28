@@ -1,5 +1,5 @@
 // El pasaporte de alguien: un visado por cada cosa que ha hecho en el país y, si es el tuyo, un hueco por cada una que te falta. Sale de lo que contestan /api/concursos y /api/ideas, así que no se guarda nada
-import { comoSeLlama, concurso, primera } from './concursos.js'
+import { concurso, primera } from './concursos.js'
 
 const misma = (x, y) => x?.toLowerCase() === y?.toLowerCase()
 export const suyas = (l = [], a) => l.filter(x => misma(x.a, a))
@@ -15,7 +15,7 @@ export function visados(g, { concursos = [], ideas } = {}, propio = false) {
       const c = concurso(id); if (!c) return []
       const [suya] = suyas(l, g.a), ruta = `/concursos/${id}`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo
       const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : abierto && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', ruta, de) : []
-      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: comoSeLlama(c, suya.texto), votos: suya.votos }] : abierto ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
+      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: suya.texto, votos: suya.votos }] : abierto ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
     }),
     ...!ideas ? [] : sus.length ? [{ id: 'ideas', que: 'ideas', cuantas: sus.length, firmas: sus.reduce((n, i) => n + i.firmas, 0) }] : falta('ideas', 'ideas', '/ideas'),
     ...!ideas || !propio ? [] : firmadas ? [{ id: 'firmas', que: 'firmas', cuantas: firmadas }] : falta('firmas', 'firmas', '/ideas'),

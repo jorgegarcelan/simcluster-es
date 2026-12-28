@@ -1,8 +1,6 @@
-// El diseño de la moneda y del billete, escrito en una línea: «botijo-oro-flor-25-azul-50-8-3-4 Plus ultrathink». Así cabe en una candidatura y nadie sube imágenes
-// Lo leen la página, que lo dibuja con dinero.js, y el servidor, que no guarda uno que no se pueda dibujar
-import { pega } from './textoDeIdea.js'
+// Lo que se puede elegir en el taller, donde dibuja su moneda y su billete quien no tiene imágenes que poner. Los pinta dinero.js. Mientras se hace, el diseño se guarda en el navegador escrito en una línea: «botijo-oro-flor-25-azul-50-8-3-4 Plus ultrathink»
 
-// Lo que se elige, y cómo se llama. Las claves se guardan en las candidaturas: se pueden añadir, pero no cambiar
+// Lo que se elige, y cómo se llama
 export const PARTES = {
   motivo: { escudo: 'Escudo', columnas: 'Servidores', botijo: 'Botijo', jamon: 'Jamón', cafe: 'Café', gpu: 'Tarjeta gráfica', prompt: 'Terminal', pato: 'Pato de goma' },
   metal: { oro: 'Oro', plata: 'Plata', cobre: 'Cobre', dos: 'Dos metales' },
@@ -12,7 +10,7 @@ export const PARTES = {
   billete: { 5: '5', 10: '10', 20: '20', 50: '50', 100: '100', 404: '404', 500: '500', 1000: '1000' },
 }
 export const ROSETA = { puntas: [3, 24], cruce: [1, 6], hondura: [0, 9] } // de cuánto a cuánto va cada cosa de la roseta
-export const LEYENDA = { min: 2, max: 28 }
+export const LEYENDA = 28 // caracteres que caben
 const ORDEN = [...Object.keys(PARTES), ...Object.keys(ROSETA)]
 
 export const escribe = d => `${ORDEN.map(p => d[p]).join('-')} ${d.leyenda}`
@@ -24,8 +22,8 @@ export function lee(texto = '') { // el diseño, o null si no se entiende
   }
   return d
 }
-// Qué le pasa, o nada si vale
-export const pegaDiseno = texto => { const d = lee(texto); return d ? pega(d.leyenda, LEYENDA) : 'Ese diseño no se entiende. Hazlo otra vez en el taller.' }
+// El de la moneda con la que se enseña un nombre que no lleva imágenes
+export const MUESTRA = lee('columnas-oro-redonda-25-verde-404-9-3-4 Plus ultrathink')
 // Uno entero a partir de un número: con el mismo número sale siempre el mismo
 export function sortea(n) {
   const saca = k => { n = Math.imul(n ^ n >>> 15, 2246822519) + 0x9e3779b9 >>> 0; return (n >>> 8) % k }, d = { leyenda: '' }

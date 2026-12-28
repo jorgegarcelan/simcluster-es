@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { billete, calcada, canto, fuentes, moneda, relieve } from '../../lib/comun/dinero.js'
-import { cuentaBillete, cuentaMoneda } from '../../lib/comun/disenos.js'
+import { cuentaBillete, cuentaMoneda, MUESTRA } from '../../lib/comun/disenos.js'
+import { imagen } from '../../lib/comun/imagenes.js'
 import { quieto } from './sesion.js'
 import { useFoto } from './useFoto.js'
 import { useLienzo } from './useLienzo.js'
@@ -44,4 +45,10 @@ export function Billete({ d, nombre, de, suelta = false, className = '', ...mas 
   const foto = useFoto(de?.a, de?.ver, suelta), { motivo, tinta, billete: vale, puntas, cruce, hondura, leyenda } = d
   const ref = useLienzo(cv => { billete(cv, d, { nombre, a: de?.a, foto }) }, [motivo, tinta, vale, puntas, cruce, hondura, leyenda, nombre, de?.a, foto], fuentes)
   return <canvas ref={ref} className={`${css.billete} ${className}`} role="img" aria-label={cuentaBillete(d, de?.a)} {...mas} />
+}
+
+// Cómo es el dinero de una candidatura: su primera imagen o, si no lleva ninguna, una moneda de muestra con su nombre grabado. x: la candidatura, o nada
+export function Dinero({ x, className = '', ...mas }) {
+  if (!x?.imagenes) return <Moneda d={MUESTRA} nombre={x?.texto ?? ''} cruz className={className} {...mas} />
+  return <img {...imagen(x.imagenes[0])} alt={`El diseño de «${x.texto}»`} className={`${css.imagen} ${className}`} loading="lazy" decoding="async" {...mas} />
 }

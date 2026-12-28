@@ -1,7 +1,6 @@
 // El dibujo de la moneda y del billete. Qué lleva cada diseño lo explica disenos.js
 import { escribe } from './disenos.js'
 import { grabado, semilla } from './grabado.js'
-import { WEB } from './web.js'
 
 const TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif', MONO = '"Chivo Mono", ui-monospace, monospace', TAU = Math.PI * 2
 export const fuentes = () => Promise.all([`40px ${TITULAR}`, `700 30px ${TEXTO}`, `500 30px ${MONO}`].map(f => document.fonts.load(f, 'aÑ0')))
@@ -203,12 +202,9 @@ export function billete(cv, d, { nombre = '', a = '', foto = null, h = relieve(d
   letra(x, serie, 1548, 646, { f: MONO, p: 500, s: 30, c: ROJO, a: 'right', halo: papel, g: 8 }); letra(x, serie, 60, 82, { f: MONO, p: 500, s: 30, c: ROJO, a: 'left', halo: papel, g: 8 })
 }
 
-// La moneda y el billete juntos, sobre la mesa, para guardarlos y enseñarlos
+// Las imágenes de un diseño, para presentarlas: el billete y las dos caras de la moneda, juntas
 export async function estampa(d, { nombre, a, foto }) {
-  await fuentes(); const cv = lienzo(1600, 900), x = cv.getContext('2d'), b = lienzo(1360, 595), m = lienzo(500, 500); billete(b, d, { nombre, a, foto }); moneda(m, d, { nombre })
-  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1600, 900); x.shadowColor = '#02190f8c'
-  x.save(); x.shadowBlur = 40; x.shadowOffsetY = 18; x.translate(840, 385); x.rotate(-.035); x.drawImage(b, -680, -297); x.restore()
-  x.save(); x.shadowBlur = 30; x.shadowOffsetY = 14; x.translate(275, 625); x.rotate(-.12); x.drawImage(m, -240, -240, 480, 480); x.restore()
-  x.shadowColor = 'transparent'; letra(x, 'República del Simcluster', 1540, 826, { s: 54, a: 'right', c: '#ffffff', max: 940 }); letra(x, WEB.replace('https://', '') + '/concursos/diseno', 1540, 866, { f: TEXTO, p: 700, s: 28, a: 'right', c: '#ffffff', max: 940 })
-  return cv
+  await fuentes(); const b = lienzo(1600, 700), dos = lienzo(1600, 800), x = dos.getContext('2d'); billete(b, d, { nombre, a, foto }); x.fillStyle = '#faf7ec'; x.fillRect(0, 0, 1600, 800)
+  for (const cruz of [false, true]) { const m = lienzo(700, 700); moneda(m, d, { nombre, cruz }); x.drawImage(m, cruz ? 830 : 70, 50) }
+  return [b, dos]
 }

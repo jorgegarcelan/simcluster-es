@@ -1,5 +1,5 @@
 // Los fundadores de la República: quien ha dejado algo hecho, en el orden en que llegó. El código y los nombres de las provincias salen de GitHub; los artículos de la Constitución, de los concursos que ya se han cerrado
-import { comoSeLlama, concurso, primera } from '../comun/concursos.js'
+import { concurso, primera } from '../comun/concursos.js'
 import { concursos } from './concursos.js'
 
 const REPO = 'https://api.github.com/repos/jorgegarcelan/simcluster-es', PAGINAS = 10
@@ -20,7 +20,7 @@ export async function fundadores() {
   const l = [
     ...cambios.flatMap(c => de(c.author, c.commit.message.split('\n')[0].replace(/ \(#\d+\)$/, ''), c.commit.author.date)),
     ...nombres.filter(n => !n.pull_request && n.state_reason === 'completed').flatMap(n => de(n.user, `Rebautiza ${n.title.replace(/^provincia:\s*/i, '')}`, n.closed_at)),
-    ...votados.filter(v => !v.abierto).flatMap(v => { const c = concurso(v.id), g = primera(c, v.candidaturas); return g?.a ? [{ a: g.a, url: g.ver, hizo: corto(`${c.titulo}: «${comoSeLlama(c, g.texto)}»`), t: new Date(c.hasta).toISOString() }] : [] }),
+    ...votados.filter(v => !v.abierto).flatMap(v => { const c = concurso(v.id), g = primera(c, v.candidaturas); return g?.a ? [{ a: g.a, url: g.ver, hizo: corto(`${c.titulo}: «${g.texto}»`), t: new Date(c.hasta).toISOString() }] : [] }),
   ].toSorted((x, y) => new Date(x.t) - new Date(y.t))
   return [...Map.groupBy(l, x => `${x.foto ? 'github' : 'x'} ${x.a.toLowerCase()}`).values()].map(([x, ...mas]) => ({ ...x, mas: mas.length }))
 }

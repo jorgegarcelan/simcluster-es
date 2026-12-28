@@ -1,6 +1,8 @@
 // La lista llena de gente inventada, para `npm run dev`. Al parar, se borra
 import { randomBytes } from 'node:crypto'
 import { PROVINCIAS } from '../src/lib/comun/provincias.js'
+import { put } from './almacen.mjs'
+import { DISENOS } from './disenos.mjs'
 import { pega } from './pega.mjs'
 
 const uno = l => l[Math.floor(Math.random() * l.length)]
@@ -40,10 +42,11 @@ const IDEAS = [ // [etapa, texto, cuántas firmas]
   ['empresas', 'Una empresa pública de cafés que cotice más cuanto más tarde se acuesta la gente.', 1],
   ['poblacion', 'Que cada vecino inventado pueda poner una queja al mes y que salga en el mapa.', 0],
 ]
-const PRESENTADAS = { // [texto, por qué, cuántos votos]
-  moneda: [['El token', 'Ya lo gastamos todos los días.', 7], ['El duro', 'Porque lo es.', 5], ['La perra chica', null, 3], ['El commit', 'Porque cuesta hacerlo y luego nadie lo lee.', 1]],
-  diseno: [['botijo-cobre-doce-25-azul-50-12-3-6 En local funciona', 'Es lo único en lo que estamos de acuerdo.', 9], ['jamon-oro-redonda-100-rojo-500-7-3-5 Compila y reza', null, 6], ['pato-dos-flor-5-ocre-20-16-2-4 Explícaselo al pato', 'El pato ha resuelto más incidencias que nadie.', 4], ['prompt-plata-agujero-1-negro-404-9-4-7 Yo no he sido', null, 2]],
+const PRESENTADAS = { // [texto, por qué, cuántos votos, qué diseños lleva]
+  moneda: [['El token', 'Cinco aves que se pueden ver desde la ventana mientras compila.', 9, 'aves'], ['El duro', 'Porque lo es.', 6, 'duros'], ['La perra chica', 'Ya existió, y era de un país con menos presupuesto.', 4, 'perras'], ['El commit', 'Porque cuesta hacerlo y luego nadie lo lee.', 1]],
 }
+// Sus imágenes, en el almacén, como las deja src/lib/servidor/imagenes.js
+const guarda = cual => Promise.all((DISENOS[cual]?.() ?? []).map(async cv => { const n = `${randomBytes(12).toString('hex')}-${cv.width}x${cv.height}`; await put(`disenos/${n}`, await cv.encode('jpeg', 86), { contentType: 'image/jpeg' }); return n }))
 const dentro = [] // quienes pueden proponer y firmar: [arroba, clave]
 if (!(await todas()).length) {
   for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
@@ -57,8 +60,8 @@ if (!(await todas()).length) {
   await cambia(async sql => {
     for (const [concurso, l] of Object.entries(PRESENTADAS)) {
       const votan = dentro.toSorted(() => Math.random() - .5)
-      for (const [i, [texto, porque, votos]] of l.entries()) {
-        const id = randomBytes(6).toString('hex'), [de] = dentro[i + 8]; await sql`insert into republica.candidaturas (id, concurso, de, texto, porque) values (${id}, ${concurso}, ${de}, ${texto}, nullif(${porque ?? ''}, ''))`
+      for (const [i, [texto, porque, votos, disenos]] of l.entries()) {
+        const id = randomBytes(6).toString('hex'), [de] = dentro[i + 8]; await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, imagenes) values (${id}, ${concurso}, ${de}, ${texto}, ${porque}, ${JSON.stringify(await guarda(disenos))}::jsonb)`
         for (const [a] of votan.splice(0, votos).filter(([a]) => a !== de)) await sql`insert into republica.votos (concurso, de, candidatura) values (${concurso}, ${a}, ${id})`
       }
     }

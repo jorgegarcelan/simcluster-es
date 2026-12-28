@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { useRef } from 'react'
-import { cierra, concurso, dinero, primera } from '../../lib/comun/concursos.js'
+import { cierra, concurso, dinero } from '../../lib/comun/concursos.js'
+import { MUESTRA } from '../../lib/comun/disenos.js'
 import { GEO } from '../../lib/comun/geo.js'
 import { semilla } from '../../lib/comun/grabado.js'
-import { Billete, Moneda } from '../comun/Dinero.jsx'
+import { imagen } from '../../lib/comun/imagenes.js'
+import { Moneda } from '../comun/Dinero.jsx'
 import { firmas } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba } from '../comun/sesion.js'
@@ -55,14 +57,10 @@ const picos = (n, m, p) => [...Array.from({ length: n * 2 }, (_, i) => [i / n / 
 const CORTE = `polygon(${picos(30, 20, 2.4)})`
 const Tela = () => <div className={css.tela}><div className={css.muestra}><div style={{ clipPath: CORTE }}><img src="/bandera.svg" alt="La bandera de la República" /></div><Grapa /></div><p className="lapiz"><span>#cf2232</span><span>#1a8f5a</span></p></div>
 
-// Mientras se vota el nombre, la moneda está calcada a lápiz. Cuando se cierra, es la de verdad
+// El dinero, como va. Mientras se vota, si lo que va primero no lleva imágenes, la moneda está calcada a lápiz
 function LaMoneda({ todo }) {
-  const { nombre, d } = dinero(todo?.concursos), lapiz = abierto(todo, 'moneda')
-  return <div className={css.moneda}><Moneda d={d} nombre={nombre} cruz lapiz={lapiz} />{lapiz && <p className="lapiz">sin acuñar</p>}</div>
-}
-function ElBillete({ todo, g }) {
-  const { nombre, d, de } = dinero(todo?.concursos), c = concurso('diseno')
-  return <div className={css.dinero}><div className={css.billete}><Billete d={d} nombre={nombre} de={de ?? g} /><Clip /></div><Moneda d={d} nombre={nombre} />{abierto(todo, 'diseno') && <p className="lapiz">prueba de imprenta, sin valor hasta el {cierra(c)}</p>}</div>
+  const va = dinero(todo?.concursos), c = concurso('moneda'), prueba = abierto(todo, 'moneda') && <p className="lapiz">prueba de imprenta, sin valor hasta el {cierra(c)}</p>
+  return va?.imagenes ? <div className={css.dinero}>{va.imagenes.slice(0, 2).map(n => <img key={n} {...imagen(n)} alt="" />)}{prueba}</div> : <div className={css.moneda}><Moneda d={MUESTRA} nombre={va?.texto ?? ''} cruz lapiz={!!prueba} />{prueba}</div>
 }
 
 // El escudo con la cinta en blanco, donde irá el lema
@@ -93,4 +91,4 @@ function Enmienda({ ideas }) {
   return ideas && <div className={css.enmienda}>{x ? <><p className="libro">{x.texto}</p><p><b>@{x.a}</b> {x.firmas ? firmas(x.firmas) : 'Sin firmas todavía'}</p></> : <p className="libro">Todavía no hay ninguna propuesta.</p>}<Link className="boton hueco" href="/ideas">{x ? 'Firmarla' : 'Escribir la primera'}</Link><Clip /></div>
 }
 
-export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, mapa: Mapa, tela: Tela, moneda: LaMoneda, billete: ElBillete, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmienda: Enmienda }
+export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, mapa: Mapa, tela: Tela, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmienda: Enmienda }

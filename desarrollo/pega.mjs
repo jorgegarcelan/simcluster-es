@@ -14,6 +14,7 @@ export const pega = {
   perfiles: {}, // lo que contesta la API de X, si se pone X_BEARER_TOKEN: { arroba: { protected, tuits } }
   fichas: {}, // lo que dice X de quien entra, además de su arroba: { arroba: { description, profile_image_url } }
   github: { commits: [], issues: [] }, // lo que contesta GitHub del repositorio. Sin nada, dice que se ha llegado al tope
+  revisa: () => true, // si una imagen se puede publicar. Recibe sus bytes, y con null la revisión no contesta
   sinRed: false, // X no contesta al entrar
   xDeVerdad: false, // se entra con el X de verdad. Lo enciende x.mjs, y en las pruebas nunca
   entradas: 0, // cuántas veces se ha preguntado a X quién es alguien, que también cuesta
@@ -53,6 +54,7 @@ export const SITIOS = {
   'api.github.com': u => u.searchParams.get('page') > 1 ? Response.json([]) : pega.github ? Response.json(pega.github[u.pathname.split('/').at(-1)] ?? []) : new Response('', { status: 403 }),
   'api.openai.com': async (u, { body }) => {
     const pide = JSON.parse(body)
+    if (u.pathname === '/v1/moderations') { const bien = pega.revisa(Buffer.from(pide.input[0].image_url.url.split(',')[1], 'base64')); return bien === null ? new Response('', { status: 503 }) : Response.json({ results: [{ flagged: !bien }] }) }
     if (!pide.tools) { pega.veces.cargo++; const cargos = await pega.cargos(JSON.parse(pide.input)); return cargos ? deOpenAI({ cargos }) : Response.json({ error: { code: 'de_pega' } }, { status: 400 }) }
     pega.veces.busca++; const l = await pega.suyos(/@(\w+)/.exec(pide.input)[1]); return l ? deOpenAI({ perfil: '', tuits: l.map(url => ({ url })) }, { type: 'web_search_call' }) : Response.json({ error: { code: 'de_pega' } }, { status: 400 })
   },

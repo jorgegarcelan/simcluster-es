@@ -34,9 +34,9 @@
 .constitucion h2 span{display:inline-block}
 .constitucion h2+p{font-size:var(--t-entrada);line-height:1.45;margin-top:.5em;text-wrap:wrap}
 .constitucion article{margin-top:var(--sep-4)}
-.dinero{display:block;position:relative;width:min(62%,760px);margin:var(--sep-4) auto 0;padding-right:4%}
-.dinero canvas:first-child{rotate:-3deg}
-.dinero canvas+canvas{position:absolute;right:-9%;bottom:-16%;width:31%;filter:var(--sombra-objeto)}
+.dinero{display:block;width:min(62%,760px);margin:var(--sep-4) auto 0}
+.dinero img{width:auto;max-width:100%;max-height:420px;margin:0 auto;rotate:-3deg;box-shadow:var(--sombra-documento)}
+.dinero canvas{max-width:300px;margin:0 auto;filter:var(--sombra-objeto)}
 .entera{margin-top:var(--sep-4);text-align:center;font-size:var(--t-lectura)}
 .entera a{display:inline-flex;align-items:center;min-height:var(--toque)}
 
@@ -59,7 +59,7 @@
 }
 @media(max-width:860px){
   .sobre{padding-inline:8px}
-  .dinero{width:92%;margin-left:0}
+  .dinero{width:92%}
   .mapa{grid-template-columns:minmax(0,1fr);gap:20px;padding-right:var(--lado)}
   .mapa p{margin:12px 0 20px}
   .marco{margin:0 calc(-1*var(--lado));overflow-x:auto;scrollbar-width:none}

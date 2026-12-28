@@ -1,5 +1,6 @@
 /* La moneda y el billete se dibujan en un lienzo. Aquí solo van su tamaño, su sombra y la vuelta de la moneda */
 .moneda{display:block;width:100%;aspect-ratio:1}
+.imagen{display:block;width:100%;height:auto}
 .billete{display:block;width:100%;aspect-ratio:16/7;box-shadow:var(--sombra-hoja)}
 
 /* La moneda entera: las dos caras y, entre ellas, el canto, que son varias siluetas apiladas */

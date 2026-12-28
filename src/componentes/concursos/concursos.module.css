@@ -2,16 +2,15 @@
 .entrada{padding:var(--sep-2) var(--lado) 0;font-size:var(--t-entrada);line-height:1.35;max-width:calc(38em + 2*var(--lado))}
 .falla{padding:16px var(--lado) 0}
 
-/* Cada concurso es una convocatoria, con lo que va primero ya puesto en la moneda o en el billete. El plazo queda siempre abajo */
-.bandos{--orla:var(--orla-fina);list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,9fr);gap:var(--sep-3)}
-.bando{display:grid}
-.dentro{position:relative;container-type:inline-size;display:flex;flex-direction:column}
-.dentro h2{font-size:var(--t-titulo-2);line-height:1;text-wrap:balance}
-.dibujo{order:-1;display:grid;justify-items:center;margin-bottom:var(--sep-3)}
-.bando:not(.ancho) .dibujo>*{width:auto;height:clamp(200px,20vw,320px);filter:var(--sombra-objeto)}
-.ancho .dibujo>*{width:auto;max-width:100%;height:clamp(140px,20vw,320px);rotate:-1deg}
+/* Cada concurso es una convocatoria: a un lado, cómo es lo que va primero, y al otro, qué se pide y cómo va */
+.bandos{list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;gap:var(--sep-3)}
+.dentro{container-type:inline-size;display:grid;grid-template:"titulo titulo" auto "dibujo convoca" 1fr/minmax(0,8fr) minmax(0,5fr);gap:var(--sep-3) var(--sep-4)}
+.dentro h2{grid-area:titulo;font-size:min(var(--t-titulo-1),8.2cqw);line-height:1}
+.dibujo{grid-area:dibujo;align-self:center}
+.dibujo canvas{width:min(100%,360px);margin:0 auto;filter:var(--sombra-objeto)}
+.convoca{grid-area:convoca;display:flex;flex-direction:column}
 ul.avisos{position:absolute;top:calc(-1*var(--orla) - 4px);right:calc(-1*var(--orla) - 4px);max-width:min(80%,22em);justify-items:end}
-.pide{font-size:var(--t-lectura);line-height:1.5;margin-top:.9em}
+.pide{font-size:var(--t-lectura);line-height:1.5}
 .dentro ol{list-style:none;margin:var(--sep-2) 0 0;padding:0;counter-reset:puesto}
 .dentro ol li{counter-increment:puesto;display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--linea)}
 .dentro ol li::before{content:counter(puesto) ".";font:400 var(--t-lectura)/1 var(--letra-libro)}
@@ -44,22 +43,27 @@ ul.avisos{position:absolute;top:calc(-1*var(--orla) - 4px);right:calc(-1*var(--o
 .tuya p+:global(.boton){margin-top:12px}
 p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 
-.sobre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--sep-3);align-items:start;padding:0 var(--lado)}
-.sobre>p:first-child{grid-column:1/-1}
-.sobre>p:first-child a{min-height:var(--toque);display:inline-flex;align-items:center}
-.sobre .de{font-size:var(--t-entrada);line-height:1.3;max-width:34em;margin:0}
-.sobre .fecha{max-width:19em;margin:0}
-.sobre ul{grid-column:1/-1;margin-top:12px}
-.lado ul{margin-top:16px}
-.espera{min-height:60vh}
-.debajo{padding:var(--sep-5) var(--lado) 0}
-
 .presentarse{display:grid;gap:8px;margin-top:24px;padding:var(--sep-2)}
-.muestra{width:min(100%,220px);margin:0 auto 8px;filter:var(--sombra-objeto)}
-.presentarse input+label{margin-top:8px}
-.presentarse label span{font-weight:400}
-.presentarse button{margin-top:8px}
+.presentarse :is(label,legend) span{font-weight:400}
+.presentarse>button{margin-top:8px}
 .presentarse p{font-size:var(--t-nota)}
+
+/* Las imágenes que se van a presentar, y el sitio donde se sueltan */
+.disenos{margin:8px 0}
+.disenos legend{padding:0 0 8px;font-weight:700}
+.disenos ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.disenos li{position:relative;aspect-ratio:3/2;background:var(--papel)}
+.disenos img{display:block;width:100%;height:100%;object-fit:contain}
+.disenos li button{position:absolute;top:0;right:0;width:var(--toque);height:var(--toque);border:6px solid transparent;background:var(--tinta);background-clip:padding-box;color:var(--blanco)}
+.disenos li button:hover{border-color:transparent;background:var(--rojo);background-clip:padding-box;color:var(--blanco)}
+.disenos li button svg{width:20px;height:20px}
+.disenos .pon{background:none}
+.disenos .pon:only-child{grid-column:1/-1;aspect-ratio:5/2}
+.pon label{display:grid;place-content:center;justify-items:center;gap:8px;height:100%;padding:8px 16px;border:var(--trazo) dashed var(--tinta);border-radius:var(--radio);text-align:center;line-height:1.2;cursor:pointer}
+.pon label:hover,.disenos[data-encima] .pon label{border-style:solid;background:var(--amarillo-claro)}
+.pon input:focus-visible+label{outline:3px solid var(--texto);outline-offset:2px}
+.pon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.disenos p{margin-top:4px}
 
 /* La papeleta es como la del Senado: una sola hoja de color, con una casilla por candidatura, y se marca con una equis */
 .papeleta{--fondo:var(--papel-voto);padding:var(--sep-2)}
@@ -68,7 +72,7 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 .estado{padding-top:20px;font-size:var(--t-lectura)}
 .estado:empty{display:none}
 .candidaturas{list-style:none;margin:0;padding:0}
-.candidatura{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:0 var(--sep-2);align-items:start;padding:var(--sep-2) 0;border-bottom:1px solid var(--linea);scroll-margin:16px}
+.candidatura{display:grid;grid-template-columns:76px minmax(0,1fr) auto auto;gap:0 var(--sep-2);align-items:start;padding:var(--sep-2) 0;border-bottom:1px solid var(--linea);scroll-margin:16px}
 .candidatura:last-child{border-bottom:0;padding-bottom:4px}
 .candidatura:focus{outline:none}
 
@@ -81,11 +85,8 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 .gano{display:block;width:76px;height:auto}
 .mia h3{display:inline;background:linear-gradient(var(--amarillo) 0 0) no-repeat 0 85%/100% .5em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 
-/* Los diseños van de dos en dos, cada uno con su billete encima */
-.dibujadas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-3);padding-top:var(--sep-2)}
-.dibujadas .candidatura{grid-template-columns:76px minmax(0,1fr) 88px auto;align-content:start;gap:var(--sep-1) var(--sep-1);padding:0;border:0}
-.dibujadas .billete{grid-column:1/-1}
-.dibujadas .moneda{width:88px;filter:var(--sombra-objeto)}
+.candidatura .moneda{width:clamp(96px,10vw,140px);grid-area:1/3;filter:var(--sombra-objeto)}
+.imagenes{grid-column:1/-1;margin-top:var(--sep-1)}
 
 .que h3{font:400 var(--t-titulo-3)/1.05 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 .ganadora{font-weight:700;margin-bottom:4px}
@@ -95,7 +96,7 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 .autor img{display:block;width:40px;height:50px;object-fit:cover;background:var(--blanco)}
 .autor b,.autor span span{display:block;line-height:1.3;overflow-wrap:anywhere}
 .autor a:hover b{text-decoration:underline;text-underline-offset:3px}
-.cuenta{text-align:right}
+.cuenta{grid-column:4;text-align:right}
 .cuenta b{display:block;font:400 var(--t-titulo-2)/.9 var(--letra-titular);letter-spacing:-.02em}
 .manejo{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:0 20px}
 .manejo:empty{display:none}
@@ -110,18 +111,15 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 @keyframes marca{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
 
 @media(max-width:860px){
-  .bandos{grid-template-columns:minmax(0,1fr);padding-inline:8px}
+  .bandos{padding-inline:8px}
+  .dentro{grid-template:"titulo" "dibujo" "convoca"/minmax(0,1fr)}
+  .dibujo canvas{width:min(72%,260px)}
   .resto,.uno{grid-template-columns:minmax(0,1fr)}
   .lado{position:static}
   .papeleta{margin:var(--sep-4) calc(8px - var(--lado)) 0}
-  .candidatura{grid-template-columns:64px minmax(0,1fr);gap:0 12px}
+  .candidatura{grid-template-columns:64px minmax(0,1fr) auto;gap:0 12px}
   .votar,.gano{width:64px}
   .votar svg{width:52px;height:52px}
-  .sobre{grid-template-columns:minmax(0,1fr);gap:12px}
-  .debajo{padding-inline:0}
-  .debajo .papeleta{margin:var(--sep-4) 8px 0}
-  .dibujadas{grid-template-columns:minmax(0,1fr)}
-  .dibujadas .candidatura{grid-template-columns:64px minmax(0,1fr) 72px}
-  .dibujadas .moneda{width:72px}
-  .cuenta{grid-column:2;display:flex;align-items:baseline;gap:8px;margin-top:8px;text-align:left}
+  .candidatura .moneda{width:88px}
+  .cuenta{grid-column:2/-1;display:flex;align-items:baseline;gap:8px;margin-top:8px;text-align:left}
 }
