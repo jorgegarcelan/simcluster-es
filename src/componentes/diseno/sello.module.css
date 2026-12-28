@@ -1,18 +1,11 @@
 .sello{container-type:inline-size;filter:var(--sombra-objeto)}
 /* El dentado: a cada lado, medios círculos sin papel. El agujero mide lo mismo en todos los sellos, como en los de verdad */
-.papel{--d:13px;position:relative;overflow:clip;padding:max(var(--d)*1.05,4cqw);background:var(--papel-claro);mask:radial-gradient(50% 50%,#0000 60%,#000 64%) round calc(var(--d)/-2) calc(var(--d)/-2)/var(--d) var(--d),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - var(--d)) calc(100% - var(--d))}
-.marco{display:grid;border:var(--trazo) solid var(--impreso);color:var(--impreso)}
-.correos{display:flex;justify-content:space-between;gap:4px;padding:.5em .55em .42em;border-bottom:var(--trazo) solid var(--impreso);font:400 5.6cqw/1 var(--letra-titular);letter-spacing:-.02em}
+.papel{--d:8px;overflow:clip;padding:max(var(--d)*1.05,4cqw);background:var(--papel-claro);mask:radial-gradient(50% 50%,#0000 60%,#000 64%) round calc(var(--d)/-2) calc(var(--d)/-2)/var(--d) var(--d),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - var(--d)) calc(100% - var(--d))}
+.marco{display:grid;border:1px solid var(--impreso);color:var(--impreso)}
+.correos{padding:.42em 0 .34em;text-align:center;border-bottom:1px solid var(--impreso);font:400 9.4cqw/1 var(--letra-titular);letter-spacing:-.02em}
 .retrato{aspect-ratio:36/40;overflow:clip}
 .retrato canvas{display:block;width:100%;height:100%;object-fit:cover}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:8px;height:17cqw;padding:0 3cqw;border-top:var(--trazo) solid var(--impreso);font-size:10.6cqw}
-.pie b{flex:none;font:400 13.5cqw/1 var(--letra-titular);letter-spacing:-.03em}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:4px;height:19cqw;padding:0 3cqw;border-top:1px solid var(--impreso);font-size:12cqw}
+.pie b{flex:none;font:400 15cqw/1 var(--letra-titular);letter-spacing:-.03em}
 .nombre{flex:1;container-type:inline-size;text-align:right}
 .nombre .firma{color:var(--impreso)}
-.matasellos{position:absolute;right:-37%;top:10%;width:76%;height:auto;color:var(--tinta);opacity:.85;mix-blend-mode:multiply;rotate:-12deg}
-.matasellos text{font:700 15px var(--letra-texto)}
-/* El matasellos cae al llegar a la vista. --golpe: cuánto espera */
-@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
-  .matasellos{opacity:0;scale:1.7}
-  :global(.visto) .matasellos{opacity:.85;scale:1;transition:scale .22s var(--curva-golpe) var(--golpe,.3s),opacity .08s linear var(--golpe,.3s)}
-}
