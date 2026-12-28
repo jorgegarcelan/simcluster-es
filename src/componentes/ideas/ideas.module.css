@@ -11,8 +11,7 @@
 .proponer button{margin-top:8px}
 .proponer p{font-size:var(--t-nota)}
 
-.filtros{display:flex;flex-wrap:wrap;gap:12px}
-.filtros>div{display:grid;gap:8px}
+.orden{margin-top:var(--sep-2)}
 .estado{margin-top:16px;font-size:var(--t-lectura)}
 .estado:empty{display:none}
 
@@ -44,7 +43,10 @@
   .cuerpo{grid-template-columns:minmax(0,1fr)}
   .lado{position:static}
   .lista{margin-top:var(--sep-4)}
-  .filtros{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  /* En una sola fila que se arrastra, de lado a lado de la pantalla */
+  .etapas{flex-wrap:nowrap;margin:0 calc(-1*var(--lado));padding:8px var(--lado);overflow-x:auto;scrollbar-width:none}
+  .etapas label{flex:none}
+  .orden{margin-top:8px}
   .ideas{margin-inline:calc(8px - var(--lado))}
   .idea{grid-template-columns:minmax(0,1fr);gap:20px}
 }

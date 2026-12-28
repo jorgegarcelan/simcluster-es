@@ -1,6 +1,6 @@
 .titular{container-type:inline-size;padding:0 var(--lado);overflow:clip}
 /* El margen negativo quita el aire que trae la primera letra, para que quede a plomo con lo de debajo */
-.titular h1{font-size:calc(100cqw/(var(--mide) - .08));line-height:.95;white-space:nowrap;margin-left:-.05em;padding:.05em 0 .14em}
+.titular h1{font-size:calc(100cqw/(var(--mide) - .08));line-height:.95;white-space:nowrap;margin-left:-.05em;padding:max(.05em,12px) 0 .14em}
 .pisado h1{line-height:.8;margin-bottom:-.07em;padding:.12em 0 0}
 
 @media(max-width:860px){

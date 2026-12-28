@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { Titular } from '../diseno/Titular.jsx'
+import { Tramos } from '../diseno/Tramos.jsx'
 import { Idea } from './Idea.jsx'
 import { useParticipa } from '../comun/participa.js'
 import { Proponer } from './Proponer.jsx'
@@ -10,6 +11,7 @@ import { mismaArroba } from '../comun/sesion.js'
 import css from './ideas.module.css'
 
 const ORDENES = { firmas: (x, y) => y.firmas - x.firmas || (x.t < y.t ? 1 : -1), nuevas: (x, y) => x.t < y.t ? 1 : -1 }
+const VER = [['', 'Todas'], ...ETAPAS.map(e => [e.id, e.titulo]), ['otra', OTRA]]
 const deEtapa = (i, e) => !e || (e === 'otra' ? !i.etapa : i.etapa === e)
 
 // Las ideas de la gente. La etapa que se mira va en la dirección (/ideas?etapa=elecciones)
@@ -22,7 +24,7 @@ export function Ideas() {
   const [puestos, ponPuestos] = useState([]), ids = todo?.ideas.map(i => i.id).sort().join()
   useEffect(() => { if (todo) ponPuestos(todo.ideas.toSorted(ORDENES[orden]).map(i => i.id)) }, [ids, orden])
   const l = useMemo(() => { const m = new Map(todo?.ideas.map(i => [i.id, i])); return puestos.map(id => m.get(id)).filter(i => i && deEtapa(i, etapa)) }, [todo, puestos, etapa])
-  const cuantas = e => todo?.ideas.filter(i => deEtapa(i, e)).length ?? 0
+  const cuantas = e => todo?.ideas.filter(i => deEtapa(i, e)).length
   const mira = e => { ponEtapa(e); history.replaceState(null, '', e ? `/ideas?etapa=${e}` : '/ideas') }
 
   const cambia = (id, f) => ponTodo(t => ({ ...t, ideas: t.ideas.flatMap(i => i.id === id ? f(i) : [i]) }))
@@ -44,16 +46,8 @@ export function Ideas() {
         </div>
 
         <section className={css.lista} aria-label="Ideas">
-          <div className={css.filtros}>
-            <div><label htmlFor="ver">Ver las de</label>
-              <select id="ver" value={etapa} onChange={e => mira(e.target.value)}>
-                <option value="">Todas las etapas ({cuantas('')})</option>
-                {ETAPAS.map(e => <option key={e.id} value={e.id}>{e.n}. {e.titulo} ({cuantas(e.id)})</option>)}
-                <option value="otra">{OTRA} ({cuantas('otra')})</option>
-              </select></div>
-            <div><label htmlFor="orden">Orden</label>
-              <select id="orden" value={orden} onChange={e => ponOrden(e.target.value)}><option value="firmas">Más firmadas</option><option value="nuevas">Más nuevas</option></select></div>
-          </div>
+          <Tramos nombre="Ver las de" className={css.etapas} opciones={VER.map(([e, titulo]) => [e, `${titulo} ${cuantas(e) || ''}`])} vale={etapa} pon={mira} />
+          {todo?.ideas.length > 1 && <Tramos nombre="Orden" className={css.orden} opciones={[['firmas', 'Más firmadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />}
           <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las ideas.' : !todo ? 'Cargando las ideas…' : !l.length ? etapa ? 'Nadie ha propuesto nada para esta etapa todavía.' : 'Nadie ha propuesto nada todavía.' : ''}</p>
           {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
           <ul className={css.ideas}>{l.map(i => <Idea key={i.id} i={i} yo={dentro ? g.a : null} modera={!!todo.modera} firma={firma} retira={retira} />)}</ul>
