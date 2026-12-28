@@ -50,6 +50,7 @@ Lo que `src/lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo pro
 - El repositorio es público, y lo que se sube se queda en el historial aunque luego se borre. Nada de claves, contraseñas, direcciones de la base con su contraseña, correos ni datos de las cuentas (qué plan tienen, cuánto se paga) en código, pruebas, capturas, commits o textos de la PR. En las pruebas, valores que se vea que son inventados, como `de-pega`.
 - No leas, enseñes ni subas `.env`, `.env.lista` ni `.data/`. Si ves una clave donde no debe estar, no la copies: di dónde está, para que se cambie.
 - No metas personas reales en código, pruebas, capturas ni textos de la PR. Usa gente inventada, como `ana` o `demo_lola`.
+- No subas vídeos ni teasers, tampoco a `public/`. `.gitignore` los deja fuera: no lo fuerces.
 - No ejecutes `vercel deploy`. No abras una PR, no fusiones y no publiques sin que te lo pidan.
 - Fusionar en `main` es publicar: sale la web y se aplican en la base real las migraciones que falten. Si la PR lleva alguna, dilo antes.
 

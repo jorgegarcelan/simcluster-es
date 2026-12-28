@@ -47,7 +47,7 @@ Si tu cambio se ve en la web, la PR lleva capturas del **antes** y el **después
 3. Captura la misma pantalla y el mismo estado en las dos. Si has cambiado un error, un menú abierto o una lista vacía, captura eso.
 4. Arrástralas a la tabla de la descripción. No las subas al repositorio.
 
-Si la pantalla es nueva, basta con el después. Si cambias una animación, pon un vídeo corto. Si has tocado un componente y no se nota, borra la tabla y escribe «Sin cambios visibles: » y el motivo.
+Si la pantalla es nueva, basta con el después. Si cambias una animación, arrastra un vídeo corto a la descripción: los vídeos tampoco se suben al repositorio. Si has tocado un componente y no se nota, borra la tabla y escribe «Sin cambios visibles: » y el motivo.
 
 ## Código
 

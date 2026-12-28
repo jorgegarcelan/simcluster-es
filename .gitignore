@@ -5,5 +5,8 @@
 !.env.example
 node_modules/
 .DS_Store
+*.mp4
+*.mov
+*.webm
 .claude/settings.local.json
 .claude/worktrees/
