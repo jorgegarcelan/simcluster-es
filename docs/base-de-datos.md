@@ -150,11 +150,11 @@ Para volver a intentarlo, se empieza otra vez por `pasa`.
 
 ## Borrar la lista antigua
 
-`lista.json` se queda en Blob como el día del cambio, también con quien se haya quitado después. Cuando se dé por buena la base, se borra:
+**Hecho el 28 de diciembre de 2026.** Si se vuelve atrás, `vuelve` hace `lista.json` otra vez con lo que haya en las tablas. Al terminar hay que borrarla de nuevo, porque se quedaría ahí quien se quite después:
 
 ```bash
 npm run base -- mira     # en qué se diferencian. Falta quien se ha quitado y sobra quien ha entrado después
 npm run base -- borra    # no se puede deshacer
 ```
 
-Solo se borra con la lista abierta, con gente en las tablas y con una copia de las tablas de hace menos de dos días, y si nadie se quedó en Blob sin pasar a las tablas. Con la lista cerrada no, porque la web podría haber vuelto a la versión que la usa. Si hiciera falta volver atrás después, `vuelve` la hace otra vez con lo que haya en las tablas, y al terminar hay que borrarla de nuevo.
+Solo se borra con la lista abierta, con gente en las tablas y con una copia de las tablas de hace menos de dos días, y si nadie se quedó en Blob sin pasar a las tablas. Con la lista cerrada no, porque la web podría haber vuelto a la versión que la usa.

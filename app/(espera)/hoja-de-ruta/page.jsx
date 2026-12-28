@@ -4,7 +4,7 @@ import { cabeza } from '../../../lib/espera/cabeza.js'
 export const metadata = cabeza({
   ruta: '/hoja-de-ruta',
   titulo: 'Hoja de ruta · República del Simcluster',
-  dice: 'Las etapas del país, del proceso constituyente a la población simulada, y lo que falta por decidir en cada una.',
+  dice: 'Las etapas del país, del proceso constituyente a la bolsa, y lo que falta por decidir en cada una.',
   enX: 'Hoja de ruta de la República del Simcluster',
 })
 

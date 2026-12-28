@@ -29,7 +29,7 @@ const IDEAS = [ // [etapa, texto, cuántas firmas]
   ['constituyente', 'Que el número del DNIA se pueda heredar, pero solo a quien sepa salir de Vim.', 4],
   [null, 'Una vista del mapa con la gente que ha llegado esta semana.', 2],
   ['empresas', 'Una empresa pública de cafés que cotice más cuanto más tarde se acuesta la gente.', 1],
-  ['poblacion', 'Que cada vecino inventado pueda poner una queja al mes y que alguien del Gobierno tenga que contestarla.', 0],
+  ['poblacion', 'Que cada vecino inventado pueda poner una queja al mes y que salga en el mapa.', 0],
 ]
 const PRESENTADAS = { // [texto, por qué, cuántos votos]
   moneda: [['El token', 'Ya lo gastamos todos los días.', 7], ['El duro', 'Porque lo es.', 5], ['La perra chica', null, 3], ['El commit', 'Porque cuesta hacerlo y luego nadie lo lee.', 1]],
