@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, grabado a línea, con más tinta donde vive más gente y retratos en 404 Teruel, RAMdrid, SeVIMlla y otras provincias. La gente de la captura es inventada"></a>
+  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, como un puzle sobre una mesa verde: hay una hoja por persona, con montones en RAMdrid y BarCLIona, y un hueco en las provincias donde no vive nadie. La gente de la captura es inventada"></a>
 </p>
 
 ## El país
