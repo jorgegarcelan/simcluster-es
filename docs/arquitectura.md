@@ -9,7 +9,7 @@ Una web de Next.js 16, con App Router y en JavaScript.
 | Lo que se ve, con una carpeta por página | `src/componentes` |
 | Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |
 | Las reglas y los datos | `src/lib/servidor`. [Cómo funcionan](por-dentro.md) |
-| Lo que usan el servidor y el navegador: el mapa, los retratos, el DNIA, el dinero, las provincias, las etapas y los concursos | `src/lib/comun` |
+| Lo que usan el servidor y el navegador: el mapa, los retratos, el DNIA, el dinero, las provincias, las etapas, los concursos y los artículos de la Constitución | `src/lib/comun` |
 | Las tablas | [`db/migraciones`](base-de-datos.md) |
 | Las pruebas | `test` |
 
@@ -30,14 +30,14 @@ flowchart LR
 3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
 4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia.
 
-Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. La hoja de ruta enseña la más firmada de cada etapa.
+Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y enmiendas a la Constitución y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. Las imágenes de una candidatura se ven en `/api/disenos/…`. La hoja de ruta enseña la más firmada de cada etapa.
 
-La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/api/concursos`, y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de `/api/concursos` y `/api/ideas`, igual que los avisos de la barra, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
+La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de `/api/concursos` y `/api/ideas`, igual que los avisos de la barra, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
 
 ## Dónde se guarda
 
 - **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js` y `concursos.js`, en `src/lib/servidor`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
-- **Las fotos y la copia de cada noche**, en un almacén privado de Vercel Blob.
+- **Las fotos, las imágenes de los concursos y la copia de cada noche**, en un almacén privado de Vercel Blob.
 
 El navegador nunca habla con la base de datos ni con el almacén.
 

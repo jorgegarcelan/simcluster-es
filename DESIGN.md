@@ -1,6 +1,6 @@
 # Diseño
 
-Versión 1.1 · 28-12-2026
+Versión 1.2 · 28-12-2026
 
 Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales. El humor está en los textos, no en el dibujo.
 
@@ -20,7 +20,7 @@ Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía ante
 2. **La tinta dice cómo está algo.** Lo decidido va impreso. Lo que va ganando o está por hablar, a lápiz. Lo que firma una persona, a boli. Lo que se cierra lleva lacre.
 3. **El amarillo es para lo que se pulsa y para lo que es tuyo.** Nada más va en amarillo.
 4. **El dibujo va en serio.** Colores planos. Sin degradados, brillos, personajes, iconos de relleno ni letreros en mayúsculas encima de los títulos.
-5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o una carpeta.
+5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro.
 6. **Cada función deja rastro.** Lo que alguien hace cambia algo que se ve: su pasaporte, el mapa, la Constitución o la portada.
 
 ## 2. Variables
@@ -37,19 +37,19 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | Variable | Valor | Para qué | Contraste |
 | --- | --- | --- | --- |
 | `--papel` | `#f1ecd9` | El fondo de la portada y de los documentos | |
-| `--papel-claro` | `#faf7ec` | Las hojas sueltas: formularios, ideas, listas abiertas y sellos | |
+| `--papel-claro` | `#faf7ec` | Las hojas sueltas: formularios, ideas, listas abiertas, sellos y lo que va pegado en la Constitución | |
 | `--papel-voto` | `#eed3b3` | La papeleta de un concurso, como la del Senado, y los artículos que se están votando | |
 | `--blanco` | `#fff` | El texto sobre verde y el fondo de los campos | 8,3:1 sobre `--verde` |
 | `--tinta` | `#17141f` | El texto sobre papel y sobre amarillo | 15,3:1 sobre `--papel`, 12,6:1 sobre `--papel-voto`, 11,6:1 sobre `--amarillo` |
 | `--tinta-suave` | `#57505f` | El ejemplo que se ve en un campo vacío | 7,7:1 sobre `--blanco` |
 | `--sepia` | `#2a1a10` | El texto de los documentos | 14,2:1 sobre `--papel` |
-| `--verde` | `#0b5a3c` | La mesa, la pestaña de la página en la que estás, la orla y la tinta del mapa | 7,0:1 sobre `--papel` |
-| `--verde-oscuro` | `#07402b` | La barra, el pie, los huecos del mapa y la bandera donde le da la sombra | 11,8:1 con `--blanco` |
-| `--verde-bandera` | `#138052` | La franja verde de la bandera grabada, y el borde de los huecos del mapa | |
-| `--rojo` | `#b81c2c` | El lacre, las rosetas y el nombre de la provincia elegida | 5,5:1 sobre `--papel`, 6,5:1 con `--blanco` |
+| `--verde` | `#0b5a3c` | La mesa, el mar, la pestaña de la página en la que estás y la orla | 7,0:1 sobre `--papel` |
+| `--verde-oscuro` | `#07402b` | La barra, el pie, las provincias donde no vive nadie y la bandera donde le da la sombra | 11,8:1 con `--blanco` |
+| `--verde-bandera` | `#138052` | La franja verde de la bandera grabada. Mezclado con `--papel`, las provincias con gente | |
+| `--rojo` | `#b81c2c` | El lacre y las rosetas | 5,5:1 sobre `--papel`, 6,5:1 con `--blanco` |
 | `--rojo-oscuro` | `#8c0f1e` | Los bordes de lo rojo, las tapas del pasaporte y la bandera donde le da la sombra | 9,5:1 con `--blanco` |
 | `--rojo-bandera` | `#c81f30` | La franja roja de la bandera grabada | |
-| `--piel` | `#6d1220` | Las tapas de la Constitución, su lomo y sus pestañas | |
+| `--piel` | `#6d1220` | Las tapas de piel de la Constitución, su lomo y sus pestañas | |
 | `--oro` | `#e2bd63` | Lo que va dorado sobre esa piel, el canto de las hojas y las anillas. No es el amarillo: no dice que algo se pulse | 6,7:1 sobre `--piel` |
 | `--amarillo` | `#ffc62e` | Lo que se pulsa y lo que es tuyo | |
 | `--amarillo-claro` | `#ffd45f` | Lo mismo, al pasar por encima | |
@@ -131,8 +131,8 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | `--sombra-lacre` | El lacre. Va en `filter` |
 | `--tiempo-pluma` | Lo que se tarda en escribir una firma |
 | `--curva-pluma` | Lo que se escribe o se entinta |
-| `--curva-golpe` | Lo que cae: un matasellos, el lacre |
-| `--curva-vuelta` | Lo que se da la vuelta o se posa: una moneda, la tapa del pasaporte, una hoja del mapa |
+| `--curva-golpe` | Lo que cae: un sello, el lacre |
+| `--curva-vuelta` | Lo que se da la vuelta o se posa: una moneda, una tapa, la hoja de una provincia en el móvil, el mapa al acercarse |
 
 - Solo se mueve lo que se movería: la bandera ondea, una firma se escribe, un sello cae, una hoja se pasa. Una sección no entra flotando.
 - Con menos movimiento o sin JavaScript, todo está ya en su sitio. Lo consigue `@media (scripting:enabled) and (prefers-reduced-motion:no-preference)`: dentro va el estado de antes de moverse, y nunca fuera.
@@ -149,22 +149,24 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | **Botón hueco** | `class="boton hueco"` | Lo que acompaña al principal, o lo que se repite en una lista |
 | **Enlace** | `<a>` o `class="enlace"` | Siempre subrayado. La clase es para un `button` que hace algo menor, como «Retirar» |
 | **Campo** | `label` y `input`, `select` o `textarea` | Ya salen con su estilo. La etiqueta se ve siempre; el ejemplo de dentro no la sustituye |
-| **Desplegable** | `label` y `select` | Para elegir entre muchas, como la provincia. También la lista abierta lleva el diseño de la web, salvo en Firefox, donde sale la del sistema |
+| **Desplegable** | `label` y `select`, con `optgroup` si van por grupos | Para elegir entre muchas, como la provincia. También la lista abierta lleva el diseño de la web, salvo en Firefox, donde sale la del sistema |
 | **Opciones a la vista** | `<Tramos nombre="Orden" opciones={[['votos', 'Más votadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />` | Para elegir una entre pocas, hasta ocho. Con `rotulo`, el nombre también se ve |
 | **Guía** | `label` y `<input type="range">` | Para lo que se ajusta a ojo, con el resultado al lado |
 | **Avisos** | `<Avisos l={useAvisosAqui()} />` | Notas amarillas pegadas en la página. Solo para lo que ha cambiado o te toca hacer, y sale de datos: nunca un «Nuevo» puesto a mano. Al verlos dejan de contar en la barra |
 | **Letra de un documento** | `class="libro"`, `class="gotica"`, `class="lapiz"` | Según lo que dice [§1](#1-principios) de la tinta |
 | **Firma** | `<Firma a="ana" />` | A boli. Sale de la arroba, así que siempre es igual, y encoge si no cabe. Con `tuya`, subrayada en amarillo. Necesita cerca un `container-type:inline-size` |
 | **Lacre** | `<Lacre className={css.lacre} />` | Solo en lo que ya está cerrado. El ancho se lo da la página |
-| **Sello** | `<Sello a="ana" n={1} />` | Un sello de correos con el retrato grabado. Para quien ha hecho el país, no para decorar |
+| **Sello** | `<Sello a="ana" n={1} />` | Un sello de correos con el retrato grabado. Para quien ha hecho el país, no para decorar. Pequeño, de unos 120 px: al lado va lo que ha hecho |
 | **Escudo** | `<Escudo hueco="var(--papel)" />` | El de la bandera, suelto y del color del texto. `hueco` es el color de las líneas de dentro |
-| **Moneda y billete** | `<Moneda d={d} nombre={nombre} />` y `<Billete d={d} nombre={nombre} de={persona} />` | El dinero que va ganando lo da `dinero(concursos)`. `MonedaEntera` tiene las dos caras y se le da la vuelta. Con `lapiz`, calcada, mientras no es de verdad |
+| **Dinero** | `<Dinero x={dinero(concursos)} />` | El que va ganando: la primera imagen de su candidatura o, si no lleva, una moneda de muestra con su nombre grabado |
+| **Moneda y billete** | `<Moneda d={d} nombre={nombre} />` y `<Billete d={d} nombre={nombre} de={persona} />` | Los que se dibujan en el taller. `MonedaEntera` tiene las dos caras y se le da la vuelta. Con `lapiz`, calcada, mientras no es de verdad |
+| **Imágenes de una candidatura** | `<Galeria x={candidatura} />` | Una fila que se pasa de lado y se abre en grande al pulsarla. Cada imagen se ve entera, sin recortar |
 | **Clip, celo, grapa y cantoneras** | `<Clip />`, `<Celo />`, `<Grapa />` y `<Cantoneras />`, de `Pegado.jsx` | Con lo que se sujeta un papel a otro. Uno por papel |
 | **Bandera** | `<Bandera caja={…} />` | Ondea y está grabada a línea. Una por página, y grande. En pequeño, `/bandera.svg` |
-| **Mapa** | `<Mesa por={…} />`, `<Montones por={…} />` y `<Rotulos por={…} />`, de `Territorio.jsx` | Van dentro de un `<svg>`, de abajo arriba. `por` dice quién vive en cada provincia |
+| **Mapa** | `<Tierra por={…} soyYo={…} />` y `<Rotulos por={…} soyYo={…} />`, de `Territorio.jsx` | Van dentro de un `<svg>`, de abajo arriba. `por` dice quién vive en cada provincia, y `soyYo`, cuál es la tuya |
 | **Retrato** | `<Retrato de={persona} />` | La foto de carné. Quien no tiene foto lleva una figura grabada |
 | **DNIA** | `<Dnia d={…} />` | Se dibuja en un lienzo. El ancho se lo da la página |
-| **Un dibujo en un lienzo** | `useLienzo(pinta, cambia)` | Lo pinta al acercarse a la pantalla y a la medida a la que se ve, para que no se emborrone |
+| **Un dibujo en un lienzo** | `useLienzo(pinta, cambia, letras)` | Lo pinta al acercarse a la pantalla y a la medida a la que se ve, para que no se emborrone. `letras` espera a que lleguen las tipografías que usa |
 | **Girar con el ratón** | `<div {...inclina}><div>…</div></div>` | Para lo que se podría coger. En el móvil y con menos movimiento, quieto |
 | **Escribir al llegar** | `useVisto()` y `class="pluma"` | Lo que lleva `pluma` se escribe cuando entra en la pantalla. Para firmas y para lo escrito a mano |
 | **Que un texto quepa** | `style={{ '--mide': mide(texto) }}` | Lo que ocupa en la letra de los titulares. Con `font-size:min(var(--t-titulo-1),100cqw/var(--mide))`, encoge si no cabe en su caja |
@@ -223,21 +225,21 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | --- | --- |
 | `/` | Papel, sin mesa. Manda la bandera: el nombre va por detrás y el DNIA, por delante. Si ya es de alguien, el DNIA va en grande y encima del escudo, para verlo sin bajar. Debajo, los artículos en concurso, el dinero que va ganando y el mapa |
 | `/perfil` y `/u/…` | Un pasaporte. En una página, el DNIA; en la otra, un visado por cada cosa que esa persona ha hecho. En el tuyo, lo que te falta va a lápiz y lleva a donde se hace. Debajo, lo que has presentado y los trámites. Si no has entrado, está cerrado |
-| `/constitucion` | Una carpeta de anillas, que se abre sola. Lleva una hoja por artículo y, en la de al lado, algo pegado. Los que se están votando van en papel de papeleta, con un hueco que se rellena a lápiz y, al cerrarse, a tinta. Al final se firma por provincias: con más gente hay más hojas. «Leerla seguida» la deja como un documento, que es también lo que sale al imprimirla |
-| `/concursos` | Una convocatoria por concurso, con su dibujo y los tres primeros a lápiz |
-| `/concursos/…` | Una papeleta con una casilla por candidatura. Se vota marcando una equis. En el del diseño, encima está el taller donde se hacen la moneda y el billete |
-| `/fundadores` | Un álbum de sellos, por orden de llegada. Los tres primeros van en grande y con matasellos, y los huecos dicen cómo entrar |
-| `/ideas` | Un pliego de firmas por idea, con renglones libres |
+| `/constitucion` | Un archivador encuadernado en piel, como un código antiguo, con el título grabado en oro. Llega cerrado, y «Abrir» le da la vuelta a la tapa. Dentro, los títulos en las pestañas y una hoja por artículo, con algo pegado en la de al lado. Lo que se está votando va en papel de papeleta, con un hueco que se rellena a lápiz y, al cerrarse, a tinta. Las enmiendas van grapadas a su artículo, y la última hoja es un artículo en blanco, por si alguien lo propone. Al final se firma por provincias: con más gente hay más hojas. «Leerla seguida» la deja como un documento, que es también lo que sale al imprimirla |
+| `/concursos` | Una convocatoria por concurso, con lo que va ganando y los tres primeros a lápiz |
+| `/concursos/…` | Una papeleta con una casilla por candidatura y sus imágenes al lado. Se vota marcando una equis. Quien no tiene un diseño hecho se lo dibuja en el taller |
+| `/fundadores` | Un álbum de sellos, por orden de llegada: el sello, pequeño, y al lado quién es, qué hizo y cuándo. Los huecos que quedan dicen cómo entrar |
+| `/ideas` | Un pliego de firmas por idea, con renglones libres. Las enmiendas también son ideas, y dicen a qué artículo van |
 | `/hoja-de-ruta` | Un documento con un hito por etapa, unidos por la trenza de la orla: lleno si ha llegado y hueco si falta. Lo que está por decidir, a lápiz |
-| `/mapa` | Un puzle a medio hacer sobre la mesa, con las fotos de carné. Al lado, el censo, que se cambia por la ficha de la provincia que se elige |
+| `/mapa` | El mapa liso, con las fotos de carné en su provincia. Al lado, el censo, que se cambia por la ficha de la provincia que se elige |
 | `/que-es` | Un documento con el DNIA encima |
 
 ## 5. Bandera y mapa
 
 - La bandera es fija: roja con un «−», verde con un «+» y el escudo entre llaves. Está en [`public/bandera.svg`](public/bandera.svg).
-- El mapa es un puzle. Cada persona es una hoja con la forma de su provincia: cuanta más gente, más alto es el montón y más tinta lleva. Donde no vive nadie se ve el hueco, y tu hoja es la amarilla.
-- Las líneas de tinta van en ángulos distintos para que no se confundan dos vecinas.
-- Los nombres de las provincias se ven siempre, también en los huecos. En el ordenador, el mapa se acerca a la que se elige. En el móvil es más ancho que la pantalla y se arrastra.
+- El mapa va liso: el mar, de `--verde`, y encima las provincias, sin tramas, sombras ni nada apilado. Cuanta más gente vive en una, más claro es su verde. Donde no vive nadie es oscura, y la tuya es la amarilla.
+- Las fotos van una al lado de otra, sin montarse. Si no caben todas, las que faltan van en un número.
+- Los nombres de las provincias se ven siempre, también donde no vive nadie. En el ordenador, el mapa se acerca a la que se elige. En el móvil es más ancho que la pantalla y se arrastra.
 - Un nombre nuevo tiene que caber en el mapa y dejar que se reconozca la provincia. Están en [`src/lib/comun/provincias.js`](src/lib/comun/provincias.js).
 - El DNIA se dibuja en [`dnia.js`](src/lib/comun/dnia.js), y la tarjeta que sale en X, en [`tarjeta.js`](src/lib/servidor/tarjeta.js). Llevan sus propios colores porque también los dibuja el servidor.
 
@@ -247,6 +249,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 - El título dice lo que hay en la página. No lleva antes un rótulo que lo anuncie.
 - Los cargos no suponen el género de nadie: «Director/a General».
 - Si algo falla, se dice qué ha pasado y qué se puede hacer: «No se han podido cargar las ideas. Probar otra vez».
+- La Constitución habla como una de verdad: «Toda persona tiene el deber de conocerlo y el derecho a meterle palabras en inglés». La broma está en lo que manda, no en cómo lo dice, y no se guiña el ojo.
 - Quien hace el país se llama «fundador», no «padre».
 
 ## 7. Accesibilidad

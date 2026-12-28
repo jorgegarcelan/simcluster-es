@@ -7,7 +7,7 @@ Para colaborar no hace falta nada de esto: `npm run dev` y `npm test` llevan su 
 - Solo la lee el servidor, con `DATABASE_URL`. El navegador nunca habla con Supabase, y no se usa Supabase Auth: se entra con X, como siempre.
 - Las tablas van en el esquema `republica`, que la API de Supabase no enseña. Por si alguien lo expone sin querer, tienen RLS sin ninguna política: con las claves públicas no se ve ni se cambia nada.
 - El esquema `espera` es el nombre de antes. Solo tiene vistas de esas mismas tablas, por si hay que volver a una versión anterior de la web. No lo uses: se quitará en otra migración.
-- Las fotos y las copias de seguridad siguen en Vercel Blob, en el almacén privado.
+- Las fotos, las imágenes de los concursos y las copias de seguridad están en Vercel Blob, en el almacén privado. En las tablas solo va el nombre de cada imagen.
 - Que no se repitan la arroba, el número ni el cargo lo garantiza la base, aunque dos personas pidan lo mismo a la vez.
 
 **Las órdenes de esta página tocan la lista real.** Son para quien la administra. Están explicadas al principio de [`scripts/base.mjs`](../scripts/base.mjs).
@@ -43,6 +43,7 @@ Las hace la web. Cada noche, a las 4:00 UTC, Vercel llama a [`/api/copia`](../sr
 
 - Se borran a los 14 días, para que quien se quita de la lista desaparezca también de ellas.
 - No llevan los topes del día, que son lo único que sale de la IP.
+- De las imágenes de los concursos llevan el nombre, no la imagen. Si se restaura una candidatura que ya se había retirado, sale sin ellas.
 - Si la lista está vacía, no se guarda, para no tapar una copia buena. Si falla, sale en los registros de Vercel. No avisa por correo.
 
 Para restaurar una:

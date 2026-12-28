@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, como un puzle sobre una mesa verde: hay una hoja por persona, con montones en RAMdrid y BarCLIona, y un hueco en las provincias donde no vive nadie. La gente de la captura es inventada"></a>
+  <a href="https://republicadelsimcluster.tech/mapa"><img src="docs/capturas/mapa.webp" alt="El mapa de la República, en verde: cuanta más gente vive en una provincia, más claro es su color, y encima van las fotos. RAMdrid y BarCLIona son las que más tienen. La gente de la captura es inventada"></a>
 </p>
 
 ## El país
@@ -52,7 +52,7 @@ El país se abre por etapas, en este orden.
 | Etapa | Qué pasa |
 | --- | --- |
 | **1. Proceso constituyente** (ahora) | La gente entra, saca su [DNIA](https://republicadelsimcluster.tech) y sale en el [mapa](https://republicadelsimcluster.tech/mapa). |
-| **2. Concursos** (ahora) | La gente propone y vota el [nombre de la moneda](https://republicadelsimcluster.tech/concursos/moneda) y el [diseño de la moneda y los billetes](https://republicadelsimcluster.tech/concursos/diseno). Después, el lema, la televisión pública y los periódicos. |
+| **2. Concursos** (ahora) | La gente propone y vota [la moneda y los billetes](https://republicadelsimcluster.tech/concursos/moneda): cómo se llaman y cómo son. Después, el lema, la televisión pública y los periódicos. |
 | **3. Población simulada** | Llegan vecinos inventados, que opinan de lo que se decide. |
 | **4. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
 | **5. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
@@ -61,10 +61,11 @@ Cómo funcionarán las que faltan está por hablar. En la [hoja de ruta](https:/
 
 ## Cómo sumarte
 
-Solo la última pide programar. Quien gana un concurso, rebautiza una provincia o manda código queda en el álbum de [fundadores](https://republicadelsimcluster.tech/fundadores).
+Solo lo último pide programar. Quien gana un concurso, rebautiza una provincia o manda código queda en el álbum de [fundadores](https://republicadelsimcluster.tech/fundadores).
 
 - **Preséntate a un concurso o vota.** [Los que hay abiertos](https://republicadelsimcluster.tech/concursos) tienen fecha de cierre, y lo que gana entra en la Constitución.
 - **Da tu idea.** Para una etapa, un concurso o la propia web. Se propone [en la web](https://republicadelsimcluster.tech/ideas), entrando con X, y la gente la firma.
+- **Enmienda la Constitución.** Puedes proponer que cambie un artículo o que haya [uno nuevo](https://republicadelsimcluster.tech/ideas?etapa=enmiendas).
 - **Rebautiza una provincia.** Si el nombre de la tuya es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml).
 - **Avisa de un fallo.** Cuenta también [lo que no se entienda](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml).
 - **Manda código.** Empieza por la [guía para contribuir](CONTRIBUTING.md). Las PR las apruebo yo, [@jgarcelan](https://x.com/jgarcelan).
@@ -77,7 +78,7 @@ Es una web de Next.js, en JavaScript.
 | --- | --- |
 | [`src/app`](src/app) | Las páginas y las rutas. |
 | [`src/componentes`](src/componentes) | Lo que se ve, con una carpeta por página: la portada, el mapa, la Constitución, las ideas… En `diseno` están los colores, las letras y las piezas comunes. |
-| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, el dinero, las provincias, las etapas y los concursos; en `servidor`, lo que habla con la base de datos y con otros servicios. |
+| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, el dinero, las provincias, las etapas, los concursos y los artículos de la Constitución; en `servidor`, lo que habla con la base de datos y con otros servicios. |
 | [`db`](db) | Las migraciones de la base de datos y su control. |
 | [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
 | [`test`](test) | Las pruebas. |

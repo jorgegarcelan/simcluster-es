@@ -182,6 +182,7 @@
   .carpeta .alLado{padding:20px 8px}
   .abierta .alLado{display:none}
   .cerrada .pliego{height:var(--alto);min-height:0;overflow:clip}
+  .cerrada .indice{visibility:hidden} /* la tapa cubre las pestañas, y no se puede llegar con el teclado a lo que no se ve */
 }
 
 /* ---------- Cómo se abre y se cierra. Con menos movimiento pasa de una cosa a la otra sin moverse */
@@ -221,3 +222,6 @@
   .carpeta>.libro{transform-origin:75% 50%}
   .cerrada>.libro{transform:translateX(-46%) translateY(-6px) rotateX(32deg) rotateZ(-10deg) scale(.92)}
 }
+
+/* Al imprimirla, un artículo no se parte entre dos páginas */
+@media print{.pliego{break-inside:avoid}}

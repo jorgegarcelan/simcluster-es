@@ -8,7 +8,7 @@
 .recuadro{fill:none;stroke:var(--papel);stroke-opacity:.35;stroke-width:1.2}
 
 .tierra path{fill:var(--tono);stroke:var(--verde);stroke-width:1.3;stroke-linejoin:round;cursor:pointer}
-.tierra :hover,.tierra [data-alza]{fill:color-mix(in srgb,var(--tono) 82%,var(--blanco))}
+.tierra [data-alza]{fill:color-mix(in srgb,var(--tono) 82%,var(--blanco))}
 .elegida{fill:none;stroke:var(--blanco);stroke-width:2.4;stroke-linejoin:round;pointer-events:none}
 /* De cerca el mapa se agranda, y las líneas no tienen que engordar con él */
 .finas path{stroke-width:.6}
