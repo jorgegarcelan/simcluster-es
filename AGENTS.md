@@ -20,10 +20,10 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 ## Dónde está cada cosa
 
-- `src/app`: las páginas y las rutas. Son `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/u/…` y `/api/…`.
+- `src/app`: las páginas y las rutas. Son `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/perfil`, `/u/…` y `/api/…`.
 - `src/componentes`: lo que se ve, con una carpeta por página y su CSS Module dentro. En `diseno`, las variables del CSS y las piezas comunes. En `comun`, lo demás que usan varias: la barra, el pie, el retrato y la sesión.
 - `src/lib/servidor`: las reglas y los datos. Ningún componente puede importarla: ahí están las claves y la base de datos.
-- `src/lib/comun`: lo que usan el servidor y el navegador. El mapa, los retratos, el DNIA, las provincias, los concursos y las etapas.
+- `src/lib/comun`: lo que usan el servidor y el navegador. El mapa, los retratos, el DNIA, el dinero, las provincias, los concursos y las etapas.
 - `db/`: las tablas, en `migraciones/`, y lo que las aplica, `migra.mjs`.
 - `desarrollo/`: la gente inventada y lo que sustituye a los servicios de fuera en local y en las pruebas. No se publica, y de `src/` solo lo carga `instrumentation.js`, en desarrollo.
 - `test/`: las pruebas, una por tema. `scripts/`: las órdenes para administrar la lista y para dibujar el mapa y la orla. `docs/`: arquitectura, la web por dentro y base de datos.

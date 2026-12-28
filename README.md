@@ -52,7 +52,7 @@ El país se abre por etapas, en este orden.
 | Etapa | Qué pasa |
 | --- | --- |
 | **1. Proceso constituyente** (ahora) | La gente entra, saca su [DNIA](https://republicadelsimcluster.tech) y sale en el [mapa](https://republicadelsimcluster.tech/mapa). |
-| **2. Concursos** (ahora) | La gente propone y vota el [nombre de la moneda](https://republicadelsimcluster.tech/concursos/moneda) y el [lema](https://republicadelsimcluster.tech/concursos/lema). Después, los billetes, las televisiones públicas y los periódicos. |
+| **2. Concursos** (ahora) | La gente propone y vota el [nombre de la moneda](https://republicadelsimcluster.tech/concursos/moneda) y el [diseño de la moneda y los billetes](https://republicadelsimcluster.tech/concursos/diseno). Después, el lema, la televisión pública y los periódicos. |
 | **3. Población simulada** | Llegan vecinos inventados, que opinan de lo que se decide. |
 | **4. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
 | **5. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
@@ -77,7 +77,7 @@ Es una web de Next.js, en JavaScript.
 | --- | --- |
 | [`src/app`](src/app) | Las páginas y las rutas. |
 | [`src/componentes`](src/componentes) | Lo que se ve, con una carpeta por página: la portada, el mapa, la Constitución, las ideas… En `diseno` están los colores, las letras y las piezas comunes. |
-| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, las provincias, las etapas y los concursos; en `servidor`, lo que habla con la base de datos y con otros servicios. |
+| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, el dinero, las provincias, las etapas y los concursos; en `servidor`, lo que habla con la base de datos y con otros servicios. |
 | [`db`](db) | Las migraciones de la base de datos y su control. |
 | [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
 | [`test`](test) | Las pruebas. |

@@ -15,15 +15,21 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La sesión** es una cookie de 400 días que la página no puede leer. Se renueva en cada visita, y con ella abierta `/api/x` no vuelve a mandar a X, que cobra cada vez. Al cerrarla, la clave de ese navegador deja de valer. Valen cinco navegadores por persona: al entrar en el sexto se cierra el más antiguo. Va con el dominio: si cambia, hay que entrar otra vez. El dominio está en `src/lib/comun/web.js`, y también en la app de X y en Vercel.
 
-**El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
+**El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. Cada persona es una hoja con la forma de su provincia, así que donde no vive nadie se ve el hueco. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
+
+**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos y de las ideas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 
 **La hoja de ruta**, en `/hoja-de-ruta`, sale de `src/lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 
-**La Constitución**, en `/constitucion`, sale de `src/componentes/constitucion/articulos.jsx`. Los artículos que están en concurso tienen un hueco, que se rellena solo: a lápiz con lo que va ganando y a tinta cuando se cierra. La firma quien ha entrado con X y sale en el mapa. No se guarda aparte: quien se quita del mapa o de la lista se lleva su firma.
+**La Constitución**, en `/constitucion`, sale de `src/componentes/constitucion/articulos.jsx`. Los artículos que están en concurso tienen un hueco, que se rellena solo: a lápiz con lo que va ganando y a tinta cuando se cierra. Es una carpeta con una hoja por artículo, y lo que lleva pegado al lado está en `anexos.jsx`. La firma quien ha entrado con X y sale en el mapa. No se guarda aparte: quien se quita del mapa o de la lista se lleva su firma.
 
 **Los fundadores**, en `/fundadores`, son quienes han dejado algo hecho, por orden de llegada: un cambio en `main`, un nombre de provincia que se ha quedado o un concurso ganado. Los dos primeros salen de GitHub. Para que cuente un nombre, su aviso tiene que llevar la etiqueta `provincias` y cerrarse como completado. La respuesta vale una hora, porque GitHub deja preguntar sesenta veces por hora.
 
-**Los concursos**, en `/concursos`, salen de `src/lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo; en el resto de la web se pone a mano. No están en el menú: se llega desde la Constitución, la portada y la hoja de ruta.
+**Los concursos**, en `/concursos`, salen de `src/lib/comun/concursos.js`: qué se pide, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo, y el dinero cambia solo en toda la web; lo demás se pone a mano.
+
+**El dinero** sale de dos concursos, el del nombre y el del diseño. En el del diseño no se sube ninguna imagen: la moneda y el billete se hacen en la web, y se guardan escritos en una línea, como `botijo-oro-flor-25-azul-50-8-3-4 Plus ultrathink`. Lo que significa cada parte está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`. A las partes se les pueden añadir opciones, pero no cambiar las que hay, porque con ellas están guardadas las candidaturas.
+
+**Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
 **Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
@@ -34,15 +40,18 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | Quiero cambiar | Fichero |
 |---|---|
 | Colores, letras, medidas y piezas comunes | `src/componentes/diseno`: [la guía](../DESIGN.md) |
-| La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Ajeno`, `Dentro`, `Ficha` y `EnElMapa` |
-| La barra de arriba, el menú y el pie | `src/componentes/comun/Barra.jsx` y `Pie.jsx` |
-| El mapa | `src/componentes/mapa/Mapa.jsx`; el dibujo, en `Territorio.jsx` |
-| Los artículos de la Constitución | `src/componentes/constitucion/articulos.jsx`; la página, en `Constitucion.jsx` |
+| La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro` y `EnElMapa` |
+| El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js` |
+| La barra de arriba y el pie | `src/componentes/comun/Barra.jsx` y `Pie.jsx` |
+| Los avisos de los concursos | `src/lib/comun/avisos.js`; cómo se ven, en `src/componentes/comun/Avisos.jsx` |
+| El mapa | `src/componentes/mapa/Mapa.jsx`; el dibujo, en `Territorio.jsx`; las fotos, en `Caras.jsx`; al lado, `Censo.jsx` y `Ficha.jsx` |
+| Los artículos de la Constitución | `src/componentes/constitucion/articulos.jsx`, y lo que va pegado al lado, `anexos.jsx`; la página, en `Constitucion.jsx`, y la carpeta, en `Carpeta.jsx` |
 | Los fundadores | `src/componentes/fundadores/Fundadores.jsx`, `src/app/api/fundadores/route.js` y `src/lib/servidor/fundadores.js` |
 | Las etapas y lo que falta por decidir | `src/lib/comun/etapas.js`; el dibujo, en `src/componentes/ruta/Ruta.jsx` |
 | Las ideas | `src/componentes/ideas/Ideas.jsx`, `src/app/api/ideas/route.js` y `src/lib/servidor/ideas.js`; lo que se admite, en `src/lib/comun/textoDeIdea.js` |
 | Abrir un concurso, o cambiar su fecha o sus textos | `src/lib/comun/concursos.js`. Si es nuevo, también su artículo en `src/componentes/constitucion/articulos.jsx` |
 | Cómo se ven y cómo funcionan los concursos | `src/componentes/concursos/Concurso.jsx` y `Concursos.jsx`, `src/app/api/concursos/route.js` y `src/lib/servidor/concursos.js` |
+| Lo que se puede elegir en la moneda y el billete, y cómo se dibuja | `src/lib/comun/disenos.js` y `dinero.js`; el taller, en `src/componentes/concursos/Taller.jsx` |
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |

@@ -10,7 +10,7 @@ No pongas claves, cookies, enlaces personales (`/u/arroba-código`) ni datos de 
 
 ## Quitarte de la lista
 
-Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas y tus votos. Sirve aunque te apuntara otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
+Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas y tus votos. Sirve aunque te apuntara otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
 
 ## Qué se guarda
 
@@ -20,10 +20,11 @@ Entra con X en [la página](https://republicadelsimcluster.tech) y pulsa «Quita
 - En los concursos, lo que presentas y a quién votas, con la fecha.
 - Si has entrado con X, y un resumen de la clave de cada navegador. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
+- En tu navegador, lo que lleva tu DNIA, los avisos de los concursos que ya has visto y lo que tengas a medio escribir. De ahí no sale.
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a un servicio externo de IA la arroba, la bio y los tuits que son públicos, con la opción de no almacenar la conversación. Ese servicio puede retenerlos hasta 30 días para vigilar abusos.
 
-En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constitución, la firma y la provincia de quien ha entrado con X y sale en el mapa: quien se quita del mapa deja de salir también ahí. En las ideas, quién propone cada una y quién la ha firmado. En los concursos, quién presenta cada candidatura y cuántos votos lleva: la web no enseña a quién ha votado cada cual, aunque en la base de datos sí queda apuntado para que nadie vote dos veces. De quien no sale en el mapa solo se ve la arroba. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entran el servidor de la web y quien administra la lista. La conexión va cifrada, y antes de usarla se comprueba que al otro lado está Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
+En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constitución, la firma y la provincia de quien ha entrado con X y sale en el mapa: quien se quita del mapa deja de salir también ahí. En las ideas, quién propone cada una y quién la ha firmado. En los concursos, quién presenta cada candidatura y cuántos votos lleva: la web no enseña a quién ha votado cada cual, aunque en la base de datos sí queda apuntado para que nadie vote dos veces. De quien no sale en el mapa solo se ve la arroba. El enlace de tu DNIA enseña tu pasaporte, con lo que has presentado y las ideas que has propuesto, pero no si has votado. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entran el servidor de la web y quien administra la lista. La conexión va cifrada, y antes de usarla se comprueba que al otro lado está Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
 
 En Fundadores se ven el usuario y la foto públicos de GitHub de quien ha cambiado el código o propuesto un nombre que se ha quedado, y la arroba de quien ha ganado un concurso. De GitHub no se guarda nada: se le pregunta cada hora.
 
