@@ -89,3 +89,8 @@ test('los concursos están bien puestos', () => {
   for (const [i, c] of CONCURSOS.entries()) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.taller || c.largo.min >= 3 && c.largo.max <= 80); assert.match(FECHAS[i], /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/) }
   assert.equal(new Set(CONCURSOS.map(c => c.id)).size, CONCURSOS.length); assert.equal(cierra({ hasta: '2027-01-10T23:59:59+01:00' }), 'domingo 10 de enero')
 })
+
+test('quien llega con la dirección de un concurso aplazado va a la lista, y ninguna redirección tapa uno abierto', async () => {
+  const { default: config } = await import('../next.config.mjs'), r = (await config('phase-production-build').redirects()).filter(x => x.source.startsWith('/concursos'))
+  assert.ok(r.some(x => x.source === '/concursos/lema')); for (const x of r) { assert.deepEqual([x.destination, x.permanent], ['/concursos', false]); assert.ok(!CONCURSOS.some(c => x.source.endsWith(`/${c.id}`)), `${x.source} está abierto: quita su línea de next.config.mjs`) }
+})

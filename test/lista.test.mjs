@@ -186,7 +186,7 @@ test('en local, X vuelve a la dirección que está abierta, que no puede ser loc
 })
 
 test('la dirección de antes lleva a la nueva, con su ruta', async () => {
-  const { default: config } = await import('../next.config.mjs'), [r, ...mas] = await config('phase-production-build').redirects(); assert.equal(mas.length, 0)
+  const { default: config } = await import('../next.config.mjs'), [r, ...mas] = await config('phase-production-build').redirects(); assert.deepEqual(mas.map(x => x.source), ['/concursos/lema'])
   assert.deepEqual([r.source, r.has, r.destination, r.permanent], ['/:ruta*', [{ type: 'host', value: 'republicadelsimcluster.vercel.app' }], `${PUBLICA}/:ruta*`, false]); assert.ok(!PUBLICA.includes(r.has[0].value), 'si fueran la misma, no acabaría nunca')
 })
 

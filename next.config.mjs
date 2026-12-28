@@ -8,7 +8,9 @@ export default fase => ({
   // No es permanente: los navegadores recuerdan para siempre las que lo son
   redirects: async () => [{ source: '/:ruta*', has: [{ type: 'host', value: ANTES }], destination: `${WEB}/:ruta*`, permanent: false },
     // X no admite localhost, así que en local se entra desde 127.0.0.1
-    ...(fase === PHASE_DEVELOPMENT_SERVER ? [{ source: '/api/x', has: [{ type: 'host', value: 'localhost' }], destination: 'http://127.0.0.1:4175/api/x', permanent: false }] : [])],
+    ...(fase === PHASE_DEVELOPMENT_SERVER ? [{ source: '/api/x', has: [{ type: 'host', value: 'localhost' }], destination: 'http://127.0.0.1:4175/api/x', permanent: false }] : []),
+    // El concurso del lema se abrió en diciembre de 2026 y se ha aplazado. Al volver a abrirlo, quita esta línea, que taparía su página
+    { source: '/concursos/lema', destination: '/concursos', permanent: false }],
   poweredByHeader: false,
   agentRules: false, experimental: { agentUpgrade: false }, // que no escriba en AGENTS.md, que es nuestro
   // En local, el almacén y la base de datos son de pega siempre: nadie toca la lista real por accidente. Ver desarrollo/
