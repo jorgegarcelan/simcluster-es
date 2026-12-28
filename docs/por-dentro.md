@@ -2,14 +2,14 @@
 
 Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Se entra con X, se elige provincia y se recibe un DNIA con un cargo sacado de sus tuits.
 
-`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, OpenAI, GitHub y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
+`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, el modelo de IA, GitHub y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
 
 - «Entrar con X» es el de verdad, y X cobra cada entrada. Pon `X_CLIENT_ID` y `X_CLIENT_SECRET` en `.env.local` y da de alta `http://127.0.0.1:4175/api/x/vuelve` en tu app de [console.x.com](https://console.x.com). Sin claves se ve la página, pero no se puede entrar.
 - Para sacar un cargo de un tuit, pega `https://x.com/tu_arroba/status/12345` con tu arroba. Vale cualquier número.
 
 ## Cómo funciona
 
-**El cargo.** `tuits.js` busca en internet tuits públicos de la persona, y con ellos y su bio de X `cargo.js` le pide a un modelo de OpenAI tres cargos. Nadie lleva el de otra persona, ni con otro puesto delante. Si no se encuentran tuits, se pide el enlace de uno. Cada alta cuesta dinero, y por eso hay topes al día por conexión y entre todo el mundo, en `TOPES`, en `lista.js`.
+**El cargo.** `tuits.js` busca en internet tuits públicos de la persona, y con ellos y su bio de X `cargo.js` le pide a un modelo de IA tres cargos. Nadie lleva el de otra persona, ni con otro puesto delante. Si no se encuentran tuits, se pide el enlace de uno. Cada alta cuesta dinero, y por eso hay topes al día por conexión y entre todo el mundo, en `TOPES`, en `lista.js`.
 
 **Entrar con X** demuestra que la cuenta es tuya. X devuelve un código a `/api/x/vuelve`, con él se le pregunta qué cuenta es, y el permiso se tira. En la misma respuesta vienen la foto, que se guarda en lugar de la que hubiera, y la bio, que va en una cookie de una hora hasta que sale el cargo. X cobra cada entrada, y si contesta 403 es que la app no tiene un plan que lo permita. Antes se demostraba publicando un tuit, y quien lo hizo sigue dentro. A quien apuntó otra persona le basta con entrar para quedarse con su DNIA.
 
