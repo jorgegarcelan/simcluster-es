@@ -1,6 +1,6 @@
 /* ---------- Seguida: como sale sin JavaScript, al imprimirla o si se pide. La carpeta se monta encima, más abajo */
 .marco{margin:0 var(--lado)}
-.carpeta>.libro{--fondo:var(--papel);--texto:var(--sepia);padding:var(--sep-4);background:var(--fondo);color:var(--texto)}
+.carpeta>.libro{--fondo:var(--papel);--texto:var(--sepia);position:relative;padding:var(--sep-4);background:var(--fondo);color:var(--texto)}
 .indice,.pasta,.riel,.taco,.vuelo,.anillas,.tapa{display:none}
 .ruido{position:absolute}
 .pliego{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sep-3) var(--sep-4);align-items:center;padding-top:var(--sep-5)}

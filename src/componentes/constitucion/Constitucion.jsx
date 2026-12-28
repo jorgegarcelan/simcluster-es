@@ -57,7 +57,7 @@ const Preambulo = () => (
 // Por dentro de la tapa, el índice, con cada artículo en su papel: impreso si ya vale, en papeleta si se está votando y a lápiz si falta por escribir
 const Indice = ({ vota }) => (
   <div className={css.guarda}>
-    <p className="libro">Va en una carpeta de anillas porque todavía se le añaden hojas.</p>
+    <p className="libro">Todavía se le añaden hojas.</p>
     <ol>{ARTICULOS.map(x => <li key={x.n} className={vota(x) ? css.voto : x.falta ? `lapiz ${css.falta}` : 'libro'}><a href={`#${idDe(x)}`}><b>{x.n}</b><span>{x.de}</span>{vota(x) ? <em>a votación</em> : x.falta && <em>por escribir</em>}</a></li>)}<li className="libro"><a href="#firmas"><b /><span>Las firmas</span></a></li></ol>
   </div>
 )
