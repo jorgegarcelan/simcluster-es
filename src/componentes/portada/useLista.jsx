@@ -4,8 +4,8 @@ import { WEB } from '../../lib/comun/web.js'
 import { mismaArroba, oye, pide, yo } from '../comun/sesion.js'
 
 export const NOTAS = {
-  alta: 'De X leemos tu arroba, tu foto y tu bio, y no podemos publicar nada por ti. Una IA de OpenAI lee la bio y tuits públicos tuyos para darte el cargo, y no los guardamos. Sales en el mapa con tu foto y tu cargo, y cualquiera puede ver tu DNIA.',
-  cargo: 'En X, pulsa compartir en el tuit y copia el enlace. Lo lee una IA de OpenAI y no lo guardamos.',
+  alta: 'De X leemos tu arroba, tu foto y tu bio, y no podemos publicar nada por ti. Una IA externa lee la bio y tuits públicos tuyos para darte el cargo, y no los guardamos. Sales en el mapa con tu foto y tu cargo, y cualquiera puede ver tu DNIA.',
+  cargo: 'En X, pulsa compartir en el tuit y copia el enlace. Lo lee una IA externa y no lo guardamos.',
 }
 const NO = 'No se ha podido guardar. Prueba otra vez.', NOLEE = 'No se ha podido leer. Prueba otra vez.', FUERA = 'Se ha cerrado tu sesión en este navegador. Entra otra vez con X.'
 // Cómo ha ido la vuelta de X: lo dice /api/x/vuelve

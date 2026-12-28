@@ -21,7 +21,7 @@ export function QueEs() {
         <ol>
           <li><b>Entras con X.</b> Leemos tu arroba, tu foto y tu bio. No podemos publicar nada por ti.</li>
           <li><b>Dices en qué provincia vives.</b> Sales en ella en el <Link href="/mapa">mapa</Link>.</li>
-          <li><b>Te sale un cargo.</b> Lo saca una IA de OpenAI de tu bio y de tuits públicos tuyos, y no lo puede tener nadie más. Si no te convence, hay otras propuestas.</li>
+          <li><b>Te sale un cargo.</b> Lo saca una IA externa a partir de tu bio y de tuits públicos tuyos, y no lo puede tener nadie más. Si no te convence, hay otras propuestas.</li>
         </ol>
       </section>
       <section>
