@@ -1,0 +1,23 @@
+// El pasaporte de alguien: un visado por cada cosa que ha hecho en el país y, si es el tuyo, un hueco por cada una que te falta. Sale de lo que contestan /api/concursos y /api/ideas, así que no se guarda nada
+import { comoSeLlama, concurso, primera } from './concursos.js'
+
+const misma = (x, y) => x?.toLowerCase() === y?.toLowerCase()
+export const suyas = (l = [], a) => l.filter(x => misma(x.a, a))
+
+// g: de quién es, { a, n, t, p, j }. propio: si lo mira esa persona. Si ha votado, o qué le falta, solo lo ve ella
+// Devuelve [{ id, que, … }]: que dice qué visado es, y los huecos llevan falta y la ruta donde se consigue. De lo que no ha llegado, no dice nada
+export function visados(g, { concursos = [], ideas } = {}, propio = false) {
+  const falta = (id, que, ruta, de) => propio ? [{ id, que, falta: true, ruta, de }] : [], sus = suyas(ideas, g.a), firmadas = ideas?.filter(i => i.firmada).length
+  return [
+    { id: 'entrada', que: 'entrada', n: g.n, t: g.t, p: g.p },
+    ...g.j ? [{ id: 'constitucion', que: 'constitucion' }] : falta('constitucion', 'constitucion', '/api/x'),
+    ...concursos.flatMap(({ id, abierto, candidaturas: l }) => {
+      const c = concurso(id); if (!c) return []
+      const [suya] = suyas(l, g.a), ruta = `/concursos/${id}`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo
+      const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : abierto && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', ruta, de) : []
+      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: comoSeLlama(c, suya.texto), votos: suya.votos }] : abierto ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
+    }),
+    ...!ideas ? [] : sus.length ? [{ id: 'ideas', que: 'ideas', cuantas: sus.length, firmas: sus.reduce((n, i) => n + i.firmas, 0) }] : falta('ideas', 'ideas', '/ideas'),
+    ...!ideas || !propio ? [] : firmadas ? [{ id: 'firmas', que: 'firmas', cuantas: firmadas }] : falta('firmas', 'firmas', '/ideas'),
+  ]
+}

@@ -1,0 +1,27 @@
+import { Provincias } from './Provincias.jsx'
+import { NOTAS } from './useLista.jsx'
+
+const alMandar = (campo, f) => e => { e.preventDefault(); f(new FormData(e.currentTarget).get(campo)) }
+const Aviso = ({ id, de, nota }) => <p id={id} role="status" className={de?.mal ? 'mal' : ''}>{de?.texto ?? nota}</p>
+
+// Los dos formularios de tu DNIA. Salen en la portada cuando hacen falta, y en el perfil cuando se abren
+export function PideProvincia({ lista }) {
+  return (
+    <form noValidate onSubmit={alMandar('provincia', lista.situa)}>
+      <label htmlFor="donde">¿En qué provincia vives? Sale en tu DNIA y en el mapa</label>
+      <Provincias id="donde" defaultValue={lista.r.p ?? ''} aria-describedby="falta" onInput={e => lista.escribe({ provincia: e.target.value })} />
+      <button className="boton" disabled={lista.ocupado}>Seguir</button>
+      <Aviso id="falta" de={lista.avisos.sitio} />
+    </form>
+  )
+}
+export function PideTuit({ lista }) {
+  return (
+    <form noValidate onSubmit={alMandar('tuit', lista.leeTuit)}>
+      <label htmlFor="tuit">Pega el enlace de un tuit tuyo y te sale el cargo</label>
+      <input id="tuit" name="tuit" type="url" placeholder="https://x.com/" autoComplete="off" required aria-describedby="lee" />
+      <button className="boton" disabled={lista.ocupado}>Dame un cargo</button>
+      <Aviso id="lee" de={lista.avisos.cargo} nota={NOTAS.cargo} />
+    </form>
+  )
+}

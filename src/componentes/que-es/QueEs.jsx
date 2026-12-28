@@ -24,7 +24,7 @@ export function QueEs() {
           <ol>
             <li><b>Entras con X.</b> Leemos tu arroba, tu foto y tu bio. No podemos publicar nada por ti.</li>
             <li><b>Dices en qué provincia vives.</b> Sales en ella en el <Link href="/mapa">mapa</Link>.</li>
-            <li><b>Te sale un cargo.</b> Lo saca una IA de OpenAI de tu bio y de tuits públicos tuyos, y no lo puede tener nadie más. Si no te convence, hay otras propuestas.</li>
+            <li><b>Te sale un cargo.</b> Lo saca una IA externa a partir de tu bio y de tuits públicos tuyos, y no lo puede tener nadie más. Si no te convence, hay otras propuestas.</li>
           </ol>
         </section>
         <section>
@@ -39,7 +39,7 @@ export function QueEs() {
         <section>
           <h2>Qué se ve de ti</h2>
           <p>En el mapa, tu arroba, tu foto, tu provincia y tu cargo. En la Constitución, tu firma. En las ideas, las que propongas y las que firmes. En los concursos, lo que presentes, pero no a quién votas. Tus tuits y tu bio no se guardan.</p>
-          <p>Desde tu DNIA puedes quitarte del mapa, y con él tu firma, o quitarte de la lista. Al quitarte de la lista se borran también tu foto, tu cargo, tus ideas, tus firmas, tus candidaturas y tus votos. El detalle está en <a href={`${REPO}/blob/main/SECURITY.md`}>Seguridad y datos</a>.</p>
+          <p>Desde <Link href="/perfil">tu perfil</Link> puedes quitarte del mapa, y con él tu firma, o quitarte de la lista. Al quitarte de la lista se borran también tu foto, tu cargo, tus ideas, tus firmas, tus candidaturas y tus votos. El detalle está en <a href={`${REPO}/blob/main/SECURITY.md`}>Seguridad y datos</a>.</p>
         </section>
         <section>
           <h2>Quién lo hace</h2>

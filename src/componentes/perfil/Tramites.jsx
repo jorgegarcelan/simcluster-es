@@ -1,0 +1,50 @@
+import Link from 'next/link'
+import { useState } from 'react'
+import { PROVINCIAS } from '../../lib/comun/provincias.js'
+import { cierraSesion } from '../comun/sesion.js'
+import { PideProvincia, PideTuit } from '../portada/Formularios.jsx'
+import css from './perfil.module.css'
+
+// Lo que se puede cambiar, con lo que hay ahora. Los formularios se abren en su renglón
+export function Tramites({ lista }) {
+  const { r, ocupado, abierto } = lista, { k, sitio, p } = r, [cerrando, ponCerrando] = useState(''), pideTuit = !sitio && (abierto === 'cargo' || !k && !r.busca)
+  const fallo = donde => lista.avisos[donde] && <p className={`mal ${css.ancho}`} role="alert">{lista.avisos[donde].texto}</p>
+  const boton = (hace, texto, mas) => <button className="boton hueco" type="button" onClick={hace} {...mas}>{texto}</button>
+  const sal = async () => { ponCerrando('Cerrando…'); if (!await cierraSesion()) ponCerrando('No se ha podido cerrar. Prueba otra vez.') }
+  return (
+    <section className={`hoja ${css.tramites}`} aria-labelledby="tramites">
+      <h2 id="tramites">Trámites</h2>
+      <fieldset disabled={ocupado}>
+        {!sitio && <div className={css.tramite}>
+          <h3>Cargo</h3><p>{lista.buscando ? 'Buscando…' : k?.[0] ?? 'Sin cargo todavía'}</p>
+          <div>{r.otro && boton(lista.otroCargo, 'Otro cargo', { id: 'otro' })}{!k && r.busca && !lista.buscando && boton(lista.buscaMios, 'Dame un cargo')}{k && r.quedan > 0 && abierto !== 'cargo' && boton(() => lista.abre('cargo'), 'Pegar otro tuit')}</div>
+          {fallo('otro')}{pideTuit && <PideTuit lista={lista} />}
+        </div>}
+        <div className={css.tramite}>
+          <h3>Provincia</h3><p>{p ? PROVINCIAS[p]?.[0] : 'Sin provincia todavía'}</p>
+          <div>{!sitio && abierto !== 'sitio' && boton(() => lista.abre('sitio'), 'Cambiarla')}</div>
+          {(sitio || abierto === 'sitio') && <PideProvincia lista={lista} />}
+        </div>
+        {!sitio && <div className={css.tramite}>
+          <h3>Mapa</h3><p>{r.m ? 'Sales con tu foto y tu cargo' : 'No sales, y no firmas la Constitución'}</p>
+          <div>{r.m && <Link className="boton hueco" href={`/mapa?p=${p}`}>Verme</Link>}{boton(() => lista.muestra(!r.m), r.m ? 'Quitarme' : 'Salir en el mapa')}</div>
+          {fallo('mapa')}
+        </div>}
+        <div className={css.tramite}>
+          <h3>Sesión</h3><p role="status">{cerrando || (r.j ? 'Abierta con X en este navegador' : 'Sin sellar')}</p>
+          <div>{!r.j && <a className="boton hueco" href="/api/x">Entrar con X</a>}{boton(sal, 'Cerrar sesión')}</div>
+        </div>
+        <div className={css.tramite}>
+          <h3>Lista</h3><p>Eres el número {r.n}</p>
+          <div>{abierto !== 'quita' && boton(() => lista.abre('quita'), 'Quitarme de la lista', { id: 'quitarme' })}</div>
+          {/* No sale donde estaba el botón: con dos clics seguidos se borraría sin querer */}
+          {abierto === 'quita' && <div className={`${css.ancho} ${css.seguro}`}>
+            <p id="seguro" tabIndex={-1}><b>¿Seguro que quieres quitarte?</b> Se borran tu número, tu cargo, tu foto, tus ideas, tus firmas, tus candidaturas y tus votos. No se puede deshacer.</p>
+            {boton(lista.quita, 'Sí, quitarme')}{boton(() => lista.abre(''), 'No, me quedo')}
+          </div>}
+          {fallo('quita')}
+        </div>
+      </fieldset>
+    </section>
+  )
+}
