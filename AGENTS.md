@@ -56,7 +56,7 @@ Lo que `src/lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo pro
 
 ## Comprobar un cambio
 
-- `npm run check` pasa las pruebas y compila, como en cada PR. No necesita claves ni red. Mientras trabajas basta con `npm test`, que tarda unos segundos. Si solo cambias documentación, comprueba los enlaces.
+- `npm run check` pasa las pruebas y compila, como en cada PR. No necesita claves, pero compilar necesita internet, porque baja las tipografías. Mientras trabajas basta con `npm test`, que tarda unos segundos. Si solo cambias documentación, comprueba los enlaces.
 - Si cambia un comportamiento, cambia o añade su prueba. No relajes una prueba, un tope ni una comprobación para que pase tu cambio.
 - Si se ve, míralo con `npm run dev` a 375 y a 1440 px de ancho, con todos sus estados: sin entrar, dentro, vacío y con error.
 - «Entrar con X» en local es el de verdad: necesita claves, cuesta dinero y solo funciona en el puerto 4175. Si no puedes entrar, di qué pantallas de dentro te han quedado sin ver.

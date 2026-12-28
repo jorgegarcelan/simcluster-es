@@ -75,7 +75,7 @@ Es una web de Next.js, en JavaScript.
 | --- | --- |
 | [`src/app`](src/app) | Las páginas y las rutas. |
 | [`src/componentes`](src/componentes) | Lo que se ve, con una carpeta por página: la portada, el mapa, los concursos, las ideas… |
-| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, las provincias, las etapas y los concursos; en `servidor`, lo que habla con la base de datos, X y OpenAI. |
+| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, las provincias, las etapas y los concursos; en `servidor`, lo que habla con la base de datos y con otros servicios. |
 | [`db`](db) | Las migraciones de la base de datos y su control. |
 | [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
 | [`test`](test) | Las pruebas. |
