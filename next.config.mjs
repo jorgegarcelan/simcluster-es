@@ -1,10 +1,10 @@
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js'
-import { ANTES, WEB } from './lib/espera/web.js'
+import { ANTES, WEB } from './src/lib/comun/web.js'
 
 export default fase => ({
   serverExternalPackages: ['@napi-rs/canvas'],
   // Las letras de la tarjeta de X se leen del disco, y Vercel solo sube lo que se le dice
-  outputFileTracingIncludes: { '/u/*/dnia.png': ['./lib/espera/fuentes/*.woff2'] },
+  outputFileTracingIncludes: { '/u/*/dnia.png': ['./src/lib/servidor/fuentes/*.woff2'] },
   // No es permanente: los navegadores recuerdan para siempre las que lo son
   redirects: async () => [{ source: '/:ruta*', has: [{ type: 'host', value: ANTES }], destination: `${WEB}/:ruta*`, permanent: false },
     // X no admite localhost, así que en local se entra desde 127.0.0.1

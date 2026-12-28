@@ -53,9 +53,9 @@ El país se abre por etapas, en este orden.
 | --- | --- |
 | **1. Proceso constituyente** (ahora) | La gente entra, saca su [DNIA](https://republicadelsimcluster.tech) y sale en el [mapa](https://republicadelsimcluster.tech/mapa). |
 | **2. Concursos** (ahora) | La gente propone y vota el [nombre de la moneda](https://republicadelsimcluster.tech/concursos/moneda) y el [lema](https://republicadelsimcluster.tech/concursos/lema). Después, los billetes, las televisiones públicas y los periódicos. |
-| **3. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
-| **4. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
-| **5. Población simulada** | Llegan vecinos inventados, y lo que se decide les afecta. |
+| **3. Población simulada** | Llegan vecinos inventados, que opinan de lo que se decide. |
+| **4. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
+| **5. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |
 
 Cómo funcionarán las que faltan está por hablar. En la [hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta) están las preguntas abiertas y la idea con más firmas de cada etapa.
 
@@ -71,18 +71,18 @@ Solo la última pide programar. Quien gana un concurso, rebautiza una provincia 
 
 ## En este repositorio
 
-Es una web de Next.js, en JavaScript. Verás carpetas llamadas `espera` porque empezó siendo una lista de espera.
+Es una web de Next.js, en JavaScript.
 
 | Directorio | Qué contiene |
 | --- | --- |
-| [`app`](app) | Las páginas y las rutas. |
-| [`componentes`](componentes) | Lo que se ve. En `diseno` están los colores, las letras y las piezas comunes; en `espera`, cada página. |
-| [`lib`](lib) | Las reglas y los datos. El mapa, los nombres de las provincias, las etapas y los concursos están en `comun`. |
+| [`src/app`](src/app) | Las páginas y las rutas. |
+| [`src/componentes`](src/componentes) | Lo que se ve, con una carpeta por página: la portada, el mapa, la Constitución, las ideas… En `diseno` están los colores, las letras y las piezas comunes. |
+| [`src/lib`](src/lib) | Las reglas y los datos. En `comun` están el mapa, el DNIA, las provincias, las etapas y los concursos; en `servidor`, lo que habla con la base de datos, X y OpenAI. |
 | [`db`](db) | Las migraciones de la base de datos y su control. |
 | [`desarrollo`](desarrollo) | La gente inventada con la que se trabaja en local. No se publica. |
 | [`test`](test) | Las pruebas. |
 | [`scripts`](scripts) | Las órdenes para administrar la lista y para dibujar el mapa y la orla. |
-| [`docs`](docs) | La arquitectura y la base de datos. |
+| [`docs`](docs) | La arquitectura, la web por dentro y la base de datos. |
 
 ## Desarrollo
 
@@ -101,7 +101,7 @@ npm run check    # las pruebas y la compilación, como en cada PR
 - [Contribuir](CONTRIBUTING.md): cómo mandar un cambio y qué tiene que cumplir.
 - [Arquitectura](docs/arquitectura.md): cómo encajan las piezas y cómo se publica.
 - [Diseño](DESIGN.md): las variables, las piezas y el tono de los textos.
-- [La web por dentro](lib/espera/README.md): cómo funciona cada parte y qué fichero tocar.
+- [La web por dentro](docs/por-dentro.md): cómo funciona cada parte y qué fichero tocar.
 - [La base de datos](docs/base-de-datos.md): las tablas, las copias de seguridad y cómo se administra.
 - [Seguridad y datos](SECURITY.md): qué se guarda, cómo salir de la lista y cómo avisar de un fallo.
 
@@ -111,5 +111,4 @@ El código es [MIT](LICENSE).
 
 - La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
 - Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas).
-- Las tipografías llevan la [SIL Open Font License](lib/espera/fuentes/OFL.txt).
-- La música del teaser es [«Path To Victory»](https://freesound.org/people/UNIVERSFIELD/sounds/704530), de UNIVERSFIELD (CC BY 4.0), recortada.
+- Las tipografías llevan la [SIL Open Font License](src/lib/servidor/fuentes/OFL.txt).

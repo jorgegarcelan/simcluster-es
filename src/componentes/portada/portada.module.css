@@ -1,0 +1,72 @@
+/* La bandera manda. El nombre queda por detrás y el DNIA, por delante */
+.estado{position:relative;container-type:inline-size;padding:0 var(--lado);overflow:clip}
+.lienzo{display:grid;grid-template:auto auto 1fr/25cqw 1fr;min-height:60cqw}
+.estado h1{grid-column:1/-1;position:relative;font-size:calc(100cqw/13.97);line-height:.9;white-space:nowrap;margin-left:-.045em;padding-top:.04em}
+.bandera{position:absolute;z-index:1;left:calc(var(--lado) + 28.5cqw);top:4.4cqw;width:74cqw;height:59cqw;pointer-events:none}
+.bandera canvas,.bandera img{display:block;width:100%;height:100%;object-fit:contain}
+.lista{position:relative;z-index:2;margin-top:2.2cqw}
+.dnia{position:relative;z-index:3;grid-area:3/1;width:32cqw;margin:1.6cqw 0 2.6cqw .4cqw;perspective:1200px}
+.dnia>div{rotate:-3deg;transition:transform .25s ease-out}
+.dnia canvas{display:block;width:100%;height:auto;filter:var(--sombra-objeto)}
+.que{font-size:var(--t-lectura);line-height:1.35;margin:1.2cqw 0 1.1cqw}
+.alta h2{font-size:4cqw;line-height:.96;text-wrap:balance}
+.aviso{margin-top:8px}
+.aviso:empty{display:none}
+.nota,.vota{font-size:var(--t-nota);line-height:1.4;margin-top:12px}
+
+/* Un DNIA de verdad es a lo que se viene: pasa delante de la bandera, encima del escudo, y se ve sin bajar */
+.conDnia .dnia{position:absolute;left:calc(var(--lado) + 47cqw);top:18cqw;width:48.5cqw;margin:0}
+.dentro h2{font-size:min(3.4cqw,25cqw/var(--mide,1));line-height:1;overflow-wrap:anywhere} /* --mide: lo que ocupa una arroba. En X llegan a 15 letras */
+.dentro h2 b{font-weight:400;background:var(--amarillo);padding:0 .18em}
+.dentro h2 span{white-space:nowrap}
+.dentro h2:focus{outline:none}
+.dentro form{display:grid;gap:8px;margin-top:20px}
+.dentro form p{font-size:var(--t-nota)}
+.cabeza{font-size:var(--t-lectura);line-height:1.35;margin-top:16px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.dicho{margin-top:8px}
+.dicho:empty{display:none}
+.mio{margin-top:16px}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px var(--sep-3);padding:var(--sep-3) var(--lado) var(--sep-4)}
+.ficha p{display:flex;flex-wrap:wrap;align-content:start;gap:0 20px;padding-top:12px;border-top:1px solid var(--tinta)}
+.ficha p>span{width:100%;font-weight:700;font-size:var(--t-lectura)}
+.ficha a{min-height:var(--toque);display:inline-flex;align-items:center}
+
+/* La mesa verde sube por encima de la bandera */
+.sobre{position:relative;z-index:4;padding:var(--sep-4) var(--lado)}
+.constitucion{container-type:inline-size}
+.constitucion h2{font-size:calc(100cqw/6.25);line-height:.95;white-space:nowrap}
+.constitucion h2 span{display:inline-block}
+.constitucion h2+p{font-size:var(--t-entrada);line-height:1.45;margin-top:.5em;text-wrap:wrap}
+.constitucion article{margin-top:var(--sep-4)}
+.entera{margin-top:var(--sep-4);text-align:center;font-size:var(--t-lectura)}
+.entera a{display:inline-flex;align-items:center;min-height:var(--toque)}
+
+.mapa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:0 var(--sep-2);align-items:center;padding:var(--sep-5) var(--lado)}
+.mapa h2{font-size:var(--t-titulo-1);line-height:.95;text-wrap:balance}
+.mapa p{font-size:var(--t-lectura);line-height:1.4;margin:20px 0 24px;min-height:2.8em}
+.mapa svg{display:block;width:100%;height:auto}
+.letras path{fill:none;stroke:var(--tinta);stroke-width:1.2}
+.letras text{font:700 14px var(--letra-texto);text-anchor:middle;fill:var(--tinta);stroke:var(--papel);stroke-width:4.5px;stroke-linejoin:round;paint-order:stroke}
+
+/* La bandera quieta no necesita sitio para las ondas: acaba donde acaba el nombre */
+@media(min-width:1001px){.bandera img{width:71.5cqw;object-position:0 42%}}
+@media(max-width:1000px){
+  .estado h1{white-space:normal;font-size:calc(100cqw/5.62);line-height:.9;padding-top:.06em}
+  .estado h1 span{display:block;font-size:calc(100cqw/8.1);margin-left:.025em}
+  .lienzo{display:flex;flex-direction:column;min-height:0}
+  .bandera{position:relative;left:auto;top:auto;width:calc(100% + 2*var(--lado));height:92cqw;margin:-3.4cqw calc(-1*var(--lado)) 0}
+  .dnia,.conDnia .dnia{position:relative;left:auto;top:auto;width:92%;margin:-17cqw auto 0}
+  .lista{margin-top:calc(16px + 2.4cqw);padding-bottom:36px} /* el DNIA va girado: cuanto más ancho es, más baja su esquina */
+  .que{margin:12px 0 16px}
+  .alta h2,.dentro h2{font-size:min(var(--t-titulo-1),100cqw/var(--mide,1))}
+  .dentro+.alta{margin-top:20px}
+}
+@media(max-width:860px){
+  .sobre{padding-inline:8px}
+  .mapa{grid-template-columns:minmax(0,1fr);gap:20px}
+  .mapa p{margin:12px 0 20px}
+  .marco{margin:0 calc(-1*var(--lado));overflow-x:auto}
+  .mapa svg{width:900px}
+}
+@media (prefers-reduced-motion:reduce){.dnia>div{transition:none}}

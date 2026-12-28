@@ -4,12 +4,12 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es` y el enlace de cada DNIA, `/u/…` | `app/(espera)` |
-| Lo que piden esas páginas y la entrada con X: `/api/…` | `app/api` |
-| Lo que se ve de cada página | `componentes/espera` |
-| Los colores, las letras y las piezas comunes | [`componentes/diseno`](../DESIGN.md) |
-| Las reglas y los datos | [`lib/espera`](../lib/espera/README.md) |
-| El mapa, los retratos, los nombres de las provincias, las etapas y los concursos | `lib/comun` |
+| Las páginas: `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es` y el enlace de cada DNIA, `/u/…` | `src/app` |
+| Lo que piden esas páginas y la entrada con X: `/api/…` | `src/app/api` |
+| Lo que se ve, con una carpeta por página | `src/componentes` |
+| Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |
+| Las reglas y los datos | `src/lib/servidor`. [Cómo funcionan](por-dentro.md) |
+| Lo que usan el servidor y el navegador: el mapa, los retratos, el DNIA, las provincias, las etapas y los concursos | `src/lib/comun` |
 | Las tablas | [`db/migraciones`](base-de-datos.md) |
 | Las pruebas | `test` |
 
@@ -36,7 +36,7 @@ La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/ap
 
 ## Dónde se guarda
 
-- **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js` y `concursos.js`, en `lib/espera`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
+- **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js` y `concursos.js`, en `src/lib/servidor`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
 - **Las fotos y la copia de cada noche**, en un almacén privado de Vercel Blob.
 
 El navegador nunca habla con la base de datos ni con el almacén.
@@ -46,10 +46,10 @@ El navegador nunca habla con la base de datos ni con el almacén.
 `npm run dev` y `npm test` funcionan sin claves porque `desarrollo/` ocupa el lugar de los servicios de fuera y pone gente inventada. Con ellos no se puede tocar la lista real.
 
 - La base de datos es un Postgres en memoria, con las mismas tablas que la de verdad.
-- En local lo carga `instrumentation.js`, y `next.config.mjs` cambia la base de datos y el almacén. En las pruebas lo hace `desarrollo/gancho.mjs`.
-- Nada de `app`, `componentes` ni `lib` importa `desarrollo/`, y Vercel no lo recibe.
+- En local lo carga `src/instrumentation.js`, y `next.config.mjs` cambia la base de datos y el almacén. En las pruebas lo hace `desarrollo/gancho.mjs`.
+- De `src/`, solo `instrumentation.js` carga `desarrollo/`, y Vercel no lo recibe.
 
-«Entrar con X» es la excepción: en local es el de verdad y necesita [sus claves](../lib/espera/README.md).
+«Entrar con X» es la excepción: en local es el de verdad y necesita [sus claves](por-dentro.md).
 
 ## Publicación
 

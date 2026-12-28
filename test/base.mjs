@@ -16,9 +16,9 @@ export const sql = abre(process.env.DATABASE_URL)
 const TABLAS = new URL('../db/migraciones/', import.meta.url)
 if (PRUEBA_BASE) for (const f of readdirSync(TABLAS).sort()) await sql.unsafe(readFileSync(new URL(f, TABLAS), 'utf8'))
 
-export const vacia = () => sql.unsafe('truncate espera.personas, espera.cargos, espera.dias cascade; update espera.estado set ultimo = 0, abierta = true')
+export const vacia = () => sql.unsafe('truncate republica.personas, republica.cargos, republica.dias cascade; update republica.estado set ultimo = 0, abierta = true')
 // Todo lo que hay guardado, tal cual, para comprobar lo que no debería estar
 export const todo = async () => {
-  const tablas = await sql`select table_name as t from information_schema.tables where table_schema = 'espera'`, filas = []
-  for (const { t } of tablas) filas.push(t, await sql.unsafe(`select * from espera.${t}`)); return JSON.stringify(filas)
+  const tablas = await sql`select table_name as t from information_schema.tables where table_schema = 'republica'`, filas = []
+  for (const { t } of tablas) filas.push(t, await sql.unsafe(`select * from republica.${t}`)); return JSON.stringify(filas)
 }

@@ -1,0 +1,38 @@
+.pagina{padding-bottom:var(--sep-5)}
+.estado,.otra{padding:0 var(--lado);font-size:var(--t-lectura)}
+.estado:empty{display:none}
+.tira,.album,.libres ul{list-style:none;margin:0;padding:0}
+.tira{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sep-3);padding:var(--sep-2) var(--lado) 0}
+.tira>li>p,.album>li>p{margin-top:12px;font-size:var(--t-lectura);line-height:1.3;text-wrap:balance}
+.tira>li>p{font-size:var(--t-entrada)}
+.pagina li>p>a,.pagina li>p>b{display:flex;align-items:center;min-height:var(--toque);font-weight:700;overflow-wrap:anywhere;text-decoration:none}
+.pagina li>p>a:hover{text-decoration:underline}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(150px,15vw,250px)),1fr));gap:var(--sep-4) var(--sep-2);padding:var(--sep-4) var(--lado) 0}
+
+.libres{padding:var(--sep-5) var(--lado) 0}
+.libres h2{font-size:var(--t-titulo-1);line-height:1;text-wrap:balance}
+.libres ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sep-2);margin-top:var(--sep-3)}
+.libres li{border:var(--trazo) dashed var(--linea);padding:var(--sep-2)}
+.libres li>div{display:grid;justify-items:start;height:100%;grid-template-rows:auto 1fr auto}
+.libres b{font:400 calc(1.75*var(--t-titulo-1))/.8 var(--letra-titular);letter-spacing:-.03em;opacity:.5}
+.libres p{font-size:var(--t-lectura);line-height:1.35;margin:var(--sep-3) 0 8px}
+.libres strong{display:block;font-size:1.25em}
+.libres a{display:inline-flex;align-items:center;min-height:var(--toque);font-weight:700}
+
+/* Mientras no haya tres, los huecos van al lado de los sellos que hay */
+@media(min-width:861px){
+  .pocos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--sep-3);padding:0 var(--lado)}
+  .pocos .tira{grid-column:span var(--hay);grid-template-columns:repeat(var(--hay),minmax(0,1fr));padding-inline:0;align-content:start}
+  .pocos .libres{grid-column:auto/span calc(3 - var(--hay));padding:var(--sep-2) 0 0}
+  .pocos .libres ul{grid-template-columns:minmax(0,1fr)}
+  .pocos .libres li>div{grid-template:auto 1fr/minmax(0,3fr) minmax(0,8fr);gap:0 var(--sep-2)}
+  .pocos .libres b{grid-row:1/3;align-self:center}
+  .pocos .libres p{margin:0 0 4px}
+}
+@media(max-width:860px){.libres ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){
+  .tira{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-4) var(--sep-2)}
+  .tira>li:first-child{grid-column:1/-1}
+  .album{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tira>li+li>p,.album>li>p{font-size:var(--t-texto)} /* para que una arroba de 15 letras quepa en un renglón */
+}

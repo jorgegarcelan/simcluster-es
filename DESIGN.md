@@ -8,10 +8,10 @@ Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía ante
 
 | Qué | Dónde está |
 | --- | --- |
-| Colores, letras, tamaños, separaciones, sombras y movimiento | [`componentes/diseno/variables.css`](componentes/diseno/variables.css) |
-| Botones, campos, enlaces y fondos | [`componentes/diseno/base.css`](componentes/diseno/base.css) |
-| Las piezas: documento, titular, firma, lacre, sello, bandera | [`componentes/diseno`](componentes/diseno) |
-| Lo que solo usa una página | Su CSS Module, en [`componentes/espera`](componentes/espera) |
+| Colores, letras, tamaños, separaciones, sombras y movimiento | [`src/componentes/diseno/variables.css`](src/componentes/diseno/variables.css) |
+| Botones, campos, enlaces y fondos | [`src/componentes/diseno/base.css`](src/componentes/diseno/base.css) |
+| Las piezas: documento, titular, firma, lacre, sello, bandera | [`src/componentes/diseno`](src/componentes/diseno) |
+| Lo que solo usa una página | Su CSS Module, en la carpeta de esa página de [`src/componentes`](src/componentes) |
 | Las esquinas de la orla, la roseta y los hitos | [`scripts/orla.mjs`](scripts/orla.mjs), que los dibuja con `npm run orla` |
 
 ## 1. Principios
@@ -75,7 +75,7 @@ Tres cambian solas según dónde estés, así que son las que más se usan: `--f
 | `--letra-firma-2` | Mrs Saint Delafield | Las firmas |
 | `--letra-firma-3` | Herr Von Muellerhoff | Las firmas |
 
-Se cargan en [`letras.js`](componentes/diseno/letras.js). No juntes `font:` y `font-stretch:` en la misma regla: al compilar se unen y el navegador descarta el resultado.
+Se cargan en [`letras.js`](src/componentes/diseno/letras.js). No juntes `font:` y `font-stretch:` en la misma regla: al compilar se unen y el navegador descarta el resultado.
 
 ### 2.3 Tamaños de texto
 
@@ -155,7 +155,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | **Escribir al llegar** | `useVisto()` y `class="pluma"` | Lo que lleva `pluma` se escribe cuando entra en la pantalla. Para firmas y para lo escrito a mano |
 | **Solo para lectores de pantalla** | `class="oculto"` | Cuando lo que se ve no basta para entenderlo |
 
-Una página nueva suele ser esto. En `componentes/espera/Presupuestos.jsx`:
+Una página nueva suele ser esto. En `src/componentes/presupuestos/Presupuestos.jsx`:
 
 ```jsx
 import { Documento } from '../diseno/Documento.jsx'
@@ -176,7 +176,7 @@ export function Presupuestos() {
 }
 ```
 
-En `componentes/espera/presupuestos.module.css`:
+En `src/componentes/presupuestos/presupuestos.module.css`:
 
 ```css
 .documento{margin:var(--sep-3) var(--lado) var(--sep-5)}
@@ -184,11 +184,11 @@ En `componentes/espera/presupuestos.module.css`:
 .documento p{max-width:var(--renglon);margin:var(--sep-1) 0 var(--sep-2);font-size:var(--t-lectura);line-height:1.5}
 ```
 
-Y en `app/(espera)/presupuestos/page.jsx`, la dirección y lo que enseñan X y Google:
+Y en `src/app/presupuestos/page.jsx`, la dirección y lo que enseñan X y Google:
 
 ```jsx
-import { Presupuestos } from '../../../componentes/espera/Presupuestos.jsx'
-import { cabeza } from '../../../lib/espera/cabeza.js'
+import { Presupuestos } from '../../componentes/presupuestos/Presupuestos.jsx'
+import { cabeza } from '../../lib/servidor/cabeza.js'
 
 export const metadata = cabeza({ ruta: '/presupuestos', titulo: 'Presupuestos del Simcluster', dice: 'En qué se gasta el país.' })
 
@@ -197,16 +197,16 @@ export default function PaginaDePresupuestos() { return <Presupuestos /> }
 
 La barra y el pie ya salen. Faltan dos cosas:
 
-- Para que esté en el menú, se añade a `PAGINAS`, en [`Barra.jsx`](componentes/espera/Barra.jsx).
-- La barra solo sabe quién eres si la página lo pregunta al abrirse, con `refresca()`, de [`sesion.js`](componentes/espera/sesion.js). Las que usan `useParticipa` ya lo hacen.
+- Para que esté en el menú, se añade a `PAGINAS`, en [`Barra.jsx`](src/componentes/comun/Barra.jsx).
+- La barra solo sabe quién eres si la página lo pregunta al abrirse, con `refresca()`, de [`sesion.js`](src/componentes/comun/sesion.js). Las que usan `useParticipa` ya lo hacen.
 
-En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--verde')`, de [`color.js`](componentes/diseno/color.js).
+En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--verde')`, de [`color.js`](src/componentes/diseno/color.js).
 
 ## 4. Páginas
 
 | Página | Qué papel es |
 | --- | --- |
-| `/` y `/u/…` | Papel, sin mesa. Manda la bandera: el nombre va por detrás y el DNIA, por delante. Debajo, los artículos en concurso, el mapa y el teaser |
+| `/` y `/u/…` | Papel, sin mesa. Manda la bandera: el nombre va por detrás y el DNIA, por delante. Debajo, los artículos en concurso y el mapa |
 | `/constitucion` | Un documento. Los artículos escritos van de dos en dos. Los que están en concurso, solos y con un hueco, que se rellena a lápiz y, al cerrarse, a tinta. Abajo se firma por provincias |
 | `/concursos` | Una convocatoria por concurso, con los tres primeros a lápiz |
 | `/concursos/…` | Una papeleta con una casilla por candidatura. Se vota marcando una equis |
@@ -221,8 +221,8 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 - La bandera es fija: roja con un «−», verde con un «+» y el escudo entre llaves. Está en [`public/bandera.svg`](public/bandera.svg).
 - Cada provincia lleva más tinta cuanta más gente vive en ella. Las líneas van en ángulos distintos para que no se confundan dos vecinas.
 - Los nombres de las provincias se ven siempre. En el móvil, el mapa es más ancho que la pantalla y se arrastra.
-- Un nombre nuevo tiene que caber en el mapa y dejar que se reconozca la provincia. Están en [`lib/comun/provincias.js`](lib/comun/provincias.js).
-- El DNIA y la tarjeta que sale en X se dibujan en [`lib/espera`](lib/espera), con sus propios colores, porque también los dibuja el servidor.
+- Un nombre nuevo tiene que caber en el mapa y dejar que se reconozca la provincia. Están en [`src/lib/comun/provincias.js`](src/lib/comun/provincias.js).
+- El DNIA se dibuja en [`dnia.js`](src/lib/comun/dnia.js), y la tarjeta que sale en X, en [`tarjeta.js`](src/lib/servidor/tarjeta.js). Llevan sus propios colores porque también los dibuja el servidor.
 
 ## 6. Textos
 
@@ -247,7 +247,7 @@ Antes de mandar un cambio que se ve:
 ## 8. Cómo añadir o cambiar algo
 
 1. ¿Hay ya una variable o una pieza que sirva? Úsala, aunque no quede exactamente igual.
-2. Si no la hay y se va a usar más de una vez, escríbela primero en esta guía, después en `variables.css` o en `componentes/diseno`, y úsala desde ahí.
+2. Si no la hay y se va a usar más de una vez, escríbela primero en esta guía, después en `variables.css` o en `src/componentes/diseno`, y úsala desde ahí.
 3. Si es de una sola página, déjala en su CSS Module, hecha con las variables que hay.
 4. Pasa `npm test`. [`diseno.test.mjs`](test/diseno.test.mjs) falla si hay un color o una letra fuera de `variables.css`, un tamaño de letra o un hueco puestos a ojo, o si esta guía y las variables no coinciden.
 5. Si has cambiado un color, pasa `npm run orla` y corrige su contraste en [§2.1](#21-color): la prueba te dice cuánto da.

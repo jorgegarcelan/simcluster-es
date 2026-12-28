@@ -6,7 +6,7 @@ import { vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
-const L = await import('../lib/espera/lista.js'), C = await import('../lib/espera/concursos.js'), { GET } = await import('../app/api/fundadores/route.js'), { CONCURSOS } = await import('../lib/comun/concursos.js'), [moneda] = CONCURSOS
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/concursos.js'), { GET } = await import('../src/app/api/fundadores/route.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS
 console.error = () => {}
 const dia = n => `2026-12-${n}T10:00:00Z`, deGithub = (login, type = 'User') => ({ login, type, avatar_url: `https://avatars.test/${login}` })
 const cambio = (quien, message, n) => ({ author: quien && deGithub(quien, quien.endsWith('[bot]') ? 'Bot' : 'User'), commit: { message, author: { date: dia(n) } } })

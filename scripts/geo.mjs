@@ -1,4 +1,4 @@
-// Convierte la geometría de provincias de Escaño Abierto (IGN vía es-atlas) en lib/comun/geo.js:
+// Convierte la geometría de provincias de Escaño Abierto (IGN vía es-atlas) en src/lib/comun/geo.js:
 // añade a cada provincia un punto para el rótulo y un color que no repite el de sus vecinas.
 import { readFileSync, writeFileSync } from 'node:fs'
 const src = process.argv[2] ?? '../escano-abierto/data/elecciones/geo-provincias.json'
@@ -43,5 +43,5 @@ for (const id of ids) {
   P[id].c = [0, 1, 2, 3, 4].find(c => !used.has(c))
 }
 const out = Object.fromEntries(Object.keys(P).sort().map(id => { const { n, d, x, y, c } = P[id]; return [id, { n, x, y, c, d }] }))
-writeFileSync('lib/comun/geo.js', `// Generado por scripts/geo.mjs. Límites: IGN (CC BY 4.0) vía es-atlas.\nexport const ANCHO = ${g.ancho}, ALTO = ${g.alto}, CANARIAS = ${JSON.stringify(g.canarias)}\nexport const GEO = ${JSON.stringify(out).replaceAll('},"', '},\n"')}\n`)
+writeFileSync('src/lib/comun/geo.js', `// Generado por scripts/geo.mjs. Límites: IGN (CC BY 4.0) vía es-atlas.\nexport const ANCHO = ${g.ancho}, ALTO = ${g.alto}, CANARIAS = ${JSON.stringify(g.canarias)}\nexport const GEO = ${JSON.stringify(out).replaceAll('},"', '},\n"')}\n`)
 for (const id of Object.keys(out)) console.log(id, P[id].n, P[id].x, P[id].y, 'w', P[id].w, 'c', P[id].c)

@@ -4,9 +4,9 @@ Para arrancar la web, mira el [README](README.md#desarrollo). Después:
 
 | Quieres | Mira |
 | --- | --- |
-| Cambiar el nombre o el chiste de una provincia | `lib/comun/provincias.js` |
-| Tocar la portada, el mapa, el DNIA o la entrada con X | [La web por dentro](lib/espera/README.md#qué-tocar) |
-| Ayudar con lo que viene | [La hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta), que sale de `lib/comun/etapas.js` |
+| Cambiar el nombre o el chiste de una provincia | `src/lib/comun/provincias.js` |
+| Tocar la portada, el mapa, el DNIA o la entrada con X | [La web por dentro](docs/por-dentro.md#qué-tocar) |
+| Ayudar con lo que viene | [La hoja de ruta](https://republicadelsimcluster.tech/hoja-de-ruta), que sale de `src/lib/comun/etapas.js` |
 | Cambiar las tablas | [La base de datos](docs/base-de-datos.md#cambiar-las-tablas) |
 | Entender cómo encaja todo | [Arquitectura](docs/arquitectura.md) |
 | Cambiar algo que se ve | [Diseño](DESIGN.md) |
@@ -47,19 +47,19 @@ Si tu cambio se ve en la web, la PR lleva capturas del **antes** y el **después
 3. Captura la misma pantalla y el mismo estado en las dos. Si has cambiado un error, un menú abierto o una lista vacía, captura eso.
 4. Arrástralas a la tabla de la descripción. No las subas al repositorio.
 
-Si la pantalla es nueva, basta con el después. Si cambias una animación, pon un vídeo corto. Si has tocado un componente y no se nota, borra la tabla y escribe «Sin cambios visibles: » y el motivo.
+Si la pantalla es nueva, basta con el después. Si cambias una animación, arrastra un vídeo corto a la descripción: los vídeos tampoco se suben al repositorio. Si has tocado un componente y no se nota, borra la tabla y escribe «Sin cambios visibles: » y el motivo.
 
 ## Código
 
 - Next.js y React, en JavaScript. Sin dependencias nuevas, salvo que no haya otra forma razonable.
 - No subas claves, contraseñas ni datos privados o de las cuentas del proyecto, tampoco en una captura o en un commit que luego borres: el historial es público. Si se te escapa una, cámbiala y avisa.
-- Las claves solo se usan en el servidor: en las rutas (`route.js`) y en lo que importan de `lib/`. Nada de lo que llega del navegador se da por bueno.
+- Las claves solo se usan en el servidor: en las rutas (`route.js`) y en `src/lib/servidor`. Nada de lo que llega del navegador se da por bueno.
 - `'use client'` solo donde haga falta: si un componente no guarda estado ni escucha al navegador, que se quede en el servidor.
-- Los estilos van en CSS Modules, al lado de su componente, con las variables de `componentes/diseno/variables.css`. No pongas a mano un color, una letra, un tamaño de letra ni un hueco: `npm test` lo mira.
+- Los estilos van en CSS Modules, al lado de su componente, con las variables de `src/componentes/diseno/variables.css`. No pongas a mano un color, una letra, un tamaño de letra ni un hueco: `npm test` lo mira.
 - Una función que cueste dinero necesita un tope por conexión y una prueba de ese tope.
 - Si algo falla, se dice. No se inventa un cargo ni se enseña una lista vacía como si no hubiera nadie.
 - Los comentarios explican por qué, no qué hace la línea.
-- El mapa, los retratos y los nombres de las provincias están en `lib/comun/`. Los usan la portada, el mapa, el DNIA y los sellos de Fundadores: si los cambias, míralos todos.
+- El mapa, los retratos y los nombres de las provincias están en `src/lib/comun/`. Los usan la portada, el mapa, el DNIA y los sellos de Fundadores: si los cambias, míralos todos.
 
 ## Diseño
 

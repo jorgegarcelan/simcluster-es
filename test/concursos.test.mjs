@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
-const L = await import('../lib/espera/lista.js'), C = await import('../lib/espera/copia.js'), ruta = await import('../app/api/concursos/route.js')
-const { cierra, CONCURSOS, primera } = await import('../lib/comun/concursos.js'), WEB = 'https://ejemplo.test', FECHAS = CONCURSOS.map(c => c.hasta), [moneda, lema] = CONCURSOS
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js')
+const { cierra, CONCURSOS, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', FECHAS = CONCURSOS.map(c => c.hasta), [moneda, lema] = CONCURSOS
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
 
@@ -43,7 +43,7 @@ test('lo que se admite', async () => {
 })
 
 test('al cerrarse gana la más votada y, si empatan, la que se presentó antes. Ya no cambia nada', async () => {
-  const ana = await dentro('ana'), berto = await dentro('berto'), jefe = await dentro('jgarcelan'), duro = await presenta(ana, 'El duro'), token = await presenta(berto, 'El token'); await sql`update espera.candidaturas set cuando = cuando - interval '1 hour' where id = ${duro}`
+  const ana = await dentro('ana'), berto = await dentro('berto'), jefe = await dentro('jgarcelan'), duro = await presenta(ana, 'El duro'), token = await presenta(berto, 'El token'); await sql`update republica.candidaturas set cuando = cuando - interval '1 hour' where id = ${duro}`
   await ana('PUT', { id: token, voto: true }); await berto('PUT', { id: duro, voto: true }); moneda.hasta = new Date(Date.now() - 1000).toISOString(); assert.equal((await publicos()).concursos[0].abierto, false); assert.equal((await publicos()).concursos[1].abierto, true)
   const carla = await dentro('carla'); for (const r of [await carla('POST', { concurso: 'moneda', texto: 'La perra' }), await carla('PUT', { id: token, voto: true }), await ana('PUT', { id: token, voto: false }), await ana('DELETE', { id: duro })]) assert.deepEqual([r.c, r.dice], [400, 'Este concurso ya está cerrado.'])
   assert.deepEqual(await va(), [['El duro', 1], ['El token', 1]]); assert.equal((await jefe('DELETE', { id: duro })).c, 200, 'quien modera sí puede'); assert.deepEqual(await va(), [['El token', 1]])

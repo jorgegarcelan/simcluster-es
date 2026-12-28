@@ -1,7 +1,7 @@
-// Dibuja lo que no cambia de los documentos, con los colores de componentes/diseno/variables.css: las esquinas de la orla, la roseta de agua del papel y los hitos de la hoja de ruta.
+// Dibuja lo que no cambia de los documentos, con los colores de src/componentes/diseno/variables.css: las esquinas de la orla, la roseta de agua del papel y los hitos de la hoja de ruta.
 // Los lados de la orla los traza Orla.jsx, a la medida de cada hoja. Se usa con «npm run orla»
 import { readFileSync, writeFileSync } from 'node:fs'
-const DISENO = new URL('../componentes/diseno/', import.meta.url), css = readFileSync(new URL('variables.css', DISENO), 'utf8'), color = n => new RegExp(`--${n}:(#\\w+)`).exec(css)[1]
+const DISENO = new URL('../src/componentes/diseno/', import.meta.url), css = readFileSync(new URL('variables.css', DISENO), 'utf8'), color = n => new RegExp(`--${n}:(#\\w+)`).exec(css)[1]
 const TAU = Math.PI * 2, VERDE = color('verde'), ROJO = color('rojo'), PAPEL = color('papel'), f = n => +n.toFixed(1)
 const vuelta = (R, amp, k, giros, n = 701) => `M${Array.from({ length: n }, (_, i) => { const t = i / (n - 1) * TAU * giros, r = R + amp * Math.cos(k * t / giros); return `${f(r * Math.cos(t))} ${f(r * Math.sin(t))}` }).join('L')}`
 const guarda = (nombre, lado, d) => writeFileSync(new URL(`${nombre}.svg`, DISENO), `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}" viewBox="${-lado / 2} ${-lado / 2} ${lado} ${lado}">${d}</svg>`)

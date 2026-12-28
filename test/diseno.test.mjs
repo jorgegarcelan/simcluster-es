@@ -1,13 +1,13 @@
-// Que el diseño salga de un solo sitio: componentes/diseno/variables.css, y que DESIGN.md diga lo mismo
+// Que el diseño salga de un solo sitio: src/componentes/diseno/variables.css, y que DESIGN.md diga lo mismo
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
-import { CONCURSOS } from '../lib/comun/concursos.js'
+import { CONCURSOS } from '../src/lib/comun/concursos.js'
 
 const RAIZ = new URL('../', import.meta.url), lee = f => readFileSync(new URL(f, RAIZ), 'utf8')
-const VARIABLES = 'componentes/diseno/variables.css', GUIA = lee('DESIGN.md')
+const VARIABLES = 'src/componentes/diseno/variables.css', GUIA = lee('DESIGN.md')
 const V = new Map([...lee(VARIABLES).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/--([\w-]+):([^;]+);/g)].map(([, n, v]) => [n, v]))
-const HOJAS = globSync('{app,componentes}/**/*.css', { cwd: RAIZ }).filter(f => f !== VARIABLES).map(f => [f, lee(f).replace(/\/\*[\s\S]*?\*\//g, '')])
+const HOJAS = globSync('src/**/*.css', { cwd: RAIZ }).filter(f => f !== VARIABLES).map(f => [f, lee(f).replace(/\/\*[\s\S]*?\*\//g, '')])
 // Las filas de la guía que empiezan por el nombre de una variable: [nombre, celda, celda…]
 const FILAS = [...GUIA.matchAll(/^\| `--([\w-]+)` \|(.+)\|$/gm)].map(([, n, l]) => [n, ...l.split(' | ').map(c => c.trim())])
 
@@ -34,7 +34,7 @@ test('los tamaños de letra y los huecos no se ponen a ojo', () => {
 
 test('todas las variables que se usan existen, y todas las que hay se usan', () => {
   const usadas = new Set(), propias = new Set(['f'])
-  for (const f of globSync('{app,componentes}/**/*.{css,js,jsx}', { cwd: RAIZ })) {
+  for (const f of globSync('src/{app,componentes}/**/*.{css,js,jsx}', { cwd: RAIZ })) {
     const t = lee(f); for (const [, enCss, enJs] of t.matchAll(/(?:var\(--([\w-]+)|'--([\w-]+)'(?!\s*:))/g)) usadas.add(enCss ?? enJs)
     if (f !== VARIABLES) for (const [, n] of t.matchAll(/(?<![\w(-])['"]?--([\w-]+)['"]?\s*:/g)) propias.add(n) // las que una pieza se pone a sí misma, como --golpe
   }
@@ -71,15 +71,15 @@ test('los contrastes que da la guía son los de verdad, y todos pasan de 4,5', (
 
 test('lo que no puede usar variables lleva esos mismos colores', () => {
   const [verde, rojo, papel] = ['verde', 'rojo', 'papel'].map(n => V.get(n))
-  for (const f of globSync('componentes/diseno/*.svg', { cwd: RAIZ })) for (const [c] of lee(f).matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.ok([verde, rojo, papel].includes(c), `${f} lleva ${c}: pasa «npm run orla»`)
-  assert.match(lee('app/(espera)/layout.jsx'), new RegExp(`themeColor: '${verde}'`)); assert.match(lee('app/(espera)/page.jsx'), new RegExp(`themeColor: '${papel}'`))
-  for (const f of globSync('{app,componentes}/**/*.jsx', { cwd: RAIZ })) {
+  for (const f of globSync('src/componentes/diseno/*.svg', { cwd: RAIZ })) for (const [c] of lee(f).matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.ok([verde, rojo, papel].includes(c), `${f} lleva ${c}: pasa «npm run orla»`)
+  assert.match(lee('src/app/layout.jsx'), new RegExp(`themeColor: '${verde}'`)); assert.match(lee('src/app/page.jsx'), new RegExp(`themeColor: '${papel}'`))
+  for (const f of globSync('src/{app,componentes}/**/*.jsx', { cwd: RAIZ })) {
     const suelto = lee(f).split('\n').filter(l => !l.includes('themeColor')).join('\n').match(/['"\s(]#[0-9a-f]{3}([0-9a-f]{3})?\b['")\s]/i); assert.equal(suelto, null, `${f} lleva un color suelto, ${suelto?.[0]}`)
   }
 })
 
 test('cada concurso tiene su artículo en la Constitución', () => {
-  const articulos = lee('componentes/espera/articulos.jsx')
+  const articulos = lee('src/componentes/constitucion/articulos.jsx')
   for (const c of CONCURSOS) assert.match(articulos, new RegExp(`concurso: '${c.id}', vota: '.+?', dice: `), `falta el artículo de ${c.id}`)
   for (const [, id] of articulos.matchAll(/concurso: '([\w-]+)'/g)) assert.ok(CONCURSOS.some(c => c.id === id), `el artículo de ${id} no tiene concurso`)
 })
