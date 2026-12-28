@@ -36,6 +36,8 @@ Es lo que hay publicado en [republicadelsimcluster.vercel.app](https://republica
 
 Se publica sola al fusionar una PR en `main`. No se usa `vercel deploy --prod`.
 
+El proyecto de Vercel es `republicadelsimcluster`. Compila la raíz del repositorio con Next.js; la región está en `vercel.json` y lo que no se sube, en `.vercelignore`. En sus ajustes solo están las claves de producción, `BLOB_READ_WRITE_TOKEN` y `OPENAI_API_KEY`.
+
 Cada rama del repositorio crea una vista previa. Las de un fork esperan a que alguien del proyecto las autorice en Vercel. En las vistas previas no hay claves, así que ahí no se puede apuntar nadie ni se gasta nada.
 
 ## Administrar la lista
