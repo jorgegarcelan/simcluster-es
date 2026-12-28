@@ -58,7 +58,10 @@ export function Mapa() {
   }, [gente, mia])
 
   const mira = (p, a = '') => { tocado.current = true; ponAhora(p); ponBusco(a); history.replaceState(null, '', p ? `/mapa?p=${p}` : '/mapa') }
-  const cierra = () => { const p = ahora; mira(''); requestAnimationFrame(() => document.getElementById(`c${p}`)?.focus({ preventScroll: true })) }
+  const cierra = () => {
+    const p = ahora; mira('')
+    requestAnimationFrame(() => { const b = document.getElementById(`c${p}`); b?.focus({ preventScroll: true }); if (b?.matches(':focus-visible')) b.scrollIntoView({ block: 'nearest' }) }) // con el dedo o el ratón, el mapa se queda donde estaba
+  }
   useEffect(() => { const f = e => { if (e.key === 'Escape' && ahora) cierra() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [ahora])
 
   // En el ordenador, el mapa se acerca a la provincia elegida. En el móvil ya es más ancho que la pantalla: se arrastra, y al elegir va hasta ella
