@@ -1,6 +1,6 @@
 # La página de espera
 
-Es lo que hay publicado en [republicadelsimcluster.vercel.app](https://republicadelsimcluster.vercel.app). Quien se apunta deja su arroba y su provincia, y recibe un DNIA con un cargo sacado de sus tuits.
+Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Quien se apunta deja su arroba y su provincia, y recibe un DNIA con un cargo sacado de sus tuits.
 
 `npm run dev` la abre en `http://localhost:4175` con gente inventada. El almacén de Vercel, X, OpenAI y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías y, si pones una arroba que existe, su foto, que tu navegador le pide a Unavatar.
 

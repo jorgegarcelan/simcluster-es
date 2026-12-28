@@ -1,8 +1,8 @@
 # República del Simcluster
 
-[![DNIA de la República del Simcluster. Coming soon 2027](public/og.png)](https://republicadelsimcluster.vercel.app)
+[![DNIA de la República del Simcluster. Coming soon 2027](public/og.png)](https://republicadelsimcluster.tech)
 
-El país ficticio de la gente de tech e IA de España en X. Escribes tu arroba, una IA te saca un cargo de tus tuits y sales en [el mapa](https://republicadelsimcluster.vercel.app/mapa) con tu DNIA. En 2027 se votará quién lleva cada ministerio.
+El país ficticio de la gente de tech e IA de España en X. Escribes tu arroba, una IA te saca un cargo de tus tuits y sales en [el mapa](https://republicadelsimcluster.tech/mapa) con tu DNIA. En 2027 se votará quién lleva cada ministerio.
 
 Es una broma. No tiene que ver con el Gobierno de España y el DNIA no sirve para identificarse. La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
 

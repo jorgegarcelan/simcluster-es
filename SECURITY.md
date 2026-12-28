@@ -10,7 +10,7 @@ No pongas claves, cookies, enlaces personales (`/u/arroba-código`) ni datos de 
 
 ## Quitarte de la lista
 
-Entra en [la página](https://republicadelsimcluster.vercel.app) desde el navegador con el que te apuntaste y pulsa «Quitarme de la lista». Desde otro navegador, sella antes tu DNIA. Si te ha apuntado otra persona o no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
+Entra en [la página](https://republicadelsimcluster.tech) desde el navegador con el que te apuntaste y pulsa «Quitarme de la lista». Si te apuntaste en [la dirección de antes](https://republicadelsimcluster.vercel.app), entra por ella, que es donde te reconoce. Desde otro navegador, sella antes tu DNIA. Si te ha apuntado otra persona o no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
 
 ## Qué guarda la página de espera
 
