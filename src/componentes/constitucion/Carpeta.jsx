@@ -119,7 +119,7 @@ export function Carpeta({ pliegos, alAbrir }) {
       <div className={css.mandos}>
         <button className={`${css.flecha} ${css.atras}`} type="button" onClick={() => pasa(i - 1)} aria-label={i ? 'Hoja anterior' : 'Cerrar la carpeta'} disabled={!abierta}><Punta /></button>
         <p role="status">{actual.nombre}</p>
-        <button className={`${css.flecha} ${css.alante}`} type="button" ref={alante} onClick={() => abierta ? pasa(i + 1) : ponAbierta(true)} aria-label={abierta ? 'Hoja siguiente' : 'Abrir la carpeta'} disabled={i === fin}><Punta /></button>
+        <button className={`${css.flecha} ${css.alante}`} type="button" ref={alante} onClick={() => abierta ? pasa(i + 1) : ponAbierta(true)} aria-label={abierta ? 'Hoja siguiente' : 'Abrir la carpeta'} aria-disabled={i === fin}><Punta /></button>
       </div>
       <button className={`enlace ${css.modo}`} type="button" onClick={() => { recoge(); ponSeguida(!seguida) }}>{seguida ? 'Volver a la carpeta' : 'Leerla seguida'}</button>
     </div>

@@ -77,7 +77,9 @@ export function Mapa() {
         v.style.transform = ahora ? `translate(${v.offsetWidth / 2 - x * k}px,${v.offsetHeight / 2 - y * k}px) scale(${k})` : ''
       }
     }
-    coloca(); addEventListener('resize', coloca); return () => removeEventListener('resize', coloca)
+    let ancho = innerWidth // en el móvil, el alto cambia al esconderse la barra del navegador, y ahí no hay que mover nada
+    const otra = () => { if (innerWidth === ancho && matchMedia(ESTRECHO).matches) return; ancho = innerWidth; coloca() }
+    coloca(); addEventListener('resize', otra); return () => removeEventListener('resize', otra)
   }, [ahora])
   const alza = e => { const p = e.pointerType === 'mouse' && e.type !== 'pointerleave' ? e.target.closest('[data-p]')?.dataset.p : null; for (const x of marco.current.querySelectorAll('svg [data-p]')) x.toggleAttribute('data-alza', x.dataset.p === p) }
 

@@ -27,7 +27,7 @@ export function Fundadores() {
       <p role="status" className={css.estado}>{falla ? 'No se ha podido cargar quiénes son.' : !l && 'Cargando los sellos…'}</p>
       {falla && <p className={css.otra}><button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
       {l?.length > 0 && <ul className={css.album}>{l.map((x, i) => (
-        <li key={x.url} style={{ '--turno': Math.min(i, 12) }}><Sello a={x.a} n={i + 1} foto={x.foto ?? fotoDe(x)} /><div>
+        <li key={x.url ?? x.a} style={{ '--turno': Math.min(i, 12) }}><Sello a={x.a} n={i + 1} foto={x.foto ?? fotoDe(x)} /><div>
           {x.url ? <a href={x.url}>@{x.a}</a> : <b>@{x.a}</b>}
           <p>{x.hizo}{x.mas > 0 && `, y ${x.mas === 1 ? 'una cosa' : `${x.mas} cosas`} más`}</p>
           <time dateTime={x.t}>{dia.format(new Date(x.t))}</time>

@@ -30,10 +30,10 @@ export function Ideas() {
   const articulo = etapa.startsWith('articulo:') ? etapa.slice(9) : null, suyo = ARTICULOS.find(x => x.id === articulo)
 
   const cambia = (id, f) => ponTodo(t => ({ ...t, ideas: t.ideas.flatMap(i => i.id === id ? f(i) : [i]) }))
-  const propone = datos => manda('POST', datos, async ({ id }) => { ponOrden('nuevas'); if (!deEtapa(datos, etapa)) mira(''); await pide(); ponNueva(id) })
+  const propone = (datos, vacia) => manda('POST', datos, async ({ id }) => { vacia(); ponOrden('nuevas'); if (!deEtapa(datos, etapa)) mira(''); await pide(); ponNueva(id) })
   const firma = (i, si) => manda('PUT', { id: i.id, firma: si }, () => cambia(i.id, x => [{ ...x, firmada: si, firmas: x.firmas + (si ? 1 : -1), ultimas: [...x.ultimas.filter(a => !mismaArroba(a, g.a)), ...(si ? [g.a] : [])] }]))
   const retira = i => manda('DELETE', { id: i.id }, () => cambia(i.id, () => []))
-  useEffect(() => { if (nueva) document.getElementById(nueva)?.focus() }, [nueva, puestos])
+  useEffect(() => { const e = nueva && document.getElementById(nueva); if (e) { e.focus(); ponNueva(null) } }, [nueva, puestos])
 
   return (
     <main className={`mesa ${css.pagina}`}>

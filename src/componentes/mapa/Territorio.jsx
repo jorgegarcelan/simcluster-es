@@ -5,7 +5,7 @@ import css from './territorio.module.css'
 const IDS = Object.keys(GEO), TONOS = [css.vacia, css.pocos, css.algunos, css.bastantes, css.muchos]
 // Las 52, y las dos de fuera del mapa si hay alguien o si es la que se mira
 const salen = (por, elegida) => [...IDS, ...RAROS.filter(id => por.has(id) || id === elegida)]
-export const tono = (gente = [], soyYo) => gente.some(soyYo ?? (() => false)) ? css.tuya : TONOS[nivel(gente.length)]
+const tono = (gente = [], soyYo) => gente.some(soyYo ?? (() => false)) ? css.tuya : TONOS[nivel(gente.length)]
 
 // Las provincias, en un verde más claro cuanta más gente vive en ellas, y la tuya en amarillo. por: provincia → su gente. cuando: arroba → en qué momento de la entrada llegó, de 0 a 1
 export function Tierra({ por, elegida, soyYo, cuando, cerca }) {

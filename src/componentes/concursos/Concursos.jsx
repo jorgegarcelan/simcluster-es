@@ -45,7 +45,7 @@ export function Concursos() {
 function Bando({ c, de, avisos }) {
   const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3)
   return (
-    <Documento as="li" className={css.bando}>
+    <Documento as="li">
       <div className={css.dentro}>
         <h2>{c.titulo}</h2>
         <div className={css.dibujo}>{va?.imagenes ? <Galeria x={va} destacada /> : <Dinero x={va} />}</div>

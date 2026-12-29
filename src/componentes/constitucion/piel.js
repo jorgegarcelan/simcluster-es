@@ -45,7 +45,7 @@ function lado(x, largo, l, giro) {
   for (let i = 0; i <= n; i++) { const q = Math.abs(i / n * 2 - 1); en(x, l * (.66 + .3 * q ** 2), paso * i, -giro, () => signo(x, l * .1, i % 2)); en(x, l * .02, paso * i, 0, () => hoja(x, 0, l * (.42 + .26 * q ** 2), l * .1)) }
 }
 
-export function hierros(x, alto) {
+function hierros(x, alto) {
   const izq = 92, der = ANCHO - 26, arriba = 26, abajo = alto - 26, w = der - izq, h = abajo - arriba; x.fillStyle = x.strokeStyle = '#fff'; x.lineJoin = 'round'
   const marco = (m, g) => { x.lineWidth = g; x.strokeRect(izq + m, arriba + m, w - 2 * m, h - 2 * m) }; marco(0, 5); marco(11, 1.8); marco(31, 1.8)
   x.save(); x.lineWidth = 10; x.setLineDash([3.2, 5]); x.strokeRect(izq + 21, arriba + 21, w - 42, h - 42); x.restore()

@@ -76,8 +76,8 @@
 
   .carpeta .mandos{display:flex;align-items:center;justify-content:center;gap:20px;padding-top:20px}
   .carpeta .flecha{display:grid;place-items:center;width:56px;height:56px;padding:0;border:var(--trazo) solid var(--texto);border-radius:50%;background:none;color:var(--texto);cursor:pointer}
-  .flecha:hover:not(:disabled){background:var(--texto);color:var(--fondo)}
-  .flecha:disabled{opacity:.35;cursor:default}
+  .flecha:hover:not(:disabled,[aria-disabled=true]){background:var(--texto);color:var(--fondo)}
+  .flecha:is(:disabled,[aria-disabled=true]){opacity:.35;cursor:default}
   .flecha svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .atras svg{scale:-1 1}
 }

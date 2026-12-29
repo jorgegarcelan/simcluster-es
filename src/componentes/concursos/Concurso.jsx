@@ -28,7 +28,7 @@ export function Concurso({ id }) {
   const presenta = datos => manda('POST', { concurso: id, ...datos }, async r => { ponOrden('nuevas'); await pide(); ponNueva(r.id) })
   const vota = (x, si) => manda('PUT', { id: x.id, voto: si }, () => cambia(l => l.map(y => { const era = y.votada, es = si && y.id === x.id; return { ...y, votada: es, votos: y.votos + es - !!era } })))
   const retira = x => manda('DELETE', { id: x.id }, () => cambia(l => l.filter(y => y.id !== x.id)))
-  useEffect(() => { if (nueva) document.getElementById(nueva)?.focus() }, [nueva, puestos])
+  useEffect(() => { const e = nueva && document.getElementById(nueva); if (e) { e.focus(); ponNueva(null) } }, [nueva, puestos])
   const pideVoto = x => 'https://x.com/intent/post?' + new URLSearchParams({ text: `Me presento al concurso de la República del Simcluster para elegir ${enFrase(c)}:\n\n«${x.texto}»\n\nSe vota hasta el ${cierra(c)}: ${WEB}/concursos/${id}` })
 
   const ganadora = va && <p className={css.tuya}>Ha ganado «{va.texto}»{va.a && `, de @${va.a}`}{va.votos && `, con ${votos(va.votos)}`}.</p>

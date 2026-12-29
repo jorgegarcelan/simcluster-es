@@ -9,15 +9,16 @@ import { refresca, useYo } from '../comun/sesion.js'
 import css from './ruta.module.css'
 
 export function Empadronados() {
-  const [gente, ponGente] = useState(null), yo = useYo()
-  useEffect(() => { refresca(); fetch('/api/mapa', { signal: AbortSignal.timeout(15000) }).then(async r => r.ok && ponGente((await r.json()).gente)).catch(() => {}) }, [])
+  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), yo = useYo()
+  useEffect(() => { refresca(); fetch('/api/mapa', { signal: AbortSignal.timeout(15000) }).then(async r => { if (!r.ok) throw r.status; ponGente((await r.json()).gente) }).catch(() => ponFalla(true)) }, [])
   const llenas = new Set(gente?.map(g => g.p).filter(p => p && !RAROS.includes(p))).size
 
   return <>
-    <dl className={css.cifras}>
+    {!falla && <dl className={css.cifras}>
       <div><dt>Personas con DNIA</dt><dd>{gente?.length ?? '…'}</dd></div>
       <div><dt>Provincias con gente</dt><dd>{gente ? `${llenas} de 52` : '…'}</dd></div>
-    </dl>
+    </dl>}
+    <p role="status">{falla && 'No se ha podido cargar cuánta gente hay. Recarga la página.'}</p>
     <p className={css.acciones}>
       {yo === null && <Link className="boton" href="/">Saca tu DNIA</Link>}
       <Link href="/mapa">{gente && llenas < 52 ? 'Ver las que faltan en el mapa' : 'Ver el mapa'}</Link>

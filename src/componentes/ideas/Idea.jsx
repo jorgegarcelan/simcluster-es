@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { firmas } from '../comun/participa.js'
+import { Retira } from '../comun/Retira.jsx'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba } from '../comun/sesion.js'
 import { Firma } from '../diseno/Firma.jsx'
@@ -14,8 +15,8 @@ const LIBRES = n => 2 - n % 2 // los renglones van de dos en dos, y siempre qued
 
 // Un pliego de firmas: a la izquierda, lo que se pide, y a la derecha, los renglones. yo: tu arroba, si puedes firmar. modera: si puedes retirar la de otra persona
 export function Idea({ i, yo, modera, firma, retira }) {
-  const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null), [seguro, ponSeguro] = useState(false)
-  const haz = async f => { ponOcupado(true); ponDice(null); const mal = await f(); ponOcupado(false); if (mal) ponDice(mal) }
+  const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null)
+  const haz = async f => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await f(); ponOcupado(false); if (mal) ponDice(mal) }
   const quien = <><Retrato de={i} width="40" height="50" loading="lazy" /><span><b>@{i.a}</b>{i.k && <span>{i.k}</span>}</span></>, mas = i.firmas - i.ultimas.length
 
   return (
@@ -30,13 +31,11 @@ export function Idea({ i, yo, modera, firma, retira }) {
       <div className={css.pliego}>
         <p><b>{i.firmas ? firmas(i.firmas) : 'Sin firmas todavía'}</b></p>
         <ul className={css.renglones}>{i.ultimas.map(a => <li key={a}><Firma a={a} tuya={mismaArroba(a, yo)} className={mismaArroba(a, yo) ? css.recien : ''} /></li>)}{mas > 0 && <li className={css.mas}>y {mas} más</li>}{Array.from({ length: LIBRES((mas > 0) + i.ultimas.length) }, (_, n) => <li key={n} aria-hidden="true" />)}</ul>
-        <fieldset disabled={ocupado}>
+        <fieldset aria-disabled={ocupado}>
           {!i.mia && (i.firmada
             ? <button className="enlace" type="button" onClick={() => haz(() => firma(i, false))}>Quitar mi firma</button>
             : <button className="boton hueco" type="button" onClick={() => yo ? haz(() => firma(i, true)) : ponDice(<><a href="/api/x">Entra con X</a> para firmar.</>)}>Firmar</button>)}
-          {(i.mia || modera) && (seguro
-            ? <><button className="enlace" type="button" onClick={() => haz(() => retira(i))}>{i.firmas ? `Sí, retirarla con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'}</button><button className="enlace" type="button" onClick={() => ponSeguro(false)}>No</button></>
-            : <button className="enlace" type="button" onClick={() => ponSeguro(true)}>Retirar</button>)}
+          {(i.mia || modera) && <Retira retira={() => haz(() => retira(i))}>{i.firmas ? `Sí, retirarla con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'}</Retira>}
         </fieldset>
         <p role="status" className={css.dice}>{dice}</p>
       </div>

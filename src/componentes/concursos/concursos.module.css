@@ -110,9 +110,16 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 }
 @keyframes marca{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
 
+/* Donde no caben al lado del título, los avisos van encima */
+@media(max-width:1000px){
+  ul.avisos{position:static;grid-area:avisos;max-width:none;justify-items:start}
+  .dentro:has(>.avisos){grid-template:"avisos avisos" auto "titulo titulo" auto "dibujo convoca" 1fr/minmax(0,8fr) minmax(0,5fr)}
+}
+
 @media(max-width:860px){
   .bandos{padding-inline:8px}
   .dentro{grid-template:"titulo" "dibujo" "convoca"/minmax(0,1fr)}
+  .dentro:has(>.avisos){grid-template:"avisos" "titulo" "dibujo" "convoca"/minmax(0,1fr)}
   .dibujo canvas{width:min(72%,260px)}
   .resto,.uno{grid-template-columns:minmax(0,1fr)}
   .lado{position:static}
@@ -120,6 +127,6 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
   .candidatura{grid-template-columns:64px minmax(0,1fr) auto;gap:0 12px}
   .votar,.gano{width:64px}
   .votar svg{width:52px;height:52px}
-  .candidatura .moneda{width:88px}
+  .candidatura .moneda{width:88px;grid-area:auto/2;margin-top:12px}
   .cuenta{grid-column:2/-1;display:flex;align-items:baseline;gap:8px;margin-top:8px;text-align:left}
 }

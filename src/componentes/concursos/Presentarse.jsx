@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { pegaEn, PORQUE } from '../../lib/comun/concursos.js'
 import { cuenta, limpia, pega } from '../../lib/comun/textoDeIdea.js'
 import { useBorrador } from '../comun/participa.js'
@@ -14,9 +15,10 @@ export function Presentarse({ c, yo, presenta }) {
   // Las que no se pueden abrir se quedan fuera, y se dice cuáles
   const anade = async ficheros => {
     const caben = [...ficheros].slice(0, quedan); if (!caben.length) return
-    ponAbriendo(true); ponMal(''); const hechas = await Promise.all(caben.map(f => deFichero(f).catch(() => null))); ponAbriendo(false); ponL(l => [...l, ...hechas.filter(Boolean)])
+    ponAbriendo(true); ponMal(''); const hechas = await Promise.all(caben.map(f => deFichero(f).catch(() => null))); ponAbriendo(false); ponL(l => [...l, ...hechas.filter(Boolean)].slice(0, c.imagenes))
     const no = caben.filter((_, i) => !hechas[i]).map(f => f.name); if (no.length) ponMal(`No se ha podido abrir ${no.join(', ')}. Vale una imagen JPG, PNG o WebP.`); else if (ficheros.length > caben.length) ponMal(`Caben ${c.imagenes} imágenes. Las demás no se han puesto.`)
   }
+  const quita = (i, ul) => { flushSync(() => ponL(l.filter(x => x !== i))); if (!ul.contains(document.activeElement)) ul.querySelector('input').focus() } // si se va el botón que se ha pulsado, el foco pasa a «Poner más»
   const manda = async e => {
     e.preventDefault(); const t = limpia(texto), p = limpia(porque), no = pegaEn(c, t) ?? (p && pega(p, PORQUE)); if (no) return ponMal(no)
     ponOcupado(true); ponMal(''); const fallo = await presenta({ texto: t, porque: p, imagenes: l.map(i => i.datos) }); ponOcupado(false); if (fallo) ponMal(fallo); else { ponTexto(''); ponPorque('') }
@@ -28,10 +30,10 @@ export function Presentarse({ c, yo, presenta }) {
       <label htmlFor="texto">{c.pide}</label>
       <input id="texto" type="text" autoComplete="off" value={texto} aria-describedby="nota" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
 
-      <fieldset className={css.disenos} disabled={ocupado} data-encima={encima || undefined} onDragOver={e => { if (quedan) { e.preventDefault(); ponEncima(true) } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) ponEncima(false) }} onDrop={e => { e.preventDefault(); ponEncima(false); anade(e.dataTransfer.files) }}>
+      <fieldset className={css.disenos} disabled={ocupado} data-encima={encima || undefined} onDragOver={e => { e.preventDefault(); if (quedan) ponEncima(true) }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) ponEncima(false) }} onDrop={e => { e.preventDefault(); ponEncima(false); anade(e.dataTransfer.files) }}>
         <legend>Tus diseños <span>(hasta {c.imagenes} imágenes)</span></legend>
         <ul>
-          {l.map((i, n) => <li key={i.url}><img src={i.url} alt={`Imagen ${n + 1}`} /><button className="redondo" type="button" aria-label={`Quitar la imagen ${n + 1}`} onClick={() => ponL(l.filter(x => x !== i))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button></li>)}
+          {l.map((i, n) => <li key={n}><img src={i.url} alt={`Imagen ${n + 1}`} /><button className="redondo" type="button" aria-label={`Quitar la imagen ${n + 1}`} onClick={e => quita(i, e.currentTarget.closest('ul'))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button></li>)}
           {quedan > 0 && <li className={css.pon}>
             <input id={suelta} className="oculto" type="file" accept="image/*" multiple onChange={e => { anade(e.target.files); e.target.value = '' }} />
             <label htmlFor={suelta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{abriendo ? 'Abriendo…' : l.length ? 'Poner más' : 'Elige imágenes o suéltalas aquí'}</label>

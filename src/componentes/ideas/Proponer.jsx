@@ -5,14 +5,14 @@ import { cuenta, LARGO, limpia, pega } from '../../lib/comun/textoDeIdea.js'
 import { useBorrador } from '../comun/participa.js'
 import css from './ideas.module.css'
 
-// para: de qué es lo que se está mirando, que sale ya elegido: el id de una etapa, o «articulo:» y el del artículo que se enmienda
+// para: de qué es lo que se está mirando, que sale ya elegido: el id de una etapa, o «articulo:» y el del artículo que se enmienda. propone(datos, vacia): vacia la caja en cuanto se guarda
 export function Proponer({ para, propone }) {
   const [texto, ponTexto] = useBorrador('idea'), [mal, ponMal] = useState(''), [ocupado, ponOcupado] = useState(false), [de, ponDe] = useState(para), quedan = LARGO.max - cuenta(limpia(texto)), caja = useRef(null)
   const articulo = de.startsWith('articulo:') ? de.slice(9) : null
   useEffect(() => { if (location.hash === '#idea') caja.current.focus() }, []) // quien viene de la Constitución a enmendar algo
   const manda = async e => {
     e.preventDefault(); const t = limpia(texto), no = pega(t); if (no) return ponMal(no)
-    ponOcupado(true); ponMal(''); const fallo = await propone(articulo ? { texto: t, etapa: 'constituyente', articulo } : { texto: t, etapa: de || null }); ponOcupado(false); if (fallo) ponMal(fallo); else ponTexto('')
+    ponOcupado(true); ponMal(''); const fallo = await propone(articulo ? { texto: t, etapa: 'constituyente', articulo } : { texto: t, etapa: de || null }, () => ponTexto('')); ponOcupado(false); if (fallo) ponMal(fallo)
   }
   return (
     <form className={`hoja ${css.proponer}`} noValidate onSubmit={manda}>

@@ -46,7 +46,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:var(--trazo) s
 /* Un botón que parece un enlace, para lo que se hace poco */
 .enlace{min-height:var(--toque);padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
 .enlace:hover{text-decoration-thickness:2px}
-.boton:disabled,.enlace:disabled{opacity:.6;cursor:default}
+.boton:disabled,.enlace:disabled,[aria-disabled=true] :is(.boton,.enlace){opacity:.6;cursor:default}
 .mal{font-weight:700}
 /* Lo que se abre encima de la página */
 dialog{color:inherit}

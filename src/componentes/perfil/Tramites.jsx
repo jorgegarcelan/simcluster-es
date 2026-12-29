@@ -7,7 +7,7 @@ import css from './perfil.module.css'
 
 // Lo que se puede cambiar, con lo que hay ahora. Los formularios se abren en su renglón
 export function Tramites({ lista }) {
-  const { r, ocupado, abierto } = lista, { k, sitio, p } = r, [cerrando, ponCerrando] = useState(''), pideTuit = !sitio && (abierto === 'cargo' || !k && !r.busca)
+  const { r, ocupado, abierto } = lista, { k, sitio, p } = r, [cerrando, ponCerrando] = useState(''), [desde, ponDesde] = useState(0), pideTuit = !sitio && (abierto === 'cargo' || !k && !r.busca)
   const fallo = donde => lista.avisos[donde] && <p className={`mal ${css.ancho}`} role="alert">{lista.avisos[donde].texto}</p>
   const boton = (hace, texto, mas) => <button className="boton hueco" type="button" onClick={hace} {...mas}>{texto}</button>
   const sal = async () => { ponCerrando('Cerrando…'); if (!await cierraSesion()) ponCerrando('No se ha podido cerrar. Prueba otra vez.') }
@@ -36,11 +36,11 @@ export function Tramites({ lista }) {
         </div>
         <div className={css.tramite}>
           <h3>Lista</h3><p>Eres el número {r.n}</p>
-          <div>{abierto !== 'quita' && boton(() => lista.abre('quita'), 'Quitarme de la lista', { id: 'quitarme' })}</div>
-          {/* No sale donde estaba el botón: con dos clics seguidos se borraría sin querer */}
+          <div>{abierto !== 'quita' && boton(e => { ponDesde(e.timeStamp); lista.abre('quita') }, 'Quitarme de la lista', { id: 'quitarme' })}</div>
+          {/* No sale donde estaba el botón, pero si se cierra algo de arriba puede quedar ahí. El segundo de dos clics seguidos no cuenta */}
           {abierto === 'quita' && <div className={`${css.ancho} ${css.seguro}`}>
             <p id="seguro" tabIndex={-1}><b>¿Seguro que quieres quitarte?</b> Se borran tu número, tu cargo, tu foto, tus ideas, tus firmas, tus candidaturas y tus votos. No se puede deshacer.</p>
-            {boton(lista.quita, 'Sí, quitarme')}{boton(() => lista.abre(''), 'No, me quedo')}
+            {boton(e => e.timeStamp - desde > 600 && lista.quita(), 'Sí, quitarme')}{boton(() => lista.abre(''), 'No, me quedo')}
           </div>}
           {fallo('quita')}
         </div>
