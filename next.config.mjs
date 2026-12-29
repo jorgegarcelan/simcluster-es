@@ -12,6 +12,8 @@ export default fase => ({
     ...(fase === PHASE_DEVELOPMENT_SERVER ? [{ source: '/api/x', has: [{ type: 'host', value: 'localhost' }], destination: 'http://127.0.0.1:4175/api/x', permanent: false }] : []),
     // El concurso del lema se abrió en diciembre de 2026 y se ha aplazado. Al volver a abrirlo, quita esta línea, que taparía su página
     { source: '/concursos/lema', destination: '/concursos', permanent: false }],
+  // Que ninguna otra página pueda enseñar esta dentro de la suya, para hacerla pasar por propia o para que alguien pulse sin saber dónde
+  headers: async () => [{ source: '/:ruta*', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }] }],
   poweredByHeader: false,
   agentRules: false, experimental: { agentUpgrade: false }, // que no escriba en AGENTS.md, que es nuestro
   // En local, el almacén y la base de datos son de pega siempre: nadie toca la lista real por accidente. Ver desarrollo/

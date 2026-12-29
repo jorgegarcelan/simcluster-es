@@ -236,6 +236,11 @@ test('la dirección de antes lleva a la nueva, con su ruta, menos la copia de ca
   assert.ok(!PUBLICA.includes(r.has[0].value), 'si fueran la misma, no acabaría nunca')
 })
 
+test('ninguna otra página puede enseñar esta dentro de la suya', async () => {
+  const { default: config } = await import('../next.config.mjs'), [r, ...mas] = await config('phase-production-build').headers(); assert.deepEqual([r.source, mas], ['/:ruta*', []])
+  assert.deepEqual(r.headers, [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }])
+})
+
 test('lo que va al navegador no importa nada del servidor, y de src/ solo instrumentation.js carga desarrollo/', async () => {
   const src = new URL('../src/', import.meta.url), ficheros = readdirSync(src, { recursive: true }).filter(f => /\.jsx?$/.test(f)); assert.ok(ficheros.length > 60)
   const importan = async (que, l) => { const r = []; for (const f of l) if (que.test(await readFile(new URL(f.split('/').map(encodeURIComponent).join('/'), src), 'utf8'))) r.push(f); return r }
