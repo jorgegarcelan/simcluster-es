@@ -123,7 +123,7 @@ function rayado(x, h, { paso, sube, tinta, suelto }) {
 // El perfil de la moneda en el color de la sombra. Se ve de lado, al darle la vuelta
 export function canto(cv, d) { const x = cv.getContext('2d'), e = cv.width / N; x.setTransform(e, 0, 0, e, 0, 0); x.clearRect(0, 0, N, N); if (d.forma === 'agujero') { const c = new Path2D(); c.addPath(contorno(d.forma)); c.arc(MEDIO, MEDIO, 32, 0, TAU); x.clip(c, 'evenodd') } x.fillStyle = METALES[d.metal === 'dos' ? 'oro' : d.metal][1]; x.fill(contorno(d.forma)) }
 // d: el diseño. h: su relieve. cruz: la cara del número. nombre: cómo se llama la moneda. sola: sin letras
-export function moneda(cv, d, { h = relieve(d), cruz = false, nombre = '', sola = false } = {}) {
+export function moneda(cv, d, { cruz = false, nombre = '', sola = false, h = relieve(d, cruz, sola) } = {}) {
   const S = cv.width, x = cv.getContext('2d'), e = S / N, dos = d.metal === 'dos', [base, tinta] = METALES[dos ? 'oro' : d.metal], borde = contorno(d.forma)
   x.setTransform(e, 0, 0, e, 0, 0); x.clearRect(0, 0, N, N); x.save()
   if (d.forma === 'agujero') { const c = new Path2D(); c.addPath(borde); c.arc(MEDIO, MEDIO, 32, 0, TAU); x.clip(c, 'evenodd') } else x.clip(borde)

@@ -5,6 +5,7 @@ import { dinero } from '../src/lib/comun/concursos.js'
 import { createCanvas, Path2D } from '@napi-rs/canvas'
 import { billete, BORDES, DIBUJOS, METALES, moneda, TINTAS } from '../src/lib/comun/dinero.js'
 import { cuentaBillete, cuentaMoneda, cuentaReverso, delBillete, escribe, lee, MUESTRA, PARTES, sortea, VALORES } from '../src/lib/comun/disenos.js'
+globalThis.Path2D = Path2D; globalThis.document = { createElement: () => createCanvas(1, 1) } // lo que el dibujo espera del navegador
 
 test('un diseño se lee igual que se escribió, y lo que no se entiende no se dibuja', () => {
   for (let n = 0; n < 500; n++) { const d = { ...sortea(n), leyenda: 'Plus ultrathink' }; assert.deepEqual(lee(escribe(d)), d); assert.deepEqual(sortea(n), sortea(n)) }
@@ -23,8 +24,12 @@ test('los ocho billetes son distintos', () => {
   for (let n = 0; n < 50; n++) { const l = VALORES.map(v => delBillete(sortea(n), v)); assert.equal(l.length, 8); for (const que of ['billete', 'reverso']) assert.equal(new Set(l.map(b => b[que])).size, 8, que); assert.ok(l.every((b, i) => b.tinta !== l[i + 1]?.tinta), 'dos seguidos con la misma tinta') }
 })
 
+test('la cara de la moneda lleva el dibujo, y la cruz, cuánto vale', () => {
+  const sale = (cruz, x) => { const cv = createCanvas(300, 300); moneda(cv, { ...sortea(1), forma: 'redonda', motivo: 'botijo', vale: '25', leyenda: '', ...x }, { cruz }); return cv.toBuffer('image/png').toString('base64') }
+  for (const [cruz, suyo, ajeno] of [[false, { motivo: 'pato' }, { vale: '100' }], [true, { vale: '100' }, { motivo: 'pato' }]]) { assert.notEqual(sale(cruz), sale(cruz, suyo)); assert.equal(sale(cruz), sale(cruz, ajeno)) }
+})
+
 test('la frase se graba si la hay, y si no, no se pone otra en su lugar', () => {
-  globalThis.Path2D = Path2D; globalThis.document = { createElement: () => createCanvas(1, 1) } // lo que el dibujo espera del navegador
   const escrito = (dibuja, leyenda) => { const cv = createCanvas(400, 175), x = cv.getContext('2d'), l = [], de = x.fillText; x.fillText = (t, ...mas) => { l.push(t); de.call(x, t, ...mas) }; dibuja(cv, { ...delBillete(sortea(1), '50'), leyenda }, { nombre: 'El duro', a: 'ana' }); return l }
   assert.equal(escrito(moneda, 'Plus ultrathink').join(''), 'PLUS ULTRATHINK2027'); assert.equal(escrito(moneda, '').join(''), '2027')
   const con = escrito(billete, 'Plus ultrathink'); assert.ok(con.includes('Plus ultrathink')); assert.deepEqual(escrito(billete, ''), con.filter(t => t !== 'Plus ultrathink'))
