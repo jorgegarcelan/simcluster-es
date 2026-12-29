@@ -29,7 +29,7 @@ export function Ficha({ p, gente, soyYo, busco, pais, enfoca, entra, cierra }) {
       {!n && <p className={css.nadie}>Aquí no vive nadie todavía.</p>}
       <div className={css.acciones}>
         {entra}
-        {p === FUERA && yo && !yo.e && <Link className={`boton ${entra ? 'hueco' : ''}`} href="/perfil">Decir en qué país vives</Link>}
+        {p === FUERA && yo && !yo.e && <Link className={`boton ${entra ? 'hueco' : ''}`} href="/perfil#sitio">Decir en qué país vives</Link>}
         {p === FUERA && <Link className="boton hueco" href="/embajadas">Ver las embajadas</Link>}
         {p !== FALTA && <a className="boton hueco" href={tuit(p, gente, yo)} target="_blank" rel="noopener">{n ? 'Contarlo en X' : 'Buscarle gente en X'}</a>}
       </div>

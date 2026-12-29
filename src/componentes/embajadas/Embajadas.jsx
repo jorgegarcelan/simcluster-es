@@ -28,7 +28,7 @@ export function Embajadas({ l }) {
         <li className={css.siguiente}>
           <h2>{l.length ? 'La siguiente' : 'La primera'}</h2>
           <p>{g?.p === FUERA && g.e ? 'Si te mudas de país, dilo en tu pasaporte.' : 'Si vives fuera de España, di en qué país. Si no está abierta, la abres tú.'}</p>
-          {g === null ? <a className="boton" href="/api/x">Entrar con X</a> : g && (g.p === FUERA && g.e ? <Link className="boton" href={ruta(g.e)}>Ver la tuya</Link> : <Link className="boton" href="/perfil">Decir en qué país vives</Link>)}
+          {g === null ? <a className="boton" href="/api/x">Entrar con X</a> : g && (g.p === FUERA && g.e ? <Link className="boton" href={ruta(g.e)}>Ver la tuya</Link> : <Link className="boton" href="/perfil#sitio">Decir en qué país vives</Link>)}
         </li>
       </ul>
       <p className={css.vuelve}><Link href={`/mapa?p=${FUERA}`}>Ver a la gente de fuera en el mapa</Link></p>

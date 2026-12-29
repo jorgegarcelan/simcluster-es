@@ -24,7 +24,7 @@ export function Embajada({ e, x }) {
   const yo = useYo(), soyYo = g => mismaArroba(g?.a, yo?.a), nombre = embajada(e), vivo = yo?.e === e; useEffect(() => { refresca() }, [])
   const acciones = <div className={css.acciones}>
     {yo === null && <a className="boton" href="/api/x">Entrar con X</a>}
-    {yo && !vivo && !x?.frente && <Link className="boton" href="/perfil">Decir que vives allí</Link>}
+    {yo && !vivo && <Link className={`boton ${x?.frente ? 'hueco' : ''}`} href="/perfil#sitio">Decir que vives allí</Link>}
     <a className="boton hueco" href={buscaGente(e, !!x)} target="_blank" rel="noopener">Buscarle gente en X</a>
   </div>
   return (

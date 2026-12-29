@@ -25,6 +25,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Las embajadas.** Quien marca «Vivo fuera de España» puede decir además en qué país. Su provincia sigue siendo `00`, y el país va aparte, con un código de la lista cerrada de `src/lib/comun/embajadas.js`. Donde saldría Localhost sale entonces su embajada: en el DNIA, en el pasaporte y en la Constitución. En el mapa, la ficha de Localhost lleva a la gente por embajadas, y al final a quien no ha dicho el país.
 
+- A quien ya estaba en Localhost se lo recuerdan la portada, la ficha de Localhost y un hueco a lápiz en su pasaporte, que solo ve esa persona. `/perfil#sitio` abre el formulario directamente. De quien vive fuera y eligió una provincia no se sabe nada: tiene que cambiarla.
 - El nombre de cada embajada es el del país. Para ponerle otro se añade detrás, en ese mismo fichero: `PT: ['Portugal', 'El nombre nuevo']`.
 - La abre la primera persona que llega y sale en el mapa. Se guarda en la tabla `embajadas`, con el día y su número, porque no se pierde: su pasaporte dice «Abre la embajada en…» mientras está al frente, e «Inauguró la embajada en…» si se muda o vuelve a España. El cargo no cambia.
 - Quien se muda antes de un día no la ha abierto, y pasa a quien llegó después. Así no cuenta equivocarse de país, ni recorrerlos para juntar sellos. Lo hace la base, con el disparador `mueve_embajada`.

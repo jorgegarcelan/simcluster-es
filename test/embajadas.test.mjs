@@ -9,7 +9,7 @@ import { pinta } from './pinta.mjs'
 const L = await import('../src/lib/servidor/lista.js'), ruta = await import('../src/app/api/lista/route.js'), { GET: mapa } = await import('../src/app/api/mapa/route.js')
 const { deRuta, domicilio, embajada, EMBAJADAS, enLargo, ruta: direccion, sitio } = await import('../src/lib/comun/embajadas.js'), { PROVINCIAS } = await import('../src/lib/comun/provincias.js'), { visados } = await import('../src/lib/comun/visados.js')
 const { embajadas } = await import('../src/componentes/mapa/provinciasDelMapa.js'), { halla } = await import('../src/componentes/mapa/halla.js'), { reparte } = await import('../src/componentes/constitucion/reparte.js')
-const { Embajada, historia } = await import('../src/componentes/embajadas/Embajada.jsx'), { Embajadas } = await import('../src/componentes/embajadas/Embajadas.jsx'), { HasAbierto } = await import('../src/componentes/embajadas/HasAbierto.jsx'), pagina = await import('../src/app/embajadas/[pais]/page.jsx'), { GET: placa } = await import('../src/app/embajadas/[pais]/placa.png/route.js')
+const { Embajada, historia } = await import('../src/componentes/embajadas/Embajada.jsx'), { Embajadas } = await import('../src/componentes/embajadas/Embajadas.jsx'), { Dentro } = await import('../src/componentes/portada/Dentro.jsx'), { HasAbierto } = await import('../src/componentes/embajadas/HasAbierto.jsx'), pagina = await import('../src/app/embajadas/[pais]/page.jsx'), { GET: placa } = await import('../src/app/embajadas/[pais]/placa.png/route.js')
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
 const clave = a => createHash('md5').update(a).digest('hex')
@@ -59,6 +59,12 @@ test('quien abre una embajada lo conserva en su pasaporte aunque se mude o vuelv
   assert.deepEqual((await L.compartida(await enlace(ana))).abrio.map(([e, c]) => [e, +new Date(c)]), [['CH', +abierta]], 'también se ve en su pasaporte público, con el día')
   await vive(ana, 'PT'); assert.deepEqual((await mira())[0], ['embajada PT suya', 'abrio CH']); await haceDias(); await vive(ana, 'CH'); assert.deepEqual(await mira(), [['abrio CH', 'abrio PT'], ['embajada CH']], 'si vuelve, va detrás, pero la abrió'); assert.deepEqual(await abrieron(), ['CH ana', 'PT ana'])
   await vive(luis, '', '28'); assert.deepEqual(await mira(), [['embajada CH suya', 'abrio PT'], []])
+})
+
+test('a quien ya estaba en Localhost se le recuerda que puede decir el país, y solo a esa persona', async () => {
+  const ana = await dentro('ana'), hueco = (g, propio) => visados(g, {}, propio).filter(v => v.que === 'pais').map(v => v.ruta), r = await vive(ana, ''), portada = g => pinta(Dentro, { lista: { r: g, avisos: {} } })
+  assert.deepEqual(hueco(r, true), ['#sitio']); assert.deepEqual(hueco(await L.compartida(await enlace(ana)), false), [], 'quien mira su pasaporte no lo ve'); assert.match(portada(r), /href="\/perfil#sitio"/)
+  for (const g of [await vive(ana, 'CH'), await vive(ana, '', '28')]) { assert.deepEqual(hueco(g, true), []); assert.doesNotMatch(portada(g), /#sitio/) }
 })
 
 test('mudarse antes de un día no cuenta: ni por error ni para juntar sellos', async () => {

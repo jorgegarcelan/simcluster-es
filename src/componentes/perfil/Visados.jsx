@@ -9,7 +9,7 @@ import { mide } from '../diseno/mide.js'
 import css from './visados.module.css'
 
 const fecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
-const FALTAN = { constitucion: ['La Constitución', 'Falta tu firma'], voto: [null, 'Falta tu voto'], candidatura: [null, 'No te has presentado'], ideas: ['Ideas', 'No has propuesto ninguna'], firmas: ['Ideas', 'No has firmado ninguna'] }
+const FALTAN = { pais: ['Tu embajada', 'Falta tu país'], constitucion: ['La Constitución', 'Falta tu firma'], voto: [null, 'Falta tu voto'], candidatura: [null, 'No te has presentado'], ideas: ['Ideas', 'No has propuesto ninguna'], firmas: ['Ideas', 'No has firmado ninguna'] }
 const Grande = ({ children: t }) => <b style={{ '--mide': mide(t) }}>{t}</b>
 // El nombre de un país puede ser muy largo. Va en las líneas que haga falta, y la palabra más ancha dice a qué tamaño
 const Pais = ({ e }) => <b className={css.pais} style={{ '--mide': Math.max(...embajada(e).split(' ').map(mide)) }}>{embajada(e)}</b>
@@ -23,7 +23,7 @@ export function Visados({ l, a }) {
 }
 
 function Falta({ v: { que, ruta, de } }) {
-  const [titulo, dice] = FALTAN[que], T = ruta.startsWith('/api/') ? 'a' : Link // a X se va recargando la página
+  const [titulo, dice] = FALTAN[que], T = /^(#|\/api\/)/.test(ruta) ? 'a' : Link // a X se va recargando la página, y lo de esta misma lo abre Tramites
   return <T className={css.falta} href={ruta}><span>{de ?? titulo}</span><span className="lapiz">{dice}</span></T>
 }
 

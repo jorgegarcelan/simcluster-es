@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { domicilio, FUERA } from '../../lib/comun/embajadas.js'
 import { ROLES, SUPERADMIN } from '../../lib/comun/equipo.js'
 import { cierraSesion } from '../comun/sesion.js'
@@ -12,6 +12,11 @@ export function Tramites({ lista }) {
   const fallo = donde => lista.avisos[donde] && <p className={`mal ${css.ancho}`} role="alert">{lista.avisos[donde].texto}</p>
   const boton = (hace, texto, mas) => <button className="boton hueco" type="button" onClick={hace} {...mas}>{texto}</button>
   const sal = async () => { ponCerrando('Cerrando…'); if (!await cierraSesion()) ponCerrando('No se ha podido cerrar. Prueba otra vez.') }
+  // Con /perfil#sitio se llega con el formulario de la provincia y el país ya abierto. Se quita de la dirección para que valga otra vez
+  useEffect(() => {
+    const mira = () => { if (location.hash === '#sitio') { history.replaceState(null, '', location.pathname); lista.abre('sitio') } }
+    mira(); addEventListener('hashchange', mira); return () => removeEventListener('hashchange', mira)
+  }, [])
   return (
     <section className={`hoja ${css.tramites}`} aria-labelledby="tramites">
       <h2 id="tramites">Trámites</h2>
