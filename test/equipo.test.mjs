@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
+import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, QUITAR_AL_DIA, ROLES } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
 const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/personas', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
@@ -13,6 +14,7 @@ beforeEach(async () => { almacen.vacia(); await vacia() })
 const clave = a => createHash('md5').update(a).digest('hex')
 const pide = async (cookie, metodo, ruta, datos, mas = {}) => {
   const r = await RUTAS[ruta.split('?')[0]][metodo](new Request(`${WEB}/api/${ruta}`, { method: metodo, headers: { host: 'ejemplo.test', ...(cookie && { cookie }), ...(metodo !== 'GET' && { origin: WEB }), ...mas }, ...(datos && { body: JSON.stringify(datos) }) })), t = await r.text()
+  if (metodo !== 'GET') await new Promise(s => setTimeout(s, 2)) // la base de pega cuenta en milisegundos, y dos cosas del registro en el mismo saldrían en cualquier orden
   return { c: r.status, vacia: !t, galletas: r.headers.getSetCookie(), ...(t && JSON.parse(t)) }
 }
 // Un navegador donde ha entrado esa persona. Su cuenta de X sale de su arroba
@@ -158,15 +160,35 @@ test('todo el equipo ve a las personas y su ficha, sin su cuenta de X, sin clave
   for (const n of ['99', '', 'ana', '-1', '1e9', '99999999999']) assert.deepEqual((await q.jefa('GET', `${PERSONAS}?n=${n}`)).persona, null, n); assert.equal((await ficha(q.ada, 'adan')).persona.toca, false); assert.equal((await ficha(q.jefa, 'jefa')).persona.toca, false)
 })
 
+// Un tuit de pega de esa persona. Lo que va detrás de «dice», separado por comas, es de lo que salen los cargos
+const tuits = [], tuit = (a, texto) => `https://x.com/${a}/status/${10000 + tuits.push([a, texto])}`
+pega.tuit = id => tuits[id - 10001]; pega.cargos = e => { const [, l] = /dice (.+)/.exec(e.tuits[0].texto) ?? []; return l && l.split(', ').map((c, i) => ({ puesto: e.puestos_libres[i], destino: `de ${c}`, porque: 'Por contarlo en un tuit', tuit: 1 })) }
+const propuestas = (...l) => l.map(c => [`Notario/a de ${c}`, `Por ${c.toLowerCase()}`])
+
 test('cambiar algo de otra persona: desde admin, solo a quien está por debajo, y queda apuntado', async () => {
-  const q = await equipo(), n = {}; for (const a of Object.keys(q)) n[a] = await numero(a); await L.situa('ana', null, '28'); const antes = JSON.stringify(await L.todas())
-  const TODO = n => [cargo(n), { n, provincia: '08' }, { n, mapa: false }, { n, sesiones: false }], cambia = async (quien, d) => (await q[quien]('PUT', PERSONAS, d)).c
-  for (const [quien, a] of [['mara', 'ana'], ['mara', 'milo'], ['ada', 'adan'], ['ada', 'ada'], ['ada', 'jefa'], ['jefa', 'jefa']]) for (const d of TODO(n[a])) assert.equal(await cambia(quien, d), 403, `${quien} a ${a}: ${Object.keys(d)[1]}`); assert.equal(JSON.stringify(await L.todas()), antes)
-  for (const d of TODO(99)) assert.equal(await cambia('jefa', d), 404); for (const d of [{ n: 6 }, { n: 6, mapa: true }, { n: 6, provincia: '99' }, { n: 6, provincia: null }, cargo(6, 'No'), cargo(6, 'Notaria de Cafés', ''), cargo(6, 'x'.repeat(81)), cargo(6, 'Fiscal de https://malo.es'), cargo(6, 'Fiscal de @berto'), cargo(6, ['Fiscal de Té'])]) assert.equal(await cambia('jefa', d), 400, JSON.stringify(d)); assert.equal(JSON.stringify(await L.todas()), antes)
-  for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200); const g = (await L.todas())[5]; assert.deepEqual([g.k, g.p, g.x, g.s ?? []], [['Notaria de Cafés', 'Por tomar cinco al día'], '08', 1, []]); assert.equal((await q.ana('GET', 'lista')).c, 404, 'se le ha cerrado la sesión')
-  for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200, 'otra vez lo mismo no es un fallo'); const l = await hechos(q.jefa, '?tipo=personas'); assert.deepEqual(l.map(h => [h.quien.a, h.que, h.sobre.a, h.detalle, h.texto]), [['ada', 'cierra-sesiones', 'ana', { sesiones: 1 }, undefined], ['ada', 'saca-mapa', 'ana', {}, undefined], ['ada', 'cambia-provincia', 'ana', {}, 'Antes: Madrid\nAhora: Barcelona'], ['ada', 'cambia-cargo', 'ana', {}, 'Antes: sin cargo\nAhora: Notaria de Cafés']], 'y no se apunta dos veces')
-  assert.match((await q.jefa('PUT', PERSONAS, cargo(n.berto, 'Fiscal contra los Cafés'))).dice, /@ana/, 'un cargo no se repite'); assert.equal((await hechos(q.jefa, `?sobre=${n.ana}`)).length, 4); assert.deepEqual(await hechos(q.jefa, `?sobre=${n.berto}`), []); assert.deepEqual(await hechos(q.jefa, '?sobre=nadie'), [])
-  await L.quita('ana', null); assert.doesNotMatch(await todo(), /Barcelona|Notaria/, 'al irse, no queda dónde vivía ni qué cargo llevaba')
+  const q = await equipo(), n = {}; for (const a of Object.keys(q)) n[a] = await numero(a); for (const [a, c] of [['ana', 'Cafés'], ['jefa', 'Sillas'], ['adan', 'Cables'], ['ada', 'Teclados'], ['milo', 'Hilos']]) await L.nombra(a, propuestas(c, `${c} Nuevos`), clave(a)); await L.situa('ana', null, '28'); const antes = JSON.stringify(await L.todas())
+  const NUEVO = { ana: 'Cafés', jefa: 'Sillas', adan: 'Cables', ada: 'Teclados', milo: 'Hilos' }, TODO = (n, a = 'ana') => [{ n, propuesta: `Notario/a de ${NUEVO[a]} Nuevos` }, { n, provincia: '08' }, { n, mapa: false }, { n, sesiones: false }], cambia = async (quien, d) => (await q[quien]('PUT', PERSONAS, d)).c
+  for (const [quien, a] of [['mara', 'ana'], ['mara', 'milo'], ['ada', 'adan'], ['ada', 'ada'], ['ada', 'jefa'], ['jefa', 'jefa']]) for (const d of [...TODO(n[a], a), { n: n[a], enlace: tuit(a, 'hoy dice Otra Cosa') }, cargo(n[a])]) assert.equal(await cambia(quien, d), 403, `${quien} a ${a}: ${Object.keys(d)[1]}`); assert.equal(JSON.stringify(await L.todas()), antes); assert.equal(pega.veces.cargo, 0, 'a quien no puede no se le gasta nada')
+  for (const d of TODO(99)) assert.equal(await cambia('jefa', d), 404); for (const d of [{ n: 6 }, { n: 6, mapa: true }, { n: 6, provincia: '99' }, { n: 6, provincia: null }, { n: 6, propuesta: 'Notario/a de Lo Que Sea' }, { n: 6, propuesta: null }]) assert.equal(await cambia('jefa', d), 400, JSON.stringify(d)); assert.equal(JSON.stringify(await L.todas()), antes)
+  for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200); const g = (await L.todas())[5]; assert.deepEqual([g.k, g.o, g.v, g.p, g.x, g.s ?? []], [['Notario/a de Cafés Nuevos', 'Por cafés nuevos'], [], undefined, '08', 1, []], 'el que llevaba se borra, y no le gasta un cambio'); assert.equal((await q.ana('GET', 'lista')).c, 404, 'se le ha cerrado la sesión')
+  for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200, 'otra vez lo mismo no es un fallo'); const l = await hechos(q.jefa, '?tipo=personas'); assert.deepEqual(l.map(h => [h.quien.a, h.que, h.sobre.a, h.detalle, h.texto]), [['ada', 'cierra-sesiones', 'ana', { sesiones: 1 }, undefined], ['ada', 'saca-mapa', 'ana', {}, undefined], ['ada', 'cambia-provincia', 'ana', {}, 'Antes: Madrid\nAhora: Barcelona'], ['ada', 'cambia-cargo', 'ana', {}, 'Antes: Notario/a de Cafés\nAhora: Notario/a de Cafés Nuevos']], 'y no se apunta dos veces')
+  assert.equal((await hechos(q.jefa, `?sobre=${n.ana}`)).length, 4); assert.deepEqual(await hechos(q.jefa, `?sobre=${n.berto}`), []); assert.deepEqual(await hechos(q.jefa, '?sobre=nadie'), [])
+  await L.quita('ana', null); assert.doesNotMatch(await todo(), /Barcelona|Cafés/, 'al irse, no queda dónde vivía ni qué cargo llevaba')
+})
+
+test('el cargo que cambia el equipo sale de un tuit de esa persona', async () => {
+  const q = await equipo(), n = await numero('ana'), cambia = enlace => q.ada('PUT', PERSONAS, { n, enlace }), de = t => t.split(' de ').pop(), suyo = async () => { const { k, o = [] } = (await L.todas())[5]; return k ? [k, ...o].map(([c]) => de(c)) : [] }; await L.nombra('berto', propuestas('Sillas'), clave('berto')); pega.veces.cargo = 0
+  for (const [enlace, dice] of [[tuit('berto', 'hoy dice Cosas'), /@berto, no de @ana/], [tuit('ana', '🚀'), /no hay texto/], [tuit('ana', 'Ya tengo mi DNIA de la República del Simcluster'), /el del DNIA/], ['nada', /Pega el enlace/], [null, /Pega el enlace/]]) { const r = await cambia(enlace); assert.equal(r.c, 400); assert.match(r.dice, dice) } assert.equal(pega.veces.cargo, 0, 'nada de esto cuesta dinero')
+  for (const t of ['no sale nada', 'hoy dice Sillas']) assert.match((await cambia(tuit('ana', t))).dice, /ningún cargo que esté libre/); assert.deepEqual(await suyo(), [], 'si el modelo falla o es de otra persona, no se inventa uno')
+  assert.equal((await cambia(tuit('ana', 'hoy dice Cafés, Sillas, Bicis'))).c, 200); assert.deepEqual(await suyo(), ['Cafés', 'Bicis']); assert.equal((await ficha(q.ada, 'ana')).persona.otras.length, 1); assert.equal('otras' in (await ficha(q.mara, 'ana')).persona, false)
+  assert.equal((await cambia(tuit('ana', 'hoy dice Cafés, Gatos'))).c, 200); assert.deepEqual(await suyo(), ['Gatos'], 'el que llevaba no vuelve a salir'); assert.deepEqual((await hechos(q.jefa, '?tipo=personas')).map(h => h.texto.split('\n').map(de)), [['Cafés', 'Gatos'], ['Antes: sin cargo', 'Cafés']]); assert.equal((await q.ana('GET', 'lista')).quedan, 3, 'a ella le siguen quedando sus tres cambios')
+})
+
+test('un cargo a mano solo lo escribe el superadmin', async () => {
+  const q = await equipo(), n = await numero('ana'), cambia = async (quien, d) => (await q[quien]('PUT', PERSONAS, d)).c; for (const quien of ['ada', 'mara']) assert.equal(await cambia(quien, cargo(n)), 403)
+  assert.equal(await cambia('jefa', cargo(99)), 404); for (const d of [cargo(n, 'No'), cargo(n, 'Notaria de Cafés', ''), cargo(n, 'x'.repeat(81)), cargo(n, 'Fiscal de https://malo.es'), cargo(n, 'Fiscal de @berto'), cargo(n, ['Fiscal de Té'])]) assert.equal(await cambia('jefa', d), 400, JSON.stringify(d)); assert.equal((await L.todas())[5].k, undefined)
+  for (let i = 0; i < 2; i++) assert.equal(await cambia('jefa', cargo(n)), 200); assert.deepEqual((await L.todas())[5].k, ['Notaria de Cafés', 'Por tomar cinco al día']); assert.deepEqual((await hechos(q.jefa, '?tipo=personas')).map(h => [h.que, h.detalle, h.texto]), [['cambia-cargo', { mano: true }, 'Antes: sin cargo\nAhora: Notaria de Cafés']])
+  assert.match((await q.jefa('PUT', PERSONAS, cargo(await numero('berto'), 'Fiscal contra los Cafés'))).dice, /@ana/, 'y tampoco se repite')
 })
 
 test('quitar de la lista se lleva todo lo suyo, y un moderador no puede', async () => {

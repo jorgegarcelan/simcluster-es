@@ -50,8 +50,8 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
   const [abierto, ponAbierto] = useState(''), [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState({}), aviso = useRef(null), cambia = g.toca && puede(yo.rol, 'cambiar'), quita = g.toca && puede(yo.rol, 'quitar')
   useEffect(() => { if (dice.texto) aviso.current?.focus({ preventScroll: true }) }, [dice])
   const cierra = () => { const id = `abre-${abierto}`; flushSync(() => ponAbierto('')); document.getElementById(id)?.focus() }
-  const haz = async (en, datos, hecho, metodo = 'PUT') => {
-    if (ocupado) return; ponOcupado(true); ponDice({}); const [ok, r] = await manda('administracion/personas', metodo, { n: g.n, ...datos }); ponOcupado(false)
+  const haz = async (en, datos, hecho, metodo = 'PUT', mientras) => {
+    if (ocupado) return; ponOcupado(true); ponDice(mientras ? { en, texto: mientras } : {}); const [ok, r] = await manda('administracion/personas', metodo, { n: g.n, ...datos }); ponOcupado(false)
     if (!ok) return ponDice({ en, texto: fallo(r) }); if (metodo === 'DELETE') return seFue(hecho); ponAbierto(''); ponDice({ en, texto: hecho }); pide()
   }
   const alMandar = f => e => { e.preventDefault(); f(Object.fromEntries(new FormData(e.currentTarget))) }
@@ -71,10 +71,17 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
           <Retrato de={g} width="80" height="100" />
           <p><b>DNIA {g.n}</b><span><Link href={g.ver} prefetch={false}>Ver su DNIA</Link><a href={`https://x.com/${g.a}`}>Ver en X</a></span></p>
         </div>
-        {fila('cargo', 'Cargo', <>{g.k ?? 'Sin cargo'}{g.porque && <span>{g.porque}</span>}</>, cambia && boton('cargo', 'Cambiarlo'), abierto === 'cargo' && <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.'))}>
+        {fila('cargo', 'Cargo', <>{g.k ?? 'Sin cargo'}{g.porque && <span>{g.porque}</span>}</>, cambia && <>{boton('cargo', 'Cambiarlo')}{puede(yo.rol, 'escribirCargo') && boton('mano', 'Escribirlo')}</>, abierto === 'cargo' ? <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.', 'PUT', 'Leyendo el tuit. Tarda unos segundos.'))}>
+          {g.otras.length > 0 && <><h4>Otras propuestas de sus tuits</h4><ul className={css.propuestas}>{g.otras.map(([k, porque], i) => (
+            <li key={k}><p id={`propuesta-${i}`}>{k}<span>{porque}</span></p><button className="boton hueco" type="button" aria-describedby={`propuesta-${i}`} autoFocus={!i} onClick={() => haz('cargo', { propuesta: k }, 'Cargo cambiado.')}>Ponerle este</button></li>
+          ))}</ul></>}
+          <label htmlFor="enlace">Enlace de un tuit suyo</label><input id="enlace" name="enlace" type="url" placeholder="https://x.com/" autoComplete="off" required autoFocus={!g.otras.length} aria-describedby="nota-enlace" />
+          <p id="nota-enlace">El cargo sale de lo que diga el tuit. Lo lee una IA externa y no lo guardamos.{g.k && ' El que lleva ahora se borra.'}</p>
+          <div><button className="boton">Sacar un cargo</button><button className="boton hueco" type="button" onClick={cierra}>Cancelar</button></div>
+        </form> : abierto === 'mano' && <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.'))}>
           <label htmlFor="cargo">Cargo</label><input id="cargo" name="cargo" type="text" autoComplete="off" maxLength={80} required defaultValue={g.k} autoFocus />
           <label htmlFor="porque">Por qué</label><input id="porque" name="porque" type="text" autoComplete="off" maxLength={110} required defaultValue={g.porque} aria-describedby="nota-cargo" />
-          <p id="nota-cargo">No puede ser el de otra persona. Las otras propuestas que tuviera se borran.</p>{guarda}
+          <p id="nota-cargo">No sale de sus tuits, y en el registro queda que es a mano. No puede ser el de otra persona. Las otras propuestas que tuviera se borran.</p>{guarda}
         </form>)}
         {fila('provincia', 'Provincia', g.p ? PROVINCIAS[g.p][0] : 'Sin provincia', cambia && boton('provincia', 'Cambiarla'), abierto === 'provincia' && <form onSubmit={alMandar(d => haz('provincia', d, 'Provincia cambiada.'))}>
           <label htmlFor="provincia">Provincia</label><Provincias id="provincia" autoComplete="off" defaultValue={g.p ?? ''} autoFocus />{guarda}

@@ -124,11 +124,15 @@ export const turnoBusca = (a, clave, ip) => toca(a, clave, async (sql, g, sal) =
 const pone = async (sql, a, cargos) => (await sql`insert into republica.cargos (de, orden, cargo, porque, asunto)
   select ${id(a)}, i + (select coalesce(max(orden), 0) from republica.cargos where de = ${id(a)} and not preparado), c->>0, c->>1, c->>2 from jsonb_array_elements(${JSON.stringify(cargos.map(([k, q]) => [k, q, asunto(k)]))}::jsonb) with ordinality x (c, i)
   on conflict do nothing returning orden, cargo, porque`).sort((x, y) => x.orden - y.orden)
+// Cambia los que tuviera por estas propuestas, menos las que son de otra persona y la que ya lleva. Devuelve las que han entrado. Si no entra ninguna, se queda como estaba
+export const releva = async (sql, a, lleva, propuestas) => {
+  const dados = new Set(lleva && [asunto(lleva)]), libres = await pone(sql, a, propuestas.filter(p => { const de = asunto(p[0]); return !dados.has(de) && dados.add(de) }))
+  if (libres.length) await sql`delete from republica.cargos where persona = ${id(a)} and orden < ${libres[0].orden}`; return libres.map(l => [l.cargo, l.porque])
+}
 export const nombra = (a, propuestas, clave) => toca(a, clave, async (sql, g) => {
   if (g.k && vista(g).quedan < 1) return { igual: true, ...vista(g) }
-  const dados = new Set(g.k && [asunto(g.k[0])]), libres = await pone(sql, a, propuestas.filter(p => { const de = asunto(p[0]); return !dados.has(de) && dados.add(de) })); if (!libres.length) return { igual: true, ninguno: true }
-  const v = (g.v ?? 0) + (g.k ? 1 : 0), [k, ...o] = libres.map(l => [l.cargo, l.porque])
-  await sql`with v as (delete from republica.cargos where persona = ${id(a)} and orden < ${libres[0].orden}) update republica.personas set cambios = ${v} where id = ${id(a)}`; return vista({ ...g, k, o, v })
+  const [k, ...o] = await releva(sql, a, g.k?.[0], propuestas), v = (g.v ?? 0) + (g.k ? 1 : 0); if (!k) return { igual: true, ninguno: true }
+  await sql`update republica.personas set cambios = ${v} where id = ${id(a)}`; return vista({ ...g, k, o, v })
 })
 // El que lleva pasa a ser el último
 export const rota = (a, clave) => toca(a, clave, async (sql, g) => {

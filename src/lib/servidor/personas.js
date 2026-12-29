@@ -3,11 +3,11 @@ import { manda, puede, QUITAR_AL_DIA, SUPERADMIN } from '../comun/equipo.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import { limpia, pega } from '../comun/textoDeIdea.js'
 import * as base from './base.js'
-import { asunto } from './cargo.js'
+import { asunto, cargosDe, tuitDe } from './cargo.js'
 import { concursos } from './concursos.js'
 import { carne, esNumero, sobre } from './equipo.js'
 import { ideas } from './ideas.js'
-import { persona, ponCargo, provincia, rango, rolDe, seVa, toca, todas, ver, vive } from './lista.js'
+import { persona, ponCargo, provincia, rango, releva, rolDe, seVa, toca, todas, turno, ver, vive } from './lista.js'
 import { id } from './participa.js'
 import { apunta } from './registro.js'
 
@@ -15,24 +15,44 @@ import { apunta } from './registro.js'
 const resumen = g => ({ ...carne(g), t: g.t, p: vive(g), m: !g.x, j: !!g.j }) // m: sale en el mapa; j: ha entrado con X
 // De la última en llegar a la primera, que son las que faltan por mirar
 export const personas = async () => (await todas()).map(resumen).reverse()
-// Una, con lo que ha hecho. n: su número, como viene en la dirección. toca: si quien mira manda sobre ella
+// Una, con lo que ha hecho. n: su número, como viene en la dirección. toca: si quien mira manda sobre ella. otras: las otras propuestas de cargo que tiene, para quien se lo puede cambiar
 export async function una(yo, n) {
   const [f] = /^\d{1,9}$/.test(n) ? await base.lee(sql => sql`select * from republica.gente where numero = ${+n}`) : []; if (!f) return { persona: null }
   const g = persona(f), suyas = (await concursos(yo.a, yo.rol)).flatMap(c => c.candidaturas.filter(x => x.a === g.a).map(x => ({ ...x, concurso: c.id, abierto: c.abierto })))
-  return { persona: { ...resumen(g), porque: g.k?.[1], sesiones: g.s?.length ?? 0, toca: manda(yo.rol, rango(g)) }, ideas: await ideas(yo.a, yo.rol, g.a), candidaturas: suyas }
+  return { persona: { ...resumen(g), porque: g.k?.[1], sesiones: g.s?.length ?? 0, toca: manda(yo.rol, rango(g)), ...(puede(yo.rol, 'cambiar') && { otras: g.o ?? [] }) }, ideas: await ideas(yo.a, yo.rol, g.a), candidaturas: suyas }
 }
 
 // ---------- Cambiarles algo. Lo de antes y lo de ahora va como texto del registro, para que se borre si esa persona se va
 const cambio = (antes, ahora) => `Antes: ${antes}\nAhora: ${ahora}`
+// El cargo sale de sus tuits también cuando lo cambia el equipo: o es otra de las propuestas que ya tenía o sale de un tuit suyo. El que llevaba se borra, para que no pueda volver a él. No le gasta ninguna de las veces que puede cambiarlo
+const lleva = (sql, a) => sql`select orden, cargo, porque from republica.cargos where persona = ${id(a)} order by orden`
+const apuntaCargo = (sql, yo, n, antes, ahora, mas) => apunta(sql, yo, 'cambia-cargo', n, mas, cambio(antes?.cargo ?? 'sin cargo', ahora))
+export const eligeCargo = (a, clave, n, propuesta) => sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => {
+  const [antes, ...otras] = await lleva(sql, otra.a), nueva = otras.find(c => c.cargo === propuesta); if (!nueva) return { igual: true, ...(antes?.cargo !== propuesta && { mal: 'Esa propuesta ya no está.' }) }
+  await sql`delete from republica.cargos where persona = ${id(otra.a)} and orden = ${antes.orden}`; await sql`update republica.cargos set orden = ${antes.orden} where persona = ${id(otra.a)} and orden = ${nueva.orden}`
+  await apuntaCargo(sql, yo, n, antes, nueva.cargo); return {}
+})
+// Leer el tuit y pedir los cargos tarda y cuesta dinero, así que se mira antes si puede, y otra vez al guardarlo. Mientras tanto no se bloquea a nadie
+export async function cargoDeTuit(a, clave, n, enlace, ip) {
+  const de = await sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => ({ igual: true, a: otra.a })); if (!de.a) return de
+  const t = await tuitDe(enlace, de.a); if (t.error) return { mal: t.error }
+  if (!(await turno(ip)).bien) return { tope: true }
+  const propuestas = await cargosDe({ tuits: [t.texto] })
+  return sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => {
+    const [antes] = await lleva(sql, otra.a), [k] = await releva(sql, otra.a, antes?.cargo, propuestas); if (!k) return { igual: true, mal: 'De ese tuit no ha salido ningún cargo que esté libre. Prueba con otro.' }
+    await apuntaCargo(sql, yo, n, antes, k[0]); return {}
+  })
+}
+// A mano, solo el superadmin. Pasa las mismas reglas que los demás, y tampoco se repite
 const CARGO = { min: 5, max: 80 }, PORQUE = { min: 5, max: 110 }
-export function cambiaCargo(a, clave, n, cargo, porque) {
+export function escribeCargo(a, clave, n, cargo, porque) {
   const k = [limpia(cargo), limpia(porque)], mal = pega(k[0], CARGO), malPorque = pega(k[1], PORQUE)
   if (mal || malPorque) return { mal: mal ? `El cargo no vale. ${mal}` : `El porqué no vale. ${malPorque}` }
   if (!asunto(k[0])) return { mal: 'El cargo no vale. Falta de qué se encarga.' }
-  return sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => {
-    const [antes] = await sql`select cargo, porque from republica.cargos where persona = ${id(otra.a)} order by orden limit 1`; if (antes?.cargo === k[0] && antes.porque === k[1]) return { igual: true }
+  return sobre(a, clave, 'escribirCargo', n, async (sql, yo, otra) => {
+    const [antes] = await lleva(sql, otra.a); if (antes?.cargo === k[0] && antes.porque === k[1]) return { igual: true }
     const r = await ponCargo(sql, otra.a, k); if (r.otra) return { igual: true, mal: `De eso ya se encarga @${r.otra}.` }
-    await apunta(sql, yo, 'cambia-cargo', n, {}, cambio(antes?.cargo ?? 'sin cargo', k[0])); return {}
+    await apuntaCargo(sql, yo, n, antes, k[0], { mano: true }); return {}
   })
 }
 export const cambiaProvincia = (a, clave, n, v) => provincia(v) ? sobre(a, clave, 'cambiar', n, async (sql, yo) => {

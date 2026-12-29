@@ -13,7 +13,7 @@ const con = d => { const l = [d.ideas > 0 && (d.ideas === 1 ? '1 idea' : `${d.id
 const FRASES = {
   'retira-idea': (d, p) => <>ha retirado una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
   'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{concurso(d.concurso)?.titulo ?? d.concurso}»{d.votos > 0 && `, con ${votos(d.votos)}`}</>,
-  'cambia-cargo': (d, p) => <>ha cambiado el cargo <Quien p={p} tras="de" /></>,
+  'cambia-cargo': (d, p) => <>ha {d.mano ? 'escrito a mano' : 'cambiado'} el cargo <Quien p={p} tras="de" /></>,
   'cambia-provincia': (d, p) => <>ha cambiado la provincia <Quien p={p} tras="de" /></>,
   'saca-mapa': (d, p) => <>ha sacado del mapa <Quien p={p} tras="a" /></>,
   'cierra-sesiones': (d, p) => <>ha cerrado la sesión <Quien p={p} tras="de" />{d.sesiones > 1 && ` en ${d.sesiones} navegadores`}</>,

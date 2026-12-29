@@ -7,7 +7,8 @@ const DESDE = {
   entrar: 'moderador', // en /administracion, y ver a las personas, las candidaturas y las ideas
   retirar: 'moderador', // ideas, enmiendas y candidaturas de otras personas
   registro: 'admin', // el de todo el equipo. El suyo lo ve cada cual
-  cambiar: 'admin', // el cargo y la provincia de otra persona, sacarla del mapa y cerrarle las sesiones
+  cambiar: 'admin', // el cargo de otra persona, por otro que salga de sus tuits, y su provincia, sacarla del mapa y cerrarle las sesiones
+  escribirCargo: 'superadmin', // uno que no sale de sus tuits
   quitar: 'admin', // a alguien de la lista, y vetar su cuenta o levantar el veto
   quitarSinTope: 'superadmin',
   retirarCerrado: 'superadmin', // una candidatura de un concurso que ya se ha cerrado: cambia quién ha ganado

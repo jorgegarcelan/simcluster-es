@@ -59,7 +59,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La cookie.** La de la sesión solo llega a `/api`. Quien tiene un rol lleva además `panel`, igual que esa y solo para `/administracion`, porque la página decide si existe antes de contestar. La pone `/api/lista`. La primera vez que se abre `/administracion` en un navegador aún no está: sale que la página no existe, llega la cookie y se recarga sola.
 
-**Las personas** están en `personas.js`. La ficha de cada una va por su número, `/administracion/personas/7`, que no cambia de manos. Un cargo puesto a mano pasa las mismas reglas que los demás, tampoco se repite, y borra las otras propuestas que tuviera esa persona. Quitar a alguien usa la misma función que cuando se quita ella. Cada admin puede quitar o vetar a diez personas en 24 horas, `QUITAR_AL_DIA`, contando lo que hay en el registro.
+**Las personas** están en `personas.js`. La ficha de cada una va por su número, `/administracion/personas/7`, que no cambia de manos. Para cambiar un cargo se elige otra de las propuestas que ya tenía esa persona o se pega un tuit suyo, que se lee igual que cuando lo pega ella, con el mismo tope diario por conexión. No le gasta ninguno de sus cambios. A mano solo lo escribe el superadmin: pasa las mismas reglas, tampoco se repite, y en el registro sale que es a mano. Quitar a alguien usa la misma función que cuando se quita ella. Cada admin puede quitar o vetar a diez personas en 24 horas, `QUITAR_AL_DIA`, contando lo que hay en el registro.
 
 **Un veto** es una fila de `vetos` con el número de la cuenta de X. La mira `entra`, en `lista.js`, antes de dejar pasar a nadie. A quien no tiene guardado el número de su cuenta se le puede quitar de la lista, pero no vetar.
 

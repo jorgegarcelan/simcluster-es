@@ -52,13 +52,20 @@ export const delDnia = t => /DNIA de la República del Simcluster|en la Repúbli
 // Mira en X quién escribió un tuit y qué dice, con su API pública de incrustados (oEmbed), que es gratis y no pide clave.
 export async function autorDe(enlace) {
   let id; try { const u = new URL(String(enlace).trim()); if (/^(www\.|mobile\.)?(x|twitter)\.com$/.test(u.hostname)) id = u.pathname.match(/\/status\/(\d{5,20})/)?.[1] } catch { /* no es un enlace */ }
-  if (!id) return { error: 'Pega el enlace de tu tuit. Empieza por https://x.com/' }
+  if (!id) return { error: 'Pega el enlace del tuit. Empieza por https://x.com/' }
   let r
   try { r = await fetch(`https://publish.x.com/oembed?omit_script=1&hide_thread=1&url=${encodeURIComponent(`https://x.com/i/status/${id}`)}`, { signal: AbortSignal.timeout(8000) }) } catch { return { error: 'X no responde. Inténtalo dentro de un minuto.' } }
-  if (r.status === 404 || r.status === 403) return { error: 'X no enseña ese tuit. Si tu cuenta es privada o lo acabas de publicar, espera un poco o ábrela un momento.' }
+  if (r.status === 404 || r.status === 403) return { error: 'X no enseña ese tuit. Puede que la cuenta sea privada o que se acabe de publicar. Espera un poco o prueba con otro.' }
   if (!r.ok) return { error: 'X no responde. Inténtalo dentro de un minuto.' }
   const j = await r.json().catch(() => null)
   return j?.author_url ? { id, autor: j.author_url.split('/').pop(), nombre: String(j.author_name ?? ''), html: String(j.html), texto: texto(String(j.html)) } : { error: 'X no responde. Inténtalo dentro de un minuto.' }
+}
+// El tuit de un enlace, si es de esa persona y sirve para sacarle un cargo: { texto }, o { error } con lo que hay que decirle a quien lo ha pegado
+export async function tuitDe(enlace, a) {
+  const t = await autorDe(enlace); if (t.error) return t
+  if (t.autor.toLowerCase() !== a.toLowerCase()) return { error: `Ese tuit es de @${t.autor}, no de @${a}.` }
+  if (!/\p{L}{2}/u.test(t.texto)) return { error: 'Ahí no hay texto que leer. Prueba con otro tuit.' }
+  return delDnia(t.texto) ? { error: 'Ese es el del DNIA, que es igual para todo el mundo. Prueba con otro.' } : t
 }
 // El texto del tuit, sin etiquetas ni enlaces
 const SIGNOS = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
