@@ -93,6 +93,7 @@ Para añadir algo que pueda hacer el equipo:
 | Las plantillas | Su SVG, en `public/plantillas`. Después, `npm run plantillas` |
 | Las imágenes de los concursos | Cuánto pueden pesar y medir, en `src/lib/comun/imagenes.js`; cómo se abren y se guardan, en `src/lib/servidor/imagenes.js`; cómo se revisan, en `revisa.js`; cómo se ven, en `src/componentes/concursos/Galeria.jsx` |
 | El taller donde se dibujan la moneda y el billete | `src/componentes/concursos/Taller.jsx`; lo que se puede elegir, en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js` |
+| Qué se cuenta de cada visita | `src/componentes/comun/visitas.js`. Si cambia, cambia también [lo que se guarda](../SECURITY.md#qué-se-guarda) |
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |

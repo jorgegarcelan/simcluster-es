@@ -23,6 +23,7 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 - Si llevas la web, tu rol. Se borra al quitarte.
 - Lo que hace el equipo con lo de otras personas, en el [registro](#el-registro).
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
+- De cada visita, para saber cuánta gente entra y desde dónde: la página, la hora, la web de la que vienes, el país, la región y la ciudad, el aparato, el sistema y el navegador. Lo cuenta [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), sin cookies y sin tu arroba. Para no contarte dos veces usa un resumen de la petición, que tira a las 24 horas. De los pasaportes solo se apunta que se ha abierto uno, no de quién.
 - En tu navegador, lo que lleva tu DNIA, los avisos de los concursos que ya has visto y lo que tengas a medio escribir. De ahí no sale.
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a un servicio externo de IA la arroba, la bio y los tuits que son públicos, con la opción de no almacenar la conversación. Ese servicio puede retenerlos hasta 30 días para vigilar abusos. También se le manda lo que presentas a un concurso, el nombre, el porqué y las imágenes, sin decir de quién es, para que diga si hay insultos, odio, sexo o violencia antes de publicarlo.

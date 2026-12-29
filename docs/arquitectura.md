@@ -40,6 +40,7 @@ La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/ap
 
 - **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js`, `concursos.js`, `equipo.js` y `registro.js`, en `src/lib/servidor`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
 - **Las fotos, las imágenes de los concursos y la copia de cada noche**, en un almacén privado de Vercel Blob.
+- **Las visitas**, en Vercel Web Analytics, sin cookies ni arrobas. Solo se cuentan las de la web publicada.
 
 El navegador nunca habla con la base de datos ni con el almacén.
 
