@@ -6,7 +6,7 @@ import { vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/concursos.js'), { GET } = await import('../src/app/api/fundadores/route.js'), { IDEA } = await import('../src/lib/servidor/fundadores.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/concursos.js'), { GET } = await import('../src/app/api/fundadores/route.js'), { IDEA, PRIMERO } = await import('../src/lib/servidor/fundadores.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS
 console.error = () => {}
 const dia = n => `2026-12-${n}T10:00:00Z`, deGithub = (login, type = 'User') => ({ login, type, avatar_url: `https://avatars.test/${login}` })
 const cambio = (quien, message, n) => ({ author: quien && deGithub(quien, quien.endsWith('[bot]') ? 'Bot' : 'User'), commit: { message, author: { date: dia(n) } } })
@@ -27,6 +27,11 @@ test('la idea va en su fecha, y con la foto del mapa solo mientras salga en él'
   pega.github.commits = [cambio('ana', 'Arregla el mapa', 24), cambio('berto', 'Añade Ceuta', 20)]; const idea = async () => { const l = (await pide()).fundadores; assert.deepEqual(l.map(f => f.a), ['berto', IDEA.a, 'ana']); return l[1] }
   assert.deepEqual(await idea(), { ...IDEA, mas: 0 }, 'sin estar en la lista, sin foto')
   await L.apunta(IDEA.a); assert.match((await idea()).foto, new RegExp(`^/u/${IDEA.a}-[^/?]+/foto$`)); await L.muestra(IDEA.a, null, false); assert.equal((await idea()).foto, undefined)
+})
+
+test('quien la empezó va el primero, con su arroba de X y no con la de GitHub', async () => {
+  pega.github.commits = [cambio(PRIMERO.github, 'Arregla el mapa', 25), cambio('berto', 'Añade Ceuta', 20), cambio(PRIMERO.github, 'Abre el repositorio', 24)]; const [suyo, ...l] = (await pide()).fundadores
+  assert.deepEqual([suyo.a, suyo.url, suyo.hizo, suyo.mas], [PRIMERO.a, PRIMERO.url, 'Abre el repositorio', 1]); assert.deepEqual(l.map(f => f.a), ['berto', IDEA.a])
 })
 
 test('no salen los robots, ni un cambio sin cuenta, ni un aviso que no se aceptó', async () => {

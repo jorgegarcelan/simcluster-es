@@ -1,4 +1,4 @@
-// Los fundadores de la República: quien ha dejado algo hecho, en el orden en que llegó. El código y los nombres de las provincias salen de GitHub; los artículos de la Constitución, de los concursos que ya se han cerrado. La idea, que es de antes, va escrita aquí
+// Los fundadores de la República: primero quien la empezó y después quien ha dejado algo hecho, en el orden en que llegó. El código y los nombres de las provincias salen de GitHub; los artículos de la Constitución, de los concursos que ya se han cerrado. La idea, que es de antes, va escrita aquí
 import { concurso, primera } from '../comun/concursos.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import * as base from './base.js'
@@ -15,12 +15,15 @@ async function github(ruta) {
   return l
 }
 const corto = t => t.length > 90 ? `${t.slice(0, 89).trimEnd()}…` : t
-const de = (u, hizo, t) => u?.type === 'User' ? [{ a: u.login, url: `https://github.com/${u.login}`, foto: u.avatar_url, hizo: corto(hizo), t }] : [] // los robots no fundan nada
+const de = (u, hizo, t) => u?.type === 'User' ? [{ ...(u.login === PRIMERO.github ? { a: PRIMERO.a, url: PRIMERO.url } : { a: u.login, url: `https://github.com/${u.login}` }), foto: u.avatar_url, hizo: corto(hizo), t }] : [] // los robots no fundan nada
 
 // Cualquiera puede cerrar su propio aviso y cambiarle el título cuando quiera. Por eso solo cuenta el que cierra otra persona, que para eso necesita permiso, y del título solo se saca de qué provincia va
 const aceptado = n => !n.pull_request && n.state_reason === 'completed' && !!n.closed_by && n.closed_by.login !== n.user?.login
 const rebautiza = t => `Rebautiza ${Object.values(PROVINCIAS).find(p => p.slice(0, 2).some(x => t.toLowerCase().includes(x.toLowerCase())))?.[0] ?? 'una provincia'}`
 
+// Quien la empezó. En GitHub tiene otro nombre, y aquí sale con su arroba de X, que es la que se conoce
+export const PRIMERO = { github: 'jorgegarcelan', a: 'jgarcelan', url: 'https://x.com/jgarcelan' }
+const esPrimero = x => x.a === PRIMERO.a
 // El tuit con el DNI open source del que sale todo esto. La foto, si está en el mapa, es la suya de la lista
 export const IDEA = { a: 'alvarombt', url: 'https://x.com/alvarombt/status/2135344853630259272', hizo: 'Publica el DNI open source del que sale la idea', t: '2026-12-22T12:01:00.551Z' }
 const fotoDeLaIdea = async () => { const g = autores(await base.lee(sql => sql`select * from republica.gente where id = ${IDEA.a}`)).get(IDEA.a); return g?.ver && `${g.ver.split('?')[0]}/foto` }
@@ -33,6 +36,6 @@ export async function fundadores() {
     ...cambios.flatMap(c => de(c.author, c.commit.message.split('\n')[0].replace(/ \(#\d+\)$/, ''), c.commit.author.date)),
     ...nombres.filter(aceptado).flatMap(n => de(n.user, rebautiza(n.title), n.closed_at)),
     ...votados.filter(v => !v.abierto).flatMap(v => { const c = concurso(v.id), g = primera(c, v.candidaturas); return g?.a ? [{ a: g.a, url: g.ver, hizo: corto(`${c.titulo}: «${g.texto}»`), t: new Date(c.hasta).toISOString() }] : [] }),
-  ].toSorted((x, y) => new Date(x.t) - new Date(y.t))
-  return [...Map.groupBy(l, x => `${x.foto ? 'github' : 'x'} ${x.a.toLowerCase()}`).values()].map(([x, ...mas]) => ({ ...x, ...(x === IDEA && foto && { foto }), mas: mas.length }))
+  ].toSorted((x, y) => esPrimero(y) - esPrimero(x) || new Date(x.t) - new Date(y.t))
+  return [...Map.groupBy(l, x => esPrimero(x) ? 'primero' : `${x.foto ? 'github' : 'x'} ${x.a.toLowerCase()}`).values()].map(([x, ...mas]) => ({ ...x, ...(x === IDEA && foto && { foto }), mas: mas.length }))
 }
