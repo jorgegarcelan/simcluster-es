@@ -48,6 +48,6 @@ export function Presentarse({ c, yo, presenta }) {
       <button className="boton" disabled={ocupado || abriendo}>{ocupado ? 'Presentando…' : 'Presentarme'}</button>
       <p id="nota" role="status" className={mal ? 'mal' : ''}>{mal || (sobran ? `Sobran ${sobran} caracteres.` : `Sale con tu arroba. El nombre, hasta ${c.largo.max} caracteres. Las imágenes tienen que ser tuyas. Una IA externa lo revisa todo antes de publicarlo.`)}</p>
     </form>
-    {taller && <Taller yo={yo} nombre={limpia(texto).slice(0, c.largo.max)} cierra={() => ponTaller(false)} pon={hechas => ponL(l => [...l, ...hechas])} />}
+    {taller && <Taller c={c} yo={yo} llama={texto} ponLlama={t => { ponTexto(t); ponMal('') }} cierra={() => ponTaller(false)} pon={hechas => ponL(l => [...l, ...hechas])} />}
   </>
 }

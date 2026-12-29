@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { dinero } from '../src/lib/comun/concursos.js'
 import { createCanvas, Path2D } from '@napi-rs/canvas'
-import { billete, BORDES, DIBUJOS, METALES, moneda, TINTAS } from '../src/lib/comun/dinero.js'
+import { billete, BORDES, DIBUJOS, METALES, moneda, reverso, TINTAS } from '../src/lib/comun/dinero.js'
 import { cuentaBillete, cuentaMoneda, cuentaReverso, delBillete, escribe, lee, MUESTRA, PARTES, sortea, VALORES } from '../src/lib/comun/disenos.js'
 globalThis.Path2D = Path2D; globalThis.document = { createElement: () => createCanvas(1, 1) } // lo que el dibujo espera del navegador
 
@@ -29,10 +29,12 @@ test('la cara de la moneda lleva el dibujo, y la cruz, cuánto vale', () => {
   for (const [cruz, suyo, ajeno] of [[false, { motivo: 'pato' }, { vale: '100' }], [true, { vale: '100' }, { motivo: 'pato' }]]) { assert.notEqual(sale(cruz), sale(cruz, suyo)); assert.equal(sale(cruz), sale(cruz, ajeno)) }
 })
 
-test('la frase se graba si la hay, y si no, no se pone otra en su lugar', () => {
-  const escrito = (dibuja, leyenda) => { const cv = createCanvas(400, 175), x = cv.getContext('2d'), l = [], de = x.fillText; x.fillText = (t, ...mas) => { l.push(t); de.call(x, t, ...mas) }; dibuja(cv, { ...delBillete(sortea(1), '50'), leyenda }, { nombre: 'El duro', a: 'ana' }); return l }
+test('la frase y el nombre se graban si los hay, y si no, no se pone otra cosa en su lugar', () => {
+  const escrito = (dibuja, leyenda, nombre = 'El duro') => { const cv = createCanvas(400, 175), x = cv.getContext('2d'), l = [], de = x.fillText; x.fillText = (t, ...mas) => { l.push(t); de.call(x, t, ...mas) }; dibuja(cv, { ...delBillete(sortea(1), '50'), leyenda }, { nombre, a: 'ana' }); return l }
   assert.equal(escrito(moneda, 'Plus ultrathink').join(''), 'PLUS ULTRATHINK2027'); assert.equal(escrito(moneda, '').join(''), '2027')
   const con = escrito(billete, 'Plus ultrathink'); assert.ok(con.includes('Plus ultrathink')); assert.deepEqual(escrito(billete, ''), con.filter(t => t !== 'Plus ultrathink'))
+  const numero = t => /^[0-9A-F]{8}$/.test(t) // el de serie sale del nombre, así que cambia con él
+  for (const cara of [billete, reverso]) { const l = escrito(cara, ''); assert.ok(l.includes('El duro')); assert.deepEqual(escrito(cara, '', '').filter(t => !numero(t)), l.filter(t => t !== 'El duro' && !numero(t))) }
 })
 
 test('el dinero es el que va ganando, y sin votos no hay ninguno', () => {
