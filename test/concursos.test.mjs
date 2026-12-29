@@ -3,6 +3,7 @@ import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { sql, todo, vacia } from './base.mjs'
+import { pinta } from './pinta.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import * as almacen from '../desarrollo/almacen.mjs'
@@ -36,8 +37,8 @@ test('presentarse, votar, cambiar el voto y quitarlo', async () => {
 })
 
 test('una por persona, y nadie presenta lo que ya está', async () => {
-  const ana = await dentro('ana'), berto = await dentro('berto'); const id = await presenta(ana, 'El duro'); assert.match((await ana('POST', { concurso: 'moneda', texto: 'La perra' })).dice, /^Ya te has presentado/); assert.match((await berto('POST', { concurso: 'moneda', texto: 'el DURO' })).dice, /otra persona/)
-  assert.equal((await berto('DELETE', { id })).c, 404, 'la de otra persona no se retira'); assert.equal((await ana('DELETE', { id })).retirada, true); assert.ok(await presenta(berto, 'el DURO')); assert.ok(await presenta(ana, 'La perra')); assert.ok(await presenta(ana, 'La cosa', otro), 'en otro concurso sí')
+  const ana = await dentro('ana'), berto = await dentro('berto'); const id = await presenta(ana, 'El duro'); assert.match((await ana('POST', { concurso: 'moneda', texto: 'La perra' })).dice, /^Ya te has presentado/); assert.match((await berto('POST', { concurso: 'moneda', texto: 'el DURO' })).dice, /^Ese nombre .+ otra persona/)
+  assert.equal((await berto('DELETE', { id })).c, 404, 'la de otra persona no se retira'); assert.equal((await ana('DELETE', { id })).retirada, true); assert.ok(await presenta(berto, 'el DURO')); assert.ok(await presenta(ana, 'La perra')); assert.ok(await presenta(ana, 'La cosa', otro), 'en otro concurso sí'); assert.match((await berto('POST', { concurso: 'otro', texto: 'la cosa' })).dice, /^Ese texto .+ otra persona/)
 })
 
 test('lo que se admite', async () => {
@@ -150,6 +151,8 @@ test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son c
     for (const { id, mide } of c.ejemplo ?? []) { const f = await loadImage(lee(`plantillas/${id}.webp`)); assert.deepEqual([f.width, f.height], mide, id); assert.ok(t.includes(`/plantillas/${id}.webp`)) }
   }
   assert.doesNotMatch(encargo({ ...otro, encargo: ['Que rime.'] }), /im[aá]gen|plantilla|undefined/i, 'uno sin imágenes no habla de ellas')
+  assert.match(encargo(moneda), /ya tengo un nombre o una idea/); assert.match(encargo({ ...otro, encargo: [] }), /ya tengo un texto o una idea/)
+  assert.match(encargo(moneda), /hecho en el taller/); assert.doesNotMatch(encargo({ ...moneda, id: 'cartel' }), /taller de la web/, 'el taller solo dibuja dinero')
 })
 
 test('quien llega con la dirección de un concurso aplazado va a la lista, y ninguna redirección tapa uno abierto', async () => {
@@ -168,4 +171,34 @@ test('los dibujos del taller recuerdan su nombre, y los nuevos sustituyen a los 
   assert.equal(urls(cambiaDibujos([a, b, c], nuevos, 6)), 'subida0 subida1 subida2 Nuevo1 Nuevo2 Nuevo3')
   assert.equal(urls(cambiaDibujos([...viejos, a, b, c], nuevos, 6)), 'Nuevo1 Nuevo2 Nuevo3 subida0 subida1 subida2', 'en el sitio de los de antes'); assert.equal(urls(cambiaDibujos([a, viejos[0], b, viejos[2]], nuevos, 6)), 'subida0 Nuevo1 Nuevo2 Nuevo3 subida1')
   assert.equal(urls(cambiaDibujos([viejos[0], ...subidas(5)], nuevos, 6)), 'Nuevo1 subida0 subida1 subida2 subida3 subida4', 'nunca pasa del tope, y las subidas se quedan todas'); assert.equal(urls(cambiaDibujos(subidas(6), nuevos, 6)), urls(subidas(6)))
+})
+
+// Lo que se ve. cartel lleva imágenes y plantillas, como el de la moneda, pero no va de dinero
+const [{ Bases }, { Candidatura }, { Concursos }, { Presentarse }, { Obra }] = await Promise.all(['concursos/Bases', 'concursos/Candidatura', 'concursos/Concursos', 'concursos/Presentarse', 'perfil/Obra'].map(f => import(`../src/componentes/${f}.jsx`)))
+const cartel = { ...moneda, id: 'cartel', titulo: 'El cartel', pide: 'Título del cartel', pasos: [], reglas: [], encargo: [] }, foto1 = `${'a'.repeat(24)}-300x140`, una = { id: 'x1', a: 'ana', ver: '/u/ana-1', texto: 'La cosa', votos: 2 }
+
+test('el formulario solo pide imágenes si el concurso las lleva, y solo ofrece el taller en el de la moneda', () => {
+  const [deMoneda, deOtro, deCartel, sinPlantillas] = [moneda, otro, cartel, { ...cartel, plantillas: undefined }].map(c => pinta(Presentarse, { c }))
+  assert.doesNotMatch(deOtro, /im[aá]gen|diseño|taller|plantilla|nombre|undefined|NaN|fieldset|type="file"/i); assert.match(deOtro, /El texto, hasta 80 caracteres\. Una IA/)
+  assert.match(deCartel, /hasta 6 imágenes.+type="file".+¿No tienes ninguna\? <a href="#plantillas">Baja una plantilla<\/a><\/p>/); assert.doesNotMatch(deCartel, /taller|nombre/i)
+  assert.match(sinPlantillas, /type="file"/); assert.doesNotMatch(sinPlantillas, /¿No tienes ninguna/, 'sin taller ni plantillas no hay nada que ofrecer')
+  assert.match(deMoneda, /type="file".+Dibújalas en el taller<\/button> o <a href="#plantillas">baja una plantilla<\/a>.+El nombre, hasta 24 caracteres\. Las imágenes tienen que ser tuyas\. Una IA/)
+})
+
+test('lo que no lleva imágenes solo se enseña como una moneda en el concurso de la moneda', () => {
+  for (const [c, si] of [[moneda, true], [otro, false], [cartel, false]]) assert.equal(pinta(Candidatura, { x: una, c }).includes('<canvas'), si, `la papeleta de ${c.id}`)
+  assert.match(pinta(Candidatura, { x: { ...una, imagenes: [foto1] }, c: cartel }), /\/api\/disenos\//)
+
+  CONCURSOS.push(cartel); try {
+    const [, ...bandos] = pinta(Concursos).split('<li class="documento'); assert.deepEqual(bandos.map(b => b.includes('class="dibujo"')), [true, false, false], 'en la lista no queda ni el hueco')
+    const obra = (id, mas) => pinta(Obra, { g: { a: 'ana' }, todo: { concursos: [{ id, candidaturas: [{ ...una, ...mas }] }] } })
+    for (const [id, si] of [['moneda', true], ['otro', false], ['cartel', false]]) { assert.equal(obra(id).includes('<canvas'), si, `el perfil, con ${id}`); assert.match(obra(id), /La cosa.+2 votos/) }
+    assert.match(obra('cartel', { imagenes: [foto1] }), /<img[^>]+\/api\/disenos\//)
+  } finally { CONCURSOS.pop() }
+})
+
+test('las bases de uno que no va de dinero no hablan de billetes ni del taller', () => {
+  const deCartel = pinta(Bases, { c: cartel }), deOtro = pinta(Bases, { c: { ...otro, pasos: [], encargo: [] } })
+  assert.match(deCartel, /<h3>Un ejemplo<\/h3><p>El tuyo no tiene/); assert.doesNotMatch(deCartel, /billetes de ejemplo|taller/); assert.match(deCartel, /Lleva las reglas, las medidas, las plantillas y cómo/)
+  assert.match(deOtro, /Lleva las reglas y cómo/); assert.match(pinta(Bases, { c: moneda }), /Un ejemplo de serie.+Está hecho en el taller de esta página\. El tuyo.+de ocho billetes de ejemplo/)
 })

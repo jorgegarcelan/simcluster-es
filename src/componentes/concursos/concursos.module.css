@@ -9,6 +9,10 @@
 .dibujo{grid-area:dibujo;align-self:center}
 .dibujo canvas{width:min(100%,360px);margin:0 auto;filter:var(--sombra-objeto)}
 .convoca{grid-area:convoca;display:flex;flex-direction:column}
+/* Sin dibujo, el texto ocupa también su sitio */
+.dentro h2+.convoca{grid-area:dibujo/1/convoca/-1}
+h2+.convoca .pide{max-width:var(--renglon)}
+@media(min-width:861px){h2+.convoca:has(+.lacre){padding-right:calc(18cqw + var(--sep-2))}}
 ul.avisos{position:absolute;top:calc(-1*var(--orla) - 4px);right:calc(-1*var(--orla) - 4px);max-width:min(80%,22em);justify-items:end}
 .pide{font-size:var(--t-lectura);line-height:1.5}
 .dentro ol{list-style:none;margin:var(--sep-2) 0 0;padding:0;counter-reset:puesto}

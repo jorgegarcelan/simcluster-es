@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FORMATOS } from '../../lib/comun/bases.js'
-import { cambiaDibujos, conOtroNombre, pegaEn, PORQUE } from '../../lib/comun/concursos.js'
+import { cambiaDibujos, conOtroNombre, esDinero, loQuePide, pegaEn, PORQUE } from '../../lib/comun/concursos.js'
 import { cuenta, limpia, pega } from '../../lib/comun/textoDeIdea.js'
 import { useBorrador } from '../comun/participa.js'
 import { deFichero } from './encoge.js'
@@ -36,7 +36,7 @@ export function Presentarse({ c, yo, presenta }) {
       <label htmlFor="texto">{c.pide}</label>
       <input id="texto" type="text" autoComplete="off" value={texto} aria-describedby="nota" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
 
-      <fieldset className={css.disenos} disabled={ocupado} data-encima={encima || undefined} onDragOver={e => { e.preventDefault(); if (quedan) ponEncima(true) }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) ponEncima(false) }} onDrop={e => { e.preventDefault(); ponEncima(false); anade(e.dataTransfer.files) }}>
+      {c.imagenes && <fieldset className={css.disenos} disabled={ocupado} data-encima={encima || undefined} onDragOver={e => { e.preventDefault(); if (quedan) ponEncima(true) }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget)) ponEncima(false) }} onDrop={e => { e.preventDefault(); ponEncima(false); anade(e.dataTransfer.files) }}>
         <legend>Tus diseños <span>(hasta {c.imagenes} imágenes)</span></legend>
         <ul>
           {l.map((i, n) => <li key={n}><img src={i.url} alt={`Imagen ${n + 1}`} /><button className="redondo" type="button" aria-label={`Quitar la imagen ${n + 1}`} onClick={e => quita(i, e.currentTarget.closest('ul'))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg></button></li>)}
@@ -45,13 +45,14 @@ export function Presentarse({ c, yo, presenta }) {
             <label htmlFor={suelta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{abriendo ? 'Abriendo…' : l.length ? 'Poner más' : 'Elige imágenes o suéltalas aquí'}</label>
           </li>}
         </ul>
-        {quedan > 2 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
-      </fieldset>
+        {quedan > 2 && (esDinero(c) ? <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>
+          : c.plantillas && <p>¿No tienes ninguna? <a href="#plantillas">Baja una plantilla</a></p>)}
+      </fieldset>}
 
       <label htmlFor="porque">{c.explica ?? 'Por qué'} <span>(si quieres)</span></label>
       <textarea id="porque" rows={3} value={porque} aria-describedby="nota" onChange={e => { ponPorque(e.target.value); ponMal('') }} />
       <button ref={boton} className="boton" disabled={ocupado || abriendo}>{ocupado ? 'Presentando…' : 'Presentarme'}</button>
-      <p id="nota" role="status" className={mal ? 'mal' : ''}>{mal || (sobran ? `Sobran ${sobran} caracteres.` : `Sale con tu arroba. El nombre, hasta ${c.largo.max} caracteres. Las imágenes tienen que ser tuyas. Una IA externa lo revisa todo antes de publicarlo.`)}</p>
+      <p id="nota" role="status" className={mal ? 'mal' : ''}>{mal || (sobran ? `Sobran ${sobran} caracteres.` : `Sale con tu arroba. El ${loQuePide(c)}, hasta ${c.largo.max} caracteres. ${c.imagenes ? 'Las imágenes tienen que ser tuyas. ' : ''}Una IA externa lo revisa todo antes de publicarlo.`)}</p>
       {mal === OTRO_NOMBRE && <button className="boton hueco" type="button" onClick={() => ponTaller(true)}>Volver al taller</button>}
     </form>
     {taller && <Taller c={c} yo={yo} llama={texto} ponLlama={t => { ponTexto(t); ponMal('') }} cierra={cierraTaller} pon={ponDibujos} />}

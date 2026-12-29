@@ -42,7 +42,7 @@ export function Concurso({ id }) {
       </div>
       <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las candidaturas.' : !todo ? 'Cargando las candidaturas…' : !l.length ? cerrado ? 'No se presentó nadie.' : 'No se ha presentado nadie todavía.' : ''}</p>
       {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
-      <ul className={css.candidaturas}>{vista.map(x => <Candidatura key={x.id} x={x} dentro={dentro} cerrado={cerrado} gana={cerrado && x.id === va?.id} vota={vota} retira={retira} />)}</ul>
+      <ul className={css.candidaturas}>{vista.map(x => <Candidatura key={x.id} x={x} c={c} dentro={dentro} cerrado={cerrado} gana={cerrado && x.id === va?.id} vota={vota} retira={retira} />)}</ul>
     </section>
   )
 

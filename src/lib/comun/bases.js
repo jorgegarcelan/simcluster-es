@@ -1,5 +1,5 @@
 // Las bases de un concurso: los pasos, las reglas y el encargo para un agente de IA. Salen de concursos.js y de los topes que comprueba el servidor, para que no digan una cosa y pase otra
-import { cierra, PORQUE } from './concursos.js'
+import { cierra, esDinero, loQuePide, PORQUE } from './concursos.js'
 import { LADO } from './imagenes.js'
 import { WEB } from './web.js'
 
@@ -71,13 +71,13 @@ Usarlas es opcional. Lo que va en azul son guías y no puede salir en el dibujo:
 ` : ''}${c.ejemplo ? `
 ## Un ejemplo
 
-Está hecho en el taller de la web. El mío no tiene que parecerse.
+${esDinero(c) ? 'Está hecho en el taller de la web. ' : ''}El mío no tiene que parecerse.
 
 ${lista(c.ejemplo.map(e => `${e.titulo}: ${WEB}/plantillas/${e.id}.webp`))}
 ` : ''}
 ## Cómo trabajamos
 
-1. Pregúntame si ya tengo un nombre o una idea. Si no tengo, propón tres que no se parezcan y espera a que elija.
+1. Pregúntame si ya tengo un ${loQuePide(c)} o una idea. Si no tengo, propón tres que no se parezcan y espera a que elija.
 2. ${c.imagenes ? 'Enséñame un primer diseño antes de hacer los demás.' : 'Enséñame varias versiones antes de dar una por buena.'}
 3. Al acabar, cuenta los caracteres${c.imagenes ? ', mira que las imágenes midan lo que tienen que medir' : ''} y dámelo todo junto.
 4. No lo presentes tú. Lo hago yo, entrando con X, en ${WEB}/concursos/${c.id}
