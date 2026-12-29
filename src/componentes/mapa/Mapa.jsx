@@ -19,7 +19,7 @@ function resume(por) {
   const fuera = por.get(FUERA) ?? [], lejos = fuera.length, abiertas = embajadas(fuera.filter(g => g.e)).length, sin = por.get(FALTA)?.length ?? 0, ids = [...por.keys()].filter(p => !RAROS.includes(p)), n = ids.length, dentro = ids.reduce((s, p) => s + por.get(p).length, 0)
   if (!dentro) return 'Están las 52 provincias por repoblar.'
   return [
-    `${varias(dentro, 'Vive una persona', `Viven ${dentro} personas`)} en ${varias(n, 'una provincia', `${n} provincias`)}${lejos ? ` y ${varias(lejos, 'una', lejos)}, fuera de España${abiertas ? `, con ${varias(abiertas, 'una embajada abierta', `${abiertas} embajadas abiertas`)}` : ''}` : ''}.`,
+    `${varias(dentro, 'Vive una persona', `Viven ${dentro} personas`)} en ${varias(n, 'una provincia', `${n} provincias`)}${lejos ? ` y ${varias(lejos, 'una', lejos)}, fuera de España${abiertas ? `, con gente en ${varias(abiertas, 'una embajada', `${abiertas} embajadas`)}` : ''}` : ''}.`,
     sin > 0 && `${varias(sin, 'Una está', `${sin} están`)} sin empadronar.`,
     n < 52 ? `${varias(52 - n, 'Queda una', `Quedan ${52 - n}`)} por repoblar.` : 'No queda ninguna vacía.',
   ].filter(Boolean).join(' ')
@@ -102,6 +102,7 @@ export function Mapa() {
         </div>
         <section className={`hoja ${css.lista} ${gente && ahora ? css.tapada : ''}`} aria-label="Dónde vive la gente">
           <p className={css.resumen} role="status">{gente ? resume(por) : falla ? 'No se ha podido cargar quién vive en cada una. Recarga la página.' : 'Contando a la gente…'}</p>
+          <p className={css.lleva}><Link href="/embajadas">Ver las embajadas</Link></p>
           {saca}
           {por.size > 0 && <Censo por={por} soyYo={soyYo} mira={mira} />}
         </section>

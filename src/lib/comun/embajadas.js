@@ -253,3 +253,8 @@ export const embajada = e => EMBAJADAS[e]?.[1] ?? pais(e)
 export const sitio = (p, e) => embajada(e) ?? PROVINCIAS[p]?.[1]
 // Y con los nombres de siempre
 export const domicilio = (p, e) => pais(e) ? `Fuera de España, en ${pais(e)}` : PROVINCIAS[p]?.[0]
+// La página de cada una va por el código, en minúsculas: /embajadas/ch. deRuta: el país que dice una dirección, o null si no es ninguno
+export const ruta = e => `/embajadas/${e.toLowerCase()}`
+export const deRuta = v => /^[a-z]{2}$/i.test(v) && Object.hasOwn(EMBAJADAS, v.toUpperCase()) ? v.toUpperCase() : null
+const largo = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
+export const enLargo = t => largo.format(new Date(t)) // 29 de diciembre de 2026, como va en la placa

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { HasAbierto } from '../embajadas/HasAbierto.jsx'
 import { PideProvincia, PideTuit } from './Formularios.jsx'
 import css from './portada.module.css'
 
@@ -16,6 +17,7 @@ export function Dentro({ lista, baja }) {
     <div className={css.dentro}>
       <h2 id="puesto" tabIndex={-1}><span>Vas de número</span> <b>{r.n}</b> <span>en la lista</span></h2>
       <p className={css.cabeza} role="status">{lista.cabeza || (k ? enFrase(k) : r.busca ? 'Falta tu cargo. Una IA externa lee tu bio y tuits públicos tuyos, y no los guardamos.' : '')}</p>
+      <HasAbierto e={lista.recien} />
 
       {sitio && <PideProvincia lista={lista} />}
       {pideTuit && <PideTuit lista={lista} />}

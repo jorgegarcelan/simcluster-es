@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Fragment, useEffect, useRef } from 'react'
-import { embajada } from '../../lib/comun/embajadas.js'
+import { embajada, ruta } from '../../lib/comun/embajadas.js'
 import { WEB } from '../../lib/comun/web.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mide } from '../diseno/mide.js'
@@ -30,10 +30,11 @@ export function Ficha({ p, gente, soyYo, busco, pais, enfoca, entra, cierra }) {
       <div className={css.acciones}>
         {entra}
         {p === FUERA && yo && !yo.e && <Link className={`boton ${entra ? 'hueco' : ''}`} href="/perfil">Decir en qué país vives</Link>}
+        {p === FUERA && <Link className="boton hueco" href="/embajadas">Ver las embajadas</Link>}
         {p !== FALTA && <a className="boton hueco" href={tuit(p, gente, yo)} target="_blank" rel="noopener">{n ? 'Contarlo en X' : 'Buscarle gente en X'}</a>}
       </div>
       {n > 0 && grupos.map(([e, suya]) => <Fragment key={e}>
-        {hay && <h3 className={css.embajada}>{e ? embajada(e) : 'Sin decir el país'} <span>{suya.length}<span className="oculto"> {suya.length === 1 ? 'persona' : 'personas'}</span></span></h3>}
+        {hay && <h3 className={css.embajada}>{e ? <Link href={ruta(e)}>{embajada(e)}</Link> : 'Sin decir el país'} <span>{suya.length}<span className="oculto"> {suya.length === 1 ? 'persona' : 'personas'}</span></span></h3>}
         <ul className={css.gente}>{suya.map(g => (
           <li key={g.a}><Link href={g.ver} prefetch={false} className={`${soyYo(g) ? css.tuya : ''} ${g.a === busco ? css.buscada : ''}`}>
             <Retrato de={g} width="48" height="60" loading="lazy" />

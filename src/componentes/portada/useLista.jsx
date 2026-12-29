@@ -41,6 +41,7 @@ export function useLista(ajena) {
   const [sabe, ponSabe] = useState(false) // si ya ha contestado el servidor. Hasta entonces la cookie puede no estar
   const [abierto, abre] = useState('') // lo que se ha abierto a mano: el formulario de sitio o de cargo, o la pregunta de quita
   const [golpe, ponGolpe] = useState(0) // cada vez que sube, se estampa el sello
+  const [recien, ponRecien] = useState('') // la embajada que se acaba de abrir, por su país
   const [ocupado, ponOcupado] = useState(false), enMarcha = useRef(false)
 
   // El foco se pone después de pintar, cuando ya existe a dónde llevarlo
@@ -89,10 +90,10 @@ export function useLista(ajena) {
   }
   const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), q => avisa('otro', dice(q, 'No se ha podido cambiar. Prueba otra vez.'), true))
   const situa = ({ provincia, pais }) => {
-    avisa('sitio')
+    const antes = actual.current?.abrio ?? []; avisa('sitio')
     return espera('PUT', { provincia, pais }, (ok, q) => {
       if (!ok) return avisa('sitio', { provincia: 'Elige tu provincia.', pais: 'Ese país no está en la lista. Elige otro o déjalo sin decir.' }[q.error] ?? fallo(q), true)
-      lleva(q); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
+      lleva(q); ponRecien(q.abrio?.some(([e]) => e === q.e) && !antes.some(([e]) => e === q.e) ? q.e : ''); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
     })
   }
   const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? lleva(q) : avisa('mapa', fallo(q), true))
@@ -149,7 +150,7 @@ export function useLista(ajena) {
   }, [r, otra, borrador])
 
   return {
-    r, otra, conocida, entrando, sabe, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, buscando: !!borrador.cargo,
+    r, otra, conocida, entrando, sabe, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, recien, buscando: !!borrador.cargo,
     escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: ENFOCA[que], baja: true }) },
     buscaMios, leeTuit, otroCargo, situa, muestra, quita, cuenta,
   }

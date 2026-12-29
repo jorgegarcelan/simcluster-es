@@ -4,7 +4,7 @@ import { FUERA, pais, sitio } from './embajadas.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
 const MONO = '"Chivo Mono", ui-monospace, monospace', FIRMA = '"Nothing You Could Do", cursive'
-const TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
+export const TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
 export const fuentes = () => Promise.all([`40px ${TITULAR}`, `700 30px ${TEXTO}`, `600 30px ${TEXTO}`, `400 30px ${TEXTO}`, `500 30px ${MONO}`, `40px ${FIRMA}`].map(f => document.fonts.load(f, 'aÑ<@')))
 const ESCUDO = {
   llaves: 'M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162',
@@ -28,7 +28,7 @@ function bandera(x, X, Y, w, h) {
   x.fillRect(cx - l / 2, Y + h * .25 - g / 2, l, g); x.fillRect(cx - l / 2, Y + h * .75 - g / 2, l, g); x.fillRect(cx - g / 2, Y + h * .75 - l / 2, g, l)
   escudo(x, h * .78, X + w * .6, Y + h / 2, '#fff', C.tinta); x.restore()
 }
-function texto(x, t, X, Y, { f = TEXTO, p = 700, s = 30, c = C.tinta, max, a = 'left', min = 12 } = {}) {
+export function texto(x, t, X, Y, { f = TEXTO, p = 700, s = 30, c = C.tinta, max, a = 'left', min = 12 } = {}) {
   x.textAlign = a; x.textBaseline = 'alphabetic'; x.fillStyle = c
   do x.font = `${p} ${s}px ${f}`; while (max && x.measureText(t).width > max && --s > min)
   if (max && x.measureText(t).width > max) { while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); t += '…' }

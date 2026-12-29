@@ -63,12 +63,12 @@ test('la base no deja repetir arroba, número ni cargo, se pida como se pida', a
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 16); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 17); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
   const [v] = await sql`select reloptions::text as o from pg_class where oid = 'republica.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
 })
 
 // La web anterior sigue viva mientras se publica la nueva, y se puede volver a ella. Se quita a la vez que las vistas. Las tablas que han llegado después no las conoce, y no llevan vista
-const DESPUES = ['registro', 'registro_textos', 'vetos', 'concursos', 'firmas_retiradas', 'embajadas']
+const DESPUES = ['registro', 'registro_textos', 'vetos', 'concursos', 'firmas_retiradas', 'embajadas', 'embajadores']
 test('los nombres de antes siguen valiendo para leer y para escribir', async () => {
   const de = async (esquema, tipos) => (await sql`select relname as n from pg_class where relnamespace = ${esquema}::regnamespace and position(relkind::text in ${tipos}) > 0 order by 1`).map(t => t.n); assert.deepEqual(await de('espera', 'v'), (await de('republica', 'rv')).filter(n => !DESPUES.includes(n))); assert.deepEqual(await de('espera', 'r'), [], 'ahí no hay datos')
   assert.equal((await sql`select 1 from pg_class where relnamespace = 'espera'::regnamespace and reloptions::text !~ 'security_invoker=true'`).length, 0)
@@ -150,10 +150,10 @@ test('restaurar una copia', async () => {
 })
 
 test('las copias llevan quién abrió cada embajada, y no se la dan a quien vive allí ahora', async () => {
-  const con = () => ({ ...COPIA(), embajadas: [{ e: 'CH', t: '2026-12-01T10:00:00.000Z', a: null }, { e: 'PT', t: '2026-12-02T10:00:00.000Z', a: 'leo' }] }), abrieron = async () => (await C.vuelca()).embajadas.map(x => [x.e, x.a, +new Date(x.t)]), son = [['CH', null, Date.UTC(2026, 11, 1, 10)], ['PT', 'leo', Date.UTC(2026, 11, 2, 10)]]
-  await C.abre(false); await C.mete(con()); assert.deepEqual(await abrieron(), son); assert.deepEqual(C.compara(con(), await C.vuelca()), []); await C.abre(true); const { nombre } = await C.guarda(); await L.quita('leo', null); assert.equal((await abrieron())[1][1], null); assert.ok(C.compara(con(), await C.vuelca(), { conserva: true }).includes('Cambia quién abrió una embajada o cuándo.'))
+  const con = () => ({ ...COPIA(), embajadas: [{ e: 'CH', n: 1, t: '2026-12-01T10:00:00.000Z', a: null, f: [] }, { e: 'PT', n: 3, t: '2026-12-02T10:00:00.000Z', a: 'leo', f: [['leo', '2026-12-02T10:00:00.000Z']] }] }), abrieron = async () => (await C.vuelca()).embajadas.map(x => [x.e, x.n, x.a, +new Date(x.t), x.f.map(([a]) => a).join()]), son = [['CH', 1, null, Date.UTC(2026, 11, 1, 10), ''], ['PT', 3, 'leo', Date.UTC(2026, 11, 2, 10), 'leo']]
+  await C.abre(false); await C.mete(con()); assert.deepEqual(await abrieron(), son); assert.deepEqual(C.compara(con(), await C.vuelca()), []); await C.abre(true); const { nombre } = await C.guarda(); await L.quita('leo', null); assert.deepEqual((await abrieron())[1].filter((_, i) => i !== 3), ['PT', 3, null, '']); assert.ok(C.compara(con(), await C.vuelca(), { conserva: true }).some(x => x.startsWith('Cambia una embajada:')))
   await C.abre(false); await C.restaura(nombre); assert.deepEqual(await abrieron(), son); await almacen.put('copias/vieja.json', JSON.stringify(COPIA())); await C.restaura('copias/vieja.json'); assert.deepEqual(await abrieron(), son, 'si la copia es de antes, se quedan las que hay')
-  await assert.rejects(C.mete({ ...con(), embajadas: [{ e: 'PT', t: '2026-12-02T10:00:00.000Z', a: 'nadie' }] }), e => /La embajada PT la abrió @nadie/.test(e.mal[0]))
+  await assert.rejects(C.mete({ ...con(), embajadas: [{ e: 'PT', n: 1, t: '2026-12-02T10:00:00.000Z', a: null, f: [['nadie', '2026-12-02T10:00:00.000Z']] }] }), e => /La embajada PT la abrió o la llevó @nadie/.test(e.mal[0]))
 })
 
 test('una copia de antes de las embajadas se restaura igual, y deja a cada cual en Localhost', async () => {

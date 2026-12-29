@@ -1,0 +1,16 @@
+/* Una chapa atornillada por las cuatro esquinas, del color de las tapas del pasaporte */
+.placa{--fondo:var(--rojo-oscuro);--texto:var(--papel);--tornillo:radial-gradient(circle,var(--papel) 5px,transparent 5.5px);container-type:inline-size;position:relative;display:grid;align-content:center;justify-items:center;padding:36px 28px;border-radius:12px;background:var(--tornillo) 8px 8px/16px 16px no-repeat,var(--tornillo) calc(100% - 8px) 8px/16px 16px no-repeat,var(--tornillo) 8px calc(100% - 8px)/16px 16px no-repeat,var(--tornillo) calc(100% - 8px) calc(100% - 8px)/16px 16px no-repeat,var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento);text-align:center}
+.placa::before{content:"";position:absolute;inset:28px 12px;border:solid currentColor;border-width:0 1px}
+.placa::after{content:"";position:absolute;inset:12px 28px;border:solid currentColor;border-width:1px 0}
+.placa>svg{width:max(64px,11cqw)}
+.placa :is(h1,h2,h3){display:grid;justify-items:center;gap:4px;margin-top:8px;font:700 max(var(--t-texto),2.2cqw)/1.2 var(--letra-texto);letter-spacing:0}
+/* El nombre va en las líneas que haga falta, y la palabra más ancha dice a qué tamaño */
+.placa b{font:400 min(var(--crece,13cqw),92cqw/var(--mide))/1 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance}
+.placa p{margin-top:12px;font-size:max(var(--t-nota),1.8cqw);font-weight:700}
+.larga{--crece:7.6cqw}
+@media(max-width:860px){.placa{--crece:19cqw}.larga{--crece:12cqw}}
+
+/* La que nadie ha abierto todavía está dibujada a lápiz */
+.falta{--fondo:var(--papel-claro);--texto:var(--lapiz);background:var(--fondo);border:var(--trazo) dashed}
+.falta::before,.falta::after{content:none}
+.falta p{font:400 var(--t-titulo-3)/1.2 var(--letra-lapiz)}

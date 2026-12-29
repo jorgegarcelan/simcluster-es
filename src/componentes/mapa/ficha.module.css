@@ -18,7 +18,8 @@
 .gente .tuya b{width:fit-content;padding:0 .25em;margin-left:-.25em;background:var(--amarillo)}
 .gente .buscada{outline:var(--trazo) solid var(--tinta);outline-offset:6px}
 
-.embajada{display:flex;justify-content:space-between;gap:12px;margin-top:24px;padding-top:12px;border-top:var(--trazo) solid var(--tinta);font-size:var(--t-lectura);line-height:1.15}
+.embajada{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-top:12px;border-top:var(--trazo) solid var(--tinta);font-size:var(--t-lectura);line-height:1.15}
+.embajada a{display:inline-flex;align-items:center;min-height:var(--toque)}
 .embajada+.gente{margin-top:12px}
 
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}

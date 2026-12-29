@@ -4,10 +4,12 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { sql, todo, vacia } from './base.mjs'
+import { pinta } from './pinta.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), ruta = await import('../src/app/api/lista/route.js'), { GET: mapa } = await import('../src/app/api/mapa/route.js')
-const { domicilio, embajada, EMBAJADAS, sitio } = await import('../src/lib/comun/embajadas.js'), { PROVINCIAS } = await import('../src/lib/comun/provincias.js'), { visados } = await import('../src/lib/comun/visados.js')
+const { deRuta, domicilio, embajada, EMBAJADAS, enLargo, ruta: direccion, sitio } = await import('../src/lib/comun/embajadas.js'), { PROVINCIAS } = await import('../src/lib/comun/provincias.js'), { visados } = await import('../src/lib/comun/visados.js')
 const { embajadas } = await import('../src/componentes/mapa/provinciasDelMapa.js'), { halla } = await import('../src/componentes/mapa/halla.js'), { reparte } = await import('../src/componentes/constitucion/reparte.js')
+const { Embajada, historia } = await import('../src/componentes/embajadas/Embajada.jsx'), { Embajadas } = await import('../src/componentes/embajadas/Embajadas.jsx'), { HasAbierto } = await import('../src/componentes/embajadas/HasAbierto.jsx'), pagina = await import('../src/app/embajadas/[pais]/page.jsx'), { GET: placa } = await import('../src/app/embajadas/[pais]/placa.png/route.js')
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
 const clave = a => createHash('md5').update(a).digest('hex')
@@ -87,4 +89,75 @@ test('en el mapa, de más gente a menos, y al final quien no ha dicho el país',
   assert.deepEqual(orden(gente), ['MX2', 'DE1', 'PT1', '2']); assert.deepEqual(orden(gente, 'PT'), ['PT1', 'MX2', 'DE1', '2'], 'la que se busca, delante'); assert.deepEqual(orden(gente, ''), ['2', 'MX2', 'DE1', 'PT1']); assert.deepEqual(orden([]), [])
   const [mx] = halla('mexi', gente); assert.deepEqual([mx.p, mx.e, mx.n], ['00', 'MX', 2], 'se busca con tildes o sin ellas'); assert.deepEqual(halla('francia', gente), [], 'solo salen las que están abiertas'); assert.equal(halla('', gente).length, 53)
   assert.deepEqual(reparte(gente).flat(2).map(([p, l]) => `${p}${l.length}`).sort(), ['002', 'DE1', 'MX2', 'PT1'], 'en la Constitución, cada una por su lado')
+})
+
+// Que pasen n días para todo lo que hay
+const pasan = async n => { await sql`update republica.embajadas set abierta = abierta - ${n} * interval '1 day'`; await sql`update republica.embajadores set desde = desde - ${n} * interval '1 day'`; await sql`update republica.personas set pais_desde = pais_desde - ${n} * interval '1 day' where pais is not null` }
+const numeros = async () => (await L.embajadas()).map(x => `${x.n} ${x.e}`), frentesDe = async e => (await L.embajadas(e))[0].antes.map(g => g.a)
+
+test('cada embajada lleva el número de cuándo se abrió, y no cambia aunque se vaya todo el mundo', async () => {
+  const [ana, luis, mar] = [await dentro('ana'), await dentro('luis'), await dentro('mar')]; await vive(ana, 'CH'); await vive(luis, 'PT'); await vive(mar, 'CH'); assert.deepEqual(await numeros(), ['1 CH', '2 PT']); await pasan(2)
+  await vive(ana, 'MX'); await mar('DELETE', {}); assert.deepEqual(await numeros(), ['1 CH', '2 PT', '3 MX']); assert.equal((await L.embajadas('CH'))[0].frente, null); await vive(luis, 'CH'); assert.deepEqual(await numeros(), ['1 CH', '2 PT', '3 MX'], 'volver a tener gente no es abrirla otra vez')
+  assert.deepEqual((await L.embajadas('PT')).map(x => x.e), ['PT']); assert.deepEqual(await L.embajadas('FR'), [])
+})
+
+test('recorrer países sin parar no deja embajadas, ni gasta números, ni sale en la historia de ninguna', async () => {
+  const [luis, ana] = [await dentro('luis'), await dentro('ana')]; await vive(luis, 'CH'); await pasan(2); for (const e of ['SE', 'NO', 'CH', 'FI', 'SE', 'PT']) await vive(ana, e); assert.deepEqual(await numeros(), ['1 CH', '2 PT']); assert.deepEqual(await frentesDe('CH'), ['luis'])
+  await ana('DELETE', {}); assert.deepEqual(await numeros(), ['1 CH'], 'tampoco si se va de la lista el mismo día')
+  const [mar, eva, leo] = [await dentro('mar'), await dentro('eva'), await dentro('leo')]; await vive(mar, 'PT'); await vive(eva, 'PT'); await mar('DELETE', {}); const [, x] = await L.embajadas(); assert.deepEqual([x.n, x.abrio.a, x.antes.map(g => g.a)], [2, 'eva', ['eva']], 'si ya había alguien más, la abre esa persona, con el mismo número')
+  await vive(leo, 'SE'); for (let i = 0; i < 4; i++) { await vive(eva, ['MX', 'NO'][i % 2]); await vive(leo, ['FR', 'SE'][i % 2]) } assert.deepEqual((await L.embajadas()).map(x => x.n), [1, 2, 3], 'ni turnándose dos hacen subir el número'); await pasan(2)
+  await vive(luis, 'PT'); await vive(luis, 'CH'); assert.deepEqual(await frentesDe('CH'), ['luis', 'luis'], 'quien deja una que lleva tiempo abierta empieza otra vez, aunque vuelva al momento')
+})
+
+test('dos personas que abren a la vez no se llevan el mismo número, y la misma la abre una sola', async () => {
+  const gente = await Promise.all(['ana', 'luis', 'mar', 'eva'].map(dentro)), r = await Promise.all(gente.map((g, i) => vive(g, ['CH', 'CH', 'PT', 'MX'][i]))); assert.deepEqual(r.map(x => x.c), [200, 200, 200, 200])
+  const l = await L.embajadas(); assert.deepEqual(l.map(x => x.n), [1, 2, 3]); assert.deepEqual(l.map(x => x.e).sort(), ['CH', 'MX', 'PT']); for (const x of l) { assert.equal(x.abrio.a, x.frente.a); assert.deepEqual(x.antes.map(g => g.a), [x.frente.a]) }
+})
+
+test('la historia dice quién ha estado al frente y desde cuándo', async () => {
+  const [ana, luis] = [await dentro('ana'), await dentro('luis')]; await vive(ana, 'CH'); await vive(luis, 'CH'); assert.deepEqual(await frentesDe('CH'), ['ana'])
+  await pasan(5); await vive(ana, '', '28'); await pasan(3); let [x] = await L.embajadas('CH'); assert.deepEqual([x.abrio.a, x.frente.a, x.antes.map(g => g.a), x.gente.map(g => g.a)], ['ana', 'luis', ['ana', 'luis'], ['luis']]); assert.equal(x.frente.t, x.antes[1].t, 'desde que le tocó, no desde que llegó')
+  await vive(ana, 'CH'); assert.deepEqual(await frentesDe('CH'), ['ana', 'luis']); await vive(luis, 'PT'); assert.deepEqual(await frentesDe('CH'), ['ana', 'luis', 'ana'], 'si vuelve a tocarle, sale otra vez')
+})
+
+test('quitarse del mapa un rato no cambia la historia', async () => {
+  const [ana, luis] = [await dentro('ana'), await dentro('luis')]; await vive(ana, 'CH'); await vive(luis, 'CH'); await pasan(5); await ana('PUT', { mapa: false }); assert.deepEqual(await frentesDe('CH'), ['luis']); await ana('PUT', { mapa: true }); assert.deepEqual(await frentesDe('CH'), ['ana'])
+})
+
+test('de quien se quita del mapa o se va de la lista no queda nada en la página de su embajada', async () => {
+  const [luis, ana] = [await dentro('luis'), await dentro('ana')]; await vive(ana, 'CH'); await vive(luis, 'CH'); await pasan(5); const ve = async () => { const x = await L.embajadas('CH'); return JSON.stringify(x) + pinta(Embajada, { e: 'CH', x: x[0] }) + pinta(Embajadas, { l: x }) }; assert.match(await ve(), /@ana/)
+  await ana('PUT', { mapa: false }); const oculta = await ve(); assert.doesNotMatch(oculta, /ana\b/); assert.match(oculta, /Se abre la embajada\./); assert.match(oculta, /@luis/)
+  await luis('PUT', { mapa: false }); const nadie = await ve(); assert.doesNotMatch(nadie, /luis/); assert.match(nadie, /Vacante/); await ana('PUT', { mapa: true }); assert.match(await ve(), /@ana<\/a> abre la embajada y se pone al frente\./, 'si vuelve a salir, vuelve a verse')
+  await ana('DELETE', {}); assert.doesNotMatch(await ve(), /ana\b/); assert.equal((await sql`select count(*)::int as n from republica.embajadores where persona = 'ana'`)[0].n, 0, 'y de la lista se borra')
+})
+
+test('cada embajada tiene su dirección, por el código del país', async () => {
+  assert.equal(direccion('CH'), '/embajadas/ch'); for (const e of Object.keys(EMBAJADAS)) assert.equal(deRuta(direccion(e).split('/').pop()), e); for (const v of ['es', 'xx', 'suiza', '', 'c', '__proto__', 'ch ', undefined]) assert.equal(deRuta(v), null, String(v))
+  const abre = pais => pagina.default({ params: Promise.resolve({ pais }) }), cabeza = pais => pagina.generateMetadata({ params: Promise.resolve({ pais }) })
+  await assert.rejects(abre('xx'), e => /404/.test(e.digest)); await assert.rejects(abre('CH'), e => /NEXT_REDIRECT.*\/embajadas\/ch/.test(e.digest)); assert.deepEqual(await cabeza('xx'), {})
+  let c = await cabeza('ch'); assert.equal((await abre('ch')).props.x, null); assert.deepEqual([c.robots, c.openGraph.images[0].url], [{ index: false }, '/og.png'])
+  await vive(await dentro('ana'), 'CH'); c = await cabeza('ch'); assert.equal((await abre('ch')).props.x.n, 1); assert.deepEqual([c.robots, c.openGraph.title, c.openGraph.images[0].url], [undefined, 'Embajada de la República en Suiza, n.º 1', '/embajadas/ch/placa.png?v=1']); assert.doesNotMatch(JSON.stringify(c), /ana\b/, 'X se guarda la tarjeta: no lleva a nadie')
+})
+
+test('la placa que enseña X', async () => {
+  const pide = pais => placa(new Request(`https://ejemplo.test/embajadas/${pais}/placa.png`), { params: Promise.resolve({ pais }) }); for (const v of ['ch', 'xx']) assert.equal((await pide(v)).headers.get('location'), 'https://ejemplo.test/og.png', 'sin abrir, la de la web')
+  const ana = await dentro('ana'); for (const e of ['CH', 'CD', 'VC']) { await vive(ana, e); const r = await pide(e.toLowerCase()), b = Buffer.from(await r.arrayBuffer()); assert.equal(r.headers.get('content-type'), 'image/png'); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630]) }
+})
+
+test('las páginas, con gente, sin nadie y sin abrir', async () => {
+  const ana = await dentro('ana'), una = async () => pinta(Embajada, { e: 'CH', x: (await L.embajadas('CH'))[0] ?? null }), todas = async () => pinta(Embajadas, { l: await L.embajadas() }), hoy = enLargo(new Date())
+  assert.match(await todas(), /Todavía no hay ninguna abierta.+La primera/); let h = await una(); assert.match(h, /Sin abrir/); assert.match(h, /Nadie la ha abierto todavía/); assert.doesNotMatch(h, /Historia|N\.º/)
+  await vive(ana, 'CH'); h = await una(); assert.match(h.replace(/<[^>]+>/g, ''), new RegExp(`Embajada de la República en SuizaN\\.º 1, abierta el ${hoy}`)); assert.match(h, /Vive allí una persona/); assert.match(await todas(), /href="\/embajadas\/ch".+@ana.+Vive allí una persona.+La siguiente/)
+  await pasan(2); await vive(ana, '', '28'); h = await una(); assert.match(h, /Vacante/); assert.match(h, /Ahora no vive allí nadie/); assert.match(h, /@ana<\/a> abre la embajada/, 'quien la abrió sigue en la historia'); assert.match(await todas(), /Vacante/)
+})
+
+test('la historia junta en una línea abrirla y ponerse al frente, si fue el mismo día', () => {
+  const [t, luego] = ['2026-12-20T10:00:00.000Z', '2026-12-24T10:00:00.000Z'], ana = { a: 'ana' }, luis = { a: 'luis' }, dice = x => historia({ t, ...x }).map(([, g, que]) => `${g?.a ?? ''} ${que}`)
+  assert.deepEqual(dice({ abrio: ana, antes: [{ ...ana, t }, { ...luis, t: luego }] }), ['ana abre la embajada y se pone al frente', 'luis se pone al frente']); assert.deepEqual(dice({ abrio: ana, antes: [{ ...ana, t: luego }] }), ['ana abre la embajada', 'ana se pone al frente'])
+  assert.deepEqual(dice({ abrio: null, antes: [{ ...luis, t: luego }] }), [' Se abre la embajada', 'luis se pone al frente'])
+})
+
+test('al abrir una se puede contar en X, con el enlace a su página', () => {
+  const h = pinta(HasAbierto, { e: 'CH' }), { searchParams: q } = new URL(h.match(/href="(https:\/\/x\.com[^"]+)"/)[1].replaceAll('&amp;', '&')); assert.match(h, /Has abierto la embajada en Suiza\./); assert.match(q.get('text'), /^He abierto la embajada de la República en Suiza\.\n\n.+https:\/\/\S+\/embajadas\/ch$/)
+  assert.doesNotMatch(pinta(HasAbierto, { e: '' }), /Has abierto|href/)
 })

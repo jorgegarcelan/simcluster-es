@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useId } from 'react'
-import { embajada, FUERA, sitio } from '../../lib/comun/embajadas.js'
+import { embajada, FUERA, ruta, sitio } from '../../lib/comun/embajadas.js'
 import { semilla } from '../../lib/comun/grabado.js'
 import { firmas, votos } from '../comun/participa.js'
 import { Escudo } from '../diseno/Escudo.jsx'
@@ -38,7 +38,7 @@ function Visado({ v }) {
     </svg>
   )
   if (v.que === 'gana') return <div className={css.gana}><Lacre className={css.lacre} /><p>Ha ganado <Grande>{v.dice}</Grande> {v.de}</p></div>
-  return <p className={`${css.sello} ${css[v.que]}`}>{{
+  const sello = <p className={`${css.sello} ${css[v.que]}`}>{{
     entrada: () => <><span>{v.e || v.p && v.p !== FUERA ? 'Entrada por' : 'Entrada'}</span> {v.e ? <Pais e={v.e} /> : <Grande>{v.p && v.p !== FUERA ? sitio(v.p) : 'de fuera'}</Grande>} {v.t && <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time>}</>,
     embajada: () => <><span>{v.suya ? 'Abre la embajada en' : 'Al frente de la embajada en'}</span> <Pais e={v.e} /></>,
     abrio: () => <><span>Inauguró la embajada en</span> <Pais e={v.e} /> <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time></>,
@@ -47,4 +47,5 @@ function Visado({ v }) {
     ideas: () => <><span>Ha propuesto</span> <Grande>{v.cuantas === 1 ? 'Una idea' : `${v.cuantas} ideas`}</Grande> <span>{firmas(v.firmas)}</span></>,
     firmas: () => <><span>Ha firmado</span> <Grande>{v.cuantas === 1 ? 'Una idea' : `${v.cuantas} ideas`}</Grande></>,
   }[v.que]()}</p>
+  return ['embajada', 'abrio'].includes(v.que) ? <Link className={css.lleva} href={ruta(v.e)}>{sello}</Link> : sello
 }

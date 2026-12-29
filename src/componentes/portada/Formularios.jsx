@@ -8,7 +8,7 @@ const Aviso = ({ id, de, nota }) => <p id={id} role="status" className={de?.mal 
 export function PideProvincia({ lista }) {
   return (
     <form noValidate onSubmit={e => { e.preventDefault(); lista.situa(Object.fromEntries(new FormData(e.currentTarget))) }}>
-      <Domicilio id="donde" p={lista.r.p} e={lista.r.e} aria-describedby="falta" elige={lista.escribe} provincia="¿En qué provincia vives? Sale en tu DNIA y en el mapa" pais="¿En qué país vives? Es opcional, y sale en los mismos sitios" />
+      <Domicilio id="donde" p={lista.r.p} e={lista.r.e} aria-describedby="falta" elige={lista.escribe} provincia="¿En qué provincia vives? Sale en tu DNIA y en el mapa" pais="¿En qué país vives? Es opcional. Sale en los mismos sitios, y tú, en la página de su embajada" />
       <button className="boton" disabled={lista.ocupado}>Seguir</button>
       <Aviso id="falta" de={lista.avisos.sitio} />
     </form>

@@ -10,6 +10,7 @@ import { inclina } from '../comun/inclina.js'
 import { trae } from '../comun/participa.js'
 import { Firma } from '../diseno/Firma.jsx'
 import { Titular } from '../diseno/Titular.jsx'
+import { HasAbierto } from '../embajadas/HasAbierto.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
 import { NOTAS, useLista } from '../portada/useLista.jsx'
 import { Obra } from './Obra.jsx'
@@ -32,6 +33,7 @@ export function Perfil({ ajena = null }) {
     <div className={css.dnia} {...inclina}><div><Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /></div></div>
     <h2 id="puesto" tabIndex={-1}>{g.k?.[0] ?? 'Sin cargo todavía'}</h2>
     <p className="libro" role={propio ? 'status' : undefined}>{lista.cabeza || (g.k ? `${g.k[1]}.` : '')}</p>
+    {propio && <HasAbierto e={lista.recien} />}
     <dl>
       <div><dt>Número</dt><dd>{g.n}</dd></div>
       {g.p && <div><dt>Vive en</dt><dd><Link href={`/mapa?p=${g.p}`}>{sitio(g.p, g.e)}</Link></dd></div>}

@@ -155,7 +155,20 @@ export const situa = (a, clave, prov, campo = 'p', pais = null) => toca(a, clave
   await (campo === 'px' ? sql`update republica.personas set provincia_x = ${prov} where id = ${id(a)}` : sql`update republica.personas set provincia = ${prov}, pais = ${pais}::text where id = ${id(a)}`); return { a: g.a, ...vista(await suya(sql, a)) }
 })
 export const muestra = (a, clave, si) => toca(a, clave, async (sql, g) => { await sql`update republica.personas set en_mapa = ${!!si} where id = ${id(a)}`; return { a: g.a, ...vista(await suya(sql, a)) } })
-export const enMapa = async () => (await todas()).filter(g => !g.x).map(g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.e && { e: g.e }), ...(g.j && { j: true }) })) // j: ha entrado con X, y por eso firma la Constitución
+const publica = g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.e && { e: g.e }), ...(g.j && { j: true }) }) // j: ha entrado con X, y por eso firma la Constitución
+export const enMapa = async () => (await todas()).filter(g => !g.x).map(publica)
+// Las embajadas abiertas, por su número, o solo la del país e. Quien no sale en el mapa no llega a salir de la base, y de que falta alguien no se dice nada
+// Cada una: { e: país, n: número, t: cuándo se abrió, abrio: quién, o null, frente: el embajador o la embajadora de ahora, con t, desde cuándo, o null, gente: quienes viven allí, por orden de llegada, antes: quienes han estado al frente, con t, por orden }
+export const embajadas = async (e = null) => {
+  const [{ l, gente }] = await base.lee(sql => sql`with l as (select pais, numero, abierta, persona, (select coalesce(jsonb_agg(jsonb_build_array(f.persona, f.desde) order by f.desde), '[]') from republica.embajadores f where f.pais = m.pais) as frentes from republica.embajadas m where ${e}::text is null or pais = ${e}::text)
+    select (select coalesce(jsonb_agg(l order by numero), '[]') from l) as l,
+      (select coalesce(jsonb_agg(to_jsonb(g) order by pais_desde, numero), '[]') from republica.gente g where en_mapa and (pais in (select pais from l) or id in (select persona from l union select f.persona from republica.embajadores f join l using (pais)))) as gente`)
+  const todos = gente.map(persona), quien = new Map(todos.map(g => [id(g.a), g])), fecha = t => new Date(t).toISOString()
+  return l.map(m => {
+    const suya = todos.filter(g => g.e === m.pais), antes = m.frentes.filter(([a]) => quien.has(a)).map(([a, t]) => ({ ...publica(quien.get(a)), t: fecha(t) })), frente = suya.find(g => g.frente), abrio = quien.get(m.persona)
+    return { e: m.pais, n: m.numero, t: fecha(m.abierta), abrio: abrio ? publica(abrio) : null, frente: frente ? { ...publica(frente), t: antes.findLast(x => x.a === frente.a)?.t ?? frente.et } : null, gente: suya.map(publica), antes }
+  })
+}
 // Uno a mano, a quien ya está en la lista. otra: de quién es, si ya lo lleva otra persona
 export const ponCargo = async (sql, a, k) => {
   const [otra] = await sql`select coalesce(p.arroba, c.de) as a from republica.cargos c left join republica.personas p on p.id = c.de where c.asunto = ${asunto(k[0])} and c.de <> ${id(a)}`; if (otra) return { igual: true, otra: otra.a }

@@ -4,6 +4,7 @@
 .lista{padding:20px 24px 12px}
 .lista>:global(.boton){margin-top:16px}
 .resumen{font-size:var(--t-lectura);line-height:1.35}
+.lleva a{display:inline-flex;align-items:center;min-height:var(--toque)}
 .lista ol{margin-top:16px;border-top:var(--trazo) solid var(--tinta)}
 
 .marco{grid-area:1/2/3/2;position:sticky;top:12px;margin-right:calc(-.5*var(--lado))}
