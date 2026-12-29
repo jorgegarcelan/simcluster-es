@@ -11,16 +11,16 @@ export const nuevas = (x, y) => x.t < y.t ? 1 : -1
 // Si lo que se busca está en alguno de esos textos, sin mirar tildes ni mayúsculas. Con arroba delante, solo en la arroba
 export const esta = (busca, a, ...textos) => { const t = llano(busca.trim()); return t[0] === '@' ? `@${llano(a)}`.includes(t) : [a, ...textos].some(x => x && llano(x).includes(t)) }
 
-// Una idea o una candidatura, con quién la ha hecho. tema: a qué va, si hace falta decirlo. n: cuántos apoyos tiene, y apoyos, cómo se llaman. si: lo que dice al confirmar que se retira. retira: devuelve lo que ha pasado si algo va mal, y no está si no se puede
-export function Cosa({ x, tema, n, apoyos, si, retira, children }) {
+// Una idea o una candidatura, con quién la ha hecho. tema: a qué va, si hace falta decirlo. n: cuántos apoyos tiene, y apoyos, cómo se llaman. suya: si ya se sabe de quién es, y no hay que decirlo. si: lo que dice al confirmar que se retira. retira: devuelve lo que ha pasado si algo va mal, y no está si no se puede
+export function Cosa({ x, tema, n, apoyos, suya, si, retira, children }) {
   const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null), t = new Date(x.t)
   const haz = async () => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await retira(x); ponOcupado(false); if (mal) ponDice(mal) }
   return (
     <li>
-      <Retrato de={x} width="40" height="50" loading="lazy" />
+      {!suya && <Retrato de={x} width="40" height="50" loading="lazy" />}
       <div className={css.que}>
         {children}
-        <p className={css.deQuien}>{x.ver ? <Link href={x.ver} prefetch={false}>@{x.a}</Link> : <b>@{x.a}</b>}{x.k && `, ${x.k}`}<span>{tema && `${tema}, `}<time dateTime={x.t}>{DIA.format(t)} a las {HORA.format(t)}</time></span></p>
+        <p className={css.deQuien}>{!suya && <><Link href={`/administracion/personas/${x.n}`} prefetch={false}>@{x.a}</Link>{x.k && `, ${x.k}`}</>}<span>{tema && `${tema}, `}<time dateTime={x.t}>{DIA.format(t)} a las {HORA.format(t)}</time></span></p>
         {retira && <fieldset aria-disabled={ocupado}><Retira retira={haz}>{si}</Retira></fieldset>}
         <p role="status" className={css.dice}>{dice}</p>
       </div>
@@ -29,19 +29,21 @@ export function Cosa({ x, tema, n, apoyos, si, retira, children }) {
   )
 }
 
-// Para retirar y decir que está hecho. ruta: la que retira. pide: vuelve a cargar la lista. El renglón desaparece con su botón, así que el foco va al aviso
-export function useRetira(ruta, pide) {
+// Para hacer algo con un renglón y decir que está hecho. ruta y metodo: a dónde se manda. pide: vuelve a cargar la lista. El renglón desaparece con su botón, así que el foco va al aviso
+export function useHaz(ruta, metodo, pide) {
   const [dice, ponDice] = useState(null), aviso = useRef(null)
   useEffect(() => { if (dice) aviso.current.focus() }, [dice])
-  const retira = async (x, hecho) => { const [ok, r] = await manda(ruta, 'DELETE', { id: x.id }); if (!ok) return fallo(r); ponDice({ hecho }); await pide() }
-  return [retira, <p ref={aviso} tabIndex={-1} role="status" className={css.aviso}>{dice?.hecho}</p>]
+  const haz = async (datos, hecho) => { const [ok, r] = await manda(ruta, metodo, datos); if (!ok) return fallo(r); ponDice({ hecho }); await pide() }
+  return [haz, <p ref={aviso} tabIndex={-1} role="status" className={css.aviso}>{dice?.hecho}</p>]
 }
 
-// El buscador y lo demás que se elige encima de la lista
-export function Filtros({ busca, pon, children }) {
+export function useRetira(ruta, pide) { const [haz, aviso] = useHaz(ruta, 'DELETE', pide); return [(x, hecho) => haz({ id: x.id }, hecho), aviso] }
+
+// El buscador y lo demás que se elige encima de la lista. nombre: por qué se puede buscar
+export function Filtros({ nombre = 'Buscar por texto o por arroba', busca, pon, children }) {
   return (
     <div className={css.filtros}>
-      <div><label htmlFor="busca">Buscar por texto o por arroba</label><input id="busca" type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={busca} onChange={e => pon(e.target.value)} /></div>
+      <div><label htmlFor="busca">{nombre}</label><input id="busca" type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={busca} onChange={e => pon(e.target.value)} /></div>
       {children}
     </div>
   )

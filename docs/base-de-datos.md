@@ -46,6 +46,7 @@ Las hace la web. Cada noche, a las 4:00 UTC, Vercel llama a [`/api/copia`](../sr
 - No llevan los topes del día, que son lo único que sale de la IP.
 - De las imágenes de los concursos llevan el nombre, no la imagen. Si se restaura una candidatura que ya se había retirado, sale sin ellas.
 - Llevan los roles y el registro. Restaurar una copia deja los roles como estaban ese día, así que mira después si alguien ha vuelto a tener uno que se le había quitado. Del registro no se borra nada: se le suma lo que falte.
+- Llevan las cuentas vetadas. Al restaurar no se levanta ningún veto: se quedan los que hay, se suman los de la copia que no se hayan levantado después, y quien tiene la cuenta vetada no vuelve.
 - Si la lista está vacía, no se guarda, para no tapar una copia buena. Si falla, sale en los registros de Vercel. No avisa por correo.
 
 Para restaurar una:
@@ -59,7 +60,7 @@ npm run base -- abre
 npm run lista -- quita arroba                               # a cada persona que se hubiera quitado después de esa copia
 ```
 
-La copia devuelve también a quien se quitó de la lista después de hacerla. En lo que dice `mira`, son las líneas que empiezan por «Falta»: apúntalas antes de restaurar y vuelve a quitarlos en cuanto abras. Con la lista cerrada no se puede.
+La copia devuelve también a quien dejó la lista después de hacerla, menos a quien se haya vetado. En lo que dice `mira`, son las líneas que empiezan por «Falta»: apúntalas antes de restaurar y vuelve a quitarlos en cuanto abras. Con la lista cerrada no se puede.
 
 Antes guarda cómo está todo, por si hay que deshacerlo. Si algo no queda igual que en la copia, no cambia nada. Los números que se hayan dado después no se vuelven a dar.
 

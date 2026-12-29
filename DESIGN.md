@@ -233,7 +233,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/hoja-de-ruta` | Un documento con un hito por etapa, unidos por la trenza de la orla: lleno si ha llegado y hueco si falta. Lo que está por decidir, a lápiz |
 | `/mapa` | El mapa liso, con las fotos de carné en su provincia. Al lado, el censo, que se cambia por la ficha de la provincia que se elige |
 | `/que-es` | Un documento con el DNIA encima |
-| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, y la actual se une a la mesa. Encima, una hoja por cosa, con un renglón por persona, por propuesta o por cosa hecha. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las pestañas se pliegan |
+| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, y la actual se une a la mesa. Encima, una hoja por cosa, con un renglón por persona, por propuesta o por cosa hecha. La ficha de una persona lleva un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las pestañas se pliegan |
 | La que no existe o se rompe | Solo la mesa: qué ha pasado, a todo el ancho, y un botón para seguir. Es `<Perdido titulo="…">`, de [`Perdido.jsx`](src/componentes/comun/Perdido.jsx) |
 
 ## 5. Bandera y mapa

@@ -15,16 +15,17 @@ export const mira = f => conRol(async (yo, pet) => { try { return json(200, awai
 // Para cambiar algo. f recibe la arroba, la clave y lo que se manda
 export const hace = f => conRol((_, pet) => atiende(f)(pet))
 
+export const esNumero = n => Number.isInteger(n) && n > 0 && n < 2 ** 31
 // Todo lo que se le hace a otra persona desde /administracion pasa por aquí: se mira otra vez el rol, ahora sin que pueda cambiar, y que la otra persona esté por debajo. n: su DNIA, que es lo que no cambia de manos
 // Primero se bloquea la fila de quien manda y después la de abajo, así que dos a la vez no se quedan esperando la una a la otra
 export const sobre = (a, clave, que, n, f) => toca(a, clave, async (sql, yo) => {
   if (!puede(rolDe(yo), que)) return { igual: true, noPuede: true }
-  const [otra] = Number.isInteger(n) && n > 0 && n < 2 ** 31 ? await sql`select arroba as a, numero as n, rol as r, cuenta as i from republica.personas where numero = ${n} for update` : []; if (!otra) return { igual: true, noEsta: true }
+  const [otra] = esNumero(n) ? await sql`select arroba as a, numero as n, rol as r, cuenta as i from republica.personas where numero = ${n} for update` : []; if (!otra) return { igual: true, noEsta: true }
   return manda(rolDe(yo), rango(otra)) ? f(sql, yo, otra) : { igual: true, noPuede: true }
 })
 
 // ---------- El equipo
-const carne = g => ({ n: g.n, a: g.a, k: g.k?.[0], ver: ver(g), rol: rango(g) ?? null, cuenta: !!(g.j && g.i) }) // cuenta: si se le puede dar un rol
+export const carne = g => ({ n: g.n, a: g.a, k: g.k?.[0], ver: ver(g), rol: rango(g) ?? null, cuenta: !!(g.j && g.i) }) // cuenta: si se sabe cuál es la suya de X. Sin ella no se le puede dar un rol ni vetar
 // Quién tiene un rol, de más a menos, y desde cuándo
 export const equipo = () => base.lee(async sql => (await sql`select g.*, (select max(cuando) from republica.registro where que = 'da-rol' and sobre = g.numero) as desde from republica.gente g where rol is not null or numero = ${SUPERADMIN} order by numero <> ${SUPERADMIN}, rol, numero`)
   .map(f => ({ ...carne(persona(f)), ...(f.desde && f.rol && { desde: new Date(f.desde).toISOString() }) })))

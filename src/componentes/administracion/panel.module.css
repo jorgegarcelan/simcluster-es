@@ -34,6 +34,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .papel label{display:block;margin:16px 0 8px}
 .papel input,.filtros input{max-width:24em}
 .papel input~.gente{margin-top:16px}
+.papel>[role=status]+.gente{margin-top:12px}
 .dice{margin-top:12px;font-weight:700}
 .dice:empty{display:none}
 /* Su sitio está siempre, para que al salir no se mueva lo de debajo */
@@ -42,6 +43,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .aviso+.papel{margin-top:0}
 .filtros{display:flex;flex-wrap:wrap;gap:12px var(--sep-2);align-items:end;margin-top:20px}
 .filtros>div{flex:0 1 24em}
+.filtros>div:has(select){flex-basis:15em}
 .filtros label[for]{display:block;margin-bottom:8px}
 
 /* Lo que ha pasado: la hora y la frase */
@@ -59,8 +61,38 @@ body:has(.panel)>:is(header,footer){display:none}
 .gente li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;row-gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
 .gente img{display:block;width:40px;height:50px;object-fit:cover;background:var(--blanco)}
 .gente p{font-size:var(--t-nota);line-height:1.35;overflow-wrap:anywhere}
-.gente p :is(a,b){display:block;width:fit-content;font-weight:700;font-size:var(--t-texto)}
-.gente div{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:end}
+/* Donde no hay foto */
+.sinFoto{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.gente p span{display:block}
+.sinFoto:first-child>li:first-child{padding-top:0;border-top:0}
+.gente p>:is(a,b){display:block;width:fit-content;font-weight:700;font-size:var(--t-texto)}
+.gente :is(div,fieldset){display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:end}
+
+/* La ficha de una persona: un renglón por dato, con lo que se puede cambiar al final */
+.vuelve{margin-bottom:12px}
+.vuelve~.aviso:empty{display:none}
+.vuelve~.aviso:empty+.papel{margin-top:var(--sep-2)}
+.vistas{margin-top:20px}
+.carne{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 20px;align-items:center;padding-bottom:20px}
+.carne img{display:block;width:80px;height:100px;object-fit:cover;background:var(--blanco)}
+.carne b{display:block;font:400 var(--t-titulo-3)/1.1 var(--letra-titular)}
+.carne span{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.carne a{display:inline-flex;align-items:center;min-height:var(--toque)}
+.dato{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
+.dato h3{font-size:var(--t-texto)}
+.dato>p{font-size:var(--t-lectura);line-height:1.3;overflow-wrap:anywhere}
+.dato>p span{display:block;margin-top:4px;font-size:var(--t-nota)}
+.dato div{display:flex;flex-wrap:wrap;gap:8px}
+.dato :is(form,.seguro,.dice){grid-column:2/-1;margin:0}
+.dato .dice{font-size:var(--t-texto)}
+.dato form{display:grid;gap:8px;max-width:32em;padding:8px 0 12px}
+.dato form label{margin:8px 0 0}
+.dato form p{font-size:var(--t-nota)}
+.dato form div{margin-top:8px}
+.seguro{padding-bottom:12px}
+.seguro p{flex:none;width:100%;max-width:36em;margin-bottom:4px;font-size:var(--t-lectura);line-height:1.35}
+:is(.seguro p,.dice,.ida):focus{outline:none}
+.ida{font-weight:700}
 
 /* Lo que ha presentado la gente: de quién es, qué es y cuántos apoyos tiene */
 .cosas{list-style:none;margin:0;padding:0}
@@ -68,6 +100,7 @@ p+.cosas{margin-top:16px}
 .cosas:first-child>li:first-child{padding-top:0;border-top:0}
 .cosas>li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;padding:16px 0;border-top:1px solid var(--linea)}
 .cosas>li>img{display:block;width:40px;height:50px;object-fit:cover;background:var(--blanco)}
+.cosas.suyas>li{grid-template-columns:minmax(0,1fr) auto}
 .que{overflow-wrap:anywhere}
 .que>*+*{margin-top:8px}
 .que h3{font-size:var(--t-lectura);line-height:1.2}
@@ -81,8 +114,8 @@ p+.cosas{margin-top:16px}
 .apoyos b{display:block;font:400 var(--t-titulo-3)/1 var(--letra-titular)}
 
 @media(max-width:1100px){
-  .gente{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}
-  .gente div{grid-column:2/-1;justify-content:start}
+  .gente:not(.sinFoto){grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}
+  .gente:not(.sinFoto) div{grid-column:2/-1;justify-content:start}
 }
 @media(max-width:860px){
   .panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
@@ -92,8 +125,15 @@ p+.cosas{margin-top:16px}
   .plegado{display:none}
   .menu nav{margin-top:12px}
   .cuerpo{padding:var(--sep-3) 8px var(--sep-5)}
-  .cuerpo>:not(section,fieldset),.cuerpo .aviso{margin-inline:8px}
-  .gente{grid-template-columns:40px minmax(0,1fr)}
-  .gente p+p,.gente div{grid-column:2}
+  .cuerpo>:not(section,fieldset),.cuerpo :is(.vistas,.aviso){margin-inline:8px}
+  .gente:not(.sinFoto){grid-template-columns:40px minmax(0,1fr)}
+  .gente:not(.sinFoto) :is(p+p,div){grid-column:2}
+  .filtros>div:has(select){flex-basis:24em}
+  .gente .abre{display:none}
+  .sinFoto{grid-template-columns:minmax(0,1fr)}
+  .gente :is(div,fieldset){justify-content:start}
+  .dato{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
+  .dato>:is(div,.seguro){margin-top:8px}
+  .dato :is(form,.seguro,.dice){grid-column:1}
   .gente p+p b{display:inline;margin-right:4px}
 }

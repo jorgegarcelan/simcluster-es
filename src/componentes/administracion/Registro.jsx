@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { puede } from '../../lib/comun/equipo.js'
 import { trae } from '../comun/participa.js'
 import { Tramos } from '../diseno/Tramos.jsx'
-import { Hecho } from './Hecho.jsx'
+import { Hechos, hora } from './Hecho.jsx'
 import { Estado } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const TIPOS = [['', 'Todo'], ['retiradas', 'Lo retirado'], ['roles', 'Los roles']]
-const madrid = mas => new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', ...mas }), DIA = madrid({ weekday: 'long', day: 'numeric', month: 'long' }), HORA = madrid({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const TIPOS = [['', 'Todo'], ['retiradas', 'Lo retirado'], ['personas', 'Las personas'], ['roles', 'Los roles']]
+const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' })
 
 // Qué ha hecho el equipo, de lo más nuevo a lo más viejo y por días. Solo se mira. Quien modera ve lo suyo
 export function Registro({ yo }) {
@@ -29,7 +29,7 @@ export function Registro({ yo }) {
     <section className={`hoja ${css.papel}`} aria-label="Lo que ha pasado">
       {dias.map(([dia, l]) => <div key={dia} className={css.dia}>
         <h2>{dia.replace(',', '')}</h2>
-        <ul className={css.hechos}>{l.map(h => <li key={h.id}><time dateTime={h.t}>{HORA.format(new Date(h.t))}</time><div><p><Hecho h={h} /></p>{h.texto && <blockquote className="libro">{h.texto}</blockquote>}</div></li>)}</ul>
+        <Hechos l={l} cuando={hora} />
       </div>)}
       {(falla || !dias.length) && <Estado falla={falla} r={r} pide={() => pide()} nada={busca.trim() || tipo ? 'No hay nada así en el registro.' : 'No hay nada apuntado todavía.'} />}
       {r?.mas && !falla && <button className="boton hueco" type="button" onClick={() => pide(r.hechos.at(-1).id)}>Ver más</button>}

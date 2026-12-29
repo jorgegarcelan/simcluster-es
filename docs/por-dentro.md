@@ -59,6 +59,10 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La cookie.** La de la sesión solo llega a `/api`. Quien tiene un rol lleva además `panel`, igual que esa y solo para `/administracion`, porque la página decide si existe antes de contestar. La pone `/api/lista`. La primera vez que se abre `/administracion` en un navegador aún no está: sale que la página no existe, llega la cookie y se recarga sola.
 
+**Las personas** están en `personas.js`. La ficha de cada una va por su número, `/administracion/personas/7`, que no cambia de manos. Un cargo puesto a mano pasa las mismas reglas que los demás, tampoco se repite, y borra las otras propuestas que tuviera esa persona. Quitar a alguien usa la misma función que cuando se quita ella. Cada admin puede quitar o vetar a diez personas en 24 horas, `QUITAR_AL_DIA`, contando lo que hay en el registro.
+
+**Un veto** es una fila de `vetos` con el número de la cuenta de X. La mira `entra`, en `lista.js`, antes de dejar pasar a nadie. A quien no tiene guardado el número de su cuenta se le puede quitar de la lista, pero no vetar.
+
 **Las candidaturas y las ideas** se ven enteras en el panel, con las mismas funciones que sus páginas, `concursos` e `ideas`, así que tampoco dice quién ha votado. Para retirar algo se usan las rutas de siempre, `/api/concursos` y `/api/ideas`, que miran el rol.
 
 **El registro** está en `registro.js`. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
@@ -103,6 +107,7 @@ Para añadir algo que pueda hacer el equipo:
 | Provincia, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
 | El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js` |
+| Lo que se le puede hacer a una persona, y los vetos | `src/lib/servidor/personas.js`; cómo se ve, en `Personas.jsx` y `Ficha.jsx`, en `src/componentes/administracion` |
 | El registro | `src/lib/servidor/registro.js`; cómo se lee, en `src/componentes/administracion/Hecho.jsx` |
 | Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `src/lib/servidor/copia.js` y `src/app/api/copia` |

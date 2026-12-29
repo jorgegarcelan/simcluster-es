@@ -71,9 +71,11 @@ const muda = async (sql, antes, a) => {
 }
 // X ha dicho que la cuenta es suya. Quién es lo dice cuenta, el número que le da X, y no la arroba, que se puede dejar y la puede coger otra persona. Si no estaba en la lista, se apunta; si la había apuntado otra persona, esa persona la pierde.
 // ajena: aquí esa arroba es de otra cuenta, y no se entra. Valen cinco navegadores: de los que hubiera se quedan los cuatro últimos
+// vetada: el equipo ha vetado esa cuenta. Se mira después de esperar a su fila, por si la están vetando ahora mismo
 export const entra = (a, ip, clave, cuenta = null) => cambia(a, async (sql, g, sal) => {
+  const [suyo] = cuenta && g?.i !== cuenta ? await sql`select arroba from republica.personas where cuenta = ${cuenta} for update` : []
+  if (cuenta && (await sql`select 1 from republica.vetos where cuenta = ${cuenta}`).length) return { igual: true, vetada: true }
   if (g?.i !== cuenta) {
-    const [suyo] = cuenta ? await sql`select arroba from republica.personas where cuenta = ${cuenta} for update` : []
     if (g && (g.i || suyo)) return { igual: true, ajena: true }
     if (suyo) { await muda(sql, suyo.arroba, a); g = await suya(sql, a) }
   }
@@ -99,7 +101,7 @@ export const ponCuenta = (a, cuenta) => toca(a, null, async (sql, g) => { if (g.
 
 // ---------- Los cargos. Nadie lleva el de otra persona, ni con otro puesto delante
 // Lo que ve cada cual de lo suyo. sitio: si le falta la provincia; otro: si hay más propuestas; quedan: cuántas veces puede pegar otro tuit; busca: si aún no se han buscado los suyos; rol: el que tenga, para enseñarle /administracion
-const vive = g => g.p ?? g.px
+export const vive = g => g.p ?? g.px
 // Su enlace para compartir. El código sale de la clave, para que no baste con saber la arroba; v cambia con el cargo, la provincia y el sello, para que X no enseñe la tarjeta vieja
 const codigo = g => hash(`ver:${g.c}`).slice(0, 8)
 export const ver = g => `/u/${g.a}-${codigo(g)}?v=${hash(`${g.k?.[0] ?? ''}|${vive(g) ?? ''}|3${g.j ? '|j' : ''}`).slice(0, 4)}`
@@ -139,21 +141,25 @@ export const situa = (a, clave, prov, campo = 'p') => toca(a, clave, async (sql,
 })
 export const muestra = (a, clave, si) => toca(a, clave, async (sql, g) => { await sql`update republica.personas set en_mapa = ${!!si} where id = ${id(a)}`; return { a: g.a, ...vista({ ...g, x: !si }) } })
 export const enMapa = async () => (await todas()).filter(g => !g.x).map(g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.j && { j: true }) })) // j: ha entrado con X, y por eso firma la Constitución
-// Uno a mano, a quien ya está en la lista. Solo desde lista.mjs.
-export const pon = (a, k) => toca(a, null, async (sql, g) => {
+// Uno a mano, a quien ya está en la lista. otra: de quién es, si ya lo lleva otra persona
+export const ponCargo = async (sql, a, k) => {
   const [otra] = await sql`select coalesce(p.arroba, c.de) as a from republica.cargos c left join republica.personas p on p.id = c.de where c.asunto = ${asunto(k[0])} and c.de <> ${id(a)}`; if (otra) return { igual: true, otra: otra.a }
-  await sql`delete from republica.cargos where persona = ${id(a)}`; await pone(sql, a, [k]); return { a: g.a }
-})
+  await sql`delete from republica.cargos where persona = ${id(a)}`; if (!(await pone(sql, a, [k])).length) throw new Error('Ese cargo se lo acaban de dar a otra persona'); return { a }
+}
+export const pon = (a, k) => toca(a, null, (sql, g) => ponCargo(sql, g.a, k)) // solo desde lista.mjs
 
+// Se va con todo o no se va: si no se pueden borrar la foto y las imágenes que haya presentado, no se borra nada y se dice. No se repite, que eso ya lo hace el paquete de Vercel. Los cargos preparados van aparte porque no cuelgan de la persona.
+// Tiene que ser lo último de la transacción: lo que se borra del almacén no vuelve
+export const seVa = async (sql, a) => {
+  const l = await sql`select imagenes from republica.candidaturas where de = ${id(a)}`
+  await sql`with c as (delete from republica.cargos where de = ${id(a)} and preparado) delete from republica.personas where id = ${id(a)}`
+  await borra([`foto-${id(a)}`, ...ficheros(l.flatMap(x => x.imagenes))])
+}
 // Con su clave, desde la página. Sin ella (clave === null), solo desde lista.mjs.
-// Se va con todo o no se va: si no se pueden borrar la foto y las imágenes que haya presentado, no se borra nada y se le dice. No se repite, que eso ya lo hace el paquete de Vercel. Los cargos preparados van aparte porque no cuelgan de la persona.
 // El superadmin no se puede quitar desde la página: su número no se vuelve a dar, y no quedaría nadie que diera los roles
 export const quita = async (a, clave) => {
   const r = await toca(a, clave, async (sql, g) => {
     if (clave !== null && rango(g) === 'superadmin') return { igual: true, quitada: false }
-    const l = await sql`select imagenes from republica.candidaturas where de = ${id(a)}`
-    await sql`with c as (delete from republica.cargos where de = ${id(a)} and preparado) delete from republica.personas where id = ${id(a)}`
-    await borra([`foto-${id(a)}`, ...ficheros(l.flatMap(x => x.imagenes))])
-    return { quitada: true }
+    await seVa(sql, a); return { quitada: true }
   }); return r.fuera ? { igual: true, quitada: false } : r
 }

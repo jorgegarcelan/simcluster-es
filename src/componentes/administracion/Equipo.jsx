@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { DA, puede, ROLES } from '../../lib/comun/equipo.js'
 import { fallo, manda, trae } from '../comun/participa.js'
@@ -30,9 +31,9 @@ export function Equipo({ yo }) {
   </>
 }
 
-// equipo: cuando cambia, se busca otra vez, para que los botones digan lo que hay
+// Desde la ficha de alguien se llega con su número puesto. equipo: cuando cambia, se busca otra vez, para que los botones digan lo que hay
 function Busca({ equipo, persona }) {
-  const [texto, ponTexto] = useState(''), [l, ponL] = useState(null), t = texto.trim()
+  const [texto, ponTexto] = useState(useSearchParams().get('busca') ?? ''), [l, ponL] = useState(null), t = texto.trim()
   useEffect(() => {
     if (!t) return ponL(null)
     let vale = true; const espera = setTimeout(() => trae(`administracion/equipo?busca=${encodeURIComponent(t)}`).then(r => { if (vale) ponL(r.gente) }, () => { if (vale) ponL(false) }), 250)
@@ -41,7 +42,7 @@ function Busca({ equipo, persona }) {
   return (
     <section className={`hoja ${css.papel}`} aria-labelledby="dar">
       <h2 id="dar">Dar un rol</h2>
-      <p>Quien modera retira ideas, enmiendas y candidaturas. Un admin, además, ve todo el registro y retira lo de quien modera.</p>
+      <p>Quien modera retira ideas, enmiendas y candidaturas. Un admin, además, cambia los datos de las personas, las quita o las veta, y ve todo el registro.</p>
       <label htmlFor="a-quien">Arroba o número del DNIA</label>
       <input id="a-quien" type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={texto} onChange={e => ponTexto(e.target.value)} />
       <p role="status" className={css.dice}>{l === false ? 'No se ha podido buscar. Prueba otra vez.' : l && !l.length ? 'No hay nadie así en la lista.' : ''}</p>
@@ -55,7 +56,7 @@ function Persona({ g, pon }) {
   return (
     <li>
       <Retrato de={g} width="40" height="50" loading="lazy" />
-      <p><Link href={g.ver} prefetch={false}>@{g.a}</Link>{g.k ?? `Número ${g.n}`}</p>
+      <p><Link href={`/administracion/personas/${g.n}`} prefetch={false}>@{g.a}</Link>{g.k ?? `Número ${g.n}`}</p>
       <p>{g.rol ? <><b>{ROLES[g.rol]}</b>{g.desde && `desde el ${dia.format(new Date(g.desde))}`}</> : g.cuenta ? 'Sin rol' : 'Tiene que entrar con X antes de tener un rol'}</p>
       {pon && g.cuenta && <div>
         {DA.filter(r => r !== g.rol).map(r => <button key={r} className="boton hueco" type="button" onClick={() => pon(g, r)}>Hacer {ROLES[r].toLowerCase()}<span className="oculto"> a @{g.a}</span></button>)}

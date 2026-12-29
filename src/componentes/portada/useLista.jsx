@@ -16,6 +16,7 @@ const VUELTAS = {
   cerrado: 'Ahora mismo no se puede entrar con X. Prueba más tarde.',
   fallo: 'X no responde. Prueba otra vez dentro de un minuto.',
   ajena: 'No has entrado. Aquí tu arroba es de otra cuenta de X, que la usaba antes. Escribe a @jgarcelan y lo arreglamos.',
+  vetada: 'No has entrado. Quien lleva la web ha vetado tu cuenta de X. Si crees que es un error, escribe a @jgarcelan.',
 }
 const FALLOS_CARGO = { cargo: 'De ese tuit no ha salido ningún cargo. Prueba con otro.', tope: 'Hoy ya se han leído muchos tuits. Prueba mañana.' }
 const ENFOCA = { sitio: 'donde', cargo: 'tuit', quita: 'seguro', '': 'quitarme' } // a dónde va el foco al abrir cada cosa. Sin nada: se ha dicho que no a quitarse

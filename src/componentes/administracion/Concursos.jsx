@@ -22,6 +22,17 @@ export function Concursos() {
   </>
 }
 
+// abierto: si lo está su concurso. gana: si lo ha ganado. mas: lo de Cosa
+export const Candidatura = ({ x, abierto, gana, retira, ...mas }) => (
+  <Cosa x={x} n={x.votos} apoyos={x.votos === 1 ? 'voto' : 'votos'} si={x.votos ? `Sí, con ${x.votos === 1 ? 'su voto' : `sus ${x.votos} votos`}` : 'Sí, retirarla'} {...mas}
+    retira={x.modera || x.mia && abierto ? x => retira(x, `Has retirado «${x.texto}», de @${x.a}.`) : null}>
+    <h3>{x.texto}</h3>
+    {gana && <p><b>Ha ganado</b></p>}
+    {x.porque && <p className="libro">{x.porque}</p>}
+    {x.imagenes && <Galeria x={x} />}
+  </Cosa>
+)
+
 // de: el concurso, con sus candidaturas por votos
 function Uno({ de, busca, orden, retira }) {
   const c = concurso(de.id), todas = de.candidaturas, gana = !de.abierto && primera(c, todas)?.id, suyos = todas.reduce((s, x) => s + x.votos, 0)
@@ -30,15 +41,7 @@ function Uno({ de, busca, orden, retira }) {
     <section className={`hoja ${css.papel}`} aria-labelledby={`concurso-${c.id}`}>
       <h2 id={`concurso-${c.id}`}>{c.titulo}</h2>
       <p>{de.abierto ? 'Se cierra' : 'Se cerró'} el {cierra(c)}. {todas.length > 0 && `${de.abierto ? 'Hay' : 'Hubo'} ${candidaturas(todas.length)} y ${votos(suyos)}. `}<Link href={`/concursos/${c.id}`}>Ver su página</Link></p>
-      {vista.length > 0 ? <ul className={css.cosas}>{vista.map(x => (
-        <Cosa key={x.id} x={x} n={x.votos} apoyos={x.votos === 1 ? 'voto' : 'votos'} si={x.votos ? `Sí, con ${x.votos === 1 ? 'su voto' : `sus ${x.votos} votos`}` : 'Sí, retirarla'}
-          retira={x.modera || x.mia && de.abierto ? x => retira(x, `Has retirado «${x.texto}», de @${x.a}.`) : null}>
-          <h3>{x.texto}</h3>
-          {x.id === gana && <p><b>Ha ganado</b></p>}
-          {x.porque && <p className="libro">{x.porque}</p>}
-          {x.imagenes && <Galeria x={x} />}
-        </Cosa>
-      ))}</ul> : <p role="status">{todas.length ? 'No hay ninguna así.' : de.abierto ? 'No se ha presentado nadie todavía.' : 'No se presentó nadie.'}</p>}
+      {vista.length > 0 ? <ul className={css.cosas}>{vista.map(x => <Candidatura key={x.id} x={x} abierto={de.abierto} gana={x.id === gana} retira={retira} />)}</ul> : <p role="status">{todas.length ? 'No hay ninguna así.' : de.abierto ? 'No se ha presentado nadie todavía.' : 'No se presentó nadie.'}</p>}
     </section>
   )
 }

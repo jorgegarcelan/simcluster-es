@@ -21,6 +21,7 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 - Si has entrado con X, el número que da X a tu cuenta, para que nadie entre en lo tuyo si dejas tu arroba y la coge otra persona. No lo enseña la web.
 - Un resumen de la clave de cada navegador donde has entrado. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, el número de tu cuenta, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
 - Si llevas la web, tu rol. Se borra al quitarte.
+- Si [el equipo](#quién-puede-ver-y-cambiar-qué) veta tu cuenta de X, su número, el que tenías en la lista, quién la vetó y cuándo. Es lo que impide que esa cuenta vuelva a entrar, y se borra al levantar el veto.
 - Lo que hace el equipo con lo de otras personas, en el [registro](#el-registro).
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
 - De cada visita, para saber cuánta gente entra y desde dónde: la página, la hora, la web de la que vienes, el país, la región y la ciudad, el aparato, el sistema y el navegador. Lo cuenta [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), sin cookies y sin tu arroba. Para no contarte dos veces usa un resumen de la petición, que tira a las 24 horas. De los pasaportes solo se apunta que se ha abierto uno, no de quién.
@@ -32,7 +33,7 @@ En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constituci�
 
 En Fundadores se ven el usuario y la foto públicos de GitHub de quien ha cambiado el código o propuesto un nombre que se ha quedado, y la arroba de quien ha ganado un concurso. También la de quien publicó el DNI del que sale la idea, con su foto mientras salga en el mapa. De GitHub no se guarda nada: se le pregunta cada hora.
 
-Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas y los votos, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. Se borra a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
+Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. Se borra a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
 
 ## Quién puede ver y cambiar qué
 
@@ -41,13 +42,20 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | | Moderador/a | Admin | Superadmin |
 | --- | --- | --- | --- |
 | Entrar en `/administracion` y ver quién forma el equipo, las candidaturas y las ideas | Sí | Sí | Sí |
+| Ver toda la lista y la ficha de cada persona | Sí | Sí | Sí |
 | Retirar ideas, enmiendas y candidaturas de otras personas | Sí | Sí | Sí |
 | Retirar una candidatura de un concurso ya cerrado | No | No | Sí |
+| Cambiar el cargo o la provincia de otra persona, sacarla del mapa y cerrar sus sesiones | No | Sí | Sí |
+| Quitar a otra persona de la lista y vetar su cuenta de X | No | Hasta 10 personas en 24 horas | Sí |
+| Ver las cuentas vetadas y levantar un veto | No | Sí, menos los que pone el superadmin | Sí |
 | Ver el registro | Lo que ha hecho | Entero | Entero |
 | Dar y quitar roles | No | No | Sí |
 
 - El superadmin es el DNIA número 1, y no hay otro. Desde la web no se puede quitar ni dar ese rol.
-- Solo se toca lo de quien tiene menos rol: un admin no retira lo de otro admin ni lo del superadmin, y quien modera, tampoco lo de otra persona que modera. Nadie se cambia el rol.
+- Solo se toca a quien tiene menos rol, y lo suyo: un admin no puede con otro admin ni con el superadmin, y quien modera, tampoco con otra persona que modera. Nadie se cambia el rol.
+- La ficha enseña al equipo, también de quien no sale en el mapa, el cargo, la provincia, el enlace a su pasaporte, cuándo se apuntó, si ha entrado con X y en cuántos navegadores tiene la sesión abierta. No enseña el número de su cuenta de X.
+- El equipo puede sacar a alguien del mapa, pero no ponerlo: eso solo lo hace cada cual desde su perfil.
+- Quitar a alguien borra lo mismo que si se quitara, y puede volver a entrar. Vetar borra lo mismo y, además, esa cuenta de X no puede volver a entrar, aunque cambie de arroba. De las cuentas vetadas, los admins ven un enlace a su perfil de X, que lleva su número. Si se levanta el veto, la cuenta puede entrar otra vez, con otro DNIA, y lo borrado no vuelve.
 - El rol va con la persona, no con su arroba. Para tenerlo hay que haber entrado con X, y si alguien deja su arroba, quien se quede con ella no se queda con el rol. Quien se quita de la lista lo pierde.
 - El permiso se comprueba en el servidor en cada página, en cada consulta y en cada cambio. A quien no tiene un rol le contesta como si `/administracion` no existiera.
 - El voto de un concurso es secreto también para el equipo: `/administracion` solo enseña lo mismo que la web, el recuento.
@@ -56,6 +64,6 @@ Quien tiene las claves de la base de datos puede verla y cambiarla entera, y lo 
 
 ### El registro
 
-Cuando alguien del equipo retira algo de otra persona o cambia un rol, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes. Va en la misma operación: si no se puede apuntar, no se hace. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
+Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora. Va en la misma operación: si no se puede apuntar, no se hace. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
 
-De cada persona guarda el número de su DNIA, no la arroba. Cuando alguien se quita de la lista se borra el texto de lo que se le retiró, y en el registro queda solo su número, que ya no lleva a nadie y no se vuelve a dar.
+De cada persona guarda el número de su DNIA, no la arroba. Cuando alguien deja la lista, porque se quita o porque le quita el equipo, se borran los textos de lo que se le retiró y se le cambió, y en el registro queda solo su número, que no se vuelve a dar. Ese número ya no lleva a nadie, salvo mientras su cuenta esté vetada.

@@ -13,15 +13,15 @@ export async function apunta(sql, yo, que, n, detalle = {}, texto = null) {
   if (texto) await sql`insert into republica.registro_textos (registro, de, texto) select ${id}, id, ${texto} from republica.personas where numero = ${n}`
 }
 
-// Lo último, de más nuevo a más viejo. yo: quien mira, con su rol: un moderador solo ve lo suyo. tipo: uno de HECHOS. busca: una arroba, entera o a medias, o un número de DNIA. antes: el id del último que ya tiene
-export const registro = (yo, { tipo, busca = '', antes = '' } = {}) => base.lee(async sql => {
-  const suyo = !puede(yo.rol, 'registro'), que = Object.hasOwn(HECHOS, tipo ?? '') ? HECHOS[tipo] : null, a = arroba(busca)?.toLowerCase() ?? '', n = /^\d{1,9}$/.test(busca.trim()) ? +busca : 0
+// Lo último, de más nuevo a más viejo. yo: quien mira, con su rol: un moderador solo ve lo suyo. tipo: uno de HECHOS. busca: una arroba, entera o a medias, o un número de DNIA. antes: el id del último que ya tiene. sobre: solo lo que se le ha hecho a ese DNIA
+export const registro = (yo, { tipo, busca = '', antes = '', sobre = '' } = {}) => base.lee(async sql => {
+  const suyo = !puede(yo.rol, 'registro'), que = Object.hasOwn(HECHOS, tipo ?? '') ? HECHOS[tipo] : null, a = arroba(busca)?.toLowerCase() ?? '', n = /^\d{1,9}$/.test(busca.trim()) ? +busca : 0, uno = /^\d{1,9}$/.test(sobre) ? +sobre : 0
   if (busca.trim() && !a) return { hechos: [], mas: false }
   const l = await sql`with buscadas as (select numero from republica.personas where position(${a} in id) > 0 union select ${n})
     select r.id, r.cuando, r.quien, r.rol, r.que, r.sobre, r.detalle, t.texto from republica.registro r left join republica.registro_textos t on t.registro = r.id
     where (not ${suyo} or r.quien = ${yo.n}) and (${!que} or r.que in (select jsonb_array_elements_text(${JSON.stringify(que ?? [])}::jsonb)))
       and (${!a} or r.quien in (select numero from buscadas) or r.sobre in (select numero from buscadas))
-      and (${!antes} or (r.cuando, r.id) < (select cuando, id from republica.registro where id = ${antes}))
+      and (${!sobre} or r.sobre = ${uno}) and (${!antes} or (r.cuando, r.id) < (select cuando, id from republica.registro where id = ${antes}))
     order by r.cuando desc, r.id desc limit ${CUANTOS + 1}`
   const salen = l.slice(0, CUANTOS), numeros = [...new Set(salen.flatMap(h => [h.quien, h.sobre]))]
   // De quien se ha ido de la lista solo queda el número

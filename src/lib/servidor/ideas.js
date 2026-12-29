@@ -13,14 +13,14 @@ const VISTAS = 500, ULTIMAS = 6 // de las más nuevas y de las más firmadas, cu
 
 export const etapa = v => ETAPAS.some(e => e.id === v) ? v : null
 
-// yo: la arroba de quien mira, ya comprobada, para decirle cuáles son suyas y cuáles ha firmado. Las suyas salen siempre, para que las pueda retirar. rol: el que tenga, y entonces las que puede retirar llevan «modera»
-export const ideas = (yo, rol) => base.lee(async sql => {
+// yo: la arroba de quien mira, ya comprobada, para decirle cuáles son suyas y cuáles ha firmado. Las suyas salen siempre, para que las pueda retirar. rol: el que tenga, y entonces las que puede retirar llevan «modera». de: solo las de esa persona
+export const ideas = (yo, rol, de) => base.lee(async sql => {
   const l = await sql`select i.id, i.de, i.etapa, i.articulo, i.texto, i.cuando, (select count(*)::int from republica.firmas where idea = i.id) as firmas,
       (select coalesce(jsonb_agg(arroba order by cuando), '[]') from (select p.arroba, f.cuando from republica.firmas f join republica.personas p on p.id = f.de where f.idea = i.id order by f.cuando desc limit ${ULTIMAS}) u) as ultimas,
       exists (select from republica.firmas where idea = i.id and de = ${yo ? id(yo) : ''}) as firmada
-    from republica.ideas i where i.de = ${yo ? id(yo) : ''}
+    from republica.ideas i where case when ${!!de} then i.de = ${de ? id(de) : ''} else i.de = ${yo ? id(yo) : ''}
       or i.id in (select id from republica.ideas order by cuando desc limit ${VISTAS})
-      or i.id in (select idea from republica.firmas group by idea order by count(*) desc, max(cuando) desc limit ${VISTAS})
+      or i.id in (select idea from republica.firmas group by idea order by count(*) desc, max(cuando) desc limit ${VISTAS}) end
     order by i.cuando desc`
   const gente = autores(await sql`select * from republica.gente where id in (select de from republica.ideas)`, rol)
   return l.filter(i => gente.has(i.de)).map(i => ({ id: i.id, ...gente.get(i.de), etapa: i.etapa, ...(i.articulo && { articulo: i.articulo }), texto: i.texto, t: new Date(i.cuando).toISOString(), firmas: i.firmas, ultimas: i.ultimas, ...(yo && { mia: i.de === id(yo), firmada: i.firmada }) }))

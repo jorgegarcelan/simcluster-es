@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto'
 import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, ROLES } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
-const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, QUITAR_AL_DIA, ROLES } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
+const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/personas', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
@@ -30,13 +30,14 @@ const hechos = async (quien, q = '') => (await quien('GET', `administracion/regi
 
 test('de más a menos: superadmin, admin y moderador', () => {
   assert.deepEqual(Object.keys(ROLES), ['moderador', 'admin', 'superadmin']); assert.deepEqual(DA, ['admin', 'moderador'], 'el de superadmin no se da')
-  const pueden = que => [undefined, null, 'otro', ...Object.keys(ROLES)].filter(r => puede(r, que)); assert.deepEqual(['entrar', 'retirar', 'registro', 'retirarCerrado', 'roles'].map(q => pueden(q).length), [3, 3, 2, 1, 1])
+  const pueden = que => [undefined, null, 'otro', ...Object.keys(ROLES)].filter(r => puede(r, que)); assert.deepEqual(['entrar', 'retirar', 'registro', 'cambiar', 'quitar', 'quitarSinTope', 'retirarCerrado', 'roles'].map(q => pueden(q).length), [3, 3, 2, 2, 2, 1, 1, 1])
   for (const r of [undefined, ...Object.keys(ROLES)]) assert.equal(manda(r, r), false, 'nadie manda sobre su igual, y menos sobre sí'); assert.equal(manda('moderador', 'admin'), false); assert.equal(manda('admin', 'superadmin'), false); assert.equal(manda('moderador', undefined), true)
 })
 
 test('a quien no tiene rol le contestan como si no existiera, también con una sesión de pega o desde otra web', async () => {
   const q = await equipo(), antes = await todo(), { clave: aMano } = await L.apunta('carla'); await L.quita('carla', null)
-  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }]])
+  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'],
+    ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }], ['PUT', 'administracion/personas', { n: await numero('berto'), mapa: false }], ['PUT', 'administracion/personas', { n: 9, veto: false }], ['DELETE', 'administracion/personas', { n: await numero('berto'), veta: true }]])
     for (const mas of [{}, { origin: 'http://malo' }]) { const r = await pide(cookie, metodo, ruta, datos, mas); assert.deepEqual([r.c, r.vacia], [404, true], `${metodo} ${ruta} ${cookie}`) }
   assert.deepEqual((await L.todas()).map(g => g.r ?? null), [null, 'admin', 'admin', 'moderador', 'moderador', null, null]); assert.equal(JSON.parse(antes).length, JSON.parse(await todo()).length)
   assert.equal((await q.jefa('PUT', 'administracion/equipo', { n: 6, rol: 'admin' }, { origin: 'http://malo' })).c, 403, 'ni el superadmin desde otra web'); assert.deepEqual(Object.keys(RUTAS['administracion/registro']), ['GET'], 'el registro solo se mira')
@@ -138,4 +139,76 @@ test('la cookie del panel la lleva solo el equipo, y solo vale para lo que vale 
   assert.equal((await q.mara('GET', 'lista')).rol, 'moderador'); assert.equal((await q.ana('GET', 'lista')).rol, null)
   for (const cookie of ['', 'panel=', `panel=ana.${clave('ana')}`, `panel=mara.${clave('otra')}`]) assert.equal(await entra(cookie), null, cookie)
   assert.deepEqual((await q.mara('DELETE', 'lista', { arroba: 'mara', sal: true })).galletas.map(g => /^(\w+)=\.?;.*Max-Age=0/.exec(g)?.[1]), ['sesion', 'panel']); assert.equal(await entra(g.split(';')[0]), null, 'al cerrar la sesión deja de valer')
+})
+
+// ---------- Las personas
+const PERSONAS = 'administracion/personas', cargo = (n, cargo = 'Notaria de Cafés', porque = 'Por tomar cinco al día') => ({ n, cargo, porque })
+const quienes = async quien => (await quien('GET', PERSONAS)).personas, ficha = async (quien, a) => quien('GET', `${PERSONAS}?n=${await numero(a)}`)
+
+test('todo el equipo ve a las personas y su ficha, sin su cuenta de X, sin claves y sin a quién han votado', async t => {
+  const { CONCURSOS: [moneda] } = await import('../src/lib/comun/concursos.js'), { hasta } = moneda; t.after(() => { moneda.hasta = hasta }); moneda.hasta = new Date(Date.now() + 864e5).toISOString()
+  const q = await equipo(); await L.situa('ana', null, '28'); await L.pon('ana', ['Notaria de Cafés', 'Por tomar cinco']); await L.muestra('ana', null, false); await L.apunta('carla'); await idea(q.ana); await idea(q.berto)
+  const { id: duro } = await q.ana('POST', 'concursos', { concurso: 'moneda', texto: 'El duro', porque: 'Porque sí.' }), { id: token } = await q.berto('POST', 'concursos', { concurso: 'moneda', texto: 'El token' }); await q.ana('PUT', 'concursos', { id: token, voto: true }); await q.berto('PUT', 'concursos', { id: duro, voto: true })
+  for (const [quien, toca] of [['mara', false], ['ada', true], ['jefa', true]]) {
+    const l = await quienes(q[quien]); assert.deepEqual(l.map(g => g.a), ['carla', 'berto', 'ana', 'milo', 'mara', 'adan', 'ada', 'jefa'], 'primero quien acaba de llegar'); assert.deepEqual([l[0].j, l[0].cuenta, l[1].j, l[7].rol], [false, false, true, 'superadmin'])
+    const r = await ficha(q[quien], 'ana'), { persona: g } = r; assert.deepEqual([g.a, g.n, g.k, g.porque, g.p, g.m, g.j, g.sesiones, g.rol], ['ana', 6, 'Notaria de Cafés', 'Por tomar cinco', '28', false, true, 1, null]); assert.deepEqual([r.ideas.map(i => i.a), r.candidaturas.map(c => [c.texto, c.concurso, c.votos, c.abierto])], [['ana'], [['El duro', 'moneda', 1, true]]])
+    assert.equal(g.toca, true, 'mandar, manda; que pueda, lo dice el rol'); assert.equal(puede(g.toca && l.find(x => x.a === quien).rol, 'cambiar'), toca)
+    const dicho = JSON.stringify([l, r]); for (const a of ['ana', 'berto']) assert.ok(!dicho.includes(cuenta(a)) && !dicho.includes(clave(a)), 'ni su cuenta ni su clave'); assert.doesNotMatch(dicho, new RegExp((await L.todas()).map(g => g.c).join('|'))); assert.doesNotMatch(JSON.stringify(r), /berto|"votada":true/, 'ni a quién ha votado ni quién la ha votado')
+  }
+  for (const n of ['99', '', 'ana', '-1', '1e9', '99999999999']) assert.deepEqual((await q.jefa('GET', `${PERSONAS}?n=${n}`)).persona, null, n); assert.equal((await ficha(q.ada, 'adan')).persona.toca, false); assert.equal((await ficha(q.jefa, 'jefa')).persona.toca, false)
+})
+
+test('cambiar algo de otra persona: desde admin, solo a quien está por debajo, y queda apuntado', async () => {
+  const q = await equipo(), n = {}; for (const a of Object.keys(q)) n[a] = await numero(a); await L.situa('ana', null, '28'); const antes = JSON.stringify(await L.todas())
+  const TODO = n => [cargo(n), { n, provincia: '08' }, { n, mapa: false }, { n, sesiones: false }], cambia = async (quien, d) => (await q[quien]('PUT', PERSONAS, d)).c
+  for (const [quien, a] of [['mara', 'ana'], ['mara', 'milo'], ['ada', 'adan'], ['ada', 'ada'], ['ada', 'jefa'], ['jefa', 'jefa']]) for (const d of TODO(n[a])) assert.equal(await cambia(quien, d), 403, `${quien} a ${a}: ${Object.keys(d)[1]}`); assert.equal(JSON.stringify(await L.todas()), antes)
+  for (const d of TODO(99)) assert.equal(await cambia('jefa', d), 404); for (const d of [{ n: 6 }, { n: 6, mapa: true }, { n: 6, provincia: '99' }, { n: 6, provincia: null }, cargo(6, 'No'), cargo(6, 'Notaria de Cafés', ''), cargo(6, 'x'.repeat(81)), cargo(6, 'Fiscal de https://malo.es'), cargo(6, 'Fiscal de @berto'), cargo(6, ['Fiscal de Té'])]) assert.equal(await cambia('jefa', d), 400, JSON.stringify(d)); assert.equal(JSON.stringify(await L.todas()), antes)
+  for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200); const g = (await L.todas())[5]; assert.deepEqual([g.k, g.p, g.x, g.s ?? []], [['Notaria de Cafés', 'Por tomar cinco al día'], '08', 1, []]); assert.equal((await q.ana('GET', 'lista')).c, 404, 'se le ha cerrado la sesión')
+  for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200, 'otra vez lo mismo no es un fallo'); const l = await hechos(q.jefa, '?tipo=personas'); assert.deepEqual(l.map(h => [h.quien.a, h.que, h.sobre.a, h.detalle, h.texto]), [['ada', 'cierra-sesiones', 'ana', { sesiones: 1 }, undefined], ['ada', 'saca-mapa', 'ana', {}, undefined], ['ada', 'cambia-provincia', 'ana', {}, 'Antes: Madrid\nAhora: Barcelona'], ['ada', 'cambia-cargo', 'ana', {}, 'Antes: sin cargo\nAhora: Notaria de Cafés']], 'y no se apunta dos veces')
+  assert.match((await q.jefa('PUT', PERSONAS, cargo(n.berto, 'Fiscal contra los Cafés'))).dice, /@ana/, 'un cargo no se repite'); assert.equal((await hechos(q.jefa, `?sobre=${n.ana}`)).length, 4); assert.deepEqual(await hechos(q.jefa, `?sobre=${n.berto}`), []); assert.deepEqual(await hechos(q.jefa, '?sobre=nadie'), [])
+  await L.quita('ana', null); assert.doesNotMatch(await todo(), /Barcelona|Notaria/, 'al irse, no queda dónde vivía ni qué cargo llevaba')
+})
+
+test('quitar de la lista se lleva todo lo suyo, y un moderador no puede', async () => {
+  const q = await equipo(), n = await numero('ana'); await idea(q.ana, 'La idea de la persona que se va'); for (const [quien, a] of [['mara', 'ana'], ['mara', 'ada'], ['ada', 'adan'], ['ada', 'ada'], ['ada', 'jefa'], ['jefa', 'jefa']]) for (const veta of [false, true]) assert.equal((await q[quien]('DELETE', PERSONAS, { n: await numero(a), veta })).c, 403, `${quien} a ${a}`)
+  assert.equal((await L.todas()).length, 7); await almacen.put('foto-ana', 'x'); almacen.rompe(true); assert.equal((await q.ada('DELETE', PERSONAS, { n })).c, 500); almacen.rompe(false); assert.equal(await numero('ana'), n, 'si no se puede borrar su foto, no se va'); assert.equal((await hechos(q.jefa, '?tipo=personas')).length, 0)
+  assert.equal((await q.ada('DELETE', PERSONAS, { n })).c, 200); assert.equal((await q.ada('DELETE', PERSONAS, { n })).c, 404); assert.equal(almacen.lee('foto-ana'), undefined); assert.equal((await q.ana('GET', 'lista')).c, 404); assert.doesNotMatch(await todo(), new RegExp(`"ana"|persona que se va|${cuenta('ana')}`))
+  assert.equal((await q.ada('DELETE', PERSONAS, { n: await numero('mara') })).c, 200, 'un admin quita a quien modera'); assert.deepEqual((await hechos(q.jefa, '?tipo=personas')).map(h => [h.que, h.sobre, h.detalle]), [['quita', { n: 4 }, { ideas: 0, candidaturas: 0, rol: 'moderador' }], ['quita', { n }, { ideas: 1, candidaturas: 0 }]])
+  const vuelve = await dentro('ana'); assert.equal((await vuelve('GET', 'lista')).n, 8, 'puede volver, y es otra persona')
+})
+
+test('una cuenta vetada no vuelve a entrar, ni con otra arroba, hasta que se levanta', async () => {
+  const q = await equipo(), n = await numero('ana'), entra = (a, i = cuenta('ana')) => L.entra(a, null, clave('nueva'), i); assert.equal((await q.ada('DELETE', PERSONAS, { n, veta: true })).c, 200)
+  assert.deepEqual([await entra('ana'), await entra('ana_2')], [{ igual: true, vetada: true }, { igual: true, vetada: true }]); await L.apunta('ana_3'); assert.equal((await entra('ana_3')).vetada, true, 'ni aunque la apunte otra persona'); assert.equal((await q.ana('GET', 'lista')).c, 404); assert.equal((await entra('ana', '77')).n, 9, 'quien se quede con su arroba no tiene la culpa')
+  assert.equal('vetos' in await q.mara('GET', `${PERSONAS}?vetos`), false, 'quien modera no ve de qué cuenta era'); assert.deepEqual((await q.adan('GET', `${PERSONAS}?vetos`)).vetos.map(v => [v.n, v.cuenta, v.quien.a, v.levanta]), [[n, cuenta('ana'), 'ada', true]])
+  assert.equal((await q.mara('PUT', PERSONAS, { n, veto: false })).c, 403); for (const m of [99, '6', null]) assert.equal((await q.ada('PUT', PERSONAS, { n: m, veto: false })).c, 404); assert.equal((await q.adan('PUT', PERSONAS, { n, veto: false })).c, 200); assert.equal((await entra('ana_4')).n, 10); assert.doesNotMatch(JSON.stringify(await hechos(q.jefa)), new RegExp(cuenta('ana')))
+  assert.deepEqual((await hechos(q.jefa, '?tipo=personas')).map(h => [h.que, h.sobre.n]), [['levanta-veto', n], ['veta', n]])
+})
+
+test('vetar a alguien justo mientras entra, con su arroba o con otra, lo deja fuera igual', async () => {
+  const q = await equipo(); for (let i = 0; i < 8; i++) {
+    const a = `v${i}`, i2 = cuenta(a); await dentro(a); const n = await numero(a), entra = [a, `${a}_2`, a].map((x, j) => () => L.entra(x, null, clave(x + j), i2)), veta = () => q.jefa('DELETE', PERSONAS, { n, veta: true }), va = [...entra]; va.splice(i % 4, 0, veta); const r = await Promise.all(va.map(f => f()))
+    assert.equal(r[i % 4].c, 200); assert.equal((await L.todas()).some(g => g.i === i2), false); assert.equal((await L.entra(a, null, clave(a), i2)).vetada, true)
+  }
+  assert.equal((await L.todas()).length, 7)
+})
+
+test('el veto que pone el superadmin solo lo levanta el superadmin, y sin saber su cuenta no se puede vetar', async () => {
+  const q = await equipo(), n = await numero('ana'), { n: c } = await L.apunta('carla'); assert.match((await q.jefa('DELETE', PERSONAS, { n: c, veta: true })).dice, /cuenta de X/); assert.equal(await numero('carla'), c); assert.equal((await q.jefa('DELETE', PERSONAS, { n: c })).c, 200)
+  await q.jefa('DELETE', PERSONAS, { n, veta: true }); assert.equal((await q.ada('GET', `${PERSONAS}?vetos`)).vetos[0].levanta, false); assert.equal((await q.ada('PUT', PERSONAS, { n, veto: false })).c, 403); assert.equal((await q.jefa('PUT', PERSONAS, { n, veto: false })).c, 200)
+})
+
+test('cada admin quita o veta a diez personas al día como mucho; el superadmin, a las que haga falta', async () => {
+  const q = await equipo(), va = []; for (let i = 0; i < 24; i++) { await dentro(`p${i}`); va.push(await numero(`p${i}`)) } const quita = async (quien, veta) => (await q[quien]('DELETE', PERSONAS, { n: va.pop(), veta })).c
+  for (let i = 0; i < QUITAR_AL_DIA; i++) assert.equal(await quita('ada', i % 2 === 0), 200); const quedan = (await L.todas()).length; assert.deepEqual([await quita('ada', false), await quita('ada', true)], [429, 429]); assert.equal((await L.todas()).length, quedan)
+  assert.equal(await quita('adan', false), 200, 'la cuenta es de cada cual'); for (let i = 0; i < QUITAR_AL_DIA + 1; i++) assert.equal(await quita('jefa', false), 200)
+  await sql.unsafe("alter table republica.registro disable trigger user; update republica.registro set cuando = cuando - interval '25 hours'; alter table republica.registro enable trigger user"); await dentro('otra'); assert.equal((await q.ada('DELETE', PERSONAS, { n: await numero('otra') })).c, 200, 'al día siguiente se puede')
+})
+
+test('restaurar una copia no devuelve a quien se ha vetado ni quita su veto, y tampoco pone uno que se ha levantado', async () => {
+  const q = await equipo(), de = await numero('berto'); await idea(q.ana); const suya = await idea(q.berto); await q.ana('PUT', 'ideas', { id: suya, firma: true }); await q.jefa('DELETE', PERSONAS, { n: await numero('milo'), veta: true }); const { nombre } = await C.guarda(), restaura = async () => { await C.abre(false); const r = await C.restaura(nombre); await C.abre(true); return r.personas }
+  const vetados = async () => (await sql`select numero as n from republica.vetos order by numero`).map(v => v.n); await q.jefa('DELETE', PERSONAS, { n: 6, veta: true }); assert.deepEqual(await vetados(), [5, 6]); assert.equal(await restaura(), 5); assert.deepEqual(await vetados(), [5, 6]); assert.equal(await numero('ana'), undefined)
+  const { ideas } = await q.jefa('GET', 'administracion/ideas'); assert.deepEqual(ideas.map(i => [i.n, i.firmas]), [[de, 0]], 'ni con sus ideas ni con sus firmas'); assert.equal((await L.entra('ana', null, clave('ana'), cuenta('ana'))).vetada, true)
+  await q.jefa('PUT', PERSONAS, { n: 5, veto: false }); assert.ok(C.compara(JSON.parse(almacen.lee(nombre)), await C.vuelca(), { conserva: true }).includes('Falta el veto del número 5.')); await restaura(); assert.deepEqual(await vetados(), [6]); await q.jefa('PUT', PERSONAS, { n: 6, veto: false }); assert.equal(await restaura(), 6); assert.equal(await numero('ana'), 6)
+  await q.jefa('DELETE', PERSONAS, { n: 6, veta: true }); const { nombre: otra } = await C.guarda('otra'), lista = JSON.parse(almacen.lee(otra)); assert.deepEqual(lista.vetos.map(v => [v.i, v.n, v.q]), [[cuenta('ana'), 6, 1]]); await vacia(); await C.abre(false); await C.restaura(otra); await C.abre(true); assert.deepEqual(await vetados(), [6], 'si se pierde la base, los vetos vuelven con la copia')
 })

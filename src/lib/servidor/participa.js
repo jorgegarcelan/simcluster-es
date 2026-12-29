@@ -8,8 +8,8 @@ export const id = a => a.toLowerCase()
 export const modera = (rol, de) => puede(rol, 'retirar') && manda(rol, rango(de))
 // Solo quien ha demostrado que la cuenta es suya. f recibe el sql, la sal del día y a esa persona
 export const conX = (a, clave, f) => toca(a, clave, (sql, g, sal) => g.j ? f(sql, sal, g) : { igual: true, fuera: true })
-// De quien no sale en el mapa solo se enseña la arroba. filas: las de republica.gente. rol: el de quien mira, para decirle qué puede retirar
-export const autores = (filas, rol) => new Map(filas.map(f => { const g = persona(f); return [f.id, { a: g.a, ...(!g.x && { ver: ver(g), k: g.k?.[0] }), ...(modera(rol, g) && { modera: true }) }] }))
+// De quien no sale en el mapa solo se enseña la arroba. filas: las de republica.gente. rol: el de quien mira, para decirle quién es y qué puede retirar
+export const autores = (filas, rol) => new Map(filas.map(f => { const g = persona(f); return [f.id, { a: g.a, ...(!g.x && { ver: ver(g), k: g.k?.[0] }), ...(rol && { n: g.n }), ...(modera(rol, g) && { modera: true }) }] }))
 
 export const json = (c, o, cache = 'no-store') => Response.json(o, { status: c, headers: { 'cache-control': cache } })
 export const PUBLICA = 'public, max-age=0, s-maxage=15, stale-while-revalidate=30' // la de todo el mundo se guarda unos segundos, como la del mapa

@@ -8,6 +8,13 @@ import css from './panel.module.css'
 
 const VER = { '': () => true, ideas: i => !i.articulo, enmiendas: i => !!i.articulo }
 
+export const Idea = ({ i, retira, ...mas }) => (
+  <Cosa x={i} tema={i.articulo ? aQueVa(i.articulo) : ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA} n={i.firmas} apoyos={i.firmas === 1 ? 'firma' : 'firmas'} si={i.firmas ? `Sí, con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'} {...mas}
+    retira={i.mia || i.modera ? i => retira(i, `Has retirado una ${i.articulo ? 'enmienda' : 'idea'} de @${i.a}.`) : null}>
+    <p className="libro">{i.texto}</p>
+  </Cosa>
+)
+
 // Lo que propone la gente. Primero lo más nuevo, que es lo que falta por mirar
 export function Ideas() {
   const { r, falla, pide } = useTrae('ideas'), [busca, ponBusca] = useState(''), [ver, ponVer] = useState(''), [orden, ponOrden] = useState('nuevas'), [retira, aviso] = useRetira('ideas', pide)
@@ -20,12 +27,7 @@ export function Ideas() {
     </Filtros>
     {aviso}
     <section className={`hoja ${css.papel}`} aria-label="Lo que se ha propuesto">
-      {!l.length || falla ? <Estado falla={falla} r={r} pide={pide} nada={r?.ideas.length ? 'No hay nada así.' : 'Nadie ha propuesto nada todavía.'} /> : <ul className={css.cosas}>{l.map(i => (
-        <Cosa key={i.id} x={i} tema={i.articulo ? aQueVa(i.articulo) : ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA} n={i.firmas} apoyos={i.firmas === 1 ? 'firma' : 'firmas'} si={i.firmas ? `Sí, con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'}
-          retira={i.mia || i.modera ? i => retira(i, `Has retirado una ${i.articulo ? 'enmienda' : 'idea'} de @${i.a}.`) : null}>
-          <p className="libro">{i.texto}</p>
-        </Cosa>
-      ))}</ul>}
+      {!l.length || falla ? <Estado falla={falla} r={r} pide={pide} nada={r?.ideas.length ? 'No hay nada así.' : 'Nadie ha propuesto nada todavía.'} /> : <ul className={css.cosas}>{l.map(i => <Idea key={i.id} i={i} retira={retira} />)}</ul>}
     </section>
   </>
 }

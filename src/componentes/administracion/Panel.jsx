@@ -6,17 +6,19 @@ import { Retrato } from '../comun/Retrato.jsx'
 import { refresca, useYo } from '../comun/sesion.js'
 import { Concursos } from './Concursos.jsx'
 import { Equipo } from './Equipo.jsx'
+import { Ficha } from './Ficha.jsx'
 import { Ideas } from './Ideas.jsx'
 import { Inicio } from './Inicio.jsx'
+import { Personas } from './Personas.jsx'
 import { Registro } from './Registro.jsx'
 import css from './panel.module.css'
 
-const PAGINAS = { '': Inicio, equipo: Equipo, concursos: Concursos, ideas: Ideas, registro: Registro }
+const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, registro: Registro }
 
-// /administracion: el archivador a la izquierda, con una pestaña por sección, y la sección encima de la mesa. yo: quien mira, con su rol. Lo que se puede ver y hacer lo decide el servidor en cada petición
-export function Panel({ yo, seccion, ahora }) {
-  const Pagina = PAGINAS[seccion]; useEffect(() => { refresca() }, [])
-  return <div className={css.panel}><Menu yo={yo} seccion={seccion} /><main className={`mesa ${css.cuerpo}`}><Pagina yo={yo} ahora={ahora} /></main></div>
+// /administracion: el archivador a la izquierda, con una pestaña por sección, y la sección encima de la mesa. yo: quien mira, con su rol. n: de quién es la ficha que se ve, si es una. Lo que se puede ver y hacer lo decide el servidor en cada petición
+export function Panel({ yo, seccion, n, ahora }) {
+  const Pagina = n ? Ficha : PAGINAS[seccion]; useEffect(() => { refresca() }, [])
+  return <div className={css.panel}><Menu yo={yo} seccion={seccion} /><main className={`mesa ${css.cuerpo}`}><Pagina yo={yo} n={n} ahora={ahora} /></main></div>
 }
 
 // En el móvil se pliega

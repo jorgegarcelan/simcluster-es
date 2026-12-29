@@ -11,8 +11,9 @@ export const dynamic = 'force-dynamic'
 const entra = cache(async () => quien(panel({ headers: await headers() })))
 async function mira(params) {
   const yo = await entra(); if (!yo) notFound()
-  const ruta = ((await params).seccion ?? []).join('/'), seccion = SECCIONES.flatMap(([, l]) => l).find(([r]) => r === ruta); if (!seccion) notFound()
-  return { yo, ruta, nombre: seccion[1] }
+  const [ruta = '', n, ...mas] = (await params).seccion ?? [], seccion = SECCIONES.flatMap(([, l]) => l).find(([r]) => r === ruta); if (!seccion || mas.length) notFound()
+  if (n !== undefined && !(ruta === 'personas' && /^[1-9]\d{0,8}$/.test(n))) notFound() // la ficha de alguien va por su número, que no cambia de manos
+  return { yo, ruta, n: n && +n, nombre: n ? `DNIA ${n}` : seccion[1] }
 }
 
 export async function generateMetadata({ params }) {
@@ -21,6 +22,6 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function Administracion({ params }) {
-  const { yo, ruta } = await mira(params)
-  return <Panel key={ruta} yo={yo} seccion={ruta} ahora={Date.now()} />
+  const { yo, ruta, n } = await mira(params)
+  return <Panel key={`${ruta}/${n}`} yo={yo} seccion={ruta} n={n} ahora={Date.now()} />
 }
