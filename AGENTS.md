@@ -20,7 +20,7 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 ## Dónde está cada cosa
 
-- `src/app`: las páginas y las rutas. Son `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/perfil`, `/u/…` y `/api/…`.
+- `src/app`: las páginas y las rutas. Son `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/perfil`, `/administracion`, `/u/…` y `/api/…`.
 - `src/componentes`: lo que se ve, con una carpeta por página y su CSS Module dentro. En `diseno`, las variables del CSS y las piezas comunes. En `comun`, lo demás que usan varias: la barra, el pie, el retrato y la sesión.
 - `src/lib/servidor`: las reglas y los datos. Ningún componente puede importarla: ahí están las claves y la base de datos.
 - `src/lib/comun`: lo que usan el servidor y el navegador. El mapa, los retratos, el DNIA, el dinero, las provincias, los concursos, los artículos de la Constitución y las etapas.
@@ -36,7 +36,8 @@ No lo cambies de paso, aunque parezca una mejora. Si la tarea lo pide, dilo en l
 - Cada cargo sale de los tuits de su persona y no se repite. No hay lista de cargos predefinidos.
 - Se entra solo con X, y de X se guardan la arroba, la foto y el número de la cuenta, que es lo que dice quién es cada cual: la arroba se puede dejar y la puede coger otra persona. En local tampoco hay una entrada de mentira.
 - Para cambiar un dato desde la web se pasa por `src/lib/servidor/lista.js`, que es donde se mira de quién es cada cosa.
-- El voto de un concurso es secreto: la web solo da el recuento. Quien pide salir se va con sus ideas, sus firmas, su candidatura y su voto.
+- Los roles van con la persona, por su número, y nunca por la arroba. El permiso se comprueba en el servidor cada vez, y lo que hace el equipo queda en el registro. [Cómo](docs/por-dentro.md#el-equipo).
+- El voto de un concurso es secreto, también para quien administra: la web solo da el recuento. Quien pide salir se va con sus ideas, sus firmas, su candidatura y su voto.
 - El `id` de una etapa, de un concurso o de un artículo de la Constitución no cambia nunca: con él se guardan las ideas, los votos y las enmiendas.
 - Una migración que ya está en `main` no se toca. Se añade la siguiente, y solo añade cosas: lo que sobra se quita en otra PR posterior.
 - La bandera, el mapa y la tipografía de los titulares, Special Gothic Expanded One.

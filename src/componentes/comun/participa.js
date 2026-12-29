@@ -11,12 +11,13 @@ export function trae(ruta, mias) {
   return enCamino.get(u)
 }
 // Devuelve [si ha ido bien, lo que contesta]
-async function manda(ruta, metodo, datos) {
+export async function manda(ruta, metodo, datos) {
   try {
     const r = await fetch(`/api/${ruta}`, { method: metodo, headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos), signal: AbortSignal.timeout(datos.imagenes?.length ? 90000 : 20000) }); return [r.ok, await r.json()]
   } catch { return [false, {}] } finally { enCamino.clear() } // lo que se pidiera antes ya no vale
 }
-const FALLOS = { fuera: 'Se ha cerrado tu sesión. Entra otra vez con X.', tope: 'Has llegado al tope de hoy. Prueba mañana.', noEsta: 'Ya no está.' }
+const FALLOS = { fuera: 'Se ha cerrado tu sesión. Entra otra vez con X.', tope: 'Has llegado al tope de hoy. Prueba mañana.', noEsta: 'Ya no está.', rol: 'Tu rol no te deja hacer eso.' }
+export const fallo = r => r.dice ?? FALLOS[r.error] ?? 'No se ha podido guardar. Prueba otra vez.'
 
 // g: quién eres, como lo dice useYo. dentro: si has entrado con X. todo: lo que contesta la ruta. manda: devuelve lo que ha pasado si algo va mal, y si va bien llama a luego. falta: por qué hay que volver a entrar
 export function useParticipa(ruta) {
@@ -32,7 +33,7 @@ export function useParticipa(ruta) {
   const pideYDi = async (metodo, datos, luego) => {
     const [ok, r] = await manda(ruta, metodo, datos); if (ok) { await luego(r); return }
     if (r.error === 'fuera') { ponFalta(FALLOS.fuera); yo(null) }
-    return r.dice ?? FALLOS[r.error] ?? 'No se ha podido guardar. Prueba otra vez.'
+    return fallo(r)
   }
   return { g, dentro, todo, ponTodo, falla, pide, manda: pideYDi, falta }
 }

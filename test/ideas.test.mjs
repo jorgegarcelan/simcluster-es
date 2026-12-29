@@ -13,8 +13,8 @@ beforeEach(async () => { almacen.vacia(); await vacia() })
 
 const clave = a => createHash('md5').update(a).digest('hex')
 // Un navegador donde ha entrado esa persona. Cada uno, desde su conexión
-const dentro = async (a, ip = a) => {
-  await L.entra(a, null, clave(a))
+const dentro = async (a, ip = a, cuenta = null) => {
+  await L.entra(a, null, clave(a), cuenta)
   return async (metodo, datos, mas = {}) => {
     const r = await ruta[metodo](new Request(`${WEB}/api/ideas?mias`, { method: metodo, headers: { host: 'ejemplo.test', cookie: `sesion=${a}.${clave(a)}`, 'x-real-ip': ip, ...(metodo !== 'GET' && { origin: WEB }), ...mas }, ...(datos && { body: JSON.stringify(datos) }) })); return { c: r.status, cache: r.headers.get('cache-control'), ...await r.json() }
   }
@@ -30,9 +30,10 @@ test('proponer, firmar, quitar la firma y retirar', async () => {
   assert.equal((await berto('DELETE', { id })).c, 404, 'la de otra persona no se retira'); assert.equal((await publicas()).ideas.length, 1); assert.equal((await ana('DELETE', { id })).retirada, true); assert.equal((await publicas()).ideas.length, 0); assert.equal((await berto('PUT', { id, firma: true })).c, 404)
 })
 
-test('quien modera puede retirar cualquiera, y lo es por su número y no por su arroba', async () => {
-  const jefe = await dentro('jefa'), ana = await dentro('ana'), { id } = await ana('POST', { texto: TEXTO }); assert.equal((await ana('GET')).modera, false); assert.equal((await jefe('GET')).modera, true); assert.equal((await jefe('DELETE', { id })).c, 200); assert.equal((await publicas()).ideas.length, 0)
-  await L.quita('jefa', null); const otra = await dentro('jefa'), { id: suya } = await ana('POST', { texto: TEXTO }); assert.equal((await otra('GET')).modera, false); assert.equal((await otra('DELETE', { id: suya })).c, 404, 'quien se queda con su arroba no hereda el poder')
+test('quien lleva la web puede retirar cualquiera, y lo es por su número y no por su arroba', async () => {
+  const jefe = await dentro('jefa', 'jefa', '1'), ana = await dentro('ana'), berto = await dentro('berto'), { id } = await ana('POST', { texto: TEXTO }), ve = async quien => (await quien('GET')).ideas[0].modera; assert.deepEqual([await ve(ana), await ve(berto), await ve(jefe)], [undefined, undefined, true]); assert.equal('modera' in (await publicas()).ideas[0], false)
+  assert.equal((await jefe('DELETE', { id })).c, 200); assert.equal((await publicas()).ideas.length, 0)
+  await L.quita('jefa', null); const otra = await dentro('jefa', 'jefa', '2'), { id: suya } = await ana('POST', { texto: TEXTO }); assert.equal(await ve(otra), undefined); assert.equal((await otra('DELETE', { id: suya })).c, 404, 'quien se queda con su arroba no hereda el poder')
 })
 
 test('solo quien ha entrado con X, y desde la web', async () => {
@@ -72,7 +73,7 @@ test('lo que se enseña a todo el mundo', async () => {
 })
 
 test('al irse alguien se van sus ideas y sus firmas', async () => {
-  const ana = await dentro('ana'), berto = await dentro('berto'), { id } = await ana('POST', { texto: TEXTO }), otra = await berto('POST', { texto: TEXTO }); await berto('PUT', { id, firma: true }); await ana('PUT', { id: otra.id, firma: true })
+  await dentro('jefa'); const ana = await dentro('ana'), berto = await dentro('berto'), { id } = await ana('POST', { texto: TEXTO }), otra = await berto('POST', { texto: TEXTO }); await berto('PUT', { id, firma: true }); await ana('PUT', { id: otra.id, firma: true })
   await L.quita('ana', clave('ana')); const { ideas } = await publicas(); assert.deepEqual(ideas.map(i => [i.a, i.firmas]), [['berto', 0]]); assert.ok(!(await todo()).includes('ana'))
 })
 
@@ -85,7 +86,7 @@ test('las copias llevan las ideas, y las de antes de que las hubiera no se las l
 })
 
 test('una enmienda dice a qué artículo va, y no a todos se les puede poner', async () => {
-  const ana = await dentro('ana'), berto = await dentro('berto'), carla = await dentro('carla')
+  await dentro('jefa'); const ana = await dentro('ana'), berto = await dentro('berto'), carla = await dentro('carla')
   assert.equal((await ana('POST', { texto: TEXTO, etapa: 'elecciones', articulo: 'capital' })).c, 200); assert.equal((await berto('POST', { texto: TEXTO, articulo: 'nuevo' })).c, 200); await carla('POST', { texto: TEXTO, etapa: 'elecciones' })
   const de = async () => Object.fromEntries((await publicas()).ideas.map(i => [i.a, [i.etapa, i.articulo]])); assert.deepEqual(await de(), { ana: ['constituyente', 'capital'], berto: ['constituyente', 'nuevo'], carla: ['elecciones', undefined] }, 'todas son del proceso constituyente')
   for (const articulo of ['bandera', 'moneda', 'intocable', 'inventado', '', 4, { a: 1 }, ['capital']]) assert.deepEqual([articulo, (await carla('POST', { texto: `${TEXTO} Otra.`, articulo })).dice], [articulo, 'Ese artículo no se puede enmendar.'])

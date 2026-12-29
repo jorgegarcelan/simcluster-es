@@ -13,8 +13,8 @@ const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZ
 
 const LIBRES = n => 2 - n % 2 // los renglones van de dos en dos, y siempre queda uno para quien llegue
 
-// Un pliego de firmas: a la izquierda, lo que se pide, y a la derecha, los renglones. yo: tu arroba, si puedes firmar. modera: si puedes retirar la de otra persona
-export function Idea({ i, yo, modera, firma, retira }) {
+// Un pliego de firmas: a la izquierda, lo que se pide, y a la derecha, los renglones. yo: tu arroba, si puedes firmar. i.modera: si puedes retirarla aunque sea de otra persona
+export function Idea({ i, yo, firma, retira }) {
   const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null)
   const haz = async f => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await f(); ponOcupado(false); if (mal) ponDice(mal) }
   const quien = <><Retrato de={i} width="40" height="50" loading="lazy" /><span><b>@{i.a}</b>{i.k && <span>{i.k}</span>}</span></>, mas = i.firmas - i.ultimas.length
@@ -35,7 +35,7 @@ export function Idea({ i, yo, modera, firma, retira }) {
           {!i.mia && (i.firmada
             ? <button className="enlace" type="button" onClick={() => haz(() => firma(i, false))}>Quitar mi firma</button>
             : <button className="boton hueco" type="button" onClick={() => yo ? haz(() => firma(i, true)) : ponDice(<><a href="/api/x">Entra con X</a> para firmar.</>)}>Firmar</button>)}
-          {(i.mia || modera) && <Retira retira={() => haz(() => retira(i))}>{i.firmas ? `Sí, retirarla con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'}</Retira>}
+          {(i.mia || i.modera) && <Retira retira={() => haz(() => retira(i))}>{i.firmas ? `Sí, retirarla con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'}</Retira>}
         </fieldset>
         <p role="status" className={css.dice}>{dice}</p>
       </div>

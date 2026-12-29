@@ -46,7 +46,7 @@ test('un aviso que cierra quien lo abrió no cuenta, y su texto no sale en la we
 })
 
 test('quien gana un concurso entra cuando se cierra, con el enlace de su DNIA', async () => {
-  const clave = a => createHash('md5').update(a).digest('hex'); for (const a of ['ana', 'berto']) await L.entra(a, null, clave(a))
+  const clave = a => createHash('md5').update(a).digest('hex'); for (const a of ['jefa', 'ana', 'berto']) await L.entra(a, null, clave(a))
   const { id } = await C.presenta('ana', clave('ana'), { concurso: 'moneda', texto: 'El duro' }, 'local'); await C.vota('berto', clave('berto'), id, true); assert.deepEqual(await salen(), [], 'mientras se vota, no')
   moneda.hasta = new Date(Date.now() - 1000).toISOString(); const [ana, ...nadie] = await otros(); assert.deepEqual([ana.a, ana.hizo, nadie], ['ana', `${moneda.titulo}: «El duro»`, []]); assert.match(ana.url, /^\/u\/ana-/)
   // Puede haber otra persona con ese nombre en GitHub

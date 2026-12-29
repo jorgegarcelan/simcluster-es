@@ -1,7 +1,7 @@
 // La vuelta de X. Si dice quién es, abre la sesión en este navegador. A la portada se le cuenta cómo ha ido detrás de #x=, que no llega a ningún registro
 import { randomBytes } from 'node:crypto'
 import { ponFoto } from '../../../../lib/servidor/foto.js'
-import { abre, conBio, sale, sesion, viaje } from '../../../../lib/servidor/galletas.js'
+import { abre, abrePanel, conBio, sale, sesion, viaje } from '../../../../lib/servidor/galletas.js'
 import { arroba, entra, turnoEntra, turnoVuelve } from '../../../../lib/servidor/lista.js'
 import { quien } from '../../../../lib/servidor/x.js'
 
@@ -21,6 +21,6 @@ export async function GET(pet) {
     const { bio, foto, cuenta } = yo, a = arroba(yo.a); if (!a || !cuenta) throw new Error('X no ha dicho qué cuenta es')
     const s = sesion(pet), clave = s.a?.toLowerCase() === a.toLowerCase() ? s.clave : randomBytes(16).toString('hex'), r = await entra(a, ip, clave, cuenta)
     if (r.tope) return casa('tope'); if (r.ajena) return casa('ajena')
-    await ponFoto(r.a, foto); return casa('bien', abre(r.a, clave, pet), conBio(r.a, bio, pet))
+    await ponFoto(r.a, foto); return casa('bien', abre(r.a, clave, pet), abrePanel('', '', pet), conBio(r.a, bio, pet)) // la del panel podía ser de otra cuenta. Si esta tiene un rol, se la pone /api/lista
   } catch (e) { console.error('No se ha podido entrar con X:', e.message); return casa('fallo') }
 }

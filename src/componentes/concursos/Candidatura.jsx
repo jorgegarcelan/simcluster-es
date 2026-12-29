@@ -7,8 +7,8 @@ import { Lacre } from '../diseno/Lacre.jsx'
 import { Galeria } from './Galeria.jsx'
 import css from './concursos.module.css'
 
-// Un renglón de la papeleta, con su casilla y sus imágenes. Si no lleva ninguna, va una moneda con el nombre. dentro: si puedes votar. gana: si ha ganado el concurso. modera: si puedes retirar la de otra persona
-export function Candidatura({ x, dentro, cerrado, gana, modera, vota, retira }) {
+// Un renglón de la papeleta, con su casilla y sus imágenes. Si no lleva ninguna, va una moneda con el nombre. dentro: si puedes votar. gana: si ha ganado el concurso. x.modera: si puedes retirarla aunque sea de otra persona
+export function Candidatura({ x, dentro, cerrado, gana, vota, retira }) {
   const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null)
   const haz = async f => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await f(); ponOcupado(false); if (mal) ponDice(mal) }
   const quien = <><Retrato de={x} width="40" height="50" loading="lazy" /><span><b>@{x.a}</b>{x.k && <span>{x.k}</span>}</span></>
@@ -31,7 +31,7 @@ export function Candidatura({ x, dentro, cerrado, gana, modera, vota, retira }) 
       {!x.imagenes && <Dinero x={x} className={css.moneda} />}
       <p className={css.cuenta}><b>{x.votos}</b> {x.votos === 1 ? 'voto' : 'votos'}</p>
       {x.imagenes && <div className={css.imagenes}><Galeria x={x} /></div>}
-      {(x.mia && !cerrado || modera) && <fieldset className={css.manejo} aria-disabled={ocupado}><Retira retira={() => haz(() => retira(x))}>{x.votos ? `Sí, con ${x.votos === 1 ? 'su voto' : `sus ${x.votos} votos`}` : 'Sí, retirarla'}</Retira></fieldset>}
+      {(x.mia && !cerrado || x.modera) && <fieldset className={css.manejo} aria-disabled={ocupado}><Retira retira={() => haz(() => retira(x))}>{x.votos ? `Sí, con ${x.votos === 1 ? 'su voto' : `sus ${x.votos} votos`}` : 'Sí, retirarla'}</Retira></fieldset>}
       <p role="status" className={css.dice}>{dice}</p>
     </li>
   )

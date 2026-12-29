@@ -6,6 +6,10 @@ const lee = (pet, que) => que.exec(pet.headers.get('cookie') ?? '') ?? []
 export const abre = (a, clave, pet) => pon(pet, 'sesion', `${a}.${clave}`, '/api', clave ? 34560000 : 0)
 export const sesion = pet => { const [, a, clave] = lee(pet, /(?:^|;\s*)sesion=(\w{1,15})\.([0-9a-f]{32})(?:;|$)/); return { a, clave } }
 
+// La misma, para las páginas de /administracion, que miran quién es antes de contestar. La de arriba solo llega a /api. Esta la lleva quien tiene un rol
+export const abrePanel = (a, clave, pet) => pon(pet, 'panel', clave && `${a}.${clave}`, '/administracion', clave ? 34560000 : 0)
+export const panel = pet => { const [, a, clave] = lee(pet, /(?:^|;\s*)panel=(\w{1,15})\.([0-9a-f]{32})(?:;|$)/); return { a, clave } }
+
 // El viaje a X: diez minutos para ir y volver
 export const sale = (recuerda, pet) => pon(pet, 'x', recuerda, '/api/x', recuerda ? 600 : 0)
 export const viaje = pet => { const [, estado, secreto] = lee(pet, /(?:^|;\s*)x=([0-9a-f]{32})\.([\w-]{43})(?:;|$)/); return { estado, secreto } }

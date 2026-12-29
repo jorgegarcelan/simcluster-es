@@ -63,13 +63,14 @@ test('la base no deja repetir arroba, número ni cargo, se pida como se pida', a
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 10); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 12); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
   const [v] = await sql`select reloptions::text as o from pg_class where oid = 'republica.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
 })
 
-// La web anterior sigue viva mientras se publica la nueva, y se puede volver a ella. Se quita a la vez que las vistas
+// La web anterior sigue viva mientras se publica la nueva, y se puede volver a ella. Se quita a la vez que las vistas. Las tablas que han llegado después no las conoce, y no llevan vista
+const DESPUES = ['registro', 'registro_textos']
 test('los nombres de antes siguen valiendo para leer y para escribir', async () => {
-  const de = async (esquema, tipos) => (await sql`select relname as n from pg_class where relnamespace = ${esquema}::regnamespace and position(relkind::text in ${tipos}) > 0 order by 1`).map(t => t.n); assert.deepEqual(await de('espera', 'v'), await de('republica', 'rv')); assert.deepEqual(await de('espera', 'r'), [], 'ahí no hay datos')
+  const de = async (esquema, tipos) => (await sql`select relname as n from pg_class where relnamespace = ${esquema}::regnamespace and position(relkind::text in ${tipos}) > 0 order by 1`).map(t => t.n); assert.deepEqual(await de('espera', 'v'), (await de('republica', 'rv')).filter(n => !DESPUES.includes(n))); assert.deepEqual(await de('espera', 'r'), [], 'ahí no hay datos')
   assert.equal((await sql`select 1 from pg_class where relnamespace = 'espera'::regnamespace and reloptions::text !~ 'security_invoker=true'`).length, 0)
   await sql`insert into espera.personas (arroba, numero, clave) values ('Ana', 9, ${clave(1)})`; await sql`insert into espera.sesiones (persona, clave, orden) values ('ana', ${hash(clave(1))}, 1)`; await sql`update espera.personas set sello = 'x', provincia = '28' where id = 'ana'`; await L.entra('berto', null, clave(2))
   assert.equal((await L.busca('ana', clave(1))).p, '28'); assert.deepEqual((await sql`select arroba from espera.gente order by arroba`).map(g => g.arroba), ['Ana', 'berto']); await sql`delete from espera.personas where id = 'ana'`; assert.deepEqual((await L.todas()).map(g => g.a), ['berto']); assert.equal((await sql`select 1 from republica.sesiones`).length, 1, 'y se va con todo lo suyo')
