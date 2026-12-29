@@ -3,7 +3,7 @@ import { encargo, pasos, reglas } from '../../lib/comun/bases.js'
 import { Documento } from '../diseno/Documento.jsx'
 import css from './bases.module.css'
 
-// Lo que hay que saber para presentarse a un concurso: los pasos, las reglas, las plantillas y el encargo para un agente de IA
+// Lo que hay que saber para presentarse a un concurso: los pasos, las reglas, el ejemplo, las plantillas y el encargo para un agente de IA
 export function Bases({ c }) {
   const texto = useRef(null), [dice, ponDice] = useState('')
   const copia = async () => {
@@ -24,12 +24,20 @@ export function Bases({ c }) {
         </section>
       </div>
 
+      {c.ejemplo && <section className={css.parte}>
+        <h3>Un ejemplo de serie</h3>
+        <p>Está hecho en el taller de esta página. El tuyo no tiene que parecerse.</p>
+        <ul className={css.plantillas}>{c.ejemplo.map(({ id, titulo, mide: [width, height] }) => (
+          <li key={id}><a href={`/plantillas/${id}.webp`}><img src={`/plantillas/${id}.webp`} width={width} height={height} alt={`${titulo} de ocho billetes de ejemplo`} loading="lazy" decoding="async" /></a><h4>{titulo}</h4></li>
+        ))}</ul>
+      </section>}
+
       {c.plantillas && <section className={css.parte}>
         <h3 id="plantillas">Plantillas</h3>
         <p>El PNG es para dibujar encima o dárselo a una IA que haga imágenes. El SVG, para programas de diseño y para agentes que escriben código.</p>
         <ul className={css.plantillas}>{c.plantillas.map(({ id, titulo, mide: [width, height] }) => (
           <li key={id}>
-            <img src={`/plantillas/${id}.svg`} width={width} height={height} alt="" loading="lazy" decoding="async" />
+            <img className={width === height ? css.cuadrada : undefined} src={`/plantillas/${id}.svg`} width={width} height={height} alt="" loading="lazy" decoding="async" />
             <h4>{titulo}</h4>
             <p>{width} × {height} px</p>
             <div className={css.bajar}>{['PNG', 'SVG'].map(f => <a key={f} className="boton hueco" href={`/plantillas/${id}.${f.toLowerCase()}`} download={`simcluster-${id}.${f.toLowerCase()}`} aria-label={`Bajar ${f}: ${titulo}`}>Bajar {f}</a>)}</div>

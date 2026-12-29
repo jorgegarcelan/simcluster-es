@@ -43,7 +43,7 @@ export function Presentarse({ c, yo, presenta }) {
         {quedan > 2 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
       </fieldset>
 
-      <label htmlFor="porque">Por qué <span>(si quieres)</span></label>
+      <label htmlFor="porque">{c.explica ?? 'Por qué'} <span>(si quieres)</span></label>
       <textarea id="porque" rows={3} value={porque} aria-describedby="nota" onChange={e => { ponPorque(e.target.value); ponMal('') }} />
       <button className="boton" disabled={ocupado || abriendo}>{ocupado ? 'Presentando…' : 'Presentarme'}</button>
       <p id="nota" role="status" className={mal ? 'mal' : ''}>{mal || (sobran ? `Sobran ${sobran} caracteres.` : `Sale con tu arroba. El nombre, hasta ${c.largo.max} caracteres. Las imágenes tienen que ser tuyas, y una IA externa las revisa antes de publicarlas.`)}</p>

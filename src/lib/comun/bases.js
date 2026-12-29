@@ -67,6 +67,12 @@ ${lista(c.encargo)}
 ${lista(c.plantillas.map(p => `${p.titulo}, ${p.mide.join(' × ')} px. ${p.que} ${WEB}/plantillas/${p.id}.svg y ${WEB}/plantillas/${p.id}.png`))}
 
 Usarlas es opcional. Lo que va en azul son guías y no puede salir en el dibujo: en el SVG están todas en el grupo «guias», que se borra entero.
+` : ''}${c.ejemplo ? `
+## Un ejemplo
+
+Está hecho en el taller de la web. El mío no tiene que parecerse.
+
+${lista(c.ejemplo.map(e => `${e.titulo}: ${WEB}/plantillas/${e.id}.webp`))}
 ` : ''}
 ## Cómo trabajamos
 

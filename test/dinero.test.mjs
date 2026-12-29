@@ -3,18 +3,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { dinero } from '../src/lib/comun/concursos.js'
 import { BORDES, DIBUJOS, METALES, TINTAS } from '../src/lib/comun/dinero.js'
-import { cuentaBillete, cuentaMoneda, cuentaReverso, escribe, lee, MUESTRA, PARTES, sortea } from '../src/lib/comun/disenos.js'
+import { cuentaBillete, cuentaMoneda, cuentaReverso, delBillete, escribe, lee, MUESTRA, PARTES, sortea, VALORES } from '../src/lib/comun/disenos.js'
 
 test('un diseño se lee igual que se escribió, y lo que no se entiende no se dibuja', () => {
   for (let n = 0; n < 500; n++) { const d = { ...sortea(n), leyenda: 'Plus ultrathink' }; assert.deepEqual(lee(escribe(d)), d); assert.deepEqual(sortea(n), sortea(n)) }
-  for (const t of ['', 'El duro', 'botijo-oro-flor-25-azul-50-8-3 Le falta un trozo', 'dragon-oro-flor-25-azul-50-pato-8-3-4 No hay dragones', 'constructor-oro-flor-25-azul-50-pato-8-3-4 Ni trampas', 'botijo-oro-flor-25-azul-50-dragon-8-3-4 Tampoco detrás', 'botijo-oro-flor-25-azul-50-pato-99-3-4 Demasiadas puntas', 'botijo-oro-flor-25-azul-50-pato-08-3-4 Con un cero de más']) assert.equal(lee(t), null, t)
-  assert.ok(MUESTRA); assert.deepEqual(lee('botijo-oro-flor-25-azul-50-8-3-4 De antes'), lee('botijo-oro-flor-25-azul-50-escudo-8-3-4 De antes'), 'el que se empezó sin reverso no se pierde')
+  const bueno = `botijo-oro-flor-25-8-3-4${VALORES.map(() => '-azul-pato').join('')} Un trozo de nada`; assert.ok(lee(bueno))
+  for (const t of ['', 'El duro', 'botijo-oro-flor-25-azul-50-8-3 Le falta un trozo', 'dragon-oro-flor-25-azul-50-8-3-4 No hay dragones', 'constructor-oro-flor-25-azul-50-8-3-4 Ni trampas', bueno.replace('-pato', '-dragon'), bueno.replace('-azul', '-constructor'), bueno.replace('-pato', ''), bueno.replace('-8-', '-99-'), bueno.replace('-8-', '-08-')]) assert.equal(lee(t), null, t)
+  assert.ok(MUESTRA); const antes = lee('botijo-oro-flor-25-rojo-50-8-3-4 De antes'); assert.deepEqual([antes.motivo, antes.tinta50, antes.puntas, antes.cruce, antes.hondura, antes.leyenda], ['botijo', 'rojo', 8, 3, 4, 'De antes'], 'el que se empezó con un solo billete no se pierde'); assert.deepEqual(lee(escribe(antes)), antes)
 })
 
 test('lo que se puede elegir se puede dibujar y se le puede contar a quien no lo ve', () => {
   const claves = o => Object.keys(o).sort()
   assert.deepEqual([claves(DIBUJOS), claves(DIBUJOS), claves(BORDES), claves(TINTAS)], [claves(PARTES.motivo), claves(PARTES.reverso), claves(PARTES.forma), claves(PARTES.tinta)]); assert.deepEqual([...claves(METALES), 'dos'].sort(), claves(PARTES.metal))
-  for (const [parte, l] of Object.entries(PARTES)) for (const id in l) { const d = { ...sortea(1), [parte]: id }; assert.doesNotMatch(cuentaMoneda(d) + cuentaBillete(d, 'ana') + cuentaReverso(d), /undefined/, `${parte}: ${id}`) }
+  for (const [parte, l] of Object.entries(PARTES)) for (const id in l) { const d = { ...delBillete(sortea(1), '50'), [parte]: id }; assert.doesNotMatch(cuentaMoneda(d) + cuentaBillete(d, 'ana') + cuentaReverso(d), /undefined/, `${parte}: ${id}`) }
+})
+
+test('los ocho billetes son distintos', () => {
+  for (let n = 0; n < 50; n++) { const l = VALORES.map(v => delBillete(sortea(n), v)); assert.equal(l.length, 8); for (const que of ['billete', 'reverso']) assert.equal(new Set(l.map(b => b[que])).size, 8, que); assert.ok(l.every((b, i) => b.tinta !== l[i + 1]?.tinta), 'dos seguidos con la misma tinta') }
 })
 
 test('el dinero es el que va ganando, y sin votos no hay ninguno', () => {

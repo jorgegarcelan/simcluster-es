@@ -135,8 +135,10 @@ test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son c
     for (const { id, mide } of c.plantillas ?? []) {
       const svg = `${lee(`plantillas/${id}.svg`)}`, png = await loadImage(lee(`plantillas/${id}.png`)); assert.ok(Math.max(...mide) <= LADO && t.includes(`/plantillas/${id}.svg`) && t.includes(`/plantillas/${id}.png`))
       assert.ok(svg.includes(`width="${mide[0]}" height="${mide[1]}" viewBox="0 0 ${mide.join(' ')}"`), `${id}.svg no mide ${mide}`); assert.deepEqual([png.width, png.height], mide, `${id}.png no mide lo mismo que su SVG: pasa «npm run plantillas»`)
-      assert.match(svg, /<g id="guias">/); assert.doesNotMatch(svg.replace('http://www.w3.org/2000/svg', ''), /<script|<image|https?:/, `${id}.svg carga algo de fuera`)
+      if (id === 'escudo') for (const [, d] of bandera.matchAll(/ d="(M(?:50|68|100) [^"]+)"/g)) assert.ok(svg.includes(d), 'no es el escudo de la bandera'); else assert.match(svg, /<g id="guias">/)
+      assert.doesNotMatch(svg.replace('http://www.w3.org/2000/svg', ''), /<script|<image|https?:/, `${id}.svg carga algo de fuera`)
     }
+    for (const { id, mide } of c.ejemplo ?? []) { const f = await loadImage(lee(`plantillas/${id}.webp`)); assert.deepEqual([f.width, f.height], mide, id); assert.ok(t.includes(`/plantillas/${id}.webp`)) }
   }
   assert.doesNotMatch(encargo({ ...otro, encargo: ['Que rime.'] }), /im[aá]gen|plantilla|undefined/i, 'uno sin imágenes no habla de ellas')
 })

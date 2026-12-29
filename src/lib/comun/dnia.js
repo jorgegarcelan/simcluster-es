@@ -13,7 +13,7 @@ const ESCUDO = {
   enlaces: 'M100 106L100 76M100 106L79 88M100 106L121 88M100 106L84 126M100 106L117 124M79 88L100 76L121 88M84 126L100 143L117 124',
   nodos: [[100, 106, 9], [100, 76, 5.5], [79, 88, 5.5], [121, 88, 5.5], [84, 126, 5.5], [117, 124, 5.5], [100, 143, 4.5]],
 }
-function escudo(x, lado, cx, cy, tinta, fondo) {
+export function escudo(x, lado, cx, cy, tinta, fondo) {
   x.save(); x.translate(cx - lado / 2, cy - lado / 2); x.scale(lado / 200, lado / 200)
   x.strokeStyle = x.fillStyle = tinta; x.lineJoin = x.lineCap = 'round'
   x.lineWidth = 9; x.stroke(new Path2D(ESCUDO.llaves)); x.fill(new Path2D(ESCUDO.corona)); x.fill(new Path2D(ESCUDO.campo))

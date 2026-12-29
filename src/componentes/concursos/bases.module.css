@@ -8,8 +8,9 @@
 .parte{margin-top:var(--sep-4)}
 .parte>p,.agente h3+p{margin-top:8px;max-width:var(--renglon);font-size:var(--t-lectura);line-height:1.4}
 
-.plantillas{list-style:none;margin:var(--sep-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sep-3);align-items:end}
+.plantillas{list-style:none;margin:var(--sep-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(300px,34%)),1fr));gap:var(--sep-3);align-items:end}
 .plantillas img{display:block;width:100%;height:auto;box-shadow:var(--sombra-hoja)}
+.plantillas .cuadrada{aspect-ratio:2;object-fit:contain}
 .plantillas h4{margin:16px 0 0;font-size:var(--t-lectura);line-height:1.2}
 .bajar{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
 
