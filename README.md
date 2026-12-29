@@ -68,7 +68,7 @@ Solo lo último pide programar. Quien gana un concurso, rebautiza una provincia 
 - **Enmienda la Constitución.** Puedes proponer que cambie un artículo o que haya [uno nuevo](https://republicadelsimcluster.tech/ideas?etapa=enmiendas).
 - **Rebautiza una provincia.** Si el nombre de la tuya es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml).
 - **Avisa de un fallo.** Cuenta también [lo que no se entienda](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml).
-- **Manda código.** Empieza por la [guía para contribuir](CONTRIBUTING.md). Las PR las apruebo yo, [@jgarcelan](https://x.com/jgarcelan).
+- **Manda código.** Coge una de las [cosas por hacer](https://github.com/jorgegarcelan/simcluster-es/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) y empieza por la [guía para contribuir](CONTRIBUTING.md). Las PR las apruebo yo, [@jgarcelan](https://x.com/jgarcelan).
 
 ## En este repositorio
 

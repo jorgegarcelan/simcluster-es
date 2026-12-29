@@ -19,6 +19,7 @@ Cada cosa tiene su sitio:
 
 | Tienes | Dónde va |
 | --- | --- |
+| Ganas de ayudar, sin saber en qué | [Las cosas por hacer](https://github.com/jorgegarcelan/simcluster-es/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Si es tu primera vez, [estas](https://github.com/jorgegarcelan/simcluster-es/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) son las más fáciles |
 | Algo que falla o no se entiende | [Un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml) |
 | Un nombre mejor para una provincia | [Un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml) |
 | Un cambio del código que quieres hacer tú | [Un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=cambio.yml), antes de programarlo |
@@ -27,6 +28,7 @@ Cada cosa tiene su sitio:
 | Ganas de salir de la lista | [Tu perfil](SECURITY.md#quitarte-de-la-lista) |
 
 - Mira antes si ya hay uno igual. Si lo hay, comenta ahí.
+- Las ideas se hablan y se firman en la web. Cuando se decide hacer una, se abre un aviso con su enlace y pasa a las cosas por hacer.
 - Si quieres encargarte de uno, dilo en un comentario y espera a que se te asigne, para que no lo hagan dos personas.
 - La PR que lo resuelve lleva `Closes #número` en la descripción, y el aviso se cierra al fusionarla. Con un nombre de provincia, quien lo propuso entra entonces en [Fundadores](https://republicadelsimcluster.tech/fundadores).
 - Lo que no se va a hacer se cierra como «not planned», con el motivo.
