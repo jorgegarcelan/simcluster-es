@@ -61,7 +61,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Las personas** están en `personas.js`. La ficha de cada una va por su número, `/administracion/personas/7`, que no cambia de manos. Para cambiar un cargo se elige otra de las propuestas que ya tenía esa persona o se pega un tuit suyo, que se lee igual que cuando lo pega ella, con el mismo tope diario por conexión. No le gasta ninguno de sus cambios. A mano solo lo escribe el superadmin: pasa las mismas reglas, tampoco se repite, y en el registro sale que es a mano. Quitar a alguien usa la misma función que cuando se quita ella. Cada admin puede quitar o vetar a diez personas en 24 horas, `QUITAR_AL_DIA`, contando lo que hay en el registro.
 
-**Un veto** es una fila de `vetos` con el número de la cuenta de X. La mira `entra`, en `lista.js`, antes de dejar pasar a nadie. A quien no tiene guardado el número de su cuenta se le puede quitar de la lista, pero no vetar.
+**Un veto** es una fila de `vetos` con el número de la cuenta de X. La mira `entra`, en `lista.js`, antes de dejar pasar a nadie. Si no se sabe ese número, lleva la arroba, y `entra` la cambia por el número de la primera cuenta que llega con ella. La base también los hace cumplir, con el disparador `sin_veto` de `personas`: así valen aunque se vuelva a una versión de la web que no los mire.
 
 **Las candidaturas y las ideas** se ven enteras en el panel, con las mismas funciones que sus páginas, `concursos` e `ideas`, así que tampoco dice quién ha votado. Para retirar algo se usan las rutas de siempre, `/api/concursos` y `/api/ideas`, que miran el rol.
 

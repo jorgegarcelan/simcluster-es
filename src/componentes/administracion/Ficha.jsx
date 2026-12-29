@@ -93,11 +93,11 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
           <b>¿Cerrar la sesión de @{g.a}{g.sesiones > 1 && ` en los ${g.sesiones} navegadores`}?</b> Tendrá que volver a entrar con X.
         </Pregunta>)}
         {(g.rol || puede(yo.rol, 'roles')) && fila('rol', 'Rol', g.rol ? ROLES[g.rol] : 'Ninguno', g.toca && g.cuenta && puede(yo.rol, 'roles') && <Link className="boton hueco" href={`/administracion/equipo?busca=${g.n}`}>Cambiarlo</Link>)}
-        {fila('quita', 'Lista', <>{g.t ? `Desde el ${dia.format(new Date(g.t))}` : 'Desde el primer día'}{quita && !g.cuenta && <span>No se le puede vetar, porque no se sabe cuál es su cuenta de X</span>}</>, quita && <>{boton('quita', 'Quitar de la lista')}{g.cuenta && boton('veta', 'Vetar')}</>,
+        {fila('quita', 'Lista', <>{g.t ? `Desde el ${dia.format(new Date(g.t))}` : 'Desde el primer día'}</>, quita && <>{boton('quita', 'Quitar de la lista')}{boton('veta', 'Vetar')}</>,
           abierto === 'quita' ? <Pregunta si="Sí, quitar" haz={() => haz('quita', {}, `Has quitado de la lista a @${g.a}, con todo lo suyo.`, 'DELETE')} no={cierra}>
             <b>¿Quitar a @{g.a} de la lista?</b> Se borran {todo}. No se puede deshacer. Si vuelve a entrar con X, tendrá otro número.
-          </Pregunta> : abierto === 'veta' && <Pregunta si="Sí, vetar" haz={() => haz('quita', { veta: true }, `Has vetado a @${g.a}. Ya no está en la lista y su cuenta de X no puede volver a entrar.`, 'DELETE')} no={cierra}>
-            <b>¿Vetar a @{g.a}?</b> Se borran {todo}, y no se puede deshacer. Su cuenta de X no podrá volver a entrar, aunque cambie de arroba, hasta que se levante el veto.
+          </Pregunta> : abierto === 'veta' && <Pregunta si="Sí, vetar" haz={() => haz('quita', { veta: true }, `Has vetado a @${g.a}. Ya no está en la lista y ${g.cuenta ? 'su cuenta de X no puede volver a entrar' : 'no se puede entrar con esa arroba'}.`, 'DELETE')} no={cierra}>
+            <b>¿Vetar a @{g.a}?</b> Se borran {todo}, y no se puede deshacer. {g.cuenta ? 'Su cuenta de X no podrá volver a entrar, aunque cambie de arroba, hasta que se levante el veto.' : 'Como no sabemos cuál es su cuenta de X, se veta la arroba. La primera cuenta que intente entrar con ella se queda fuera, y ya no le servirá cambiarla. Si la cambia antes de intentarlo, sí podrá entrar.'}
           </Pregunta>)}
       </fieldset>
     </section>

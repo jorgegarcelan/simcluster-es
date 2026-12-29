@@ -215,9 +215,36 @@ test('vetar a alguien justo mientras entra, con su arroba o con otra, lo deja fu
   assert.equal((await L.todas()).length, 7)
 })
 
-test('el veto que pone el superadmin solo lo levanta el superadmin, y sin saber su cuenta no se puede vetar', async () => {
-  const q = await equipo(), n = await numero('ana'), { n: c } = await L.apunta('carla'); assert.match((await q.jefa('DELETE', PERSONAS, { n: c, veta: true })).dice, /cuenta de X/); assert.equal(await numero('carla'), c); assert.equal((await q.jefa('DELETE', PERSONAS, { n: c })).c, 200)
-  await q.jefa('DELETE', PERSONAS, { n, veta: true }); assert.equal((await q.ada('GET', `${PERSONAS}?vetos`)).vetos[0].levanta, false); assert.equal((await q.ada('PUT', PERSONAS, { n, veto: false })).c, 403); assert.equal((await q.jefa('PUT', PERSONAS, { n, veto: false })).c, 200)
+test('el veto que pone el superadmin solo lo levanta el superadmin', async () => {
+  const q = await equipo(), n = await numero('ana'); await q.jefa('DELETE', PERSONAS, { n, veta: true }); assert.equal((await q.ada('GET', `${PERSONAS}?vetos`)).vetos[0].levanta, false); assert.equal((await q.ada('PUT', PERSONAS, { n, veto: false })).c, 403); assert.equal((await q.jefa('PUT', PERSONAS, { n, veto: false })).c, 200)
+})
+
+test('sin saber su cuenta se veta la arroba, y el veto pasa a la primera cuenta que llega con ella', async () => {
+  const q = await equipo(), { n } = await L.apunta('Carla'), entra = (a, i) => L.entra(a, null, clave(a + i), i), vetos = async () => (await q.ada('GET', `${PERSONAS}?vetos`)).vetos.map(({ n, a, cuenta }) => ({ n, a, cuenta }))
+  assert.equal((await q.ada('DELETE', PERSONAS, { n, veta: true })).c, 200); assert.equal(await numero('Carla'), undefined); assert.deepEqual(await vetos(), [{ n, a: 'carla', cuenta: undefined }])
+  assert.deepEqual(await entra('CARLA', '555'), { igual: true, vetada: true }); assert.deepEqual(await vetos(), [{ n, a: undefined, cuenta: '555' }]); assert.doesNotMatch(await todo(), /carla/i, 'la arroba ya no hace falta, y se borra')
+  assert.equal((await entra('carla_2', '555')).vetada, true, 'ni cambiando de arroba'); assert.equal((await entra('carla', '556')).n, 9, 'quien coja después su arroba no tiene la culpa')
+  assert.equal((await q.ada('PUT', PERSONAS, { n, veto: false })).c, 200); assert.equal((await entra('carla_2', '555')).n, 10)
+})
+
+test('el veto de una arroba no le toca a quien ya estaba en la lista con otra', async () => {
+  const q = await equipo(), { n } = await L.apunta('carla'); await q.ada('DELETE', PERSONAS, { n, veta: true })
+  assert.equal((await L.entra('carla', null, clave('ana'), cuenta('ana'))).n, 6, 'ana ahora se llama carla'); assert.equal((await L.entra('carla', null, clave('otra'), '555')).ajena, true)
+  const { nombre } = await C.guarda(); await C.abre(false); assert.equal((await C.restaura(nombre)).personas, 7, 'y la copia se puede restaurar'); await C.abre(true); assert.equal(await numero('carla'), 6); assert.equal((await q.ada('GET', `${PERSONAS}?vetos`)).vetos[0].a, 'carla')
+})
+
+test('dos navegadores a la vez con una arroba vetada se quedan los dos fuera', async () => {
+  const q = await equipo(); for (let i = 0; i < 6; i++) {
+    const a = `v${i}`, { n } = await L.apunta(a), va = [0, 1, 2].map(j => () => L.entra(a, null, clave(a + j), `90${i}`)); va.splice(i % 4, 0, () => q.jefa('DELETE', PERSONAS, { n, veta: true })); const r = await Promise.all(va.map(f => f()))
+    assert.equal(r[i % 4].c, 200); assert.equal((await L.todas()).length, 7); assert.equal((await L.entra(`${a}_2`, null, clave(a), `90${i}`)).vetada, true)
+  }
+})
+
+// Es lo que pasaría al volver a una versión de la web de antes de los vetos, que apunta a la gente sin mirarlos
+test('la base tampoco deja pasar a una cuenta vetada, aunque la web no lo mire', async () => {
+  const q = await equipo(), { n } = await L.apunta('carla'), apunta = (arroba, n, i) => sql`insert into republica.personas (arroba, numero, clave, sello, cuenta) values (${arroba}, ${n}, ${clave('x')}, 'x', ${i})`; await L.apunta('dora'); for (const m of [6, n]) await q.jefa('DELETE', PERSONAS, { n: m, veta: true })
+  for (const [a, i] of [['ana', cuenta('ana')], ['ana_2', cuenta('ana')], ['Carla', '555']]) await assert.rejects(apunta(a, 90, i), /vetada/, `${a}, ${i}`); await assert.rejects(sql`update republica.personas set cuenta = ${cuenta('ana')} where id = 'dora'`, /vetada/)
+  await apunta('ana', 90, '77'); await sql`update republica.personas set cuenta = '78' where id = 'dora'`; assert.deepEqual((await L.todas()).slice(-2).map(g => [g.a, g.i]), [['dora', '78'], ['ana', '77']], 'a los demás, sí')
 })
 
 test('cada admin quita o veta a diez personas al día como mucho; el superadmin, a las que haga falta', async () => {
@@ -233,4 +260,11 @@ test('restaurar una copia no devuelve a quien se ha vetado ni quita su veto, y t
   const { ideas } = await q.jefa('GET', 'administracion/ideas'); assert.deepEqual(ideas.map(i => [i.n, i.firmas]), [[de, 0]], 'ni con sus ideas ni con sus firmas'); assert.equal((await L.entra('ana', null, clave('ana'), cuenta('ana'))).vetada, true)
   await q.jefa('PUT', PERSONAS, { n: 5, veto: false }); assert.ok(C.compara(JSON.parse(almacen.lee(nombre)), await C.vuelca(), { conserva: true }).includes('Falta el veto del número 5.')); await restaura(); assert.deepEqual(await vetados(), [6]); await q.jefa('PUT', PERSONAS, { n: 6, veto: false }); assert.equal(await restaura(), 6); assert.equal(await numero('ana'), 6)
   await q.jefa('DELETE', PERSONAS, { n: 6, veta: true }); const { nombre: otra } = await C.guarda('otra'), lista = JSON.parse(almacen.lee(otra)); assert.deepEqual(lista.vetos.map(v => [v.i, v.n, v.q]), [[cuenta('ana'), 6, 1]]); await vacia(); await C.abre(false); await C.restaura(otra); await C.abre(true); assert.deepEqual(await vetados(), [6], 'si se pierde la base, los vetos vuelven con la copia')
+})
+
+test('los vetos de una arroba también van en las copias, y no se deshacen si ya se sabe la cuenta', async () => {
+  const q = await equipo(), { n } = await L.apunta('carla'), vetos = async () => (await sql`select numero as n, arroba as a, cuenta as i from republica.vetos`).map(v => ({ ...v })), restaura = async nombre => { await C.abre(false); const r = await C.restaura(nombre); await C.abre(true); return r.personas }
+  const { nombre: antes } = await C.guarda('antes'); await q.jefa('DELETE', PERSONAS, { n, veta: true }); const { nombre: despues } = await C.guarda('despues'); assert.equal(await restaura(antes), 7, 'no vuelve con la copia de antes'); assert.deepEqual(await vetos(), [{ n, a: 'carla', i: null }])
+  assert.equal((await L.entra('carla', null, clave('carla'), '555')).vetada, true); for (const c of [antes, despues]) { assert.equal(await restaura(c), 7); assert.deepEqual(await vetos(), [{ n, a: null, i: '555' }]) }
+  await vacia(); await restaura(despues); assert.deepEqual(await vetos(), [{ n, a: 'carla', i: null }])
 })

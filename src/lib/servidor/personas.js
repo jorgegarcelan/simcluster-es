@@ -69,21 +69,20 @@ export const cierraSesiones = (a, clave, n) => sobre(a, clave, 'cambiar', n, asy
   await apunta(sql, yo, 'cierra-sesiones', n, { sesiones }); return {}
 })
 
-// ---------- Quitarlas de la lista, con todo lo suyo. veta: además, su cuenta de X no puede volver a entrar
+// ---------- Quitarlas de la lista, con todo lo suyo. veta: además, su cuenta de X no puede volver a entrar. Si no se sabe cuál es, se veta su arroba, y entra() le pone la cuenta a la primera que llegue con ella
 export const quitaA = (a, clave, n, veta) => sobre(a, clave, 'quitar', n, async (sql, yo, otra) => {
-  if (veta && !otra.i) return { igual: true, mal: 'No se sabe cuál es su cuenta de X, así que no se puede vetar. Se le puede quitar de la lista.' }
   const [{ hoy, ideas, candidaturas }] = await sql`select (select count(*)::int from republica.registro where quien = ${yo.n} and que in ('quita', 'veta') and cuando > now() - interval '1 day') as hoy,
     (select count(*)::int from republica.ideas where de = ${id(otra.a)}) as ideas, (select count(*)::int from republica.candidaturas where de = ${id(otra.a)}) as candidaturas`
   if (hoy >= QUITAR_AL_DIA && !puede(rolDe(yo), 'quitarSinTope')) return { igual: true, tope: true }
   await apunta(sql, yo, veta ? 'veta' : 'quita', n, { ideas, candidaturas, ...(otra.r && { rol: otra.r }) })
-  if (veta) await sql`insert into republica.vetos (cuenta, numero, quien) values (${otra.i}, ${n}, ${yo.n})`
+  if (veta) await sql`insert into republica.vetos (cuenta, arroba, numero, quien) values (${otra.i}::text, ${otra.i ? null : id(otra.a)}::text, ${n}, ${yo.n}) on conflict do nothing` // si su arroba ya estaba vetada, vale ese veto
   await seVa(sql, otra.a); return { quitada: true }
 })
-// Las cuentas vetadas. Aquí sí sale el número de la cuenta: es lo único que queda para saber de quién era. levanta: si quien mira puede levantarlo. El que pone el superadmin solo lo levanta el superadmin
+// Las cuentas vetadas. Aquí sí sale el número de la cuenta, o la arroba si aún no se sabe: es lo único que queda para saber de quién era. levanta: si quien mira puede levantarlo. El que pone el superadmin solo lo levanta el superadmin
 const levantaria = (yo, v) => v.quien !== SUPERADMIN || yo.n === SUPERADMIN
 export const vetos = yo => base.lee(async sql => {
   const gente = new Map((await sql`select * from republica.gente where numero in (select quien from republica.vetos)`).map(persona).map(g => [g.n, { n: g.n, a: g.a, ver: ver(g) }]))
-  return (await sql`select * from republica.vetos order by cuando desc, numero desc`).map(v => ({ n: v.numero, cuenta: v.cuenta, t: new Date(v.cuando).toISOString(), quien: gente.get(v.quien) ?? { n: v.quien }, levanta: levantaria(yo, v) }))
+  return (await sql`select * from republica.vetos order by cuando desc, numero desc`).map(v => ({ n: v.numero, ...(v.cuenta ? { cuenta: v.cuenta } : { a: v.arroba }), t: new Date(v.cuando).toISOString(), quien: gente.get(v.quien) ?? { n: v.quien }, levanta: levantaria(yo, v) }))
 })
 // La cuenta puede volver a entrar, con otro número. Lo que se borró no vuelve. No pasa por sobre() porque esa persona ya no está en la lista
 export const levanta = (a, clave, n) => toca(a, clave, async (sql, yo) => {

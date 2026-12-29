@@ -21,7 +21,7 @@ Cada cambio es una migración: un fichero de SQL en `db/migraciones/`, numerado 
 2. `npm test` los aplica todos en orden sobre una base vacía.
 3. Al fusionar la PR, Vercel compila la web, pone en la base las que falten y publica. Si una falla, no se queda a medias ninguna, no se publica y la web sigue como estaba. Las vistas previas de las PR no tocan ninguna base.
 
-Durante un momento, la web anterior funciona con las tablas nuevas, y «Instant Rollback» vuelve a la web anterior sin deshacer las tablas. Por eso una migración añade cosas, y lo que ya no se usa se quita en otra PR posterior.
+Durante un momento, la web anterior funciona con las tablas nuevas, y «Instant Rollback» vuelve a la web anterior sin deshacer las tablas. Por eso una migración añade cosas, y lo que ya no se usa se quita en otra PR posterior. Lo que tenga que seguir valiendo al volver atrás, como los vetos, lo hace cumplir la base y no solo la web.
 
 Cuáles están puestas, y desde cuándo, se apunta en la propia base, en `control.migraciones`. Para verlo:
 
