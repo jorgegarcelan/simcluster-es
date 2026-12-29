@@ -26,8 +26,10 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 **Las embajadas.** Quien marca «Vivo fuera de España» puede decir además en qué país. Su provincia sigue siendo `00`, y el país va aparte, con un código de la lista cerrada de `src/lib/comun/embajadas.js`. Donde saldría Localhost sale entonces su embajada: en el DNIA, en el pasaporte y en la Constitución. En el mapa, la ficha de Localhost lleva a la gente por embajadas, y al final a quien no ha dicho el país.
 
 - El nombre de cada embajada es el del país. Para ponerle otro se añade detrás, en ese mismo fichero: `PT: ['Portugal', 'El nombre nuevo']`.
-- La abre quien llega primero, y se lleva un visado en su pasaporte. El cargo no cambia. Quién es no se guarda: es quien lleva más tiempo de quienes salen en el mapa. Lo calcula la base, en `abre`, en la vista `gente`.
-- Si esa persona se muda, se quita del mapa o se va de la lista, la embajada y el visado pasan a quien llegó después. Si vuelve de otro país, va detrás; si vuelve a salir en el mapa, recupera el sitio. Cuando no queda nadie, la embajada se cierra.
+- La abre la primera persona que llega y sale en el mapa. Se guarda en la tabla `embajadas`, con el día, porque no se pierde: su pasaporte dice «Abre la embajada en…» mientras está al frente, e «Inauguró la embajada en…» si se muda o vuelve a España. El cargo no cambia.
+- Quien se muda antes de un día no la ha abierto, y pasa a quien llegó después. Así no cuenta equivocarse de país, ni recorrerlos para juntar sellos. Lo hace la base, con el disparador `abre_embajada`.
+- Al frente está quien lleva más tiempo de quienes salen en el mapa. No se guarda: lo calcula la base, en `al_frente`, en la vista `gente`. Si no es quien la abrió, su visado dice «Al frente de la embajada en…». Quien vuelve de otro país va detrás; quien vuelve a salir en el mapa recupera el sitio.
+- Si quien la abrió se va de la lista, se borra su nombre y la embajada sigue abierta. Si se quita del mapa, solo ve ese sello en el suyo.
 
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 

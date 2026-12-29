@@ -1,5 +1,5 @@
 // Las copias de la lista: guardarlas, compararlas y restaurarlas. Una copia es la lista entera en un JSON:
-//   n: el último número dado; gente: las personas, como las explica lista.js; listos: los cargos preparados, por arroba en minúsculas; hoy: los topes del día, { dia, sal, altas: { conexión: veces }, busca, cargos, entradas… }; ideas: [{ id, a: de quién, e: etapa, m: el artículo que enmienda, x: texto, t: cuándo, f: [[quién firma, cuándo]…] }], que falta en las copias de antes de que las hubiera; candidaturas: [{ id, c: concurso, a: de quién, x: texto, q: por qué, i: los nombres de sus imágenes, t: cuándo, v: [[quién la vota, cuándo]…] }], lo mismo; registro: [{ id, t: cuándo, q: el número de quien lo hizo, r: su rol, h: qué hizo, s: el número de a quién, d: los detalles, x: lo que decía lo retirado }], también; vetos: [{ i: la cuenta de X, o a: la arroba si no se sabe cuál es, n: el número que tenía, q: el de quien lo puso, t: cuándo }], también; concursos: [{ c: concurso, h: hasta cuándo, g: qué ha ganado }], los que se han cambiado desde /administracion, también
+//   n: el último número dado; gente: las personas, como las explica lista.js; listos: los cargos preparados, por arroba en minúsculas; hoy: los topes del día, { dia, sal, altas: { conexión: veces }, busca, cargos, entradas… }; ideas: [{ id, a: de quién, e: etapa, m: el artículo que enmienda, x: texto, t: cuándo, f: [[quién firma, cuándo]…] }], que falta en las copias de antes de que las hubiera; candidaturas: [{ id, c: concurso, a: de quién, x: texto, q: por qué, i: los nombres de sus imágenes, t: cuándo, v: [[quién la vota, cuándo]…] }], lo mismo; registro: [{ id, t: cuándo, q: el número de quien lo hizo, r: su rol, h: qué hizo, s: el número de a quién, d: los detalles, x: lo que decía lo retirado }], también; vetos: [{ i: la cuenta de X, o a: la arroba si no se sabe cuál es, n: el número que tenía, q: el de quien lo puso, t: cuándo }], también; concursos: [{ c: concurso, h: hasta cuándo, g: qué ha ganado }], los que se han cambiado desde /administracion, también; embajadas: [{ e: país, t: cuándo se abrió, a: quién la abrió, o null si ya no está }], también
 import { del, get, list, put } from '@vercel/blob'
 import * as base from './base.js'
 import { asunto } from './cargo.js'
@@ -11,7 +11,7 @@ const id = a => a.toLowerCase(), firme = (mensaje, mas) => Object.assign(new Err
 // ---------- De las tablas a un JSON, en una sola consulta para que todo sea del mismo momento
 async function saca(sql) {
   const [f] = await sql`select (select ultimo from republica.estado) as n,
-    (select coalesce(jsonb_agg(to_jsonb(g) - 'abre' order by numero), '[]') from republica.gente g) as gente,
+    (select coalesce(jsonb_agg(to_jsonb(g) - 'al_frente' || '{"abrio": []}' order by numero), '[]') from republica.gente g) as gente,
     (select coalesce(jsonb_object_agg(de, suyos), '{}') from (select de, jsonb_agg(jsonb_build_array(cargo, porque) order by orden) as suyos from republica.cargos where preparado group by de) c) as listos,
     (select jsonb_build_object('dia', dia, 'sal', sal) from republica.dias order by dia desc limit 1) as dia,
     (select coalesce(jsonb_object_agg(que, veces), '{}') from (select que, jsonb_object_agg(conexion, veces) as veces from republica.topes where dia = (select max(dia) from republica.dias) and conexion <> '*' group by que) t) as topes,
@@ -19,8 +19,9 @@ async function saca(sql) {
     (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'c', c.concurso, 'a', c.de, 'x', c.texto, 'q', c.porque, 'i', c.imagenes, 't', c.cuando, 'v', (select coalesce(jsonb_agg(jsonb_build_array(v.de, v.cuando) order by v.cuando, v.de), '[]') from republica.votos v where v.concurso = c.concurso and v.candidatura = c.id)) order by c.cuando, c.id), '[]') from republica.candidaturas c) as candidaturas,
     (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 't', r.cuando, 'q', r.quien, 'r', r.rol, 'h', r.que, 's', r.sobre, 'd', r.detalle, 'x', t.texto) order by r.cuando, r.id), '[]') from republica.registro r left join republica.registro_textos t on t.registro = r.id) as registro,
     (select coalesce(jsonb_agg(jsonb_build_object('i', cuenta, 'a', arroba, 'n', numero, 'q', quien, 't', cuando) order by numero), '[]') from republica.vetos) as vetos,
-    (select coalesce(jsonb_agg(jsonb_build_object('c', id, 'h', hasta, 'g', gano) order by id), '[]') from republica.concursos) as concursos`
-  return { n: f.n, gente: f.gente.map(persona), hoy: { ...SIN_HOY, ...f.dia, ...f.topes }, listos: f.listos, ideas: f.ideas, candidaturas: f.candidaturas, registro: f.registro, vetos: f.vetos, concursos: f.concursos }
+    (select coalesce(jsonb_agg(jsonb_build_object('c', id, 'h', hasta, 'g', gano) order by id), '[]') from republica.concursos) as concursos,
+    (select coalesce(jsonb_agg(jsonb_build_object('e', pais, 't', abierta, 'a', persona) order by pais), '[]') from republica.embajadas) as embajadas`
+  return { n: f.n, gente: f.gente.map(persona), hoy: { ...SIN_HOY, ...f.dia, ...f.topes }, listos: f.listos, ideas: f.ideas, candidaturas: f.candidaturas, registro: f.registro, vetos: f.vetos, concursos: f.concursos, embajadas: f.embajadas }
 }
 export const vuelca = () => base.lee(saca)
 
@@ -40,11 +41,14 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
   const vetos = [...puestos, ...(lista.vetos ?? []).filter(v => (v.i || v.a) && !puestos.some(p => p.n === v.n) && !levantados.some(l => l.s === v.n && new Date(l.t) >= new Date(v.t)))]
   const gente = lista.gente.filter(g => !vetos.some(v => v.n === g.n || (v.i ? v.i === g.i : !g.i && v.a === id(g.a))))
   const ideas = deQuienEsta(gente, lista.ideas ?? hay.ideas, 'f'), candidaturas = deQuienEsta(gente, lista.candidaturas ?? hay.candidaturas, 'v')
+  const abiertas = await sql`delete from republica.embajadas returning pais as e, abierta as t, persona as a`, embajadas = (lista.embajadas ?? abiertas).map(x => ({ ...x, a: gente.some(g => id(g.a) === x.a) ? x.a : null }))
   const textos = await sql`select registro as id, texto as x from republica.registro_textos` // se van con la gente, y hay que volver a ponerlos
   await sql`delete from republica.personas`; await sql`delete from republica.cargos`
   await sql`insert into republica.personas (arroba, numero, alta, clave, sello, provincia, provincia_x, en_mapa, buscada, cambios, cuenta, rol, pais, pais_desde)
     select * from jsonb_to_recordset(${json(gente.map(g => ({ arroba: g.a, numero: g.n, alta: g.t, clave: g.c, sello: g.j ? g.j === 1 ? 'x' : String(g.j) : null, provincia: g.p, provincia_x: g.px, en_mapa: !g.x, buscada: !!g.b, cambios: g.v ?? 0, cuenta: g.i, rol: g.r, pais: g.e, pais_desde: g.et })))}::jsonb)
     as x (arroba text, numero int, alta timestamptz, clave text, sello text, provincia text, provincia_x text, en_mapa boolean, buscada boolean, cambios int, cuenta text, rol text, pais text, pais_desde timestamptz)`
+  await sql`delete from republica.embajadas` // las que se acaban de abrir solas al meter a la gente
+  await sql`insert into republica.embajadas (pais, abierta, persona) select * from jsonb_to_recordset(${json(embajadas)}::jsonb) as x (e text, t timestamptz, a text)`
   await sql`insert into republica.sesiones (persona, clave, orden) select * from jsonb_to_recordset(${json(gente.flatMap(g => (g.s ?? []).map((clave, i) => ({ persona: id(g.a), clave, orden: i + 1 }))))}::jsonb) as x (persona text, clave text, orden int)`
   await sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto)
     select * from jsonb_to_recordset(${json([...gente.flatMap(g => cargos(g.a, false, g.k ? [g.k, ...(g.o ?? [])] : [])), ...Object.entries(lista.listos ?? {}).flatMap(([a, l]) => cargos(a, true, l))])}::jsonb)
@@ -65,7 +69,7 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
       insert into republica.topes (dia, que, conexion, veces) select ${dia}::date, * from (select * from t union all select que, '*', sum(veces) from t group by que) x`
   }
   await sql`update republica.estado set ultimo = ${conserva ? Math.max(ultimo, lista.n) : lista.n}`
-  const faltas = compara({ ...lista, gente, ideas, candidaturas, vetos }, await saca(sql), { conserva }); if (faltas.length) throw firme('No ha quedado igual, y no se ha cambiado nada.', { mal: faltas })
+  const faltas = compara({ ...lista, gente, ideas, candidaturas, vetos, embajadas }, await saca(sql), { conserva }); if (faltas.length) throw firme('No ha quedado igual, y no se ha cambiado nada.', { mal: faltas })
   return gente.length
 })
 export const abre = si => base.cambia(async sql => { await sql`select 1 from republica.estado for update`; await sql`update republica.estado set abierta = ${si}` }) // el «for update» espera a que acaben los cambios a medias
@@ -90,13 +94,14 @@ export function compara(una, otra, { conserva } = {}) {
   if (una.ideas && !iguales(porMomento(una.ideas, 'f'), porMomento(otra.ideas, 'f'))) r.push('Cambian las ideas o sus firmas.')
   if (una.candidaturas && !iguales(porMomento(una.candidaturas, 'v'), porMomento(otra.candidaturas, 'v'))) r.push('Cambian los concursos o sus votos.')
   const plazos = l => l.map(({ h, ...c }) => ({ ...c, h: +new Date(h) })); if (una.concursos && !iguales(plazos(una.concursos), plazos(otra.concursos ?? []))) r.push('Cambia cuándo se cierra un concurso o qué ha ganado.')
+  const abiertas = l => l.map(x => [x.e, +new Date(x.t), x.a]); if (una.embajadas && !iguales(abiertas(una.embajadas), abiertas(otra.embajadas ?? []))) r.push('Cambia quién abrió una embajada o cuándo.')
   const hechos = l => new Map(l.map(({ x, t, ...h }) => [h.id, { ...h, t: +new Date(t) }])), tiene = hechos(otra.registro ?? []); if ([...hechos(una.registro ?? [])].some(([i, h]) => !iguales(h, tiene.get(i)))) r.push('Faltan cosas en el registro.')
   const vetadas = new Set((otra.vetos ?? []).map(v => v.n)); for (const v of una.vetos ?? []) if (!vetadas.has(v.n)) r.push(`Falta el veto del número ${v.n}.`)
   if (!conserva && !iguales(llenos(una.hoy), llenos(otra.hoy))) r.push('Cambian los topes de hoy.')
   return r
 }
 // Lo que las tablas no admitirían, dicho de forma que se pueda arreglar
-export function revisa({ n, gente, hoy, listos = {}, ideas = [], candidaturas = [], registro, vetos, concursos, ...mas }) {
+export function revisa({ n, gente, hoy, listos = {}, ideas = [], candidaturas = [], registro, vetos, concursos, embajadas = [], ...mas }) {
   const r = Object.keys(mas).map(c => `La lista tiene «${c}», que no sé qué es.`), arrobas = new Map(), numeros = new Map(), deQuien = new Map()
   const repetida = (m, k, a, dice) => { const otra = m.get(k); if (otra === undefined) m.set(k, a); else if (otra !== a || m !== deQuien) r.push(dice(otra)) }
   for (const g of gente) {
@@ -108,6 +113,7 @@ export function revisa({ n, gente, hoy, listos = {}, ideas = [], candidaturas = 
   for (const [a, l] of [...gente.map(g => [g.a, g.k ? [g.k, ...(g.o ?? [])] : []]), ...Object.entries(listos)]) for (const [cargo] of l) repetida(deQuien, asunto(cargo), id(a), o => `«${cargo}», de @${a}, se encarga de lo mismo que uno de @${o}.`)
   for (const i of ideas) for (const a of [i.a, ...i.f.map(([de]) => de)]) if (!arrobas.has(id(a))) r.push(`La idea ${i.id} es de @${a} o lleva su firma, y no está en la lista.`)
   for (const c of candidaturas) for (const a of [c.a, ...c.v.map(([de]) => de)]) if (!arrobas.has(id(a))) r.push(`La candidatura ${c.id} es de @${a} o lleva su voto, y no está en la lista.`)
+  for (const x of embajadas) if (x.a && !arrobas.has(x.a)) r.push(`La embajada ${x.e} la abrió @${x.a}, que no está en la lista.`)
   return r
 }
 

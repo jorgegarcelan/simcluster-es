@@ -49,7 +49,7 @@ Las hace la web. Cada noche, a las 4:00 UTC, Vercel llama a [`/api/copia`](../sr
 - De las imágenes de los concursos llevan el nombre, no la imagen. Si se restaura una candidatura que ya se había retirado, sale sin ellas.
 - Llevan los roles y el registro. Restaurar una copia deja los roles como estaban ese día, así que mira después si alguien ha vuelto a tener uno que se le había quitado. Del registro no se borra nada: se le suma lo que falte.
 - Llevan la fecha y el ganador de los concursos que se hayan cambiado desde `/administracion`. Restaurar una los deja como estaban ese día. Una copia de antes de que se pudiera, que no los trae, no los toca.
-- Llevan el país de quien vive fuera y desde cuándo, que es lo que dice quién abre cada embajada. Una copia de antes de que se preguntara no los trae: al restaurarla, quien vive fuera se queda en Localhost y puede volver a decirlo.
+- Llevan el país de quien vive fuera y desde cuándo, y quién abrió cada embajada. Una copia de antes de que se preguntara no los trae: al restaurarla, quien vive fuera se queda en Localhost y puede volver a decirlo, y las embajadas se quedan como estaban.
 - No llevan quién había firmado las ideas que ha retirado el equipo, que se guarda 14 días en `firmas_retiradas`. Al restaurar una copia se pierde, y esas ideas ya solo se pueden volver a publicar sin firmas.
 - Llevan las cuentas vetadas. Al restaurar no se levanta ningún veto: se quedan los que hay, se suman los de la copia que no se hayan levantado después, y quien tiene la cuenta vetada no vuelve.
 - Si la lista está vacía, no se guarda, para no tapar una copia buena. Si falla, sale en los registros de Vercel, y `/administracion/estado` dice que falta la de esa noche. No avisa por correo.

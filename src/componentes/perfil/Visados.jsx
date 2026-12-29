@@ -40,7 +40,8 @@ function Visado({ v }) {
   if (v.que === 'gana') return <div className={css.gana}><Lacre className={css.lacre} /><p>Ha ganado <Grande>{v.dice}</Grande> {v.de}</p></div>
   return <p className={`${css.sello} ${css[v.que]}`}>{{
     entrada: () => <><span>{v.e || v.p && v.p !== FUERA ? 'Entrada por' : 'Entrada'}</span> {v.e ? <Pais e={v.e} /> : <Grande>{v.p && v.p !== FUERA ? sitio(v.p) : 'de fuera'}</Grande>} {v.t && <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time>}</>,
-    embajada: () => <><span>Abre la embajada en</span> <Pais e={v.e} /></>,
+    embajada: () => <><span>{v.suya ? 'Abre la embajada en' : 'Al frente de la embajada en'}</span> <Pais e={v.e} /></>,
+    abrio: () => <><span>Inauguró la embajada en</span> <Pais e={v.e} /> <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time></>,
     voto: () => <><Grande>Ha votado</Grande> <span>{v.de}</span></>,
     candidatura: () => <><span>{v.de}</span> <Grande>{`«${v.dice}»`}</Grande> <span>{votos(v.votos)}</span></>,
     ideas: () => <><span>Ha propuesto</span> <Grande>{v.cuantas === 1 ? 'Una idea' : `${v.cuantas} ideas`}</Grande> <span>{firmas(v.firmas)}</span></>,

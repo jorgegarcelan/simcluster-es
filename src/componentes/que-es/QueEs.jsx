@@ -38,7 +38,7 @@ export function QueEs() {
         </section>
         <section>
           <h2>Qué se ve de ti</h2>
-          <p>En el mapa, tu arroba, tu foto, tu provincia, o tu país si vives fuera y lo dices, y tu cargo. En la Constitución, tu firma. En las ideas, las que propongas y las que firmes. En los concursos, lo que presentes, pero no a quién votas. Tus tuits y tu bio no se guardan.</p>
+          <p>En el mapa, tu arroba, tu foto, tu provincia, o tu país si vives fuera y lo dices, y tu cargo. En la Constitución, tu firma. En tu pasaporte, las embajadas que hayas abierto, aunque ya no vivas allí. En las ideas, las que propongas y las que firmes. En los concursos, lo que presentes, pero no a quién votas. Tus tuits y tu bio no se guardan.</p>
           <p>Desde <Link href="/perfil">tu perfil</Link> puedes quitarte del mapa, y con él tu firma, o quitarte de la lista. Al quitarte de la lista se borran también tu foto, tu cargo, tus ideas, tus firmas, tus candidaturas y tus votos. El detalle está en <a href={`${REPO}/blob/main/SECURITY.md`}>Seguridad y datos</a>.</p>
         </section>
         <section>

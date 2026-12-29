@@ -29,7 +29,7 @@ const PRIMER_DIA = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no ti
 // ajena: el DNIA de otra persona, si se llega desde el enlace de su tuit
 export function useLista(ajena) {
   // r: lo último que ha dicho el servidor de ti. Sin r, este navegador no sabe quién eres.
-  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, e: país, si vive fuera y lo ha dicho, abre: si es quien tiene abierta la embajada de ese país, m: sale en el mapa, j: ha entrado con X,
+  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, e: país, si vive fuera y lo ha dicho, frente: si es quien está al frente de la embajada de ese país, abrio: las que ha abierto, [[país, cuándo]…], m: sale en el mapa, j: ha entrado con X,
   //   sitio: le falta la provincia, ver: su enlace, otro: hay más propuestas, quedan: tuits que puede pegar, busca: faltan por buscar los suyos }
   const [r, ponR] = useState(null), actual = useRef(null)
   const [otra, ponOtra] = useState(ajena), [conocida, ponConocida] = useState(false) // conocida: miras el DNIA de otra persona y ya tienes el tuyo
