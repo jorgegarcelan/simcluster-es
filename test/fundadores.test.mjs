@@ -10,7 +10,7 @@ const L = await import('../src/lib/servidor/lista.js'), C = await import('../src
 console.error = () => {}
 const dia = n => `2026-12-${n}T10:00:00Z`, deGithub = (login, type = 'User') => ({ login, type, avatar_url: `https://avatars.test/${login}` })
 const cambio = (quien, message, n) => ({ author: quien && deGithub(quien, quien.endsWith('[bot]') ? 'Bot' : 'User'), commit: { message, author: { date: dia(n) } } })
-const aviso = (quien, provincia, n, mas) => ({ user: deGithub(quien), title: `Provincia: ${provincia}`, state_reason: 'completed', closed_at: dia(n), ...mas })
+const aviso = (quien, provincia, n, mas) => ({ user: deGithub(quien), title: `Provincia: ${provincia}`, state_reason: 'completed', closed_at: dia(n), closed_by: deGithub('zoe'), ...mas })
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.github = { commits: [], issues: [] }; for (const c of CONCURSOS) { c.hasta = new Date(Date.now() + 864e5).toISOString(); delete c.gano } })
 
 const pide = async () => { const r = await GET(); return { c: r.status, cache: r.headers.get('cache-control'), ...await r.json() } }
@@ -27,6 +27,11 @@ test('no salen los robots, ni un cambio sin cuenta, ni un aviso que no se acept�
   pega.github.commits = [cambio('dependabot[bot]', 'Sube una versión', 20), cambio(null, 'Desde un correo sin cuenta', 20)]
   pega.github.issues = [aviso('ana', 'Soria', 21, { state_reason: 'not_planned' }), aviso('berto', 'Soria', 21, { pull_request: {} }), aviso('carla', 'Soria', 21)]
   assert.deepEqual(await salen(), [['carla', 'Rebautiza Soria', 0]])
+})
+
+test('un aviso que cierra quien lo abrió no cuenta, y su texto no sale en la web', async () => {
+  pega.github.issues = [aviso('ana', 'Soria', 20, { closed_by: deGithub('ana') }), aviso('berto', 'Soria', 21, { closed_by: null }), aviso('carla', 'compra en mi tienda', 22), aviso('demo_lola', 'Álav.ai', 23)]
+  assert.deepEqual(await salen(), [['carla', 'Rebautiza una provincia', 0], ['demo_lola', 'Rebautiza Álava', 0]])
 })
 
 test('quien gana un concurso entra cuando se cierra, con el enlace de su DNIA', async () => {

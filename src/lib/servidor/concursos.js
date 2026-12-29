@@ -30,6 +30,7 @@ export async function presenta(a, clave, { concurso: cual, texto, porque, imagen
   const { imagenes, mal: ninguna } = await guarda(suyas); if (ninguna) return { mal: ninguna }
   const nueva = randomBytes(6).toString('hex'); let hecha = false; try {
     const r = await conX(a, clave, async sql => {
+      if (!abierto(c)) return CERRADO // revisar las imágenes tarda
       const [i] = await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, imagenes) values (${nueva}, ${c.id}, ${id(a)}, ${t}, nullif(${p}, ''), ${JSON.stringify(imagenes)}::jsonb) on conflict do nothing returning id`
       return i ? { id: i.id } : { mal: (await yaEsta(sql, c, a)).length ? YA : 'Ese nombre ya lo ha presentado otra persona. Puedes votarlo o buscar otro.' }
     }); hecha = !!r.id; return r
