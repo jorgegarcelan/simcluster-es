@@ -9,7 +9,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js'), rutaDisenos = await import('../src/app/api/disenos/[nombre]/route.js')
-const { cierra, CONCURSOS, pegaEn, PORQUE, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS
+const { cambiaDibujos, cierra, CONCURSOS, conOtroNombre, pegaEn, PORQUE, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS
 const otro = { id: 'otro', titulo: 'Otro', que: '', gana: '', pide: 'Otra cosa', largo: { min: 3, max: 80 } }; CONCURSOS.push(otro) // para ver que cada uno va por su lado, y que no todos llevan imágenes
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
@@ -155,4 +155,17 @@ test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son c
 test('quien llega con la dirección de un concurso aplazado va a la lista, y ninguna redirección tapa uno abierto', async () => {
   const { default: config } = await import('../next.config.mjs'), r = (await config('phase-production-build').redirects()).filter(x => x.source.startsWith('/concursos'))
   assert.ok(r.some(x => x.source === '/concursos/lema')); for (const x of r) { assert.deepEqual([x.destination, x.permanent], ['/concursos', false]); assert.ok(!CONCURSOS.some(c => x.source.endsWith(`/${c.id}`)), `${x.source} está abierto: quita su línea de next.config.mjs`) }
+})
+
+test('los dibujos del taller recuerdan su nombre, y los nuevos sustituyen a los de antes sin tocar las imágenes subidas', () => {
+  const subidas = n => Array.from({ length: n }, (_, i) => ({ url: `subida${i}` })), del = nombre => [1, 2, 3].map(n => ({ url: `${nombre}${n}`, nombre })), urls = l => l.map(i => i.url).join(' ')
+  const [viejos, nuevos] = [del('Viejo'), del('Nuevo')], [a, b, c] = subidas(3)
+
+  assert.equal(conOtroNombre(viejos, 'Viejo'), false); assert.equal(conOtroNombre(viejos, 'Nuevo'), true)
+  assert.equal(conOtroNombre([a, ...nuevos, viejos[0]], 'Nuevo'), true, 'basta con uno'); assert.equal(conOtroNombre([a, b, c], 'Nuevo'), false, 'las subidas no llevan nombre'); assert.equal(conOtroNombre([], 'Nuevo'), false)
+
+  assert.equal(urls(cambiaDibujos([], nuevos, 6)), 'Nuevo1 Nuevo2 Nuevo3'); assert.equal(urls(cambiaDibujos(viejos, nuevos, 6)), 'Nuevo1 Nuevo2 Nuevo3')
+  assert.equal(urls(cambiaDibujos([a, b, c], nuevos, 6)), 'subida0 subida1 subida2 Nuevo1 Nuevo2 Nuevo3')
+  assert.equal(urls(cambiaDibujos([...viejos, a, b, c], nuevos, 6)), 'Nuevo1 Nuevo2 Nuevo3 subida0 subida1 subida2', 'en el sitio de los de antes'); assert.equal(urls(cambiaDibujos([a, viejos[0], b, viejos[2]], nuevos, 6)), 'subida0 Nuevo1 Nuevo2 Nuevo3 subida1')
+  assert.equal(urls(cambiaDibujos([viejos[0], ...subidas(5)], nuevos, 6)), 'Nuevo1 subida0 subida1 subida2 subida3 subida4', 'nunca pasa del tope, y las subidas se quedan todas'); assert.equal(urls(cambiaDibujos(subidas(6), nuevos, 6)), urls(subidas(6)))
 })

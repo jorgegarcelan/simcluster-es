@@ -14,7 +14,7 @@ import css from './taller.module.css'
 const GUIAS = { puntas: 'Pétalos', cruce: 'Trama', hondura: 'Relieve' }
 const gota = color => <i className={css.gota} style={{ background: color }} />
 
-// Donde dibuja su moneda y sus ocho billetes quien no tiene imágenes que presentar. c: el concurso. yo: quién eres. llama: cómo se llama la moneda, que es lo mismo que pone en el formulario. pon: recibe las imágenes
+// Donde dibuja su moneda y sus ocho billetes quien no tiene imágenes que presentar. c: el concurso. yo: quién eres. llama: cómo se llama la moneda, que es lo mismo que pone en el formulario. pon: recibe las imágenes, cada una con el nombre que lleva impreso
 export function Taller({ c, yo, llama, ponLlama, pon, cierra }) {
   const caja = useRef(null), campo = useRef(null), escrito = limpia(llama), nombre = escrito.slice(0, c.largo.max), foto = useFoto(yo.a, yo.ver), [texto, ponTexto] = useBorrador('taller')
   const [d, ponD] = useState(() => lee(texto) ?? sortea(semilla(yo.a.toLowerCase()))), [cruz, ponCruz] = useState(false), [dorso, ponDorso] = useState(false), [cual, ponCual] = useState(VALORES[0]), [ocupado, ponOcupado] = useState(false), [mal, ponMal] = useState('')
@@ -27,7 +27,7 @@ export function Taller({ c, yo, llama, ponLlama, pon, cierra }) {
   const usa = async () => {
     const no = escrito ? pegaEn(c, escrito) : 'Falta el nombre de la moneda.'; if (no) { ponMal(no); return campo.current.focus() }
     ponOcupado(true); ponMal('')
-    try { pon(await Promise.all((await estampa({ ...d, leyenda: limpia(d.leyenda) }, { nombre, a: yo.a, foto })).map(deLienzo))); caja.current.close() } catch { ponMal('No se han podido guardar. Prueba otra vez.'); ponOcupado(false) }
+    try { pon(await Promise.all((await estampa({ ...d, leyenda: limpia(d.leyenda) }, { nombre, a: yo.a, foto })).map(async cv => ({ ...await deLienzo(cv), nombre: escrito })))); caja.current.close() } catch { ponMal('No se han podido guardar. Prueba otra vez.'); ponOcupado(false) }
   }
 
   return (

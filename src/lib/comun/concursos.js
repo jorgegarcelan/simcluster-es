@@ -22,5 +22,9 @@ export const cierra = c => dia.format(new Date(c.hasta)).replace(',', '') // «d
 export const enFrase = c => c.titulo[0].toLowerCase() + c.titulo.slice(1) // «la moneda y los billetes»
 // Qué le pasa a lo que se quiere presentar, o nada si vale
 export const pegaEn = (c, texto) => pega(texto, c.largo)
+// Las imágenes que se van a presentar. Las del taller llevan en nombre el que tienen impreso, y las subidas no lo llevan
+export const conOtroNombre = (l, nombre) => l.some(i => i.nombre && i.nombre !== nombre)
+// Los dibujos nuevos van donde estaban los de antes, porque la primera imagen es la que se ve como dinero en toda la web. Si no caben todos, las subidas se quedan
+export const cambiaDibujos = (l, hechas, max) => { const subidas = l.filter(i => !i.nombre), n = l.findIndex(i => i.nombre); return subidas.toSpliced(n < 0 ? subidas.length : n, 0, ...hechas.slice(0, max - subidas.length)) }
 // Cómo es el dinero ahora mismo: la candidatura que ha ganado o va primero, con su nombre y sus imágenes, o null. concursos: lo que contesta /api/concursos
 export const dinero = (concursos = []) => primera(concurso('moneda'), concursos.find(x => x.id === 'moneda')?.candidaturas)
