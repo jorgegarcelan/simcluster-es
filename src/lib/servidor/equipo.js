@@ -25,7 +25,7 @@ export const sobre = (a, clave, que, n, f) => toca(a, clave, async (sql, yo) => 
 })
 
 // ---------- El equipo
-export const carne = g => ({ n: g.n, a: g.a, k: g.k?.[0], ver: ver(g), rol: rango(g) ?? null, cuenta: !!(g.j && g.i) }) // cuenta: si se sabe cuál es la suya de X. Sin ella no se le puede dar un rol ni vetar
+export const carne = g => ({ n: g.n, a: g.a, k: g.k?.[0], ver: ver(g), rol: rango(g) ?? null, cuenta: !!(g.j && g.i) }) // cuenta: si se sabe cuál es la suya de X. Sin ella no se le puede dar un rol, y el veto va con su arroba
 // Quién tiene un rol, de más a menos, y desde cuándo
 export const equipo = () => base.lee(async sql => (await sql`select g.*, (select max(cuando) from republica.registro where que = 'da-rol' and sobre = g.numero) as desde from republica.gente g where rol is not null or numero = ${SUPERADMIN} order by numero <> ${SUPERADMIN}, rol, numero`)
   .map(f => ({ ...carne(persona(f)), ...(f.desde && f.rol && { desde: new Date(f.desde).toISOString() }) })))

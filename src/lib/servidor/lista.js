@@ -71,9 +71,10 @@ const muda = async (sql, antes, a) => {
 }
 // X ha dicho que la cuenta es suya. Quién es lo dice cuenta, el número que le da X, y no la arroba, que se puede dejar y la puede coger otra persona. Si no estaba en la lista, se apunta; si la había apuntado otra persona, esa persona la pierde.
 // ajena: aquí esa arroba es de otra cuenta, y no se entra. Valen cinco navegadores: de los que hubiera se quedan los cuatro últimos
-// vetada: el equipo ha vetado esa cuenta. Se mira después de esperar a su fila, por si la están vetando ahora mismo
+// vetada: el equipo ha vetado esa cuenta. Se mira después de esperar a su fila, por si la están vetando ahora mismo. Si el veto iba con la arroba, porque no se sabía cuál era su cuenta, pasa a la cuenta que llega con ella, menos si ya estaba en la lista: entonces es otra persona
 export const entra = (a, ip, clave, cuenta = null) => cambia(a, async (sql, g, sal) => {
   const [suyo] = cuenta && g?.i !== cuenta ? await sql`select arroba from republica.personas where cuenta = ${cuenta} for update` : []
+  if (cuenta && !suyo && !g?.i) await sql`update republica.vetos set cuenta = ${cuenta}, arroba = null where arroba = ${id(a)} and not exists (select 1 from republica.vetos where cuenta = ${cuenta})`
   if (cuenta && (await sql`select 1 from republica.vetos where cuenta = ${cuenta}`).length) return { igual: true, vetada: true }
   if (g?.i !== cuenta) {
     if (g && (g.i || suyo)) return { igual: true, ajena: true }
