@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { cierra, concurso } from '../../lib/comun/concursos.js'
 import { ROLES } from '../../lib/comun/equipo.js'
 import { firmas, votos } from '../comun/participa.js'
+import { Confirma } from './Cosa.jsx'
 import css from './panel.module.css'
 
 // Alguien, dentro de una frase. De quien se ha ido de la lista solo queda el número de su DNIA. tras: la palabra que lleva delante
@@ -12,6 +13,7 @@ const con = d => { const l = [d.ideas > 0 && (d.ideas === 1 ? '1 idea' : `${d.id
 
 const FRASES = {
   'retira-idea': (d, p) => <>ha retirado una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
+  'recupera-idea': (d, p) => <>ha vuelto a publicar una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
   'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{titulo(d.concurso)}»{d.votos > 0 && `, con ${votos(d.votos)}`}{d.gano && ', que había ganado'}</>,
   'cambia-cargo': (d, p) => <>ha {d.mano ? 'escrito a mano' : 'cambiado'} el cargo <Quien p={p} tras="de" /></>,
   'cambia-provincia': (d, p) => <>ha cambiado la provincia <Quien p={p} tras="de" /></>,
@@ -42,5 +44,5 @@ const madrid = mas => new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid',
 export const hora = t => HORA.format(t)
 // La hora si ha sido hoy, y si no, el día
 export const cuandoFue = ahora => t => DIA.format(t) === DIA.format(ahora) ? hora(t) : DIA.format(t)
-// Varias, con cuándo fue cada una. sinTexto: sin lo que decía lo que se ha retirado o cambiado
-export const Hechos = ({ l, cuando, sinTexto }) => <ul className={css.hechos}>{l.map(h => <li key={h.id}><time dateTime={h.t}>{cuando(new Date(h.t))}</time><div><p><Hecho h={h} /></p>{h.texto && !sinTexto && <blockquote className="libro">{h.texto}</blockquote>}</div></li>)}</ul>
+// Varias, con cuándo fue cada una. recupera: vuelve a publicar una idea retirada, y no está si no se puede desde ahí
+export const Hechos = ({ l, cuando, recupera }) => <ul className={css.hechos}>{l.map(h => <li key={h.id}><time dateTime={h.t}>{cuando(new Date(h.t))}</time><div><p><Hecho h={h} /></p>{h.texto && <blockquote className="libro">{h.texto}</blockquote>}{recupera && h.vuelve !== undefined && <Confirma que="Volver a publicarla" haz={() => recupera({ retirada: h.id }, `Has vuelto a publicar una ${h.detalle.articulo ? 'enmienda' : 'idea'} de @${h.sobre.a}.`)}>{h.vuelve ? `Sí, con ${firmas(h.vuelve)}` : h.detalle.firmas ? 'Sí, sin las firmas que tenía' : 'Sí, publicarla'}</Confirma>}</div></li>)}</ul>

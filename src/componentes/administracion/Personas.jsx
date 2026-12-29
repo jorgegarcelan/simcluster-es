@@ -3,11 +3,10 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { puede, ROLES } from '../../lib/comun/equipo.js'
 import { PROVINCIAS } from '../../lib/comun/provincias.js'
-import { Retira } from '../comun/Retira.jsx'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
-import { esta, Filtros, useHaz } from './Cosa.jsx'
+import { Confirma, esta, Filtros, useHaz } from './Cosa.jsx'
 import { Quien } from './Hecho.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
@@ -68,14 +67,11 @@ function Vetos() {
   </>
 }
 function Veto({ v, levanta }) {
-  const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null)
-  const haz = async () => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await levanta({ n: v.n, veto: false }, `La cuenta que tenía el DNIA ${v.n} ya puede volver a entrar, con otro número.`); ponOcupado(false); if (mal) ponDice(mal) }
   return (
     <li>
       <p><b>DNIA {v.n}</b>{v.a ? <a href={`https://x.com/${v.a}`}>@{v.a}</a> : <a href={`https://x.com/i/user/${v.cuenta}`}>Ver su cuenta en X</a>}</p>
       <p>Desde el {dia.format(new Date(v.t))}<span><Quien p={v.quien} tras="por" /></span></p>
-      {v.levanta && <fieldset aria-disabled={ocupado}><Retira que="Levantar el veto" retira={haz}>Sí, levantarlo</Retira></fieldset>}
-      <p role="status" className={css.dice}>{dice}</p>
+      {v.levanta && <Confirma que="Levantar el veto" haz={() => levanta({ n: v.n, veto: false }, `La cuenta que tenía el DNIA ${v.n} ya puede volver a entrar, con otro número.`)}>Sí, levantarlo</Confirma>}
     </li>
   )
 }

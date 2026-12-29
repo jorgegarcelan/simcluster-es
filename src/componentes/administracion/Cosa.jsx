@@ -12,18 +12,23 @@ export const nuevas = (x, y) => x.t < y.t ? 1 : -1
 // Si lo que se busca está en alguno de esos textos, sin mirar tildes ni mayúsculas. Con arroba delante, solo en la arroba
 export const esta = (busca, a, ...textos) => { const t = llano(busca.trim()); return t[0] === '@' ? `@${llano(a)}`.includes(t) : [a, ...textos].some(x => x && llano(x).includes(t)) }
 
+// Un botón que pregunta antes. que: lo que hace, si no es retirar. haz: devuelve lo que ha pasado si algo va mal. children: lo que dice al preguntar
+export function Confirma({ que, haz, children }) {
+  const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null)
+  const si = async () => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await haz(); ponOcupado(false); if (mal) ponDice(mal) }
+  return <><fieldset aria-disabled={ocupado}><Retira que={que} retira={si}>{children}</Retira></fieldset><p role="status" className={css.dice}>{dice}</p></>
+}
+
 // Una idea o una candidatura, con quién la ha hecho. tema: a qué va, si hace falta decirlo. n: cuántos apoyos tiene, y apoyos, cómo se llaman. suya: si ya se sabe de quién es, y no hay que decirlo. si: lo que dice al confirmar que se retira. retira: devuelve lo que ha pasado si algo va mal, y no está si no se puede
 export function Cosa({ x, tema, n, apoyos, suya, si, retira, children }) {
-  const [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState(null), t = new Date(x.t)
-  const haz = async () => { if (ocupado) return; ponOcupado(true); ponDice(null); const mal = await retira(x); ponOcupado(false); if (mal) ponDice(mal) }
+  const t = new Date(x.t)
   return (
     <li>
       {!suya && <Retrato de={x} width="40" height="50" loading="lazy" />}
       <div className={css.que}>
         {children}
         <p className={css.deQuien}>{!suya && <><Link href={`/administracion/personas/${x.n}`} prefetch={false}>@{x.a}</Link>{x.k && `, ${x.k}`}</>}<span>{tema && `${tema}, `}<time dateTime={x.t}>{DIA.format(t)} a las {HORA.format(t)}</time></span></p>
-        {retira && <fieldset aria-disabled={ocupado}><Retira retira={haz}>{si}</Retira></fieldset>}
-        <p role="status" className={css.dice}>{dice}</p>
+        {retira && <Confirma haz={() => retira(x)}>{si}</Confirma>}
       </div>
       <p className={css.apoyos}><b>{n}</b> {apoyos}</p>
     </li>

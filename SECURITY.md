@@ -16,7 +16,7 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 
 - La arroba, el número, la fecha, la provincia que eliges (de las primeras personas, también la de su perfil de X), el cargo con su motivo y las otras propuestas, y si has pedido no salir en el mapa.
 - La foto de perfil de X, que se borra cuando te quitas. La da X al entrar. Si no la tenemos, se le pide a [Unavatar](https://unavatar.io) con tu arroba.
-- Las ideas que propones y las que firmas, con la fecha.
+- Las ideas que propones y las que firmas, con la fecha. Si el equipo retira una, se guarda durante 14 días quién la había firmado, por si hay que volver a publicarla.
 - En los concursos, lo que presentas, con sus imágenes, y a quién votas, con la fecha. De cada imagen se quita lo que lleve escrito dentro, como el sitio o el aparato con el que se hizo. Se borran al retirar la candidatura.
 - Si has entrado con X, el número que da X a tu cuenta, para que nadie entre en lo tuyo si dejas tu arroba y la coge otra persona. No lo enseña la web.
 - Un resumen de la clave de cada navegador donde has entrado. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, el número de tu cuenta, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
@@ -44,6 +44,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | Entrar en `/administracion` y ver quién forma el equipo, las candidaturas y las ideas | Sí | Sí | Sí |
 | Ver toda la lista y la ficha de cada persona | Sí | Sí | Sí |
 | Retirar ideas, enmiendas y candidaturas de otras personas | Sí | Sí | Sí |
+| Volver a publicar una idea o una enmienda que haya retirado el equipo | No | No | Sí |
 | Retirar una candidatura de un concurso ya cerrado | No | No | Sí |
 | Cambiar hasta cuándo se vota en un concurso, cerrarlo, volver a abrirlo y apuntar qué ha ganado | No | No | Sí |
 | Cambiar el cargo de otra persona por otro que salga de sus tuits, cambiar su provincia, sacarla del mapa y cerrar sus sesiones | No | Sí | Sí |
@@ -73,6 +74,6 @@ Quien tiene las claves de la base de datos puede verla y cambiarla entera, y lo 
 
 ### El registro
 
-Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora, y si el cargo está escrito a mano. También se apunta quién hace una copia, para los cambios o los reanuda, y quién cambia la fecha de un concurso, lo cierra, lo vuelve a abrir o apunta qué ha ganado. Va en la misma operación: si no se puede apuntar, no se hace. La copia es la excepción, porque se guarda en otro sitio: se apunta después de hacerla. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
+Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y, si era una idea, cuándo se propuso y para qué etapa. Si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora, y si el cargo está escrito a mano. También se apunta quién vuelve a publicar una idea retirada, quién hace una copia, para los cambios o los reanuda, y quién cambia la fecha de un concurso, lo cierra, lo vuelve a abrir o apunta qué ha ganado. Va en la misma operación: si no se puede apuntar, no se hace. La copia es la excepción, porque se guarda en otro sitio: se apunta después de hacerla. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
 
 De cada persona guarda el número de su DNIA, no la arroba. Cuando alguien deja la lista, porque se quita o porque le quita el equipo, se borran los textos de lo que se le retiró y se le cambió, y en el registro queda solo su número, que no se vuelve a dar. Ese número ya no lleva a nadie, salvo mientras su cuenta esté vetada.

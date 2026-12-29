@@ -32,13 +32,13 @@ const hechos = async (quien, q = '') => (await quien('GET', `administracion/regi
 
 test('de más a menos: superadmin, admin y moderador', () => {
   assert.deepEqual(Object.keys(ROLES), ['moderador', 'admin', 'superadmin']); assert.deepEqual(DA, ['admin', 'moderador'], 'el de superadmin no se da')
-  const pueden = que => [undefined, null, 'otro', ...Object.keys(ROLES)].filter(r => puede(r, que)); assert.deepEqual(['entrar', 'retirar', 'cambiar', 'quitar', 'quitarSinTope', 'retirarCerrado', 'concursos', 'roles', 'registro', 'estado'].map(q => pueden(q).length), [3, 3, 2, 2, 1, 1, 1, 1, 1, 1])
+  const pueden = que => [undefined, null, 'otro', ...Object.keys(ROLES)].filter(r => puede(r, que)); assert.deepEqual(['entrar', 'retirar', 'cambiar', 'quitar', 'quitarSinTope', 'retirarCerrado', 'concursos', 'recuperar', 'roles', 'registro', 'estado'].map(q => pueden(q).length), [3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1])
   for (const r of [undefined, ...Object.keys(ROLES)]) assert.equal(manda(r, r), false, 'nadie manda sobre su igual, y menos sobre sí'); assert.equal(manda('moderador', 'admin'), false); assert.equal(manda('admin', 'superadmin'), false); assert.equal(manda('moderador', undefined), true)
 })
 
 test('a quien no tiene rol le contestan como si no existiera, también con una sesión de pega o desde otra web', async () => {
   const q = await equipo(), antes = await todo(), { clave: aMano } = await L.apunta('carla'); await L.quita('carla', null)
-  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'], ['GET', 'administracion/inicio'], ['GET', 'administracion/estado'], ['GET', 'administracion/estado?servicios'], ['PUT', 'administracion/estado', { parados: true }], ['POST', 'administracion/estado', { copia: true }], ['PUT', 'administracion/concursos', { id: 'moneda', cierra: true }],
+  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'], ['GET', 'administracion/inicio'], ['GET', 'administracion/estado'], ['GET', 'administracion/estado?servicios'], ['PUT', 'administracion/estado', { parados: true }], ['POST', 'administracion/estado', { copia: true }], ['PUT', 'administracion/concursos', { id: 'moneda', cierra: true }], ['PUT', 'administracion/ideas', { retirada: 'aaaaaaaaaaaa' }],
     ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }], ['PUT', 'administracion/personas', { n: await numero('berto'), mapa: false }], ['PUT', 'administracion/personas', { n: 9, veto: false }], ['DELETE', 'administracion/personas', { n: await numero('berto'), veta: true }]])
     for (const mas of [{}, { origin: 'http://malo' }]) { const r = await pide(cookie, metodo, ruta, datos, mas); assert.deepEqual([r.c, r.vacia], [404, true], `${metodo} ${ruta} ${cookie}`) }
   assert.deepEqual((await L.todas()).map(g => g.r ?? null), [null, 'admin', 'admin', 'moderador', 'moderador', null, null]); assert.equal(JSON.parse(antes).length, JSON.parse(await todo()).length)
@@ -77,7 +77,7 @@ test('retirar: solo lo de quien está por debajo, y queda apuntado', async () =>
   for (const [quien, a] of [['ana', 'berto'], ['mara', 'milo'], ['mara', 'ada'], ['mara', 'jefa'], ['ada', 'adan'], ['ada', 'jefa']]) assert.equal((await q[quien]('DELETE', 'ideas', { id: de[a] })).c, 404, `${quien} no retira lo de ${a}`)
   const antes = (await hechos(q.jefa)).length; assert.equal((await q.berto('DELETE', 'ideas', { id: de.berto })).c, 200); assert.equal((await hechos(q.jefa)).length, antes, 'retirar lo propio no se apunta')
   assert.equal((await q.mara('DELETE', 'ideas', { id: de.ana })).c, 200); assert.equal((await q.mara('DELETE', 'ideas', { id: de.ana })).c, 404); assert.equal((await q.ada('DELETE', 'ideas', { id: de.mara })).c, 200); assert.equal((await q.jefa('DELETE', 'ideas', { id: de.ada })).c, 200)
-  const l = await hechos(q.jefa, '?tipo=retiradas'); assert.deepEqual(l.map(h => [h.quien.a, h.rol, h.que, h.sobre.a, h.texto, h.detalle]), [['jefa', 'superadmin', 'retira-idea', 'ada', TEXTO, { firmas: 0 }], ['ada', 'admin', 'retira-idea', 'mara', TEXTO, { firmas: 0 }], ['mara', 'moderador', 'retira-idea', 'ana', TEXTO, { firmas: 1 }]])
+  const l = await hechos(q.jefa, '?tipo=retiradas'); assert.deepEqual(l.map(h => [h.quien.a, h.rol, h.que, h.sobre.a, h.texto, h.detalle.firmas, h.detalle.idea]), [['jefa', 'superadmin', 'retira-idea', 'ada', TEXTO, 0, de.ada], ['ada', 'admin', 'retira-idea', 'mara', TEXTO, 0, de.mara], ['mara', 'moderador', 'retira-idea', 'ana', TEXTO, 1, de.ana]]); assert.ok(l.every(h => Object.keys(h.detalle).sort().join() === 'cuando,firmas,idea'), 'y nada de quién la había firmado')
 })
 
 test('con un concurso cerrado, solo el superadmin retira una candidatura, y los votos siguen siendo secretos', async t => {
@@ -396,4 +396,58 @@ test('la fecha y el ganador van en las copias, y una copia de antes no los toca'
   const q = await equipo(), { token } = await conVotos(q); await lleva(q.jefa, { cierra: true }); await lleva(q.jefa, { gana: token }); const { nombre } = await C.guarda(), buena = await C.vuelca(), hasta = (await como()).hasta; assert.deepEqual(buena.concursos.map(c => [c.c, c.g]), [['moneda', 'El token']])
   await lleva(q.jefa, { hasta: dentroDe(9) }); const dice = 'Cambia cuándo se cierra un concurso o qué ha ganado.', compara = async () => C.compara(buena, await C.vuelca(), { conserva: true }); assert.ok((await compara()).includes(dice)); await C.abre(false); await C.restaura(nombre); assert.ok(!(await compara()).includes(dice)); const c = await como(); assert.deepEqual([c.abierto, c.gano, c.hasta], [false, 'El token', hasta])
   const { concursos, ...vieja } = JSON.parse(almacen.lee(nombre)); await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.restaura('copias/vieja.json'); assert.equal((await como()).gano, 'El token'); await C.abre(true)
+})
+
+// ---------- Volver a publicar una idea que ha retirado el equipo
+const IDEAS = 'administracion/ideas', { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), retiradas = async q => (await hechos(q.jefa, '?tipo=retiradas')).filter(h => h.que === 'retira-idea'), publicas = async () => (await pide(null, 'GET', 'ideas')).ideas
+const recupera = async (quien, retirada, mas) => { const r = await quien('PUT', IDEAS, { retirada }, mas); return [r.c, r.dice ?? r.error] }
+// Una idea de Ana, firmada por Berto y Milo, que retira Mara. Devuelve su id y lo que se ha apuntado
+async function retirada(q, datos = {}) {
+  const { id } = await q.ana('POST', 'ideas', { texto: TEXTO, ...datos }); for (const a of ['berto', 'milo']) assert.equal((await q[a]('PUT', 'ideas', { id, firma: true })).c, 200)
+  const antes = await publicas(); assert.equal((await q.mara('DELETE', 'ideas', { id })).c, 200); const [h] = await retiradas(q); return { id, h, antes }
+}
+
+test('volver a publicar una idea es solo del superadmin, y desde esta web', async () => {
+  const q = await equipo(), { h } = await retirada(q), antes = await todo(); for (const a of ['mara', 'ada']) assert.deepEqual(await recupera(q[a], h.id), [403, 'rol'], a)
+  assert.equal((await recupera(q.ana, h.id))[0], 404); assert.equal((await recupera(q.jefa, h.id, { origin: 'http://malo' }))[0], 403); for (const mala of ['nada', '', null, undefined, 7, [h.id, 'x'], (await hechos(q.jefa, '?tipo=roles'))[0].id]) assert.equal((await recupera(q.jefa, mala))[0], 404, JSON.stringify(mala))
+  assert.equal(await todo(), antes); assert.deepEqual(await publicas(), [])
+})
+
+test('una idea retirada vuelve igual que estaba, con sus firmas, y solo una vez', async () => {
+  const q = await equipo(), { id, h, antes } = await retirada(q, { etapa: 'constituyente' }); assert.deepEqual(await publicas(), []); assert.equal(h.vuelve, 2); assert.equal(antes[0].etapa, 'constituyente')
+  assert.deepEqual(await recupera(q.jefa, h.id), [200, undefined]); assert.deepEqual(await publicas(), antes); assert.equal((await q.berto('PUT', 'ideas', { id, firma: false })).c, 200, 'quien la firmó puede quitar su firma'); assert.equal((await sql`select 1 from republica.firmas_retiradas`).length, 0)
+  const [vuelta, era] = await hechos(q.jefa, '?tipo=retiradas'); assert.deepEqual([vuelta.que, vuelta.quien.a, vuelta.sobre.a, vuelta.texto, vuelta.detalle], ['recupera-idea', 'jefa', 'ana', TEXTO, { retirada: h.id, firmas: 2 }]); assert.deepEqual([era.vuelve, vuelta.vuelve], [undefined, undefined])
+  assert.equal((await recupera(q.jefa, h.id))[0], 404); assert.equal((await publicas()).length, 1)
+  await q.ana('DELETE', 'ideas', { id }); assert.equal((await recupera(q.jefa, h.id))[0], 404, 'si la retira quien la propuso, no se puede deshacer'); assert.ok((await retiradas(q)).every(x => x.vuelve === undefined))
+})
+
+test('si se vuelve a retirar, se puede volver a publicar desde lo último', async () => {
+  const q = await equipo(), { id, h } = await retirada(q, { articulo: 'nuevo' }); await recupera(q.jefa, h.id); assert.equal((await q.ada('DELETE', 'ideas', { id })).c, 200); const [ahora, antes] = await retiradas(q); assert.deepEqual([ahora.vuelve, antes.vuelve], [2, undefined])
+  assert.equal((await recupera(q.jefa, ahora.id))[0], 200); const [i] = await publicas(); assert.deepEqual([i.id, i.articulo, i.etapa, i.firmas], [id, 'nuevo', 'constituyente', 2], 'una enmienda sigue siendo una enmienda')
+})
+
+test('si ya está publicada, o su artículo ya no se enmienda, no vuelve', async () => {
+  const q = await equipo(), { h } = await retirada(q); await idea(q.ana); assert.equal((await retiradas(q))[0].vuelve, undefined); assert.deepEqual(await recupera(q.jefa, h.id), [400, 'Ya está publicada.']); assert.equal((await publicas()).length, 1)
+  await sql`insert into republica.registro (id, quien, rol, que, sobre, detalle) values ('bbbbbbbbbbbb', 1, 'superadmin', 'retira-idea', 7, jsonb_build_object('firmas', 0, 'articulo', ${ARTICULOS.find(x => x.fijo).id}::text))`; await sql`insert into republica.registro_textos (registro, de, texto) values ('bbbbbbbbbbbb', 'berto', 'Otra bandera.')`
+  assert.match((await recupera(q.jefa, 'bbbbbbbbbbbb'))[1], /no se puede enmendar/); assert.equal((await publicas()).length, 1)
+})
+
+test('quien se va de la lista no vuelve con la idea: ni su firma ni lo que propuso', async () => {
+  const q = await equipo(), { h } = await retirada(q); await L.quita('milo', null); assert.equal((await retiradas(q))[0].vuelve, 1); assert.equal((await recupera(q.jefa, h.id))[0], 200); assert.deepEqual((await publicas()).map(i => [i.firmas, i.ultimas]), [[1, ['berto']]])
+  await q.mara('DELETE', 'ideas', { id: h.detalle.idea }); const [otra] = await retiradas(q); await L.quita('ana', null); assert.equal((await retiradas(q))[0].vuelve, undefined); assert.equal((await recupera(q.jefa, otra.id))[0], 404); assert.ok(!(await todo()).includes(TEXTO))
+})
+
+test('las que se retiraron antes de que se pudiera vuelven con lo que se sabe', async () => {
+  const q = await equipo(); await sql`insert into republica.registro (id, cuando, quien, rol, que, sobre, detalle) values ('bbbbbbbbbbbb', now() - interval '3 days', 2, 'admin', 'retira-idea', 6, '{"firmas":4}'::jsonb)`; await sql`insert into republica.registro_textos (registro, de, texto) values ('bbbbbbbbbbbb', 'ana', ${TEXTO})`
+  const [h] = await retiradas(q); assert.deepEqual([h.vuelve, h.detalle.firmas], [0, 4]); assert.equal((await recupera(q.jefa, h.id))[0], 200); const [i] = await publicas(); assert.deepEqual([i.a, i.texto, i.etapa, i.firmas, i.t], ['ana', TEXTO, null, 0, h.t])
+})
+
+test('quién había firmado se borra a las dos semanas con la copia de la noche, y la idea aún puede volver', async () => {
+  const q = await equipo(), { h } = await retirada(q), quedan = async () => (await sql`select 1 from republica.firmas_retiradas`).length, envejece = dias => sql.unsafe(`alter table republica.registro disable trigger user; update republica.registro set cuando = cuando - interval '${dias} days'; alter table republica.registro enable trigger user`)
+  await envejece(13); await C.guarda(); assert.equal(await quedan(), 2); await envejece(2); await C.guardaAMano(); assert.equal(await quedan(), 2, 'la que se hace a mano no borra nada'); const { nombre } = await C.guarda(); assert.equal(await quedan(), 0); assert.ok(!('firmas_retiradas' in JSON.parse(almacen.lee(nombre))))
+  assert.equal((await retiradas(q))[0].vuelve, 0); assert.equal((await recupera(q.jefa, h.id))[0], 200); assert.equal((await publicas())[0].firmas, 0)
+})
+
+test('con los cambios parados no vuelve ninguna', async () => {
+  const q = await equipo(), { h } = await retirada(q); await q.jefa('PUT', ESTADO, { parados: true }); assert.deepEqual(await recupera(q.jefa, h.id), [503, 'parada']); await C.abre(true); assert.deepEqual(await publicas(), [])
 })

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { trae } from '../comun/participa.js'
 import { Tramos } from '../diseno/Tramos.jsx'
-import { Filtros } from './Cosa.jsx'
+import { Filtros, useHaz } from './Cosa.jsx'
 import { Hechos, hora } from './Hecho.jsx'
 import { Estado } from './useTrae.jsx'
 import css from './panel.module.css'
@@ -18,16 +18,18 @@ export function Registro() {
     try { const q = await trae(`administracion/registro?${new URLSearchParams({ tipo, busca, antes })}`); if (vale()) ponR(x => antes ? { ...q, hechos: [...x.hechos, ...q.hechos] } : q) } catch (e) { if (!vale()) return; ponFalla(e); if (!antes) ponR(null) } // si no, quedaría lo de otra búsqueda
   }
   useEffect(() => { const espera = setTimeout(pide, busca ? 250 : 0); return () => clearTimeout(espera) }, [tipo, busca])
+  const [recupera, aviso] = useHaz('administracion/ideas', 'PUT', () => pide())
   const dias = Object.entries(Object.groupBy(r?.hechos ?? [], h => DIA.format(new Date(h.t))))
   return <>
     <h1>Registro</h1>
     <Filtros nombre="Arroba o número del DNIA" busca={busca} pon={ponBusca}>
       <Tramos nombre="Qué se ve" opciones={TIPOS} vale={tipo} pon={ponTipo} />
     </Filtros>
+    {aviso}
     <section className={`hoja ${css.papel}`} aria-label="Lo que ha pasado">
       {dias.map(([dia, l]) => <div key={dia} className={css.dia}>
         <h2>{dia.replace(',', '')}</h2>
-        <Hechos l={l} cuando={hora} />
+        <Hechos l={l} cuando={hora} recupera={recupera} />
       </div>)}
       {(falla || !dias.length) && <Estado falla={falla} r={r} pide={() => pide()} nada={busca.trim() || tipo ? 'No hay nada así en el registro.' : 'No hay nada apuntado todavía.'} />}
       {r?.mas && !falla && <button className="boton hueco" type="button" onClick={() => pide(r.hechos.at(-1).id)}>Ver más</button>}

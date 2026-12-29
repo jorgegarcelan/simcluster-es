@@ -12,6 +12,7 @@ const DESDE = {
   quitarSinTope: 'superadmin',
   retirarCerrado: 'superadmin', // una candidatura de un concurso que ya se ha cerrado: cambia quién ha ganado
   concursos: 'superadmin', // cambiar cuándo se cierran, cerrarlos, volver a abrirlos y apuntar qué ha ganado
+  recuperar: 'superadmin', // volver a publicar una idea que ha retirado el equipo
   roles: 'superadmin', // darlos y quitarlos
   registro: 'superadmin', // ver lo que ha hecho el equipo
   estado: 'superadmin', // ver los topes del día, las copias y si responden los servicios de fuera, hacer una copia y parar los cambios en toda la web
@@ -24,7 +25,7 @@ export const QUITAR_AL_DIA = 10 // las personas que puede quitar o vetar cada ad
 export const DA = ['admin', 'moderador'] // los que se pueden dar
 
 // Lo que se apunta en el registro, por tipos
-export const HECHOS = { retiradas: ['retira-idea', 'retira-candidatura'], personas: ['cambia-cargo', 'cambia-provincia', 'saca-mapa', 'cierra-sesiones', 'quita', 'veta', 'levanta-veto'], concursos: ['cambia-fecha', 'cierra-concurso', 'reabre-concurso', 'apunta-ganador', 'quita-ganador'], roles: ['da-rol', 'quita-rol'], web: ['hace-copia', 'para-cambios', 'reanuda-cambios'] }
+export const HECHOS = { retiradas: ['retira-idea', 'retira-candidatura', 'recupera-idea'], personas: ['cambia-cargo', 'cambia-provincia', 'saca-mapa', 'cierra-sesiones', 'quita', 'veta', 'levanta-veto'], concursos: ['cambia-fecha', 'cierra-concurso', 'reabre-concurso', 'apunta-ganador', 'quita-ganador'], roles: ['da-rol', 'quita-rol'], web: ['hace-copia', 'para-cambios', 'reanuda-cambios'] }
 
 // Las secciones de /administracion, por grupos: [grupo, [[lo que va detrás en la dirección, nombre, qué hay que poder para verla]…]]. Sin lo último, la ve todo el equipo
 const SECCIONES = [['', [['', 'Inicio']]], ['Gente', [['personas', 'Personas'], ['equipo', 'Equipo']]], ['Participación', [['concursos', 'Concursos'], ['ideas', 'Ideas y enmiendas']]], ['La web', [['registro', 'Registro', 'registro'], ['estado', 'Estado', 'estado']]]]

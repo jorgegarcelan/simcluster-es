@@ -65,6 +65,8 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Las candidaturas y las ideas** se ven enteras en el panel, con las mismas funciones que sus páginas, `concursos` e `ideas`, así que tampoco dice quién ha votado. Para retirar algo se usan las rutas de siempre, `/api/concursos` y `/api/ideas`, que miran el rol.
 
+**Volver a publicar una idea** que ha retirado el equipo lo hace solo el superadmin, desde el registro o desde la ficha de quien la propuso, con `recupera`, en `ideas.js`. Vuelve igual que estaba, porque al retirarla se apunta en el registro lo que hace falta. Quién la había firmado va aparte, en `firmas_retiradas`, y se borra a los 14 días con la copia de cada noche: pasado ese tiempo, vuelve sin firmas. Solo vuelve una vez, para no deshacer lo que después retire quien la propuso. Una candidatura no se puede recuperar, porque sus imágenes se borran al retirarla.
+
 **Llevar los concursos** es solo del superadmin: cambiar el último día para votar, cerrar uno en el momento, volver a abrirlo y apuntar qué ha ganado. Está al final de `concursos.js`, en `src/lib/servidor`. Se guarda en la tabla `concursos`, que solo tiene los que se han tocado; de los demás vale la fecha del código. `concurso(id, l)`, en `src/lib/comun/concursos.js`, junta las dos cosas: quien necesite la fecha o el ganador tiene que darle lo que contesta `/api/concursos`.
 
 - Se cierra siempre a las 23:59:59 en la península, y como mucho dentro de un año.

@@ -197,7 +197,7 @@ p+.cosas{margin-top:16px}
 .que :global(.libro){max-width:var(--renglon);font-size:var(--t-lectura);line-height:1.4;white-space:pre-line}
 .que ul[data-son]{--base:clamp(60px,12vw,112px);margin-top:12px}
 .que ul[data-son] :is(button,img){border-radius:calc(var(--radio) - 6px)}
-.que fieldset{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:0}
+:is(.que,.hechos) fieldset{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:0}
 .deQuien{font-size:var(--t-nota);line-height:1.4}
 .deQuien a{font-weight:700;text-decoration:none}
 .deQuien a:hover{text-decoration:underline}

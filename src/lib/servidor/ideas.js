@@ -1,9 +1,10 @@
 // Las ideas para el país y sus firmas. Verlas puede cualquiera; proponer, firmar y retirar, quien ha entrado con X
 import { randomBytes } from 'node:crypto'
 import { seEnmienda } from '../comun/constitucion.js'
+import { puede } from '../comun/equipo.js'
 import { ETAPAS } from '../comun/etapas.js'
 import * as base from './base.js'
-import { cabe, rolDe } from './lista.js'
+import { cabe, rolDe, toca } from './lista.js'
 import { autores, conX, id, modera } from './participa.js'
 import { apunta } from './registro.js'
 import { limpia, pega } from '../comun/textoDeIdea.js'
@@ -46,9 +47,26 @@ export const firma = (a, clave, idea, si, ip) => conX(a, clave, async (sql, sal)
   else await sql`insert into republica.firmas (idea, de) values (${idea}, ${id(a)}) on conflict do nothing`
   return { firmada: !!si }
 })
-// La suya, cada cual. La de otra persona, quien modera, y queda en el registro
+// La suya, cada cual. La de otra persona, quien modera: queda en el registro, con lo que hace falta para volver a publicarla
 export const retira = (a, clave, idea) => conX(a, clave, async (sql, _, g) => {
-  const [i] = await sql`select i.de, i.texto, i.articulo, p.numero as n, p.rol as r, (select count(*)::int from republica.firmas where idea = i.id) as firmas from republica.ideas i join republica.personas p on p.id = i.de where i.id = ${idea}`, ajena = i?.de !== id(a)
-  if (!i || ajena && !modera(rolDe(g), i) || !(await sql`delete from republica.ideas where id = ${idea} returning id`).length) return { igual: true, noEsta: true }
-  if (ajena) await apunta(sql, g, 'retira-idea', i.n, { firmas: i.firmas, ...(i.articulo && { articulo: i.articulo }) }, i.texto); return { retirada: true }
+  const [i] = await sql`select i.de, i.texto, i.articulo, i.etapa, i.cuando, p.numero as n, p.rol as r, (select count(*)::int from republica.firmas where idea = i.id) as firmas from republica.ideas i join republica.personas p on p.id = i.de where i.id = ${idea} for update of i`, ajena = i?.de !== id(a)
+  if (!i || ajena && !modera(rolDe(g), i)) return { igual: true, noEsta: true }
+  if (ajena) {
+    const r = await apunta(sql, g, 'retira-idea', i.n, { firmas: i.firmas, idea, cuando: new Date(i.cuando).toISOString(), ...(i.etapa && { etapa: i.etapa }), ...(i.articulo && { articulo: i.articulo }) }, i.texto)
+    await sql`insert into republica.firmas_retiradas (registro, de, cuando) select ${r}, de, cuando from republica.firmas where idea = ${idea}`
+  }
+  await sql`delete from republica.ideas where id = ${idea}`; return { retirada: true }
+})
+
+// Vuelve a publicar una idea que retiró el equipo, como estaba y con las firmas que se conserven. Solo una vez: si después la retira quien la propuso, retirada se queda. retirada: el id de lo que se apuntó en el registro
+// De las que se retiraron antes de que se pudiera solo se sabe el texto y el artículo, así que vuelven sin etapa y con la fecha en que se retiraron
+export const recupera = (a, clave, retirada) => toca(a, clave, async (sql, yo) => {
+  if (!puede(rolDe(yo), 'recuperar')) return { igual: true, noPuede: true }
+  const [r] = await sql`select r.detalle as d, r.cuando as t, r.sobre as n, x.de, x.texto from republica.registro r join republica.registro_textos x on x.registro = r.id
+    where r.id = ${retirada} and r.que = 'retira-idea' and not exists (select from republica.registro v where v.que = 'recupera-idea' and v.detalle->>'retirada' = r.id)`; if (!r) return { igual: true, noEsta: true }
+  const { idea = randomBytes(6).toString('hex'), articulo = null, etapa: e = articulo ? 'constituyente' : null, cuando = new Date(r.t).toISOString() } = r.d
+  if (articulo && !seEnmienda(articulo)) return { igual: true, mal: 'Ese artículo ya no se puede enmendar.' }
+  const [i] = await sql`insert into republica.ideas (id, de, etapa, articulo, texto, cuando) values (${idea}, ${r.de}, ${e}, ${articulo}, ${r.texto}, ${cuando}::timestamptz) on conflict do nothing returning id`; if (!i) return { igual: true, mal: 'Ya está publicada.' }
+  const firmas = await sql`insert into republica.firmas (idea, de, cuando) select ${idea}, de, cuando from republica.firmas_retiradas where registro = ${retirada} returning de`; await sql`delete from republica.firmas_retiradas where registro = ${retirada}`
+  await apunta(sql, yo, 'recupera-idea', r.n, { retirada, firmas: firmas.length, ...(articulo && { articulo }) }, r.texto); return {}
 })

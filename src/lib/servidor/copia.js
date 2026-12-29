@@ -122,11 +122,12 @@ const deja = async (nombre, lista) => {
 }
 export async function copias() { const r = []; let cursor, mas = true; while (mas) { const p = await list({ prefix: CARPETA, cursor, abortSignal: AbortSignal.timeout(10_000) }); r.push(...p.blobs); cursor = p.cursor; mas = p.hasMore } return r.sort((a, b) => a.uploadedAt - b.uploadedAt) }
 
-// La copia del día. No lleva los topes, para no guardar resúmenes de IP con su sal más de un día. Las de hace más de dos semanas se borran, para que quien se quita de la lista desaparezca también de ellas. Con nombre no se borra ninguna: es la de antes de restaurar, y podría llevarse la que se va a usar
+// La copia del día. No lleva los topes, para no guardar resúmenes de IP con su sal más de un día. Las de hace más de dos semanas se borran, para que quien se quita de la lista desaparezca también de ellas. También se borra entonces quién había firmado lo que se retiró. Con nombre no se borra nada: es la de antes de restaurar, y podría llevarse la que se va a usar
 export async function guarda(como) {
   const lista = { ...await vuelca(), hoy: SIN_HOY }, nombre = `${CARPETA}${como ?? `lista-${new Date().toISOString().slice(0, 10)}`}.json`; if (!lista.gente.length) throw firme('La lista está vacía. No se guarda, para no tapar una copia buena.')
   await deja(nombre, lista)
   const viejas = como ? [] : (await copias()).filter(c => Date.now() - c.uploadedAt > DIAS * 864e5); if (viejas.length) await del(viejas.map(c => c.pathname))
+  if (!como) await base.cambia(sql => sql`delete from republica.firmas_retiradas where registro in (select id from republica.registro where cuando < now() - ${DIAS} * interval '1 day')`)
   return { nombre, personas: lista.gente.length, borradas: viejas.length }
 }
 const ahora = () => new Date().toISOString().replace(/[:.]/g, '-')

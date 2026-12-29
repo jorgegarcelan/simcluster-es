@@ -6,7 +6,7 @@ import { PROVINCIAS } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
 import { Candidatura } from './Concursos.jsx'
-import { useRetira } from './Cosa.jsx'
+import { useHaz, useRetira } from './Cosa.jsx'
 import { cuandoFue, Hechos } from './Hecho.jsx'
 import { Idea } from './Ideas.jsx'
 import { Pregunta } from './Pregunta.jsx'
@@ -19,7 +19,7 @@ const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year:
 // Una persona, con todo lo que se sabe de ella y lo que se le puede cambiar. n: el número de su DNIA
 export function Ficha({ yo, n, ahora }) {
   const suya = useTrae(`personas?n=${n}`), suyos = useTrae(puede(yo.rol, 'registro') && `registro?sobre=${n}`), [ida, ponIda] = useState(''), aviso = useRef(null), { r } = suya, g = r?.persona
-  const pide = () => Promise.all([suya.pide(), suyos.pide()]), [retiraIdea, avisoIdeas] = useRetira('ideas', pide), [retiraCandidatura, avisoCandidaturas] = useRetira('concursos', pide)
+  const pide = () => Promise.all([suya.pide(), suyos.pide()]), [retiraIdea, avisoIdeas] = useRetira('ideas', pide), [retiraCandidatura, avisoCandidaturas] = useRetira('concursos', pide), [recupera, avisoHechos] = useHaz('administracion/ideas', 'PUT', pide)
   useEffect(() => { if (ida) aviso.current.focus() }, [ida])
   const vuelve = <p className={css.vuelve}><Link href="/administracion/personas">Volver a Personas</Link></p>
   if (ida || !g || suya.falla) return <>{vuelve}<h1>DNIA {n}</h1><section className={`hoja ${css.papel}`} aria-label="Ficha">{ida ? <p ref={aviso} tabIndex={-1} role="status" className={css.ida}>{ida}</p> : <Estado falla={suya.falla} r={r} pide={suya.pide} nada="No hay nadie con ese número. Puede que se haya ido de la lista." />}</section></>
@@ -38,9 +38,10 @@ export function Ficha({ yo, n, ahora }) {
       <h2 id="propuesto">Lo que ha propuesto</h2>
       <ul className={`${css.cosas} ${css.suyas}`}>{ideas.map(i => <Idea key={i.id} i={i} suya retira={retiraIdea} />)}</ul>
     </section>}
+    {avisoHechos}
     {hechos.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="hecho">
       <h2 id="hecho">Lo que ha hecho el equipo</h2>
-      <Hechos l={hechos} cuando={cuandoFue(ahora)} />
+      <Hechos l={hechos} cuando={cuandoFue(ahora)} recupera={recupera} />
     </section>}
   </>
 }
