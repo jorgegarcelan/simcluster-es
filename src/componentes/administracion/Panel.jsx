@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { ROLES, SECCIONES } from '../../lib/comun/equipo.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { refresca, useYo } from '../comun/sesion.js'
+import { Concursos } from './Concursos.jsx'
 import { Equipo } from './Equipo.jsx'
+import { Ideas } from './Ideas.jsx'
 import { Inicio } from './Inicio.jsx'
 import { Registro } from './Registro.jsx'
 import css from './panel.module.css'
 
-const PAGINAS = { '': Inicio, equipo: Equipo, registro: Registro }
+const PAGINAS = { '': Inicio, equipo: Equipo, concursos: Concursos, ideas: Ideas, registro: Registro }
 
 // /administracion: el archivador a la izquierda, con una pestaña por sección, y la sección encima de la mesa. yo: quien mira, con su rol. Lo que se puede ver y hacer lo decide el servidor en cada petición
 export function Panel({ yo, seccion, ahora }) {

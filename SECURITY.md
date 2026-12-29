@@ -39,7 +39,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 
 | | Moderador/a | Admin | Superadmin |
 | --- | --- | --- | --- |
-| Entrar en `/administracion` y ver quién forma el equipo | Sí | Sí | Sí |
+| Entrar en `/administracion` y ver quién forma el equipo, las candidaturas y las ideas | Sí | Sí | Sí |
 | Retirar ideas, enmiendas y candidaturas de otras personas | Sí | Sí | Sí |
 | Retirar una candidatura de un concurso ya cerrado | No | No | Sí |
 | Ver el registro | Lo que ha hecho | Entero | Entero |

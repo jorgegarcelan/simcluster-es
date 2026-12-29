@@ -14,3 +14,5 @@ export function pega(texto, { min, max } = LARGO) { // qué le pasa, o nada si v
   if (ENLACE.test(texto) || SITIO.test(texto)) return 'No se pueden poner enlaces.'
   if (/[@＠]/.test(texto)) return 'No se puede mencionar a nadie.'
 }
+// Para buscar sin que importen las tildes ni las mayúsculas
+export const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

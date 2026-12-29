@@ -20,4 +20,4 @@ export const DA = ['admin', 'moderador'] // los que se pueden dar
 export const HECHOS = { retiradas: ['retira-idea', 'retira-candidatura'], roles: ['da-rol', 'quita-rol'] }
 
 // Las secciones de /administracion, por grupos: [grupo, [[lo que va detrás en la dirección, nombre]…]]
-export const SECCIONES = [['', [['', 'Inicio']]], ['Gente', [['equipo', 'Equipo']]], ['La web', [['registro', 'Registro']]]]
+export const SECCIONES = [['', [['', 'Inicio']]], ['Gente', [['equipo', 'Equipo']]], ['Participación', [['concursos', 'Concursos'], ['ideas', 'Ideas y enmiendas']]], ['La web', [['registro', 'Registro']]]]
