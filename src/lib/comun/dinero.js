@@ -207,7 +207,7 @@ export function billete(cv, d, { nombre = '', a = '', foto = null } = {}) {
   // El motivo de la moneda, grabado a la derecha
   graba(x, relieve(d, false, true), 1236, 396, 1.5, fina, oscura)
   letra(x, 'República del Simcluster', cx, 102, { s: 44, max: 620, c: oscura, halo: papel })
-  letra(x, nombre || 'Moneda sin nombre', cx, 614, { s: 40, max: 460, c: oscura, halo: papel }); if (d.leyenda) letra(x, d.leyenda, cx, 650, { f: TEXTO, p: 700, s: 27, max: 520, c: oscura, halo: papel, g: 8 })
+  if (nombre) letra(x, nombre, cx, 614, { s: 40, max: 460, c: oscura, halo: papel }); if (d.leyenda) letra(x, d.leyenda, cx, 650, { f: TEXTO, p: 700, s: 27, max: 520, c: oscura, halo: papel, g: 8 })
   letra(x, numero, 1548, 646, { f: MONO, p: 500, s: 30, c: ROJO, a: 'right', halo: papel, g: 8 }); letra(x, numero, 60, 82, { f: MONO, p: 500, s: 30, c: ROJO, a: 'left', halo: papel, g: 8 })
 }
 // El reverso: el dibujo en un medallón, con el valor a un lado y el escudo al otro
@@ -219,7 +219,7 @@ export function reverso(cv, d, { nombre = '' } = {}) {
   x.lineWidth = fina ? 1.1 : 1.6; roseta(x, izq, 300, 190, d, fina); x.fillStyle = papel; x.globalAlpha = .82; x.beginPath(); x.arc(izq, 300, 82, 0, TAU); x.fill(); x.globalAlpha = 1
   letra(x, String(d.billete), izq, 304, { s: 136, max: 300, base: 'middle', c: oscura, halo: papel, g: 16 })
   escudo(x, 400, der, 296, oscura, papel)
-  letra(x, nombre || 'Moneda sin nombre', izq, 594, { s: 44, max: 400, c: oscura, halo: papel }); letra(x, 'República del Simcluster', der, 594, { s: 44, max: 400, c: oscura, halo: papel })
+  if (nombre) letra(x, nombre, izq, 594, { s: 44, max: 400, c: oscura, halo: papel }); letra(x, 'República del Simcluster', der, 594, { s: 44, max: 400, c: oscura, halo: papel })
 }
 
 const PAPEL = '#faf7ec' // el fondo de las imágenes
