@@ -12,7 +12,8 @@ export const reglas = c => [
   'Hay que haber entrado con X.',
   'Cada persona presenta una candidatura y tiene un voto en cada concurso. No puede votar la suya.',
   c && `${c.pide}: de ${c.largo.min} a ${c.largo.max} caracteres, sin enlaces ni menciones. No puede repetir uno que ya esté presentado.`,
-  (!c || c.imagenes) && `${c ? `Puedes poner hasta ${c.imagenes} imágenes, o ninguna.` : 'En algunos se pueden poner imágenes.'} Tienen que ser tuyas, hechas a mano o con una IA, y se revisan antes de publicarlas. Si alguna no es tuya o no debería estar, se retira la candidatura.`,
+  (!c || c.imagenes) && `${c ? `Puedes poner hasta ${c.imagenes} imágenes, o ninguna.` : 'En algunos se pueden poner imágenes.'} Tienen que ser tuyas, hechas a mano o con una IA. Si alguna no es tuya, se retira la candidatura.`,
+  'Una IA externa lo revisa todo antes de publicarlo. No valen insultos, odio, sexo ni violencia, y lo que se le escape se retira.',
   ...c?.reglas ?? [],
   c && 'Para cambiar tu candidatura tienes que retirarla y presentar otra. Los votos que tuviera se pierden.',
   'El voto es secreto, y se puede cambiar hasta que se cierre.',
@@ -54,7 +55,7 @@ ${lista([
   `Valen en ${FORMATOS}. El lado largo tiene que medir ${LADO} px: si es más grande, la web la encoge.`,
   'Sin transparencias: lo transparente sale en blanco.',
   'Si no puedes hacer imágenes, escríbelas en SVG, con su width, su height y su viewBox. No pueden cargar nada de fuera, tampoco tipografías.',
-  'No copies el trabajo de nadie ni uses marcas. Caras de gente real, solo la mía, y si te doy la foto. Con sexo o violencia no se publican.',
+  'No copies el trabajo de nadie ni uses marcas. Caras de gente real, solo la mía, y si te doy la foto.',
   `La bandera del país es roja y verde, #cf2232 y #1a8f5a, con un escudo blanco: ${WEB}/bandera.svg`,
 ])}
 ` : `

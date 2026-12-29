@@ -12,7 +12,7 @@ const L = await import('../src/lib/servidor/lista.js'), C = await import('../src
 const { cierra, CONCURSOS, pegaEn, PORQUE, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS
 const otro = { id: 'otro', titulo: 'Otro', que: '', gana: '', pide: 'Otra cosa', largo: { min: 3, max: 80 } }; CONCURSOS.push(otro) // para ver que cada uno va por su lado, y que no todos llevan imágenes
 console.error = () => {}
-beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = () => true; for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
+beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
 
 const clave = a => createHash('md5').update(a).digest('hex')
 // Un navegador donde ha entrado esa persona. Cada uno, desde su conexión
@@ -80,6 +80,15 @@ test('solo entran imágenes, las justas, y si se pueden enseñar', async () => {
   pega.revisa = () => null; assert.ok((await manda([buena])).c >= 500, 'si no se puede revisar, no se publica'); assert.deepEqual([await guardadas(), await va()], [[], []])
   pega.revisa = () => { vistas++; return true }; vistas = 0; assert.equal((await manda([buena])).c, 200); assert.equal((await manda([buena])).c, 400); assert.equal(vistas, 1, 'a quien ya se ha presentado no se le revisa nada'); assert.equal((await guardadas()).length, 1)
   assert.equal((await (await dentro('berto'))('POST', { concurso: 'moneda', texto: 'EL DURO', imagenes: [buena] })).c, 400); assert.equal((await guardadas()).length, 1, 'las de quien llega tarde se borran')
+})
+
+test('el nombre y el porqué también se revisan, y si no pasan no se guarda nada', async () => {
+  const ana = await dentro('ana'), manda = mas => ana('POST', { concurso: 'moneda', texto: 'El duro', ...mas }); let leido = [], vistas = 0; pega.revisa = () => { vistas++; return true }
+  pega.revisaTexto = t => { leido.push(t); return !t.includes('feo') }
+  for (const mas of [{ texto: 'El feo' }, { porque: 'Porque es feo.', imagenes: [await foto()] }]) { const r = await manda(mas); assert.equal(r.c, 400); assert.match(r.dice, /no pasa la revisión/) }
+  assert.deepEqual(leido, ['El feo', 'El duro\nPorque es feo.']); assert.equal(vistas, 0, 'sin texto no hace falta mirar las imágenes'); assert.deepEqual([await guardadas(), await va()], [[], []])
+  pega.revisaTexto = () => null; assert.ok((await manda()).c >= 500, 'si no se puede revisar, no se publica'); assert.deepEqual(await va(), [])
+  pega.revisaTexto = t => { leido.push(t); return true }; leido = []; assert.equal((await manda()).c, 200); assert.equal((await manda()).c, 400); assert.deepEqual(leido, ['El duro'], 'a quien ya se ha presentado no se le revisa nada')
 })
 
 test('al cerrarse gana la más votada y, si empatan, la que se presentó antes. Ya no cambia nada', async () => {

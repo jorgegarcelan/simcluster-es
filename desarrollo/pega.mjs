@@ -15,6 +15,7 @@ export const pega = {
   fichas: {}, // lo que dice X de quien entra, además de su arroba: { arroba: { id, description, profile_image_url } }. Sin id, cada arroba es una cuenta distinta
   github: { commits: [], issues: [] }, // lo que contesta GitHub del repositorio. Sin nada, dice que se ha llegado al tope
   revisa: () => true, // si una imagen se puede publicar. Recibe sus bytes, y con null la revisión no contesta
+  revisaTexto: t => !/palabrota/i.test(t), // lo mismo con un texto. Para ver en local uno que no pasa, pon «palabrota»
   sinRed: false, // X no contesta al entrar
   xDeVerdad: false, // se entra con el X de verdad. Lo enciende x.mjs, y en las pruebas nunca
   entradas: 0, // cuántas veces se ha preguntado a X quién es alguien, que también cuesta
@@ -56,7 +57,7 @@ export const SITIOS = {
   'api.github.com': u => u.searchParams.get('page') > 1 ? Response.json([]) : pega.github ? Response.json(pega.github[u.pathname.split('/').at(-1)] ?? []) : new Response('', { status: 403 }),
   'api.openai.com': async (u, { body }) => {
     const pide = JSON.parse(body)
-    if (u.pathname === '/v1/moderations') { const bien = pega.revisa(Buffer.from(pide.input[0].image_url.url.split(',')[1], 'base64')); return bien === null ? new Response('', { status: 503 }) : Response.json({ results: [{ flagged: !bien }] }) }
+    if (u.pathname === '/v1/moderations') { const bien = typeof pide.input === 'string' ? pega.revisaTexto(pide.input) : pega.revisa(Buffer.from(pide.input[0].image_url.url.split(',')[1], 'base64')); return bien === null ? new Response('', { status: 503 }) : Response.json({ results: [{ flagged: !bien }] }) }
     if (!pide.tools) { pega.veces.cargo++; const cargos = await pega.cargos(JSON.parse(pide.input)); return cargos ? deOpenAI({ cargos }) : Response.json({ error: { code: 'de_pega' } }, { status: 400 }) }
     pega.veces.busca++; const l = await pega.suyos(/@(\w+)/.exec(pide.input)[1]); return l ? deOpenAI({ perfil: '', tuits: l.map(url => ({ url })) }, { type: 'web_search_call' }) : Response.json({ error: { code: 'de_pega' } }, { status: 400 })
   },

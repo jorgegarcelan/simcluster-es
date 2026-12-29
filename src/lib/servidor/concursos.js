@@ -5,6 +5,7 @@ import * as base from './base.js'
 import { borra, guarda, tira } from './imagenes.js'
 import { cabe } from './lista.js'
 import { autores, conX, id, modera } from './participa.js'
+import { textoVale } from './revisa.js'
 import { limpia, pega } from '../comun/textoDeIdea.js'
 
 export const abierto = c => Date.now() <= +new Date(c.hasta)
@@ -27,10 +28,11 @@ export async function presenta(a, clave, { concurso: cual, texto, porque, imagen
   const mal = pegaEn(c, t) ?? (p && pega(p, PORQUE)); if (mal) return { mal }
   if (!Array.isArray(suyas) || suyas.length > (c.imagenes ?? 0)) return { mal: c.imagenes ? `Caben ${c.imagenes} imágenes como mucho.` : 'Este concurso no lleva imágenes.' }
   const no = await conX(a, clave, async (sql, sal) => (await yaEsta(sql, c, a)).length ? { mal: YA } : await cabe(sql, sal, 'candidaturas', ip) ? null : { igual: true, tope: true }); if (no) return no
+  if (!await textoVale(p ? `${t}\n${p}` : t)) return { mal: 'El texto no se puede publicar: no pasa la revisión. Prueba a decirlo de otra manera.' }
   const { imagenes, mal: ninguna } = await guarda(suyas); if (ninguna) return { mal: ninguna }
   const nueva = randomBytes(6).toString('hex'); let hecha = false; try {
     const r = await conX(a, clave, async sql => {
-      if (!abierto(c)) return CERRADO // revisar las imágenes tarda
+      if (!abierto(c)) return CERRADO // revisarlo todo tarda
       const [i] = await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, imagenes) values (${nueva}, ${c.id}, ${id(a)}, ${t}, nullif(${p}, ''), ${JSON.stringify(imagenes)}::jsonb) on conflict do nothing returning id`
       return i ? { id: i.id } : { mal: (await yaEsta(sql, c, a)).length ? YA : 'Ese nombre ya lo ha presentado otra persona. Puedes votarlo o buscar otro.' }
     }); hecha = !!r.id; return r
