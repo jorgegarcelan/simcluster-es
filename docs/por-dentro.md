@@ -35,7 +35,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Los concursos**, en `/concursos`, salen de `src/lib/comun/concursos.js`: qué se pide, cuántas imágenes caben, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo, y el dinero cambia solo en toda la web; lo demás se pone a mano.
 
-**Las bases de un concurso** salen debajo de la papeleta mientras está abierto: los pasos, las reglas, un ejemplo, las plantillas y el encargo, un texto que se copia para dárselo a un agente de IA. Las escribe `src/lib/comun/bases.js` con lo que pone en `concursos.js` y con los mismos topes que comprueba el servidor, así que al cambiar un tope cambian solas. Las plantillas se dibujan en SVG, en `public/plantillas`, y `npm run plantillas` saca el PNG de cada una.
+**Las bases de un concurso** salen debajo de la papeleta mientras está abierto: los pasos, las reglas, un ejemplo, las plantillas y el encargo, un texto que se copia para dárselo a un agente de IA. Las escribe `src/lib/comun/bases.js` con lo que pone en `concursos.js` y con los mismos topes que comprueba el servidor, así que al cambiar un tope cambian solas. Las plantillas se dibujan en SVG, en `public/plantillas`, y `npm run plantillas` saca el PNG de cada una y el ejemplo, que lo dibuja el taller.
 
 **Las imágenes de un concurso.** Cada candidatura al de la moneda y los billetes lleva hasta seis. El navegador las encoge antes de mandarlas. El servidor las vuelve a dibujar, que así se cae lo que llevaran escrito dentro, como el sitio donde se hizo la foto, y se las enseña a una IA externa, que dice si tienen sexo o violencia. Si dice que sí, o si no contesta, no se publica nada. Están en el almacén de Vercel y se ven en `/api/disenos/…`. Se borran al retirar la candidatura o al quitarse de la lista, y quien está en `MODERA` puede retirar la de cualquiera.
 
@@ -67,9 +67,9 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | Abrir un concurso, o cambiar su fecha o sus textos | `src/lib/comun/concursos.js`. Si es nuevo, también su artículo, en los dos ficheros de la Constitución |
 | Cómo se ven y cómo funcionan los concursos | `src/componentes/concursos/Concurso.jsx` y `Concursos.jsx`, `src/app/api/concursos/route.js` y `src/lib/servidor/concursos.js` |
 | Las bases de un concurso | Lo que solo tiene ese, en `src/lib/comun/concursos.js`; lo que tienen todos y el encargo para un agente de IA, en `bases.js`; cómo se ven, en `src/componentes/concursos/Bases.jsx` |
-| Las plantillas y el ejemplo de los billetes | El SVG de cada plantilla, en `public/plantillas`; el ejemplo sale del dibujo del taller, en `dinero.js`. Después, `npm run plantillas` |
+| Las plantillas | Su SVG, en `public/plantillas`. Después, `npm run plantillas` |
 | Las imágenes de los concursos | Cuánto pueden pesar y medir, en `src/lib/comun/imagenes.js`; cómo se revisan y se guardan, en `src/lib/servidor/imagenes.js`; cómo se ven, en `src/componentes/concursos/Galeria.jsx` |
-| El taller donde se dibujan la moneda y los billetes | `src/componentes/concursos/Taller.jsx`; lo que se puede elegir, en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js` |
+| El taller donde se dibujan la moneda y el billete | `src/componentes/concursos/Taller.jsx`; lo que se puede elegir, en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js` |
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
