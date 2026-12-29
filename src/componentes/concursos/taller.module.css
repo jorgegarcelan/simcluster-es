@@ -22,6 +22,7 @@
 .guias label{font-weight:400}
 
 .leyenda{display:grid;gap:8px;max-width:420px}
+.leyenda span{font-weight:400}
 
 @media(max-width:860px){
   /* Lo que se está cambiando no se pierde de vista mientras se baja por sus mandos */

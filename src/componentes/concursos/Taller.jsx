@@ -57,7 +57,7 @@ export function Taller({ yo, nombre, pon, cierra }) {
               {Object.entries(GUIAS).map(([p, dice]) => <label key={p}>{dice}<input type="range" min={ROSETA[p][0]} max={ROSETA[p][1]} value={d[p]} onChange={e => cambia({ [p]: +e.target.value })} /></label>)}
             </fieldset>
             <div className={css.leyenda}>
-              <label htmlFor="leyenda">Lo que pone en la moneda y en los billetes</label>
+              <label htmlFor="leyenda">Lo que pone en la moneda y en los billetes <span>(si quieres)</span></label>
               <input id="leyenda" type="text" autoComplete="off" maxLength={LEYENDA} value={d.leyenda} onChange={e => cambia({ leyenda: e.target.value }, { cruz: false })} />
             </div>
           </div>

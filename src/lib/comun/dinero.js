@@ -132,7 +132,7 @@ export function moneda(cv, d, { h = relieve(d), cruz = false, nombre = '', sola 
   traza(tinta); if (dos) { x.save(); x.beginPath(); x.arc(MEDIO, MEDIO, 126, 0, TAU); x.clip(); x.fillStyle = METALES.plata[0]; x.fillRect(0, 0, N, N); traza(METALES.plata[1]); x.restore() }
   x.fillStyle = tinta; x.strokeStyle = tinta
   if (cruz && !sola) { enArco(x, 'REPÚBLICA DEL SIMCLUSTER', 141, 20, -Math.PI / 2, 3.9); enArco(x, (nombre || 'Sin nombre').toUpperCase(), 141, 20, Math.PI / 2, 1.9, true) }
-  if (!cruz && !sola) { enArco(x, (d.leyenda || 'Tu leyenda').toUpperCase(), 141, 22, -Math.PI / 2, 4.1); enArco(x, '2027', 142, 20, Math.PI / 2, 1, true) }
+  if (!cruz && !sola) { if (d.leyenda) enArco(x, d.leyenda.toUpperCase(), 141, 22, -Math.PI / 2, 4.1); enArco(x, '2027', 142, 20, Math.PI / 2, 1, true) }
   x.restore(); x.strokeStyle = tinta; x.lineWidth = 2.5; x.stroke(borde); if (d.forma === 'agujero') { x.beginPath(); x.arc(MEDIO, MEDIO, 32, 0, TAU); x.stroke() }
 }
 
@@ -207,7 +207,7 @@ export function billete(cv, d, { nombre = '', a = '', foto = null } = {}) {
   // El motivo de la moneda, grabado a la derecha
   graba(x, relieve(d, false, true), 1236, 396, 1.5, fina, oscura)
   letra(x, 'República del Simcluster', cx, 102, { s: 44, max: 620, c: oscura, halo: papel })
-  letra(x, nombre || 'Moneda sin nombre', cx, 614, { s: 40, max: 460, c: oscura, halo: papel }); letra(x, d.leyenda || 'Tu leyenda', cx, 650, { f: TEXTO, p: 700, s: 27, max: 520, c: oscura, halo: papel, g: 8 })
+  letra(x, nombre || 'Moneda sin nombre', cx, 614, { s: 40, max: 460, c: oscura, halo: papel }); if (d.leyenda) letra(x, d.leyenda, cx, 650, { f: TEXTO, p: 700, s: 27, max: 520, c: oscura, halo: papel, g: 8 })
   letra(x, numero, 1548, 646, { f: MONO, p: 500, s: 30, c: ROJO, a: 'right', halo: papel, g: 8 }); letra(x, numero, 60, 82, { f: MONO, p: 500, s: 30, c: ROJO, a: 'left', halo: papel, g: 8 })
 }
 // El reverso: el dibujo en un medallón, con el valor a un lado y el escudo al otro

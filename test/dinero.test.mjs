@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { dinero } from '../src/lib/comun/concursos.js'
-import { BORDES, DIBUJOS, METALES, TINTAS } from '../src/lib/comun/dinero.js'
+import { createCanvas, Path2D } from '@napi-rs/canvas'
+import { billete, BORDES, DIBUJOS, METALES, moneda, TINTAS } from '../src/lib/comun/dinero.js'
 import { cuentaBillete, cuentaMoneda, cuentaReverso, delBillete, escribe, lee, MUESTRA, PARTES, sortea, VALORES } from '../src/lib/comun/disenos.js'
 
 test('un diseño se lee igual que se escribió, y lo que no se entiende no se dibuja', () => {
@@ -20,6 +21,13 @@ test('lo que se puede elegir se puede dibujar y se le puede contar a quien no lo
 
 test('los ocho billetes son distintos', () => {
   for (let n = 0; n < 50; n++) { const l = VALORES.map(v => delBillete(sortea(n), v)); assert.equal(l.length, 8); for (const que of ['billete', 'reverso']) assert.equal(new Set(l.map(b => b[que])).size, 8, que); assert.ok(l.every((b, i) => b.tinta !== l[i + 1]?.tinta), 'dos seguidos con la misma tinta') }
+})
+
+test('la frase se graba si la hay, y si no, no se pone otra en su lugar', () => {
+  globalThis.Path2D = Path2D; globalThis.document = { createElement: () => createCanvas(1, 1) } // lo que el dibujo espera del navegador
+  const escrito = (dibuja, leyenda) => { const cv = createCanvas(400, 175), x = cv.getContext('2d'), l = [], de = x.fillText; x.fillText = (t, ...mas) => { l.push(t); de.call(x, t, ...mas) }; dibuja(cv, { ...delBillete(sortea(1), '50'), leyenda }, { nombre: 'El duro', a: 'ana' }); return l }
+  assert.equal(escrito(moneda, 'Plus ultrathink').join(''), 'PLUS ULTRATHINK2027'); assert.equal(escrito(moneda, '').join(''), '2027')
+  const con = escrito(billete, 'Plus ultrathink'); assert.ok(con.includes('Plus ultrathink')); assert.deepEqual(escrito(billete, ''), con.filter(t => t !== 'Plus ultrathink'))
 })
 
 test('el dinero es el que va ganando, y sin votos no hay ninguno', () => {
