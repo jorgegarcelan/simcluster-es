@@ -29,11 +29,11 @@ const PRIMER_DIA = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no ti
 // ajena: el DNIA de otra persona, si se llega desde el enlace de su tuit
 export function useLista(ajena) {
   // r: lo último que ha dicho el servidor de ti. Sin r, este navegador no sabe quién eres.
-  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, m: sale en el mapa, j: ha entrado con X,
+  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, e: país, si vive fuera y lo ha dicho, abre: si es quien tiene abierta la embajada de ese país, m: sale en el mapa, j: ha entrado con X,
   //   sitio: le falta la provincia, ver: su enlace, otro: hay más propuestas, quedan: tuits que puede pegar, busca: faltan por buscar los suyos }
   const [r, ponR] = useState(null), actual = useRef(null)
   const [otra, ponOtra] = useState(ajena), [conocida, ponConocida] = useState(false) // conocida: miras el DNIA de otra persona y ya tienes el tuyo
-  const [borrador, ponBorrador] = useState({}) // lo que enseña el DNIA mientras eliges o esperas: { provincia, cargo }
+  const [borrador, ponBorrador] = useState({}) // lo que enseña el DNIA mientras eliges o esperas: { provincia, pais, cargo }
   const [avisos, ponAvisos] = useState({}), avisa = (donde, texto, mal = false) => ponAvisos(a => ({ ...a, [donde]: texto && { texto, mal } }))
   const [cabeza, ponCabeza] = useState('') // lo que sale en lugar del cargo mientras se busca o si falla
   const [dicho, ponDicho] = useState(null)
@@ -88,10 +88,10 @@ export function useLista(ajena) {
     return consigue({ enlace }, 'Leyendo tu tuit…', () => enfoca({ id: 'puesto', mira: true }), q => avisa('cargo', q.dice ?? FALLOS_CARGO[q.error] ?? dice(q, NOLEE), true))
   }
   const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), q => avisa('otro', dice(q, 'No se ha podido cambiar. Prueba otra vez.'), true))
-  const situa = provincia => {
+  const situa = ({ provincia, pais }) => {
     avisa('sitio')
-    return espera('PUT', { provincia }, (ok, q) => {
-      if (!ok) return avisa('sitio', q.error === 'provincia' ? 'Elige tu provincia.' : fallo(q), true)
+    return espera('PUT', { provincia, pais }, (ok, q) => {
+      if (!ok) return avisa('sitio', { provincia: 'Elige tu provincia.', pais: 'Ese país no está en la lista. Elige otro o déjalo sin decir.' }[q.error] ?? fallo(q), true)
       lleva(q); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
     })
   }
@@ -145,7 +145,7 @@ export function useLista(ajena) {
   // Lo que se dibuja en el DNIA
   const d = useMemo(() => {
     const de = r ?? otra; if (!de) return borrador
-    return { arroba: de.a, numero: de.n, fecha: +new Date(de.t ?? PRIMER_DIA), cargo: borrador.cargo ?? de.k?.[0], provincia: borrador.provincia ?? de.p, sellado: de.j, ver: de.ver }
+    return { arroba: de.a, numero: de.n, fecha: +new Date(de.t ?? PRIMER_DIA), cargo: borrador.cargo ?? de.k?.[0], provincia: borrador.provincia ?? de.p, pais: borrador.pais ?? de.e, sellado: de.j, ver: de.ver }
   }, [r, otra, borrador])
 
   return {

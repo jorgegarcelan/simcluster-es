@@ -1,6 +1,6 @@
 // El dibujo del DNIA.
 import { grabado, semilla } from './grabado.js'
-import { PROVINCIAS } from './provincias.js'
+import { FUERA, pais, sitio } from './embajadas.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
 const MONO = '"Chivo Mono", ui-monospace, monospace', FIRMA = '"Nothing You Could Do", cursive'
@@ -70,7 +70,7 @@ export function dnia(cv, d) {
   const numero = numeroDnia(d.numero ?? 0); campo('Número de DNIA', numero, a, 408, m); campo('Válido hasta', 'Que se caiga producción', b, 408, mb)
   const [uno, dos] = lineas(x, d.cargo || 'Pendiente de tus tuits', 1070) // un cargo largo baja a otra línea, y el resto con él
   campo('Cargo', uno, a, 524, 1070); if (dos) texto(x, dos, a, 626, { p: 600, s: 48, max: 1070 })
-  campo('Provincia', (PROVINCIAS[d.provincia] ?? PROVINCIAS['00'])[1], a, dos ? 692 : 640, 580)
+  campo(pais(d.pais) ? 'Embajada' : 'Provincia', sitio(d.provincia, d.pais) ?? sitio(FUERA), a, dos ? 692 : 640, 580)
   texto(x, 'LGTM', fx + fw / 2, 764, { f: FIRMA, p: 400, s: 56, max: fw, a: 'center', c: C.boli })
 
   // Pie: la línea verde, con la zona de lectura mecánica en dos líneas de 40 caracteres a paso fijo

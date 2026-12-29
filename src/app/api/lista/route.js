@@ -1,6 +1,6 @@
 import { cargosDe, tuitDe } from '../../../lib/servidor/cargo.js'
 import { abre, abrePanel, bioDe, sesion } from '../../../lib/servidor/galletas.js'
-import { arroba, busca, cierra, muestra, nombra, provincia, quita, rota, situa, turno, turnoBusca } from '../../../lib/servidor/lista.js'
+import { arroba, busca, cierra, domicilio, muestra, nombra, quita, rota, situa, turno, turnoBusca } from '../../../lib/servidor/lista.js'
 import { noSale } from '../../../lib/servidor/participa.js'
 import { tuitsDe } from '../../../lib/servidor/tuits.js'
 
@@ -19,11 +19,11 @@ export async function GET(pet) {
   const { a, clave } = sesion(pet); if (!a) return json(200, {})
   try { const g = await busca(a, clave); return g ? json(200, g, abre(g.a, clave, pet), g.rol && abrePanel(g.a, clave, pet)) : json(404, { error: 'fuera' }, abre('', '', pet), abrePanel('', '', pet)) } catch (e) { return noSale(e) }
 }
-// Quien ya ha entrado. Según lo que llegue: pone la provincia, le saca o le quita del mapa, busca sus tuits, lee el del enlace, pasa a la siguiente propuesta o solo dice cómo está
+// Quien ya ha entrado. Según lo que llegue: pone la provincia y, si vive fuera y lo dice, el país, le saca o le quita del mapa, busca sus tuits, lee el del enlace, pasa a la siguiente propuesta o solo dice cómo está
 export const PUT = atiende(async (a, d, pet, clave) => {
   const g = await busca(a, clave), ip = pet.headers.get('x-real-ip') ?? 'local', no = dice => json(400, { error: 'tuit', dice }); if (!g) return json(404, { error: 'fuera' })
   const { a: suya, ...tiene } = g, da = ({ igual, ...r }) => r.k ? json(200, r) : json(502, { error: 'cargo' }), hecho = ({ a: _, igual, ...r }) => json(r.fuera ? 404 : 200, r.fuera ? { error: 'fuera' } : r)
-  if (d.provincia !== undefined) { const p = provincia(d.provincia); return p ? hecho(await situa(a, clave, p)) : json(400, { error: 'provincia' }) }
+  if (d.provincia !== undefined) { const { mal, 0: p, 1: e } = domicilio(d.provincia, d.pais); return mal ? json(400, { error: mal }) : hecho(await situa(a, clave, p, 'p', e)) }
   if (typeof d.mapa === 'boolean') return hecho(await muestra(a, clave, d.mapa))
   if (d.otro) return da(await rota(a, clave))
   if (d.busca) {

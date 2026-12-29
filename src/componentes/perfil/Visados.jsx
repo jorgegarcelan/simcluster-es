@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { useId } from 'react'
+import { embajada, FUERA, sitio } from '../../lib/comun/embajadas.js'
 import { semilla } from '../../lib/comun/grabado.js'
-import { PROVINCIAS } from '../../lib/comun/provincias.js'
 import { firmas, votos } from '../comun/participa.js'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
@@ -11,6 +11,8 @@ import css from './visados.module.css'
 const fecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
 const FALTAN = { constitucion: ['La Constitución', 'Falta tu firma'], voto: [null, 'Falta tu voto'], candidatura: [null, 'No te has presentado'], ideas: ['Ideas', 'No has propuesto ninguna'], firmas: ['Ideas', 'No has firmado ninguna'] }
 const Grande = ({ children: t }) => <b style={{ '--mide': mide(t) }}>{t}</b>
+// El nombre de un país puede ser muy largo. Va en las líneas que haga falta, y la palabra más ancha dice a qué tamaño
+const Pais = ({ e }) => <b className={css.pais} style={{ '--mide': Math.max(...embajada(e).split(' ').map(mide)) }}>{embajada(e)}</b>
 
 // Los visados, cada uno con su forma y su tinta, y a lápiz los que faltan. l: lo que da visados(). a: de quién es; de ahí sale cómo cae cada sello
 export function Visados({ l, a }) {
@@ -37,7 +39,8 @@ function Visado({ v }) {
   )
   if (v.que === 'gana') return <div className={css.gana}><Lacre className={css.lacre} /><p>Ha ganado <Grande>{v.dice}</Grande> {v.de}</p></div>
   return <p className={`${css.sello} ${css[v.que]}`}>{{
-    entrada: () => <><span>{v.p && v.p !== '00' ? 'Entrada por' : 'Entrada'}</span> <Grande>{v.p && v.p !== '00' ? PROVINCIAS[v.p][1] : 'de fuera'}</Grande> {v.t && <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time>}</>,
+    entrada: () => <><span>{v.e || v.p && v.p !== FUERA ? 'Entrada por' : 'Entrada'}</span> {v.e ? <Pais e={v.e} /> : <Grande>{v.p && v.p !== FUERA ? sitio(v.p) : 'de fuera'}</Grande>} {v.t && <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time>}</>,
+    embajada: () => <><span>Abre la embajada en</span> <Pais e={v.e} /></>,
     voto: () => <><Grande>Ha votado</Grande> <span>{v.de}</span></>,
     candidatura: () => <><span>{v.de}</span> <Grande>{`«${v.dice}»`}</Grande> <span>{votos(v.votos)}</span></>,
     ideas: () => <><span>Ha propuesto</span> <Grande>{v.cuantas === 1 ? 'Una idea' : `${v.cuantas} ideas`}</Grande> <span>{firmas(v.firmas)}</span></>,

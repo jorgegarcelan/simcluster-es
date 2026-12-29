@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { PROVINCIAS } from '../../lib/comun/provincias.js'
+import { sitio } from '../../lib/comun/embajadas.js'
 import { Firma } from '../diseno/Firma.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
 import css from './constitucion.module.css'
 
 export function HojaDeFirmas({ l = [] }) {
   let i = 0
-  return <div className={css.firmas}>{l.map((columna, k) => <dl key={k}>{columna.map(([p, gente]) => <div key={p}><dt className="libro">{PROVINCIAS[p]?.[1] ?? 'Sin provincia'}</dt>{gente.map(x => <dd key={x.a} className="pluma" style={{ '--tarda': '.6s', '--espera': `${(i++ * .05).toFixed(2)}s` }}><Firma a={x.a} /></dd>)}</div>)}</dl>)}</div>
+  return <div className={css.firmas}>{l.map((columna, k) => <dl key={k}>{columna.map(([p, gente]) => <div key={p}><dt className="libro">{sitio(p, p) ?? 'Sin provincia'}</dt>{gente.map(x => <dd key={x.a} className="pluma" style={{ '--tarda': '.6s', '--espera': `${(i++ * .05).toFixed(2)}s` }}><Firma a={x.a} /></dd>)}</div>)}</dl>)}</div>
 }
 
 // Firma quien ha entrado con X y sale en el mapa, así que tu firma aparece al entrar y se va contigo

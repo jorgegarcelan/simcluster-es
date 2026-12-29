@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { PROVINCIAS } from '../../lib/comun/provincias.js'
+import { sitio } from '../../lib/comun/embajadas.js'
 import { visados } from '../../lib/comun/visados.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
@@ -34,7 +34,7 @@ export function Perfil({ ajena = null }) {
     <p className="libro" role={propio ? 'status' : undefined}>{lista.cabeza || (g.k ? `${g.k[1]}.` : '')}</p>
     <dl>
       <div><dt>Número</dt><dd>{g.n}</dd></div>
-      {g.p && <div><dt>Vive en</dt><dd><Link href={`/mapa?p=${g.p}`}>{PROVINCIAS[g.p]?.[1]}</Link></dd></div>}
+      {g.p && <div><dt>Vive en</dt><dd><Link href={`/mapa?p=${g.p}`}>{sitio(g.p, g.e)}</Link></dd></div>}
     </dl>
     <div className={css.firma}><Firma a={g.a} /></div>
     {propio && !r.sitio && <fieldset className={css.acciones} disabled={lista.ocupado}>

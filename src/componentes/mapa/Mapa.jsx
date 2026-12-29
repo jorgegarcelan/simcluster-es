@@ -1,13 +1,14 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { embajada } from '../../lib/comun/embajadas.js'
 import { mismaArroba, quieto, refresca, useYo } from '../comun/sesion.js'
 import { Titular } from '../diseno/Titular.jsx'
 import { Busca } from './Busca.jsx'
 import { Caras } from './Caras.jsx'
 import { Censo } from './Censo.jsx'
 import { Ficha } from './Ficha.jsx'
-import { DIBUJOS, FALTA, FUERA, nombre, RAROS, SITIOS, VISTA } from './provinciasDelMapa.js'
+import { DIBUJOS, embajadas, FALTA, FUERA, nombre, RAROS, SITIOS, VISTA } from './provinciasDelMapa.js'
 import { Rotulos, Tierra } from './Territorio.jsx'
 import css from './mapa.module.css'
 
@@ -15,10 +16,10 @@ const raro = p => RAROS.indexOf(p), varias = (n, una, otras) => n === 1 ? una : 
 const ESTRECHO = '(max-width:860px)', LIENZO = { viewBox: `${VISTA.x} ${VISTA.y} ${VISTA.w} ${VISTA.h}` }
 
 function resume(por) {
-  const lejos = por.get(FUERA)?.length ?? 0, sin = por.get(FALTA)?.length ?? 0, ids = [...por.keys()].filter(p => !RAROS.includes(p)), n = ids.length, dentro = ids.reduce((s, p) => s + por.get(p).length, 0)
+  const fuera = por.get(FUERA) ?? [], lejos = fuera.length, abiertas = embajadas(fuera.filter(g => g.e)).length, sin = por.get(FALTA)?.length ?? 0, ids = [...por.keys()].filter(p => !RAROS.includes(p)), n = ids.length, dentro = ids.reduce((s, p) => s + por.get(p).length, 0)
   if (!dentro) return 'Están las 52 provincias por repoblar.'
   return [
-    `${varias(dentro, 'Vive una persona', `Viven ${dentro} personas`)} en ${varias(n, 'una provincia', `${n} provincias`)}${lejos ? ` y ${varias(lejos, 'una', lejos)}, fuera de España` : ''}.`,
+    `${varias(dentro, 'Vive una persona', `Viven ${dentro} personas`)} en ${varias(n, 'una provincia', `${n} provincias`)}${lejos ? ` y ${varias(lejos, 'una', lejos)}, fuera de España${abiertas ? `, con ${varias(abiertas, 'una embajada abierta', `${abiertas} embajadas abiertas`)}` : ''}` : ''}.`,
     sin > 0 && `${varias(sin, 'Una está', `${sin} están`)} sin empadronar.`,
     n < 52 ? `${varias(52 - n, 'Queda una', `Quedan ${52 - n}`)} por repoblar.` : 'No queda ninguna vacía.',
   ].filter(Boolean).join(' ')
@@ -26,7 +27,7 @@ function resume(por) {
 
 // El mapa de la gente. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
 export function Mapa() {
-  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [busco, ponBusco] = useState(''), [letras, ponLetras] = useState(false), [cerca, ponCerca] = useState(false), [llega, ponLlega] = useState(null)
+  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [busco, ponBusco] = useState(''), [pais, ponPais] = useState(''), [letras, ponLetras] = useState(false), [cerca, ponCerca] = useState(false), [llega, ponLlega] = useState(null)
   const mia = useYo(), svg = useRef(null), marco = useRef(null), vuelo = useRef(null), tocado = useRef(false)
   const turnos = useRef(new Map()), cuando = g => turnos.current.get(g.a) ?? 0 // en qué momento de la entrada sale cada cual, de 0 a 1. Quien llegue después no espera
   const soyYo = g => mismaArroba(g.a, mia?.a)
@@ -57,7 +58,7 @@ export function Mapa() {
     return new Map(ids.map(p => [p, m.get(p).sort((a, b) => soyYo(b) - soyYo(a))]))
   }, [gente, mia])
 
-  const mira = (p, a = '') => { tocado.current = true; ponAhora(p); ponBusco(a); history.replaceState(null, '', p ? `/mapa?p=${p}` : '/mapa') }
+  const mira = (p, a = '', e = '') => { tocado.current = true; ponAhora(p); ponBusco(a); ponPais(e); history.replaceState(null, '', p ? `/mapa?p=${p}` : '/mapa') }
   const cierra = () => {
     const p = ahora; mira('')
     requestAnimationFrame(() => { const b = document.getElementById(`c${p}`); b?.focus({ preventScroll: true }); if (b?.matches(':focus-visible')) b.scrollIntoView({ block: 'nearest' }) }) // con el dedo o el ratón, el mapa se queda donde estaba
@@ -104,7 +105,7 @@ export function Mapa() {
           {saca}
           {por.size > 0 && <Censo por={por} soyYo={soyYo} mira={mira} />}
         </section>
-        {gente && ahora && <Ficha p={ahora} gente={por.get(ahora) ?? []} soyYo={soyYo} busco={busco} enfoca={tocado.current} entra={saca} cierra={cierra} />}
+        {gente && ahora && <Ficha p={ahora} gente={por.get(ahora) ?? []} soyYo={soyYo} busco={busco} pais={pais} enfoca={tocado.current} entra={saca} cierra={cierra} />}
       </div>
     </main>
   )
@@ -113,5 +114,5 @@ export function Mapa() {
 // Quien se apunta mientras se está mirando. Sale en su provincia y se dice quién es
 function Llega({ g, mira, quita }) {
   useEffect(() => { const t = setTimeout(quita, 12e3); return () => clearTimeout(t) }, [])
-  return <p role="status" className={css.llega}><button type="button" onClick={e => { e.stopPropagation(); quita(); mira(g.p ?? FALTA, g.a) }}><b>@{g.a}</b> {g.p === FUERA ? 'acaba de llegar, y vive fuera' : g.p ? `acaba de empadronarse en ${nombre(g.p)}` : 'acaba de llegar'}</button></p>
+  return <p role="status" className={css.llega}><button type="button" onClick={e => { e.stopPropagation(); quita(); mira(g.p ?? FALTA, g.a) }}><b>@{g.a}</b> {g.e ? `acaba de llegar a la embajada en ${embajada(g.e)}` : g.p === FUERA ? 'acaba de llegar, y vive fuera' : g.p ? `acaba de empadronarse en ${nombre(g.p)}` : 'acaba de llegar'}</button></p>
 }

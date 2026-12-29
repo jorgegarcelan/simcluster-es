@@ -44,7 +44,7 @@ function Cargos({ gente }) {
 }
 
 function MiDnia({ g }) {
-  const lienzo = useRef(null), d = g ? { arroba: g.a, numero: g.n, fecha: +new Date(g.t ?? Date.UTC(2026, 11, 27, 12)), cargo: g.k?.[0], provincia: g.p, sellado: g.j, ver: g.ver } : {}
+  const lienzo = useRef(null), d = g ? { arroba: g.a, numero: g.n, fecha: +new Date(g.t ?? Date.UTC(2026, 11, 27, 12)), cargo: g.k?.[0], provincia: g.p, pais: g.e, sellado: g.j, ver: g.ver } : {}
   return <div className={css.dnia}><div><Dnia ref={lienzo} d={d} golpe={0} /><Cantoneras /></div>{g !== undefined && <Link className="boton hueco" href="/perfil">{g ? 'Ver tu pasaporte' : 'Sacar el tuyo'}</Link>}</div>
 }
 

@@ -174,7 +174,11 @@ test('cambiar algo de otra persona: desde admin, solo a quien está por debajo, 
   for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200); const g = (await L.todas())[5]; assert.deepEqual([g.k, g.o, g.v, g.p, g.x, g.s ?? []], [['Notario/a de Cafés Nuevos', 'Por cafés nuevos'], [], undefined, '08', 1, []], 'el que llevaba se borra, y no le gasta un cambio'); assert.equal((await q.ana('GET', 'lista')).c, 404, 'se le ha cerrado la sesión')
   for (const d of TODO(n.ana)) assert.equal(await cambia('ada', d), 200, 'otra vez lo mismo no es un fallo'); const l = await hechos(q.jefa, '?tipo=personas'); assert.deepEqual(l.map(h => [h.quien.a, h.que, h.sobre.a, h.detalle, h.texto]), [['ada', 'cierra-sesiones', 'ana', { sesiones: 1 }, undefined], ['ada', 'saca-mapa', 'ana', {}, undefined], ['ada', 'cambia-provincia', 'ana', {}, 'Antes: Madrid\nAhora: Barcelona'], ['ada', 'cambia-cargo', 'ana', {}, 'Antes: Notario/a de Cafés\nAhora: Notario/a de Cafés Nuevos']], 'y no se apunta dos veces')
   assert.equal((await hechos(q.jefa, `?sobre=${n.ana}`)).length, 4); assert.deepEqual(await hechos(q.jefa, `?sobre=${n.berto}`), []); assert.deepEqual(await hechos(q.jefa, '?sobre=nadie'), [])
-  await L.quita('ana', null); assert.doesNotMatch(await todo(), /Barcelona|Cafés/, 'al irse, no queda dónde vivía ni qué cargo llevaba')
+  // El país de quien vive fuera va con la provincia
+  for (const pais of ['ES', 'pt', ['PT']]) assert.match((await q.ada('PUT', PERSONAS, { n: n.ana, provincia: '00', pais })).dice, /país/); assert.equal(await cambia('ada', { n: n.ana, provincia: '28', pais: 'PT' }), 400); assert.equal(await cambia('mara', { n: n.ana, provincia: '00', pais: 'PT' }), 403)
+  for (const pais of ['PT', 'PT', 'MX', '']) assert.equal(await cambia('ada', { n: n.ana, provincia: '00', pais }), 200, pais); assert.deepEqual((await hechos(q.jefa, '?tipo=personas')).slice(0, 3).map(h => h.texto), ['Antes: Fuera de España, en México\nAhora: Vivo fuera de España', 'Antes: Fuera de España, en Portugal\nAhora: Fuera de España, en México', 'Antes: Barcelona\nAhora: Fuera de España, en Portugal'])
+  await cambia('ada', { n: n.ana, provincia: '00', pais: 'PT' }); assert.equal((await q.mara('GET', `${PERSONAS}?n=${n.ana}`)).persona.e, 'PT')
+  await L.quita('ana', null); assert.doesNotMatch(await todo(), /Barcelona|Portugal|México|PT|Cafés/, 'al irse, no queda dónde vivía ni qué cargo llevaba')
 })
 
 test('el cargo que cambia el equipo sale de un tuit de esa persona', async () => {

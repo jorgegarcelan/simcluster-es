@@ -107,7 +107,7 @@ const COPIA = () => ({
   gente: [
     { a: 'Ana_1', n: 1, c: hash(clave('ana')), px: '28' },
     { a: 'leo', n: 3, t: '2026-12-27T18:00:00.123Z', c: hash(clave('leo')), k: cargo('Cafés'), o: [cargo('los Cafés', 'Fiscal')], j: '1234567890123456789', s: [hash(clave('leo')), hash(clave('leo2'))], p: '08' },
-    { a: 'Eva', n: 7, t: '2026-12-28T09:30:00.000Z', c: hash(clave('eva')), k: cargo('Sillas'), o: [], v: 2, b: 1, p: '00', px: '41', j: 1, s: [5, 4, 3, 2, 1].map(i => hash(clave(`eva${i}`))), x: 1 },
+    { a: 'Eva', n: 7, t: '2026-12-28T09:30:00.000Z', c: hash(clave('eva')), k: cargo('Sillas'), o: [], v: 2, b: 1, p: '00', px: '41', e: 'PT', et: '2026-12-29T09:00:00.000Z', j: 1, s: [5, 4, 3, 2, 1].map(i => hash(clave(`eva${i}`))), x: 1 },
     { a: 'iris', n: 8, t: '2026-12-28T10:00:00.000Z', c: hash(clave('iris')), b: 1, i: '1234567890123456789', j: 1, s: [] },
   ],
 })
@@ -146,6 +146,12 @@ test('restaurar una copia', async () => {
   await L.quita('leo', null); await L.situa('eva', null, '28'); await L.entra('tarde', '8.8.8.8', clave('t')); await assert.rejects(C.restaura(nombre), /abierta/); await C.abre(false); const r = await C.restaura(nombre); assert.equal(r.personas, 4)
   const ahora = await C.vuelca(); assert.deepEqual(C.compara(buena, ahora, { conserva: true }), []); assert.equal(ahora.n, 10, 'el número que se dio después no se vuelve a dar'); assert.equal(Object.values(ahora.hoy.altas).reduce((a, b) => a + b), 3, 'los topes de hoy siguen contando')
   assert.deepEqual((await C.trae(r.antes)).lista.gente.map(g => g.a), ['Ana_1', 'Eva', 'iris', 'tarde'], 'lo que había antes de restaurar se guarda'); assert.ok(almacen.lee(nombre), 'y la que se ha usado no se borra, aunque sea vieja'); await C.abre(true); assert.equal((await L.busca('leo', clave('leo'))).n, 3)
+  const eva = (await L.todas()).find(g => g.a === 'Eva'); assert.deepEqual([eva.p, eva.e, eva.et], ['00', 'PT', '2026-12-29T09:00:00.000Z'], 'con su país y desde cuándo está, que es lo que dice quién abre la embajada'); assert.ok(!almacen.lee(nombre).includes('abre'))
+})
+
+test('una copia de antes de las embajadas se restaura igual, y deja a cada cual en Localhost', async () => {
+  const vieja = COPIA(); delete vieja.gente[2].e; delete vieja.gente[2].et; await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.abre(false); await C.mete(COPIA()); assert.equal((await C.restaura('copias/vieja.json')).personas, 4)
+  const eva = (await L.todas()).find(g => g.a === 'Eva'); assert.deepEqual([eva.p, eva.e, eva.et], ['00', undefined, undefined]); assert.deepEqual(C.compara(COPIA(), await C.vuelca()), ['@Eva: cambia el país, desde cuándo está en su embajada.'])
 })
 
 test('el programa de administración', async () => {

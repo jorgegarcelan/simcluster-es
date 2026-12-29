@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { del } from '@vercel/blob'
 import { SUPERADMIN } from '../comun/equipo.js'
+import { EMBAJADAS, FUERA } from '../comun/embajadas.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import * as base from './base.js'
 import { asunto } from './cargo.js'
@@ -19,13 +20,15 @@ export const arroba = v => {
 }
 
 export const provincia = v => typeof v === 'string' && Object.hasOwn(PROVINCIAS, v) ? v : null
+// El país es de quien vive fuera, y no hace falta decirlo. Devuelve [la provincia, el país o null], o qué es lo que está mal
+export const domicilio = (p, e) => !provincia(p) ? { mal: 'provincia' } : !e ? [p, null] : p === FUERA && typeof e === 'string' && Object.hasOwn(EMBAJADAS, e) ? [p, e] : { mal: 'pais' }
 
 // ---------- Cada persona, con las letras que se usan aquí, en las copias y en lista.mjs
-// a: arroba; n: número; t: cuándo se apuntó; c: el resumen de la clave con la que se apuntó; k: el cargo, [cuál, por qué]; o: las otras propuestas; v: las veces que ha pegado otro tuit; b: si ya se han buscado los suyos; p: la provincia que ha elegido, por su código; px: la que pone en su perfil de X, hasta que elija; i: el número que da X a su cuenta, que no cambia aunque cambie de arroba; j: si ha demostrado que la cuenta es suya, 1 si entró con X o el número del tuit con el que selló el DNIA, que es como se hacía antes; s: los navegadores donde ha entrado; x: si se ha quitado del mapa; r: si es admin o moderador
+// a: arroba; n: número; t: cuándo se apuntó; c: el resumen de la clave con la que se apuntó; k: el cargo, [cuál, por qué]; o: las otras propuestas; v: las veces que ha pegado otro tuit; b: si ya se han buscado los suyos; p: la provincia que ha elegido, por su código; px: la que pone en su perfil de X, hasta que elija; e: la embajada, que es el país donde vive si es fuera de España y lo ha dicho, por su código; et: desde cuándo; abre: si es quien la tiene abierta, que no va en las copias porque se calcula; i: el número que da X a su cuenta, que no cambia aunque cambie de arroba; j: si ha demostrado que la cuenta es suya, 1 si entró con X o el número del tuit con el que selló el DNIA, que es como se hacía antes; s: los navegadores donde ha entrado; x: si se ha quitado del mapa; r: si es admin o moderador
 export const persona = f => ({
   a: f.arroba, n: f.numero, ...(f.alta && { t: new Date(f.alta).toISOString() }), c: f.clave,
   ...(f.cargos.length && { k: f.cargos[0], o: f.cargos.slice(1) }), ...(f.cambios && { v: f.cambios }), ...(f.buscada && { b: 1 }),
-  ...(f.provincia && { p: f.provincia }), ...(f.provincia_x && { px: f.provincia_x }), ...(f.cuenta && { i: f.cuenta }), ...(f.sello && { j: f.sello === 'x' ? 1 : f.sello, s: f.sesiones }), ...(!f.en_mapa && { x: 1 }), ...(f.rol && { r: f.rol }),
+  ...(f.provincia && { p: f.provincia }), ...(f.provincia_x && { px: f.provincia_x }), ...(f.pais && { e: f.pais, et: new Date(f.pais_desde).toISOString() }), ...(f.abre && { abre: true }), ...(f.cuenta && { i: f.cuenta }), ...(f.sello && { j: f.sello === 'x' ? 1 : f.sello, s: f.sesiones }), ...(!f.en_mapa && { x: 1 }), ...(f.rol && { r: f.rol }),
 })
 // El rol que hay que respetarle a alguien, y el que puede usar. Para usarlo tiene que haber entrado con X y tener guardada su cuenta: sin ella, quien se quedara con su arroba entraría con su rol
 export const rango = g => g.n === SUPERADMIN ? 'superadmin' : g.r
@@ -109,14 +112,14 @@ export const ponCuenta = (a, cuenta) => toca(a, null, async (sql, g) => { if (g.
 // ---------- Los cargos. Nadie lleva el de otra persona, ni con otro puesto delante
 // Lo que ve cada cual de lo suyo. sitio: si le falta la provincia; otro: si hay más propuestas; quedan: cuántas veces puede pegar otro tuit; busca: si aún no se han buscado los suyos; rol: el que tenga, para enseñarle /administracion
 export const vive = g => g.p ?? g.px
-// Su enlace para compartir. El código sale de la clave, para que no baste con saber la arroba; v cambia con el cargo, la provincia y el sello, para que X no enseñe la tarjeta vieja
+// Su enlace para compartir. El código sale de la clave, para que no baste con saber la arroba; v cambia con el cargo, la provincia, el país y el sello, para que X no enseñe la tarjeta vieja
 const codigo = g => hash(`ver:${g.c}`).slice(0, 8)
-export const ver = g => `/u/${g.a}-${codigo(g)}?v=${hash(`${g.k?.[0] ?? ''}|${vive(g) ?? ''}|3${g.j ? '|j' : ''}`).slice(0, 4)}`
+export const ver = g => `/u/${g.a}-${codigo(g)}?v=${hash(`${g.k?.[0] ?? ''}|${vive(g) ?? ''}|3${g.j ? '|j' : ''}${g.e ? `|${g.e}` : ''}`).slice(0, 4)}`
 export async function compartida(u) { // u: arroba-código
   const [, a, c] = /^(\w{1,15})-([0-9a-f]{8})$/.exec(u) ?? []; if (!a) return null
-  const g = await base.lee(sql => suya(sql, a)); return g && codigo(g) === c ? { a: g.a, n: g.n, t: g.t, k: g.k, p: vive(g), j: !!g.j, ver: ver(g) } : null
+  const g = await base.lee(sql => suya(sql, a)); return g && codigo(g) === c ? { a: g.a, n: g.n, t: g.t, k: g.k, p: vive(g), ...(g.e && { e: g.e, abre: !!g.abre }), j: !!g.j, ver: ver(g) } : null
 }
-const vista = g => ({ k: g.k, p: vive(g), m: !g.x, j: !!g.j, sitio: !g.p, ver: ver(g), otro: !!g.o?.length, quedan: CAMBIOS - (g.v ?? 0), busca: !g.k && !g.b, rol: rolDe(g) ?? null })
+const vista = g => ({ k: g.k, p: vive(g), e: g.e ?? null, abre: !!g.abre, m: !g.x, j: !!g.j, sitio: !g.p, ver: ver(g), otro: !!g.o?.length, quedan: CAMBIOS - (g.v ?? 0), busca: !g.k && !g.b, rol: rolDe(g) ?? null })
 // Lo que se cambia desde la página pasa por aquí: solo toca lo suyo
 export const toca = (a, clave, f, aunque) => cambia(a, (sql, g, sal) => g && (clave === null || esSuya(g, clave)) ? f(sql, g, sal) : { igual: true, fuera: true }, aunque)
 export const estaCerrada = () => base.lee(async sql => !(await sql`select abierta from republica.estado`)[0].abierta)
@@ -147,12 +150,12 @@ export const rota = (a, clave) => toca(a, clave, async (sql, g) => {
   if (!g.o?.length) return { igual: true, ...vista(g) }
   await sql`update republica.cargos c set orden = hasta + 1 from (select min(orden) as desde, max(orden) as hasta from republica.cargos where persona = ${id(a)}) m where persona = ${id(a)} and orden = desde`; const [k, ...o] = g.o; return vista({ ...g, k, o: [...o, g.k] })
 })
-// La provincia: desde la página, con su clave; desde lista.mjs, sin ella (clave === null). campo: px es la de su perfil de X
-export const situa = (a, clave, prov, campo = 'p') => toca(a, clave, async (sql, g) => {
-  await (campo === 'px' ? sql`update republica.personas set provincia_x = ${prov} where id = ${id(a)}` : sql`update republica.personas set provincia = ${prov} where id = ${id(a)}`); return { a: g.a, ...vista({ ...g, [campo]: prov }) }
+// La provincia: desde la página, con su clave; desde lista.mjs, sin ella (clave === null). campo: px es la de su perfil de X. pais: el de quien vive fuera, si lo dice. Al acabar se vuelve a leer, porque quién abre una embajada lo sabe la base
+export const situa = (a, clave, prov, campo = 'p', pais = null) => toca(a, clave, async (sql, g) => {
+  await (campo === 'px' ? sql`update republica.personas set provincia_x = ${prov} where id = ${id(a)}` : sql`update republica.personas set provincia = ${prov}, pais = ${pais}::text where id = ${id(a)}`); return { a: g.a, ...vista(await suya(sql, a)) }
 })
-export const muestra = (a, clave, si) => toca(a, clave, async (sql, g) => { await sql`update republica.personas set en_mapa = ${!!si} where id = ${id(a)}`; return { a: g.a, ...vista({ ...g, x: !si }) } })
-export const enMapa = async () => (await todas()).filter(g => !g.x).map(g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.j && { j: true }) })) // j: ha entrado con X, y por eso firma la Constitución
+export const muestra = (a, clave, si) => toca(a, clave, async (sql, g) => { await sql`update republica.personas set en_mapa = ${!!si} where id = ${id(a)}`; return { a: g.a, ...vista(await suya(sql, a)) } })
+export const enMapa = async () => (await todas()).filter(g => !g.x).map(g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.e && { e: g.e }), ...(g.j && { j: true }) })) // j: ha entrado con X, y por eso firma la Constitución
 // Uno a mano, a quien ya está en la lista. otra: de quién es, si ya lo lleva otra persona
 export const ponCargo = async (sql, a, k) => {
   const [otra] = await sql`select coalesce(p.arroba, c.de) as a from republica.cargos c left join republica.personas p on p.id = c.de where c.asunto = ${asunto(k[0])} and c.de <> ${id(a)}`; if (otra) return { igual: true, otra: otra.a }
