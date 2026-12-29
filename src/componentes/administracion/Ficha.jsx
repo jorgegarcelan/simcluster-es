@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { concurso } from '../../lib/comun/concursos.js'
+import { domicilio } from '../../lib/comun/embajadas.js'
 import { puede, ROLES } from '../../lib/comun/equipo.js'
-import { PROVINCIAS } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
-import { Provincias } from '../portada/Provincias.jsx'
+import { Domicilio } from '../portada/Provincias.jsx'
 import { Candidatura } from './Concursos.jsx'
 import { useHaz, useRetira } from './Cosa.jsx'
 import { cuandoFue, Hechos } from './Hecho.jsx'
@@ -71,8 +71,8 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
           <label htmlFor="porque">Por qué</label><input id="porque" name="porque" type="text" autoComplete="off" maxLength={110} required defaultValue={g.porque} aria-describedby="nota-cargo" />
           <p id="nota-cargo">No sale de sus tuits, y en el registro queda que es a mano. No puede ser el de otra persona. Las otras propuestas que tuviera se borran.</p>{guarda}
         </form>)}
-        {fila('provincia', 'Provincia', g.p ? PROVINCIAS[g.p][0] : 'Sin provincia', cambia && boton('provincia', 'Cambiarla'), abierto === 'provincia' && <form onSubmit={alMandar(d => haz('provincia', d, 'Provincia cambiada.'))}>
-          <label htmlFor="provincia">Provincia</label><Provincias id="provincia" autoComplete="off" defaultValue={g.p ?? ''} autoFocus />{guarda}
+        {fila('provincia', 'Provincia', domicilio(g.p, g.e) ?? 'Sin provincia', cambia && boton('provincia', 'Cambiarla'), abierto === 'provincia' && <form onSubmit={alMandar(d => haz('provincia', d, 'Provincia cambiada.'))}>
+          <Domicilio id="provincia" p={g.p} e={g.e} autoComplete="off" autoFocus provincia="Provincia" pais="País, si lo ha dicho" />{guarda}
         </form>)}
         {fila('mapa', 'Mapa', g.m ? 'Sale con su foto y su cargo' : 'No sale', cambia && g.m && boton('mapa', 'Sacar del mapa'), abierto === 'mapa' && <Pregunta si="Sí, sacar" haz={() => haz('mapa', { mapa: false }, 'Ya no sale en el mapa.')} no={cierra}>
           <b>¿Sacar a @{g.a} del mapa?</b> También deja de salir entre quienes firman la Constitución. Para volver a salir tendrá que pedirlo desde su perfil.

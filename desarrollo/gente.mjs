@@ -1,5 +1,6 @@
 // La lista llena de gente inventada, para `npm run dev`. Al parar, se borra
 import { randomBytes } from 'node:crypto'
+import { FUERA } from '../src/lib/comun/embajadas.js'
 import { PROVINCIAS } from '../src/lib/comun/provincias.js'
 import { put } from './almacen.mjs'
 import { DISENOS } from './disenos.mjs'
@@ -31,7 +32,7 @@ pega.tuit = id => { const a = autores.get(id); return a && [a, 'Otro viernes, ot
 pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
 const { apunta, entra, nombra, situa, todas } = await import('../src/lib/servidor/lista.js'), { firma, propone } = await import('../src/lib/servidor/ideas.js'), { cambia } = await import('../src/lib/servidor/base.js')
-const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)]
+const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)], PAISES = ['PT', 'PT', 'PT', 'MX', 'GB', 'DE', null]
 const IDEAS = [ // [etapa, texto, cuántas firmas]. O, en vez de la etapa, { articulo }: una enmienda a ese artículo
   [{ articulo: 'capital' }, 'La capital será localhost, pero en verano se trasladará a 0.0.0.0 para que la vea todo el mundo.', 12],
   [{ articulo: 'descanso' }, 'Donde dice «viernes», que diga «viernes, vísperas de festivo y el día antes de irse de vacaciones».', 10],
@@ -56,7 +57,7 @@ const guarda = cual => Promise.all((DISENOS[cual]?.() ?? []).map(async cv => { c
 const dentro = [] // quienes pueden proponer y firmar: [arroba, clave]
 if (!(await todas()).length) {
   for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
-    const a = `demo_${n}`, { clave } = await apunta(a); if (i % 10 !== 5) await situa(a, clave, uno(DONDE)) // tres se quedan sin provincia
+    const a = `demo_${n}`, { clave } = await apunta(a); if (i % 10 !== 5) await (i % 5 === 2 ? situa(a, clave, FUERA, 'p', uno(PAISES)) : situa(a, clave, uno(DONDE))) // tres se quedan sin provincia, y seis viven fuera
     await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) { await entra(a, null, clave); dentro.push([a, clave]) }
   }
   for (const [i, [de, texto, firmas]] of IDEAS.entries()) {

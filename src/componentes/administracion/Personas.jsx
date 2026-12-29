@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { domicilio } from '../../lib/comun/embajadas.js'
 import { puede, ROLES } from '../../lib/comun/equipo.js'
-import { PROVINCIAS } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
@@ -46,7 +46,7 @@ function Lista({ f, pon }) {
           <li key={g.n}>
             <Retrato de={g} width="40" height="50" loading="lazy" />
             <p><Link href={`/administracion/personas/${g.n}`} prefetch={false}>@{g.a}</Link>{g.k ?? 'Sin cargo'}</p>
-            <p>{g.p ? PROVINCIAS[g.p][0] : 'Sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
+            <p>{domicilio(g.p, g.e) ?? 'Sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
             <p>{g.rol && <b>{ROLES[g.rol]}</b>}DNIA {g.n}</p>
           </li>
         ))}</ul>

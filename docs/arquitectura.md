@@ -4,7 +4,7 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
+| Las páginas: `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `src/app/api` |
 | Lo que se ve, con una carpeta por página | `src/componentes` |
 | Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |
@@ -28,11 +28,11 @@ flowchart LR
 1. **`/api/x`** manda a X a dar el permiso. Quien ya tiene la sesión abierta no sale de la web.
 2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador.
 3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
-4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia.
+4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia, y **`/embajadas`**, a la que vive fuera de España.
 
 Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y enmiendas a la Constitución y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. Las imágenes de una candidatura se ven en `/api/disenos/…`. La hoja de ruta enseña la más firmada de cada etapa.
 
-La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de `/api/concursos` y `/api/ideas`, igual que los avisos de la barra, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
+La Constitución no guarda nada: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de la lista, de `/api/concursos` y de `/api/ideas`, igual que los avisos de la barra, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
 
 `/administracion` es para [quien lleva la web](por-dentro.md#el-equipo) y habla con `/api/administracion/…`. A quien no tiene un rol, la página y sus rutas le contestan 404.
 

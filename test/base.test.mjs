@@ -63,12 +63,12 @@ test('la base no deja repetir arroba, número ni cargo, se pida como se pida', a
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 15); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 17); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
   const [v] = await sql`select reloptions::text as o from pg_class where oid = 'republica.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
 })
 
 // La web anterior sigue viva mientras se publica la nueva, y se puede volver a ella. Se quita a la vez que las vistas. Las tablas que han llegado después no las conoce, y no llevan vista
-const DESPUES = ['registro', 'registro_textos', 'vetos', 'concursos', 'firmas_retiradas']
+const DESPUES = ['registro', 'registro_textos', 'vetos', 'concursos', 'firmas_retiradas', 'embajadas', 'embajadores']
 test('los nombres de antes siguen valiendo para leer y para escribir', async () => {
   const de = async (esquema, tipos) => (await sql`select relname as n from pg_class where relnamespace = ${esquema}::regnamespace and position(relkind::text in ${tipos}) > 0 order by 1`).map(t => t.n); assert.deepEqual(await de('espera', 'v'), (await de('republica', 'rv')).filter(n => !DESPUES.includes(n))); assert.deepEqual(await de('espera', 'r'), [], 'ahí no hay datos')
   assert.equal((await sql`select 1 from pg_class where relnamespace = 'espera'::regnamespace and reloptions::text !~ 'security_invoker=true'`).length, 0)
@@ -107,7 +107,7 @@ const COPIA = () => ({
   gente: [
     { a: 'Ana_1', n: 1, c: hash(clave('ana')), px: '28' },
     { a: 'leo', n: 3, t: '2026-12-27T18:00:00.123Z', c: hash(clave('leo')), k: cargo('Cafés'), o: [cargo('los Cafés', 'Fiscal')], j: '1234567890123456789', s: [hash(clave('leo')), hash(clave('leo2'))], p: '08' },
-    { a: 'Eva', n: 7, t: '2026-12-28T09:30:00.000Z', c: hash(clave('eva')), k: cargo('Sillas'), o: [], v: 2, b: 1, p: '00', px: '41', j: 1, s: [5, 4, 3, 2, 1].map(i => hash(clave(`eva${i}`))), x: 1 },
+    { a: 'Eva', n: 7, t: '2026-12-28T09:30:00.000Z', c: hash(clave('eva')), k: cargo('Sillas'), o: [], v: 2, b: 1, p: '00', px: '41', e: 'PT', et: '2026-12-29T09:00:00.000Z', j: 1, s: [5, 4, 3, 2, 1].map(i => hash(clave(`eva${i}`))), x: 1 },
     { a: 'iris', n: 8, t: '2026-12-28T10:00:00.000Z', c: hash(clave('iris')), b: 1, i: '1234567890123456789', j: 1, s: [] },
   ],
 })
@@ -146,6 +146,19 @@ test('restaurar una copia', async () => {
   await L.quita('leo', null); await L.situa('eva', null, '28'); await L.entra('tarde', '8.8.8.8', clave('t')); await assert.rejects(C.restaura(nombre), /abierta/); await C.abre(false); const r = await C.restaura(nombre); assert.equal(r.personas, 4)
   const ahora = await C.vuelca(); assert.deepEqual(C.compara(buena, ahora, { conserva: true }), []); assert.equal(ahora.n, 10, 'el número que se dio después no se vuelve a dar'); assert.equal(Object.values(ahora.hoy.altas).reduce((a, b) => a + b), 3, 'los topes de hoy siguen contando')
   assert.deepEqual((await C.trae(r.antes)).lista.gente.map(g => g.a), ['Ana_1', 'Eva', 'iris', 'tarde'], 'lo que había antes de restaurar se guarda'); assert.ok(almacen.lee(nombre), 'y la que se ha usado no se borra, aunque sea vieja'); await C.abre(true); assert.equal((await L.busca('leo', clave('leo'))).n, 3)
+  const eva = (await L.todas()).find(g => g.a === 'Eva'); assert.deepEqual([eva.p, eva.e, eva.et], ['00', 'PT', '2026-12-29T09:00:00.000Z'], 'con su país y desde cuándo está, que es lo que dice quién está al frente de la embajada'); assert.ok(!/frente|abrio/.test(almacen.lee(nombre)))
+})
+
+test('las copias llevan quién abrió cada embajada, y no se la dan a quien vive allí ahora', async () => {
+  const con = () => ({ ...COPIA(), embajadas: [{ e: 'CH', n: 1, t: '2026-12-01T10:00:00.000Z', a: null, f: [] }, { e: 'PT', n: 3, t: '2026-12-02T10:00:00.000Z', a: 'leo', f: [['leo', '2026-12-02T10:00:00.000Z']] }] }), abrieron = async () => (await C.vuelca()).embajadas.map(x => [x.e, x.n, x.a, +new Date(x.t), x.f.map(([a]) => a).join()]), son = [['CH', 1, null, Date.UTC(2026, 11, 1, 10), ''], ['PT', 3, 'leo', Date.UTC(2026, 11, 2, 10), 'leo']]
+  await C.abre(false); await C.mete(con()); assert.deepEqual(await abrieron(), son); assert.deepEqual(C.compara(con(), await C.vuelca()), []); await C.abre(true); const { nombre } = await C.guarda(); await L.quita('leo', null); assert.deepEqual((await abrieron())[1].filter((_, i) => i !== 3), ['PT', 3, null, '']); assert.ok(C.compara(con(), await C.vuelca(), { conserva: true }).some(x => x.startsWith('Cambia una embajada:')))
+  await C.abre(false); await C.restaura(nombre); assert.deepEqual(await abrieron(), son); await almacen.put('copias/vieja.json', JSON.stringify(COPIA())); await C.restaura('copias/vieja.json'); assert.deepEqual(await abrieron(), son, 'si la copia es de antes, se quedan las que hay')
+  await assert.rejects(C.mete({ ...con(), embajadas: [{ e: 'PT', n: 1, t: '2026-12-02T10:00:00.000Z', a: null, f: [['nadie', '2026-12-02T10:00:00.000Z']] }] }), e => /La embajada PT la abrió o la llevó @nadie/.test(e.mal[0]))
+})
+
+test('una copia de antes de las embajadas se restaura igual, y deja a cada cual en Localhost', async () => {
+  const vieja = COPIA(); delete vieja.gente[2].e; delete vieja.gente[2].et; await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.abre(false); await C.mete(COPIA()); assert.equal((await C.restaura('copias/vieja.json')).personas, 4)
+  const eva = (await L.todas()).find(g => g.a === 'Eva'); assert.deepEqual([eva.p, eva.e, eva.et], ['00', undefined, undefined]); assert.deepEqual(C.compara(COPIA(), await C.vuelca()), ['@Eva: cambia el país, desde cuándo está en su embajada.'])
 })
 
 test('el programa de administración', async () => {

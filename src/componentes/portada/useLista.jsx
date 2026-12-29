@@ -29,11 +29,11 @@ const PRIMER_DIA = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no ti
 // ajena: el DNIA de otra persona, si se llega desde el enlace de su tuit
 export function useLista(ajena) {
   // r: lo último que ha dicho el servidor de ti. Sin r, este navegador no sabe quién eres.
-  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, m: sale en el mapa, j: ha entrado con X,
+  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, e: país, si vive fuera y lo ha dicho, frente: si es quien está al frente de la embajada de ese país, abrio: las que ha abierto, [[país, cuándo]…], m: sale en el mapa, j: ha entrado con X,
   //   sitio: le falta la provincia, ver: su enlace, otro: hay más propuestas, quedan: tuits que puede pegar, busca: faltan por buscar los suyos }
   const [r, ponR] = useState(null), actual = useRef(null)
   const [otra, ponOtra] = useState(ajena), [conocida, ponConocida] = useState(false) // conocida: miras el DNIA de otra persona y ya tienes el tuyo
-  const [borrador, ponBorrador] = useState({}) // lo que enseña el DNIA mientras eliges o esperas: { provincia, cargo }
+  const [borrador, ponBorrador] = useState({}) // lo que enseña el DNIA mientras eliges o esperas: { provincia, pais, cargo }
   const [avisos, ponAvisos] = useState({}), avisa = (donde, texto, mal = false) => ponAvisos(a => ({ ...a, [donde]: texto && { texto, mal } }))
   const [cabeza, ponCabeza] = useState('') // lo que sale en lugar del cargo mientras se busca o si falla
   const [dicho, ponDicho] = useState(null)
@@ -41,6 +41,7 @@ export function useLista(ajena) {
   const [sabe, ponSabe] = useState(false) // si ya ha contestado el servidor. Hasta entonces la cookie puede no estar
   const [abierto, abre] = useState('') // lo que se ha abierto a mano: el formulario de sitio o de cargo, o la pregunta de quita
   const [golpe, ponGolpe] = useState(0) // cada vez que sube, se estampa el sello
+  const [recien, ponRecien] = useState('') // la embajada que se acaba de abrir, por su país
   const [ocupado, ponOcupado] = useState(false), enMarcha = useRef(false)
 
   // El foco se pone después de pintar, cuando ya existe a dónde llevarlo
@@ -88,11 +89,11 @@ export function useLista(ajena) {
     return consigue({ enlace }, 'Leyendo tu tuit…', () => enfoca({ id: 'puesto', mira: true }), q => avisa('cargo', q.dice ?? FALLOS_CARGO[q.error] ?? dice(q, NOLEE), true))
   }
   const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), q => avisa('otro', dice(q, 'No se ha podido cambiar. Prueba otra vez.'), true))
-  const situa = provincia => {
-    avisa('sitio')
-    return espera('PUT', { provincia }, (ok, q) => {
-      if (!ok) return avisa('sitio', q.error === 'provincia' ? 'Elige tu provincia.' : fallo(q), true)
-      lleva(q); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
+  const situa = ({ provincia, pais }) => {
+    const antes = actual.current?.abrio ?? []; avisa('sitio')
+    return espera('PUT', { provincia, pais }, (ok, q) => {
+      if (!ok) return avisa('sitio', { provincia: 'Elige tu provincia.', pais: 'Ese país no está en la lista. Elige otro o déjalo sin decir.' }[q.error] ?? fallo(q), true)
+      lleva(q); ponRecien(q.abrio?.some(([e]) => e === q.e) && !antes.some(([e]) => e === q.e) ? q.e : ''); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
     })
   }
   const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? lleva(q) : avisa('mapa', fallo(q), true))
@@ -145,11 +146,11 @@ export function useLista(ajena) {
   // Lo que se dibuja en el DNIA
   const d = useMemo(() => {
     const de = r ?? otra; if (!de) return borrador
-    return { arroba: de.a, numero: de.n, fecha: +new Date(de.t ?? PRIMER_DIA), cargo: borrador.cargo ?? de.k?.[0], provincia: borrador.provincia ?? de.p, sellado: de.j, ver: de.ver }
+    return { arroba: de.a, numero: de.n, fecha: +new Date(de.t ?? PRIMER_DIA), cargo: borrador.cargo ?? de.k?.[0], provincia: borrador.provincia ?? de.p, pais: borrador.pais ?? de.e, sellado: de.j, ver: de.ver }
   }, [r, otra, borrador])
 
   return {
-    r, otra, conocida, entrando, sabe, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, buscando: !!borrador.cargo,
+    r, otra, conocida, entrando, sabe, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, recien, buscando: !!borrador.cargo,
     escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: ENFOCA[que], baja: true }) },
     buscaMios, leeTuit, otroCargo, situa, muestra, quita, cuenta,
   }

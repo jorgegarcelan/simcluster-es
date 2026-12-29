@@ -23,7 +23,20 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. Cada provincia es de un verde más claro cuanta más gente vive en ella, y lleva las fotos que quepan. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
 
-**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos y de las ideas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
+**Las embajadas.** Quien marca «Vivo fuera de España» puede decir además en qué país. Su provincia sigue siendo `00`, y el país va aparte, con un código de la lista cerrada de `src/lib/comun/embajadas.js`. Donde saldría Localhost sale entonces su embajada: en el DNIA, en el pasaporte y en la Constitución. En el mapa, la ficha de Localhost lleva a la gente por embajadas, y al final a quien no ha dicho el país.
+
+- A quien ya estaba en Localhost se lo recuerdan la portada, la ficha de Localhost y un hueco a lápiz en su pasaporte, que solo ve esa persona. `/perfil#sitio` abre el formulario directamente. De quien vive fuera y eligió una provincia no se sabe nada: tiene que cambiarla.
+- El nombre de cada embajada es el del país. Para ponerle otro se añade detrás, en ese mismo fichero: `PT: ['Portugal', 'El nombre nuevo']`.
+- La abre la primera persona que llega y sale en el mapa. Se guarda en la tabla `embajadas`, con el día y su número, porque no se pierde: su pasaporte dice «Abre la embajada en…» mientras está al frente, e «Inauguró la embajada en…» si se muda o vuelve a España. El cargo no cambia.
+- Quien se muda antes de un día no la ha abierto, y pasa a quien llegó después. Así no cuenta equivocarse de país, ni recorrerlos para juntar sellos. Lo hace la base, con el disparador `mueve_embajada`.
+- El número es el orden en que se abrieron y no cambia. Si una se deshace antes de un día, el suyo se lo queda la siguiente que se abra ese día.
+- Una embajada no se cierra. Si se va todo el mundo, el puesto queda vacante.
+- Al frente está quien lleva más tiempo de quienes salen en el mapa. No se guarda: lo calcula la base, en `al_frente`, en la vista `gente`. Si no es quien la abrió, su visado dice «Al frente de la embajada en…». Quien vuelve de otro país va detrás; quien vuelve a salir en el mapa recupera el sitio. Lo que sí se guarda, en `embajadores`, es quién ha estado al frente y desde cuándo, porque después ya no se puede saber. Menos de un día no cuenta.
+- Si quien la abrió se va de la lista, se borra su nombre y la embajada sigue abierta. Si se quita del mapa, solo ve ese sello en el suyo.
+- Cada una tiene su página, `/embajadas/ch`, con el código del país, que no cambia: la placa, quién está al frente, su historia y quién vive allí. La de un país donde aún no hay nadie dice cómo se abre, y si el país no existe sale la página de siempre. En `/embajadas` están todas. Se llega desde el mapa, los pasaportes y «Qué es».
+- Al abrir una, la portada y el perfil dan un botón para contarlo en X. La imagen del enlace es la placa, sin nadie, para que dé igual quién se quite después.
+
+**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 
 **La hoja de ruta**, en `/hoja-de-ruta`, sale de `src/lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 
@@ -115,11 +128,13 @@ Para añadir algo que pueda hacer el equipo:
 | Qué se cuenta de cada visita | `src/componentes/comun/visitas.js`. Si cambia, cambia también [lo que se guarda](../SECURITY.md#qué-se-guarda) |
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
+| Qué países hay y cómo se llama cada embajada | `src/lib/comun/embajadas.js` |
+| Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
 | Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js` |
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `src/lib/servidor/cargo.js` |
 | Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js` |
-| Provincia, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
+| Provincia, país, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
 | El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `Icono.jsx` |
 | Lo que se le puede hacer a una persona, y los vetos | `src/lib/servidor/personas.js`; cómo se ve, en `Personas.jsx` y `Ficha.jsx`, en `src/componentes/administracion` |

@@ -9,6 +9,7 @@
 //   npm run lista -- cuentas           le pregunta a X el número de cuenta de quien entró antes de que se guardara. X cobra por cada una, y hace falta X_BEARER_TOKEN en .env.lista
 import { apunta, arroba, muestra, pon, ponCuenta, quita, sinCuenta, situa, todas } from '../src/lib/servidor/lista.js'
 import { cuentasDe } from '../src/lib/servidor/x.js'
+import { sitio } from '../src/lib/comun/embajadas.js'
 import { PROVINCIAS } from '../src/lib/comun/provincias.js'
 const [orden, v] = process.argv.slice(2), a = arroba(v)
 if (orden === 'cuentas') {
@@ -27,6 +28,6 @@ else if (orden === 'cargo') {
 else if (orden === 'quita') console.log((await quita(a, null)).quitada ? `@${a} ya no está.` : `@${a} no estaba.`)
 else {
   const l = await todas()
-  for (const g of l) console.log(String(g.n).padStart(5), `@${g.a}`.padEnd(18), new Date(g.t).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }).padEnd(21), `${PROVINCIAS[g.p ?? g.px]?.[1] ?? ''}${!g.p && g.px ? ' (su perfil)' : ''}${g.x ? ' (sin mapa)' : ''}`.padEnd(34), g.j ? 'sellado' : '       ', g.k?.[0] ?? '')
+  for (const g of l) console.log(String(g.n).padStart(5), `@${g.a}`.padEnd(18), new Date(g.t).toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }).padEnd(21), `${sitio(g.p ?? g.px, g.e) ?? ''}${!g.p && g.px ? ' (su perfil)' : ''}${g.x ? ' (sin mapa)' : ''}`.padEnd(34), g.j ? 'sellado' : '       ', g.k?.[0] ?? '')
   console.log(`\n${l.length} en la lista.`)
 }

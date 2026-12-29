@@ -1,11 +1,15 @@
 // Dónde va cada cosa en el mapa. La forma de las provincias sale de src/lib/comun/geo.js; los nombres, de src/lib/comun/provincias.js
+import { embajada, FUERA } from '../../lib/comun/embajadas.js'
 import { GEO } from '../../lib/comun/geo.js'
 import { PROVINCIAS } from '../../lib/comun/provincias.js'
 
-export const FUERA = '00', FALTA = 'xx', RAROS = [FUERA, FALTA] // fuera de España, y quien todavía no ha dicho dónde vive
+export { FUERA }
+export const FALTA = 'xx', RAROS = [FUERA, FALTA] // fuera de España, y quien todavía no ha dicho dónde vive
 export const SITIOS = { ...PROVINCIAS, [FALTA]: ['Sin provincia', 'Sin empadronar', 'Falta que digan dónde viven.'] }
 export const nombre = p => SITIOS[p][1]
 export const largo = p => p === FUERA ? 'Fuera de España' : SITIOS[p][0]
+// Quien vive fuera, por embajadas: [[país, su gente]…], de más gente a menos. En '', al final, quien no ha dicho el país. primero: el que va delante de todos
+export const embajadas = (gente, primero) => [...Map.groupBy(gente, g => g.e ?? '')].sort(([a, x], [b, y]) => (b === primero) - (a === primero) || !a - !b || y.length - x.length || embajada(a).localeCompare(embajada(b), 'es'))
 
 // Lo que se ve del dibujo: la tierra va de 12 a 988 y de 102 a 721, y alrededor están los nombres que van en el mar
 export const VISTA = { x: 0, y: 62, w: 1004, h: 684 }

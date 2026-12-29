@@ -1,18 +1,18 @@
 // Las personas de la lista, para quien lleva la web: verlas, cambiarles algo, quitarlas y vetar su cuenta. Todo pasa por sobre(), que mira quién manda sobre quién, y queda en el registro
 import { manda, puede, QUITAR_AL_DIA, SUPERADMIN } from '../comun/equipo.js'
-import { PROVINCIAS } from '../comun/provincias.js'
+import { domicilio as enTexto } from '../comun/embajadas.js'
 import { limpia, pega } from '../comun/textoDeIdea.js'
 import * as base from './base.js'
 import { asunto, cargosDe, tuitDe } from './cargo.js'
 import { concursos } from './concursos.js'
 import { carne, esNumero, sobre } from './equipo.js'
 import { ideas } from './ideas.js'
-import { persona, ponCargo, provincia, rango, releva, rolDe, seVa, toca, todas, turno, ver, vive } from './lista.js'
+import { domicilio, persona, ponCargo, rango, releva, rolDe, seVa, toca, todas, turno, ver, vive } from './lista.js'
 import { id } from './participa.js'
 import { apunta } from './registro.js'
 
 // ---------- Verlas. No salen ni el número de su cuenta de X, ni los resúmenes de sus claves, ni a quién ha votado
-const resumen = g => ({ ...carne(g), t: g.t, p: vive(g), m: !g.x, j: !!g.j }) // m: sale en el mapa; j: ha entrado con X
+const resumen = g => ({ ...carne(g), t: g.t, p: vive(g), e: g.e, m: !g.x, j: !!g.j }) // m: sale en el mapa; j: ha entrado con X
 // De la última en llegar a la primera, que son las que faltan por mirar
 export const personas = async () => (await todas()).map(resumen).reverse()
 // Una, con lo que ha hecho. n: su número, como viene en la dirección. toca: si quien mira manda sobre ella. otras: las otras propuestas de cargo que tiene, para quien se lo puede cambiar
@@ -55,10 +55,14 @@ export function escribeCargo(a, clave, n, cargo, porque) {
     await apuntaCargo(sql, yo, n, antes, k[0], { mano: true }); return {}
   })
 }
-export const cambiaProvincia = (a, clave, n, v) => provincia(v) ? sobre(a, clave, 'cambiar', n, async (sql, yo) => {
-  const [{ antes }] = await sql`select coalesce(provincia, provincia_x) as antes from republica.personas where numero = ${n}`; if (antes === v) return { igual: true }
-  await sql`update republica.personas set provincia = ${v} where numero = ${n}`; await apunta(sql, yo, 'cambia-provincia', n, {}, cambio(PROVINCIAS[antes]?.[0] ?? 'sin provincia', PROVINCIAS[v][0])); return {}
-}) : { mal: 'Elige una provincia.' }
+// Con el país, si vive fuera
+export function cambiaProvincia(a, clave, n, v, pais) {
+  const { mal, 0: p, 1: e } = domicilio(v, pais); if (mal) return { mal: mal === 'pais' ? 'Ese país no está en la lista.' : 'Elige una provincia.' }
+  return sobre(a, clave, 'cambiar', n, async (sql, yo) => {
+    const [antes] = await sql`select coalesce(provincia, provincia_x) as p, pais as e from republica.personas where numero = ${n}`; if (antes.p === p && antes.e === e) return { igual: true }
+    await sql`update republica.personas set provincia = ${p}, pais = ${e}::text where numero = ${n}`; await apunta(sql, yo, 'cambia-provincia', n, {}, cambio(enTexto(antes.p, antes.e) ?? 'sin provincia', enTexto(p, e))); return {}
+  })
+}
 // Solo sacarla. Si no sale porque lo ha pedido, no la puede volver a poner nadie más
 export const sacaDelMapa = (a, clave, n) => sobre(a, clave, 'cambiar', n, async (sql, yo) => {
   if (!(await sql`update republica.personas set en_mapa = false where numero = ${n} and en_mapa returning numero`).length) return { igual: true }

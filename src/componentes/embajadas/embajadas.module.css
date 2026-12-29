@@ -1,0 +1,54 @@
+.pagina{padding-bottom:var(--sep-5)}
+.entrada{max-width:var(--renglon);padding:var(--sep-1) var(--lado) 0;font-size:var(--t-entrada);line-height:1.35}
+.vuelve{padding:var(--sep-4) var(--lado) 0;font-size:var(--t-lectura)}
+.vuelve a{display:inline-flex;align-items:center;min-height:var(--toque)}
+
+/* Todas: una placa por embajada y, debajo, quién abre la puerta */
+.placas{list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:var(--sep-4) var(--sep-3)}
+.placas>li{display:grid}
+.placas>li:not(.siguiente)>a{display:grid;grid-template-rows:1fr auto;gap:12px;text-decoration:none}
+.puerta{display:flex;gap:12px;align-items:center;min-height:60px}
+.puerta img,.vecinos img,.frente img{display:block;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--papel-claro)}
+.puerta b{display:block;font-size:var(--t-lectura);line-height:1.2;overflow-wrap:anywhere}
+.placas a:hover .puerta b{text-decoration:underline;text-underline-offset:3px}
+/* El hueco de la que viene, como en el álbum de Fundadores */
+.placas>.siguiente{align-content:center;justify-items:center;gap:12px;padding:var(--sep-3) var(--sep-2);border:var(--trazo) dashed var(--linea);border-radius:12px;text-align:center}
+.siguiente h2{font-size:var(--t-titulo-3);line-height:1.05}
+
+/* Una: la placa arriba, y debajo el libro de la embajada y quién vive allí */
+.una>*{max-width:1240px;margin-inline:max(var(--lado),(100% - 1240px)/2)}
+.una{padding-top:var(--sep-3)}
+.una>.vuelve{padding-inline:0}
+.cuenta{margin-top:var(--sep-2);text-align:center}
+.dentro{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sep-3);align-items:start;margin-top:var(--sep-3)}
+.libro{--orla:var(--orla-fina);display:grid;gap:var(--sep-4)}
+.libro h2,.vecinos h2{font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
+.frente{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px var(--sep-2);align-items:center;margin-top:var(--sep-1)}
+.frente img{width:96px;height:120px;border-color:var(--verde)}
+.frente a{display:inline-flex;align-items:center;min-height:var(--toque);font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
+.frente p{line-height:1.35}
+.firma{grid-column:1/-1;container-type:inline-size;padding-bottom:4px;border-bottom:1px solid var(--linea);font-size:var(--t-titulo-1)}
+.vacante{margin-top:var(--sep-1);font-size:var(--t-titulo-2);line-height:1.2}
+.norma{max-width:var(--renglon);margin-top:var(--sep-1)}
+.historia{list-style:none;margin:var(--sep-1) 0 0;padding:0}
+.historia li{padding:12px 0;border-top:1px solid var(--linea)}
+.historia time{font-size:var(--t-nota);font-weight:700}
+.historia p{font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
+
+.vecinos{padding:var(--sep-2)}
+.sola{margin-top:var(--sep-3)}
+.sola p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura)}
+.vecinos ul{list-style:none;margin:var(--sep-2) 0 0;padding:0;display:grid;gap:12px}
+.vecinos li a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 12px;align-items:center;min-height:60px;text-decoration:none}
+.vecinos img{width:48px;height:60px;border-color:var(--verde)}
+.vecinos li b,.vecinos li span span{display:block;overflow-wrap:anywhere;line-height:1.3}
+.vecinos li span span{font-size:var(--t-nota)}
+.vecinos li a:hover b{text-decoration:underline;text-underline-offset:3px}
+.tuya b{width:fit-content;padding:0 .25em;margin-left:-.25em;background:var(--amarillo)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
+
+/* Recién abierta, en la portada y en el pasaporte */
+.has{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:var(--sep-2);margin:var(--sep-1) 0 var(--sep-2)}
+.has p{flex:1 1 100%;font-size:var(--t-lectura);font-weight:700}
+
+@media(max-width:860px){.dentro{grid-template-columns:minmax(0,1fr)}}

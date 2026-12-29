@@ -1,4 +1,4 @@
-import { Provincias } from './Provincias.jsx'
+import { Domicilio } from './Provincias.jsx'
 import { NOTAS } from './useLista.jsx'
 
 const alMandar = (campo, f) => e => { e.preventDefault(); f(new FormData(e.currentTarget).get(campo)) }
@@ -7,9 +7,8 @@ const Aviso = ({ id, de, nota }) => <p id={id} role="status" className={de?.mal 
 // Los dos formularios de tu DNIA. Salen en la portada cuando hacen falta, y en el perfil cuando se abren
 export function PideProvincia({ lista }) {
   return (
-    <form noValidate onSubmit={alMandar('provincia', lista.situa)}>
-      <label htmlFor="donde">¿En qué provincia vives? Sale en tu DNIA y en el mapa</label>
-      <Provincias id="donde" defaultValue={lista.r.p ?? ''} aria-describedby="falta" onInput={e => lista.escribe({ provincia: e.target.value })} />
+    <form noValidate onSubmit={e => { e.preventDefault(); lista.situa(Object.fromEntries(new FormData(e.currentTarget))) }}>
+      <Domicilio id="donde" p={lista.r.p} e={lista.r.e} aria-describedby="falta" elige={lista.escribe} provincia="¿En qué provincia vives? Sale en tu DNIA y en el mapa" pais="¿En qué país vives? Es opcional. Sale en los mismos sitios, y tú, en la página de su embajada" />
       <button className="boton" disabled={lista.ocupado}>Seguir</button>
       <Aviso id="falta" de={lista.avisos.sitio} />
     </form>

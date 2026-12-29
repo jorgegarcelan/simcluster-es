@@ -79,7 +79,7 @@ Si la pantalla es nueva, basta con el después. Si cambias una animación, arras
 - Una función que cueste dinero necesita un tope por conexión y una prueba de ese tope.
 - Si algo falla, se dice. No se inventa un cargo ni se enseña una lista vacía como si no hubiera nadie.
 - Los comentarios explican por qué, no qué hace la línea.
-- El mapa, los retratos y los nombres de las provincias están en `src/lib/comun/`. Los usan la portada, el mapa, el DNIA y los sellos de Fundadores: si los cambias, míralos todos.
+- El mapa, los retratos y los nombres de las provincias y de las embajadas están en `src/lib/comun/`. Los usan la portada, el mapa, el DNIA y los sellos de Fundadores: si los cambias, míralos todos.
 
 ## Diseño
 

@@ -11,8 +11,8 @@ export const figura = (a, ancho = 48) => {
 }
 export const foto = g => g.ver.replace(/\?.*/, '/foto')
 
-// La foto de carné de alguien de la lista
+// La foto de carné de alguien de la lista. Si la página viene hecha del servidor, la foto puede haber fallado antes de que nadie escuche: por eso se mira también al empezar
 export function Retrato({ de, width, ...mas }) {
   const [falla, ponFalla] = useState(false)
-  return <img src={falla || !de.ver ? figura(de.a, width) : foto(de)} onError={() => ponFalla(true)} alt="" width={width} {...mas} />
+  return <img src={falla || !de.ver ? figura(de.a, width) : foto(de)} onError={() => ponFalla(true)} ref={i => { if (i?.complete && !i.naturalWidth) ponFalla(true) }} alt="" width={width} {...mas} />
 }
