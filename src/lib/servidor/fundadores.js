@@ -35,7 +35,7 @@ export async function fundadores() {
     IDEA,
     ...cambios.flatMap(c => de(c.author, c.commit.message.split('\n')[0].replace(/ \(#\d+\)$/, ''), c.commit.author.date)),
     ...nombres.filter(aceptado).flatMap(n => de(n.user, rebautiza(n.title), n.closed_at)),
-    ...votados.filter(v => !v.abierto).flatMap(v => { const c = concurso(v.id), g = primera(c, v.candidaturas); return g?.a ? [{ a: g.a, url: g.ver, hizo: corto(`${c.titulo}: «${g.texto}»`), t: new Date(c.hasta).toISOString() }] : [] }),
+    ...votados.filter(v => !v.abierto).flatMap(v => { const c = concurso(v.id, votados), g = primera(c, v.candidaturas); return g?.a ? [{ a: g.a, url: g.ver, hizo: corto(`${c.titulo}: «${g.texto}»`), t: new Date(c.hasta).toISOString() }] : [] }),
   ].toSorted((x, y) => esPrimero(y) - esPrimero(x) || new Date(x.t) - new Date(y.t))
   return [...Map.groupBy(l, x => esPrimero(x) ? 'primero' : `${x.foto ? 'github' : 'x'} ${x.a.toLowerCase()}`).values()].map(([x, ...mas]) => ({ ...x, ...(x === IDEA && foto && { foto }), mas: mas.length }))
 }

@@ -1,9 +1,7 @@
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-import { fallo, manda } from '../comun/participa.js'
 import { hora } from './Hecho.jsx'
 import { Pregunta } from './Pregunta.jsx'
+import { useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
@@ -32,19 +30,7 @@ export function Resumen({ ahora }) {
 
 // Cómo está la web, y las dos cosas que se pueden hacer desde aquí: una copia y parar los cambios
 export function EstadoWeb({ ahora }) {
-  const { r, falla, pide } = useTrae('estado'), fuera = useTrae('estado?servicios'), [abierto, ponAbierto] = useState(false), [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState({}), aviso = useRef(null)
-  useEffect(() => { if (dice.texto) aviso.current?.focus({ preventScroll: true }) }, [dice])
-  const haz = async (en, metodo, datos, hecho, mientras) => {
-    if (ocupado) return; ponOcupado(true); ponDice(mientras ? { en, texto: mientras } : {}); const [ok, q] = await manda('administracion/estado', metodo, datos); ponOcupado(false)
-    if (!ok) return ponDice({ en, texto: fallo(q) }); ponAbierto(false); await pide(); ponDice({ en, texto: hecho })
-  }
-  const cierra = () => { flushSync(() => ponAbierto(false)); document.getElementById('parar')?.focus() }
-  const fila = (id, titulo, texto, boton, dentro) => (
-    <div className={css.dato}>
-      <h3>{titulo}</h3><p>{texto}</p>{!dentro && boton && <div>{boton}</div>}{dentro}
-      {dice.en === id && <p ref={aviso} tabIndex={-1} role="status" className={css.dice}>{dice.texto}</p>}
-    </div>
-  )
+  const { r, falla, pide } = useTrae('estado'), fuera = useTrae('estado?servicios'), { abierto, ocupado, cierra, haz, boton, fila } = useRenglones('administracion/estado', pide)
   if (!r || falla) return <><h1>Estado</h1><section className={`hoja ${css.papel}`} aria-label="Estado"><Estado falla={falla} r={r} pide={pide} /></section></>
   const { parados, copias, topes } = r, aCero = new Date(ahora); aCero.setUTCHours(24, 0, 0, 0)
   return <>
@@ -52,12 +38,12 @@ export function EstadoWeb({ ahora }) {
     <section className={`hoja ${css.papel}`} aria-label="La web">
       <fieldset aria-disabled={ocupado}>
         {fila('cambios', 'Cambios', !parados ? 'Abiertos' : <><b>Parados{parados.t && ` desde ${cuando(parados.t, ahora).replace(/^El/, 'el').replace(/^Hoy/, 'hoy')}`}</b><span>Se puede mirar todo, pero nadie puede entrar con X ni cambiar nada, tampoco el equipo.</span></>,
-          parados ? <button className="boton" type="button" onClick={() => haz('cambios', 'PUT', { parados: false }, 'Ya está. Queda apuntado en el registro.')}>Reanudarlos</button> : <button id="parar" className="boton hueco" type="button" onClick={() => { ponDice({}); ponAbierto(true) }}>Pararlos</button>,
-          abierto && !parados && <Pregunta si="Sí, pararlos" haz={() => haz('cambios', 'PUT', { parados: true }, 'Ya está. Queda apuntado en el registro.')} no={cierra}>
+          parados ? <button className="boton" type="button" onClick={() => haz('cambios', 'PUT', { parados: false }, 'Ya está. Queda apuntado en el registro.')}>Reanudarlos</button> : boton('cambios', 'Pararlos'),
+          abierto === 'cambios' && !parados && <Pregunta si="Sí, pararlos" haz={() => haz('cambios', 'PUT', { parados: true }, 'Ya está. Queda apuntado en el registro.')} no={cierra}>
             <b>¿Parar los cambios en toda la web?</b> Se podrá mirar todo, pero nadie podrá entrar con X, proponer, firmar, votar, cambiar lo suyo ni quitarse de la lista. El equipo tampoco podrá tocar nada. Para reanudarlos hace falta una sesión tuya que ya esté abierta, como esta: no la cierres.
           </Pregunta>)}
         {fila('copia', 'Última copia', !copias ? NO_SE_SABE : <>{copias.t ? cuando(copias.t, ahora) : 'No hay ninguna'}<span>{copias.t && copias.falta && <b>Falta la de esta noche. </b>}{copias.cuantas > 0 && `Hay ${copias.cuantas === 1 ? '1 guardada' : `${copias.cuantas} guardadas`}. `}Se hace una cada noche y se borran a las dos semanas.</span></>,
-          <button className="boton hueco" type="button" onClick={() => haz('copia', 'POST', { copia: true }, 'Copia hecha.', 'Haciendo la copia…')}>Hacer una ahora</button>)}
+          <button className="boton hueco" type="button" onClick={() => haz('copia', 'POST', { copia: true }, 'Copia hecha.', { mientras: 'Haciendo la copia…' })}>Hacer una ahora</button>)}
       </fieldset>
     </section>
     <section className={`hoja ${css.papel}`} aria-labelledby="topes">

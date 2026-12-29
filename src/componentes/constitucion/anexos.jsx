@@ -61,7 +61,7 @@ const Tela = () => <div className={css.tela}><div className={css.muestra}><div s
 
 // El dinero, como va. Mientras se vota, si lo que va primero no lleva imágenes, la moneda está calcada a lápiz
 function LaMoneda({ todo }) {
-  const va = dinero(todo?.concursos), c = concurso('moneda'), prueba = abierto(todo, 'moneda') && <p className="lapiz">prueba de imprenta, sin valor hasta el {cierra(c)}</p>
+  const va = dinero(todo?.concursos), c = concurso('moneda', todo?.concursos), prueba = abierto(todo, 'moneda') && <p className="lapiz">prueba de imprenta, sin valor hasta el {cierra(c)}</p>
   return va?.imagenes ? <div className={css.dinero}>{va.imagenes.slice(0, 2).map(n => <img key={n} {...imagen(n)} alt="" />)}{prueba}</div> : <div className={css.moneda}><Moneda d={MUESTRA} nombre={va?.texto ?? ''} cruz lapiz={!!prueba} />{prueba}</div>
 }
 

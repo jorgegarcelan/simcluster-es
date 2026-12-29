@@ -1,10 +1,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { concurso } from '../../lib/comun/concursos.js'
 import { puede, ROLES } from '../../lib/comun/equipo.js'
 import { PROVINCIAS } from '../../lib/comun/provincias.js'
-import { fallo, manda } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
 import { Candidatura } from './Concursos.jsx'
@@ -12,6 +10,7 @@ import { useRetira } from './Cosa.jsx'
 import { cuandoFue, Hechos } from './Hecho.jsx'
 import { Idea } from './Ideas.jsx'
 import { Pregunta } from './Pregunta.jsx'
+import { alMandar, useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
@@ -48,21 +47,8 @@ export function Ficha({ yo, n, ahora }) {
 
 // Un renglón por dato. Lo que se abre y lo que ha pasado salen en su renglón. seFue: para decir que ya no está en la lista
 function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
-  const [abierto, ponAbierto] = useState(''), [ocupado, ponOcupado] = useState(false), [dice, ponDice] = useState({}), aviso = useRef(null), cambia = g.toca && puede(yo.rol, 'cambiar'), quita = g.toca && puede(yo.rol, 'quitar')
-  useEffect(() => { if (dice.texto) aviso.current?.focus({ preventScroll: true }) }, [dice])
-  const cierra = () => { const id = `abre-${abierto}`; flushSync(() => ponAbierto('')); document.getElementById(id)?.focus() }
-  const haz = async (en, datos, hecho, metodo = 'PUT', mientras) => {
-    if (ocupado) return; ponOcupado(true); ponDice(mientras ? { en, texto: mientras } : {}); const [ok, r] = await manda('administracion/personas', metodo, { n: g.n, ...datos }); ponOcupado(false)
-    if (!ok) return ponDice({ en, texto: fallo(r) }); if (metodo === 'DELETE') return seFue(hecho); ponAbierto(''); ponDice({ en, texto: hecho }); pide()
-  }
-  const alMandar = f => e => { e.preventDefault(); f(Object.fromEntries(new FormData(e.currentTarget))) }
-  const boton = (id, texto) => <button id={`abre-${id}`} className="boton hueco" type="button" onClick={() => { ponDice({}); ponAbierto(id) }}>{texto}</button>
-  const fila = (id, titulo, texto, botones, dentro) => (
-    <div className={css.dato}>
-      <h3>{titulo}</h3><p>{texto}</p>{!dentro && botones && <div>{botones}</div>}{dentro}
-      {dice.en === id && <p ref={aviso} tabIndex={-1} role="status" className={css.dice}>{dice.texto}</p>}
-    </div>
-  )
+  const { abierto, ocupado, cierra, haz: manda, boton, fila } = useRenglones('administracion/personas', pide), cambia = g.toca && puede(yo.rol, 'cambiar'), quita = g.toca && puede(yo.rol, 'quitar')
+  const haz = (en, datos, hecho, mas) => manda(en, mas?.seFue ? 'DELETE' : 'PUT', { n: g.n, ...datos }, hecho, mas)
   const guarda = <div><button className="boton">Guardar</button><button className="boton hueco" type="button" onClick={cierra}>Cancelar</button></div>
   const todo = junta.format(['su número', 'su cargo', 'su foto', g.rol && 'su rol', ideas && (ideas === 1 ? 'su idea' : `sus ${ideas} ideas`), candidaturas && (candidaturas === 1 ? 'su candidatura' : `sus ${candidaturas} candidaturas`), 'sus firmas', 'sus votos'].filter(Boolean))
   return (
@@ -72,7 +58,7 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
           <Retrato de={g} width="80" height="100" />
           <p><b>DNIA {g.n}</b><span><Link href={g.ver} prefetch={false}>Ver su DNIA</Link><a href={`https://x.com/${g.a}`}>Ver en X</a></span></p>
         </div>
-        {fila('cargo', 'Cargo', <>{g.k ?? 'Sin cargo'}{g.porque && <span>{g.porque}</span>}</>, cambia && <>{boton('cargo', 'Cambiarlo')}{puede(yo.rol, 'escribirCargo') && boton('mano', 'Escribirlo')}</>, abierto === 'cargo' ? <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.', 'PUT', 'Leyendo el tuit. Tarda unos segundos.'))}>
+        {fila('cargo', 'Cargo', <>{g.k ?? 'Sin cargo'}{g.porque && <span>{g.porque}</span>}</>, cambia && <>{boton('cargo', 'Cambiarlo')}{puede(yo.rol, 'escribirCargo') && boton('mano', 'Escribirlo')}</>, abierto === 'cargo' ? <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.', { mientras: 'Leyendo el tuit. Tarda unos segundos.' }))}>
           {g.otras.length > 0 && <><h4>Otras propuestas de sus tuits</h4><ul className={css.propuestas}>{g.otras.map(([k, porque], i) => (
             <li key={k}><p id={`propuesta-${i}`}>{k}<span>{porque}</span></p><button className="boton hueco" type="button" aria-describedby={`propuesta-${i}`} autoFocus={!i} onClick={() => haz('cargo', { propuesta: k }, 'Cargo cambiado.')}>Ponerle este</button></li>
           ))}</ul></>}
@@ -95,9 +81,9 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
         </Pregunta>)}
         {(g.rol || puede(yo.rol, 'roles')) && fila('rol', 'Rol', g.rol ? ROLES[g.rol] : 'Ninguno', g.toca && g.cuenta && puede(yo.rol, 'roles') && <Link className="boton hueco" href={`/administracion/equipo?busca=${g.n}`}>Cambiarlo</Link>)}
         {fila('quita', 'Lista', <>{g.t ? `Desde el ${dia.format(new Date(g.t))}` : 'Desde el primer día'}</>, quita && <>{boton('quita', 'Quitar de la lista')}{boton('veta', 'Vetar')}</>,
-          abierto === 'quita' ? <Pregunta si="Sí, quitar" haz={() => haz('quita', {}, `Has quitado de la lista a @${g.a}, con todo lo suyo.`, 'DELETE')} no={cierra}>
+          abierto === 'quita' ? <Pregunta si="Sí, quitar" haz={() => haz('quita', {}, `Has quitado de la lista a @${g.a}, con todo lo suyo.`, { seFue })} no={cierra}>
             <b>¿Quitar a @{g.a} de la lista?</b> Se borran {todo}. No se puede deshacer. Si vuelve a entrar con X, tendrá otro número.
-          </Pregunta> : abierto === 'veta' && <Pregunta si="Sí, vetar" haz={() => haz('quita', { veta: true }, `Has vetado a @${g.a}. Ya no está en la lista y ${g.cuenta ? 'su cuenta de X no puede volver a entrar' : 'no se puede entrar con esa arroba'}.`, 'DELETE')} no={cierra}>
+          </Pregunta> : abierto === 'veta' && <Pregunta si="Sí, vetar" haz={() => haz('quita', { veta: true }, `Has vetado a @${g.a}. Ya no está en la lista y ${g.cuenta ? 'su cuenta de X no puede volver a entrar' : 'no se puede entrar con esa arroba'}.`, { seFue })} no={cierra}>
             <b>¿Vetar a @{g.a}?</b> Se borran {todo}, y no se puede deshacer. {g.cuenta ? 'Su cuenta de X no podrá volver a entrar, aunque cambie de arroba, hasta que se levante el veto.' : 'Como no sabemos cuál es su cuenta de X, se veta la arroba. La primera cuenta que intente entrar con ella se queda fuera, y ya no le servirá cambiarla. Si la cambia antes de intentarlo, sí podrá entrar.'}
           </Pregunta>)}
       </fieldset>

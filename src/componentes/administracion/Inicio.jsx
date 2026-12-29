@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { cierra, CONCURSOS } from '../../lib/comun/concursos.js'
+import { cierra } from '../../lib/comun/concursos.js'
 import { puede } from '../../lib/comun/equipo.js'
 import { Actividad } from './Actividad.jsx'
 import { Resumen } from './EstadoWeb.jsx'
@@ -14,14 +14,14 @@ const TARJETAS = [['altas', 'Personas', 'personas'], ['ideas', 'Ideas', 'ideas']
 
 // Lo primero que se ve. ahora: la hora del servidor, para que la página diga lo mismo antes y después de cargarse
 export function Inicio({ yo, ahora }) {
-  const { r, falla, pide } = useTrae('inicio'), abierto = CONCURSOS.find(c => new Date(c.hasta) > ahora)
+  const { r, falla, pide } = useTrae('inicio')
   const nuevas = que => { const n = r?.cifras[que].dias.slice(-7).reduce((s, x) => s + x, 0); return n ? `${n} más en 7 días` : n === 0 && 'Nada nuevo en 7 días' }
   return <>
     <h1>{saluda(ahora)}, {yo.a}</h1>
     <p className={css.fecha}>{mayuscula(HOY.format(ahora).replace(',', ''))}</p>
     {r?.parados && <section className={`hoja ${css.papel}`} aria-label="Aviso"><p><b>Los cambios están parados en toda la web.</b> Se puede mirar todo, pero nadie puede entrar con X ni cambiar nada, tampoco el equipo.</p>{puede(yo.rol, 'estado') && <p><Link href="/administracion/estado">Ir a Estado</Link></p>}</section>}
     {!falla && <ul className={css.cifras}>{TARJETAS.map(([que, nombre, ruta]) => (
-      <li key={que} className="hoja"><Link href={`/administracion/${ruta}`}>{nombre}</Link><b>{r?.cifras[que].total}</b><span>{que === 'votos' && abierto ? `Se cierra el ${cierra(abierto)}` : nuevas(que)}</span></li>
+      <li key={que} className="hoja"><Link href={`/administracion/${ruta}`}>{nombre}</Link><b>{r?.cifras[que].total}</b><span>{que === 'votos' && r?.vota ? `Se cierra el ${cierra({ hasta: r.vota })}` : nuevas(que)}</span></li>
     ))}</ul>}
     <div className={css.acciones}>
       <Link className="boton" href="/administracion/personas">Buscar a alguien</Link>

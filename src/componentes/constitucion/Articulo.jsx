@@ -34,7 +34,7 @@ export function Enmiendas({ id, suyas = [] }) {
 
 // Un artículo que está en concurso: el hueco, y dentro, a lápiz, lo que va primero. Cuando se cierra, lo que ha ganado va a tinta. todo: lo que contesta /api/concursos. falla: si no ha contestado. titulo: h2 o h3, según dónde vaya
 export function Hueco({ x, todo, falla, titulo }) {
-  const { concurso: id, dice, vota } = x, c = concurso(id), va = todo?.concursos.find(x => x.id === id), gana = va && primera(c, va.candidaturas), ref = useVisto()
+  const { concurso: id, dice, vota } = x, c = concurso(id, todo?.concursos), va = todo?.concursos.find(x => x.id === id), gana = va && primera(c, va.candidaturas), ref = useVisto()
   const con = gana?.votos ? `, con ${votos(gana.votos)}` : '', texto = gana?.texto
   return (
     <article className={css.concurso} id={id} ref={ref}>

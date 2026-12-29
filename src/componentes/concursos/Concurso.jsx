@@ -15,7 +15,7 @@ import css from './concursos.module.css'
 
 // Un concurso: a la izquierda, qué se pide y tu candidatura; a la derecha, la papeleta con todas. Debajo, mientras está abierto, sus bases
 export function Concurso({ id }) {
-  const c = concurso(id), { g, dentro, todo, ponTodo, falla, pide, manda, falta } = useParticipa('concursos'), [orden, ponOrden] = useState('votos'), [nueva, ponNueva] = useState(null)
+  const { g, dentro, todo, ponTodo, falla, pide, manda, falta } = useParticipa('concursos'), c = concurso(id, todo?.concursos), [orden, ponOrden] = useState('votos'), [nueva, ponNueva] = useState(null)
   const de = todo?.concursos.find(x => x.id === id), l = de?.candidaturas ?? [], mia = l.find(x => x.mia), cerrado = de && !de.abierto, va = primera(c, l), ids = l.map(x => x.id).sort().join()
 
   const avisos = useAvisosAqui(id).filter(x => !['abierto', 'gana'].includes(x.que)) // eso ya lo dice la página
@@ -53,7 +53,7 @@ export function Concurso({ id }) {
         <div className={css.lado}>
           <p><Link href="/concursos">Todos los concursos</Link></p>
           <p className={css.de}>{c.que} {c.gana}</p>
-          <p className={css.fecha}>{cerrado ? `Se cerró el ${cierra(c)}.` : `Se cierra el ${cierra(c)} a las 23:59, hora peninsular.`}</p>
+          <p className={css.fecha}>{!de ? ' ' : cerrado ? `Se cerró el ${cierra(c)}.` : `Se cierra el ${cierra(c)} a las 23:59, hora peninsular.`}</p>
           {!cerrado && <p className={css.abajo}><a href="#bases">{c.plantillas ? 'Reglas, plantillas y encargo para tu agente de IA' : 'Reglas y encargo para tu agente de IA'}</a></p>}
           <Avisos l={avisos} />
           {cerrado ? ganadora

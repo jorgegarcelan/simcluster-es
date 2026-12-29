@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { reglas } from '../../lib/comun/bases.js'
-import { cierra, CONCURSOS, DESPUES, primera } from '../../lib/comun/concursos.js'
+import { cierra, concurso, CONCURSOS, DESPUES, primera } from '../../lib/comun/concursos.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { Dinero } from '../comun/Dinero.jsx'
@@ -20,7 +20,7 @@ export function Concursos() {
       <Titular>Concursos</Titular>
       <p className={css.entrada}>Lo que le falta al país lo propone y lo vota su gente. Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link>.</p>
       {falla && <p role="status" className={css.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-      <ul className={css.bandos}>{CONCURSOS.map(c => <Bando key={c.id} c={c} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
+      <ul className={css.bandos}>{CONCURSOS.map(c => <Bando key={c.id} c={concurso(c.id, todo?.concursos)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
       <div className={css.resto}>
         <section>
           <h2>Los que vienen</h2>
@@ -48,7 +48,7 @@ function Bando({ c, de, avisos }) {
           <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
           {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}
           <div className={css.plazo}>
-            <p>{cerrado ? 'Se cerró el' : 'Se vota hasta el'} {cierra(c)}.{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
+            <p>{de ? `${cerrado ? 'Se cerró el' : 'Se vota hasta el'} ${cierra(c)}.` : ' '}{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
             <Link className="boton" href={`/concursos/${c.id}`} aria-label={`${cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}: ${c.titulo}`}>{cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}</Link>
           </div>
         </div>

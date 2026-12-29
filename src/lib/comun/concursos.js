@@ -1,7 +1,7 @@
 // Los concursos, en orden. Para abrir uno, añádelo aquí: sus páginas salen solas, y sus bases, con bases.js
 import { pega } from './textoDeIdea.js'
 
-// id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner. hasta: cuándo se cierra. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. gano: lo que ganó, tal cual se presentó. Se apunta al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
+// id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
 export const CONCURSOS = [
   { id: 'moneda', titulo: 'La moneda y los billetes', que: 'El país no tiene dinero. Falta decidir cómo se llama y cómo son sus monedas y sus billetes.', gana: 'La propuesta que gane será el dinero de la República.', pide: 'Nombre de la moneda', largo: { min: 3, max: 24 }, imagenes: 6, hasta: '2027-01-17T23:59:59+01:00',
     explica: 'Por qué, y cuánto vale en euros',
@@ -14,7 +14,8 @@ export const CONCURSOS = [
 export const DESPUES = ['El lema del país', 'La televisión pública', 'El diario en papel', 'El periódico digital'] // los que vienen, sin orden decidido
 export const PORQUE = { min: 0, max: 140 } // la explicación, que se puede dejar vacía
 
-export const concurso = id => CONCURSOS.find(c => c.id === id)
+// l: lo que contesta /api/concursos, o lo que hay en la base. De ahí salen la fecha buena y, si está apuntado, gano: el nombre de lo que ganó, tal cual se presentó
+export const concurso = (id, l) => { const c = CONCURSOS.find(c => c.id === id), de = c && l?.find(x => x.id === id); return de ? { ...c, hasta: de.hasta ?? c.hasta, gano: de.gano } : c }
 // La que ha ganado, o la que va ganando. l: las candidaturas, que vienen por votos. Si ya está apuntada, sin el recuento; y si quien la presentó se ha ido, solo queda el texto
 export const primera = (c, l = []) => { if (!c.gano) return l[0]?.votos ? l[0] : null; const { votos, ...x } = l.find(x => x.texto === c.gano) ?? {}; return { ...x, texto: c.gano } }
 const dia = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
@@ -27,4 +28,4 @@ export const conOtroNombre = (l, nombre) => l.some(i => i.nombre && i.nombre !==
 // Los dibujos nuevos van donde estaban los de antes, porque la primera imagen es la que se ve como dinero en toda la web. Si no caben todos, las subidas se quedan
 export const cambiaDibujos = (l, hechas, max) => { const subidas = l.filter(i => !i.nombre), n = l.findIndex(i => i.nombre); return subidas.toSpliced(n < 0 ? subidas.length : n, 0, ...hechas.slice(0, max - subidas.length)) }
 // Cómo es el dinero ahora mismo: la candidatura que ha ganado o va primero, con su nombre y sus imágenes, o null. concursos: lo que contesta /api/concursos
-export const dinero = (concursos = []) => primera(concurso('moneda'), concursos.find(x => x.id === 'moneda')?.candidaturas)
+export const dinero = (concursos = []) => primera(concurso('moneda', concursos), concursos.find(x => x.id === 'moneda')?.candidaturas)

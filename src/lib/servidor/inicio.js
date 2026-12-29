@@ -1,6 +1,7 @@
 // Lo primero que ve quien lleva la web: cuánto hay, cuánto ha llegado cada día y lo último que ha pasado. De los votos solo sale cuántos hay
 import { puede } from '../comun/equipo.js'
 import * as base from './base.js'
+import { abierto, fechas } from './concursos.js'
 import { estaCerrada } from './lista.js'
 import { registro } from './registro.js'
 
@@ -24,6 +25,6 @@ const novedades = () => base.lee(async sql => (await sql`select x.id, x.que, x.t
 // Lo que ha hecho el equipo solo sale a quien puede ver el registro
 export async function inicio(yo) {
   const hoy = Date.parse(dia.format(Date.now())), dias = Array.from({ length: DIAS }, (_, i) => new Date(hoy - (DIAS - 1 - i) * 864e5).toISOString().slice(0, 10))
-  const [suyas, gente, { hechos }, parados] = await Promise.all([cifras(dias), novedades(), puede(yo.rol, 'registro') ? registro() : { hechos: [] }, estaCerrada()])
-  return { dias, cifras: suyas, ultimo: [...hechos.map(({ texto, ...h }) => h), ...gente].sort((x, y) => x.t < y.t ? 1 : -1).slice(0, ULTIMAS), parados }
+  const [suyas, gente, { hechos }, parados, l] = await Promise.all([cifras(dias), novedades(), puede(yo.rol, 'registro') ? registro() : { hechos: [] }, estaCerrada(), fechas()])
+  return { dias, cifras: suyas, ultimo: [...hechos.map(({ texto, ...h }) => h), ...gente].sort((x, y) => x.t < y.t ? 1 : -1).slice(0, ULTIMAS), parados, vota: l.find(abierto)?.hasta }
 }

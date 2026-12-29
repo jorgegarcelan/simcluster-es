@@ -7,7 +7,7 @@ const PRISA = 2 * 864e5 // desde dos días antes de cerrarse, se avisa otra vez 
 // Devuelve [{ id, que, concurso, texto, falta, suyo }]. El id cambia cuando cambia lo que cuenta, y entonces vuelve a contar como nuevo. falta: sigue ahí hasta que se hace. suyo: si va de su candidatura
 export function avisos(concursos, { dentro = false, visto = {}, ahora = Date.now() } = {}) {
   return concursos.flatMap(({ id, abierto, candidaturas: l }) => {
-    const c = concurso(id), antes = visto[id], sale = [], di = (que, texto, { falta = false, suyo = false } = {}) => sale.push({ id: `${que}:${id}`, que: que.split('-')[0], concurso: id, texto, falta, suyo }); if (!c) return []
+    const c = concurso(id, concursos), antes = visto[id], sale = [], di = (que, texto, { falta = false, suyo = false } = {}) => sale.push({ id: `${que}:${id}`, que: que.split('-')[0], concurso: id, texto, falta, suyo }); if (!c) return []
     if (!abierto) { const va = primera(c, l); if (va) di('gana', va.mia ? `Has ganado con «${va.texto}».` : `Ha ganado «${va.texto}».`, { suyo: va.mia }); return sale }
 
     const mia = l.find(x => x.mia), deOtras = l.filter(x => !x.mia), mas = (mia?.votos ?? 0) - (antes?.votos ?? 0), nuevas = antes?.hasta ? deOtras.filter(x => x.t > antes.hasta).length : 0

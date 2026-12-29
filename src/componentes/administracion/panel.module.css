@@ -186,6 +186,7 @@ p+.topes{margin-top:16px}
 /* Lo que ha presentado la gente: de quién es, qué es y cuántos apoyos tiene */
 .cosas{list-style:none;margin:0;padding:0}
 p+.cosas{margin-top:16px}
+.plazo{margin:20px 0}
 .cosas:first-child>li:first-child{padding-top:0;border-top:0}
 .cosas>li:last-child{padding-bottom:0}
 .cosas>li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 16px;padding:20px 0;border-top:1px solid var(--borde)}
@@ -240,7 +241,7 @@ p+.cosas{margin-top:16px}
   .sinFoto{grid-template-columns:minmax(0,1fr)}
   .gente :is(div,fieldset){justify-content:start}
   .dato{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
-  .dato>:is(div,.seguro){margin-top:8px}
+  .dato>:is(div,.seguro,.dice){margin-top:8px}
   .propuestas li{grid-template-columns:minmax(0,1fr)}
   .propuestas button{justify-self:start}
   .dato :is(form,.seguro,.dice){grid-column:1}

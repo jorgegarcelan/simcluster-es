@@ -10,7 +10,7 @@ No pongas claves, cookies, enlaces personales (`/u/arroba-código`) ni datos de 
 
 ## Quitarte de la lista
 
-Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas con sus imágenes y tus votos. Sirve aunque te apuntara otra persona. Quien tiene el número 1 no puede hacerlo desde la web, porque es quien da los roles. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
+Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas con sus imágenes y tus votos. Solo queda el nombre de una candidatura que haya ganado un concurso, sin decir de quién era. Sirve aunque te apuntara otra persona. Quien tiene el número 1 no puede hacerlo desde la web, porque es quien da los roles. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
 
 ## Qué se guarda
 
@@ -33,7 +33,7 @@ En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constituci�
 
 En Fundadores se ven el usuario y la foto públicos de GitHub de quien ha cambiado el código o propuesto un nombre que se ha quedado, y la arroba de quien ha ganado un concurso. También la de quien publicó el DNI del que sale la idea, con su foto mientras salga en el mapa. De GitHub no se guarda nada: se le pregunta cada hora.
 
-Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. El superadmin puede hacer otra en cualquier momento, que lleva lo mismo. Todas se borran a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
+Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos, la fecha y el ganador de cada concurso y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. El superadmin puede hacer otra en cualquier momento, que lleva lo mismo. Todas se borran a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
 
 ## Quién puede ver y cambiar qué
 
@@ -45,6 +45,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | Ver toda la lista y la ficha de cada persona | Sí | Sí | Sí |
 | Retirar ideas, enmiendas y candidaturas de otras personas | Sí | Sí | Sí |
 | Retirar una candidatura de un concurso ya cerrado | No | No | Sí |
+| Cambiar hasta cuándo se vota en un concurso, cerrarlo, volver a abrirlo y apuntar qué ha ganado | No | No | Sí |
 | Cambiar el cargo de otra persona por otro que salga de sus tuits, cambiar su provincia, sacarla del mapa y cerrar sus sesiones | No | Sí | Sí |
 | Ponerle un cargo escrito a mano | No | No | Sí |
 | Quitar a otra persona de la lista y vetar su cuenta de X | No | Hasta 10 personas en 24 horas | Sí |
@@ -64,6 +65,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 - El rol va con la persona, no con su arroba. Para tenerlo hay que haber entrado con X, y si alguien deja su arroba, quien se quede con ella no se queda con el rol. Quien se quita de la lista lo pierde.
 - El permiso se comprueba en el servidor en cada página, en cada consulta y en cada cambio. A quien no tiene un rol le contesta como si `/administracion` no existiera.
 - El voto de un concurso es secreto también para el equipo: `/administracion` enseña el recuento de cada candidatura, como la web, y cuántos votos ha habido cada día entre todas.
+- El superadmin no elige qué gana un concurso: solo puede apuntar la candidatura más votada, y con el concurso ya cerrado. De la que gana se guarda el nombre, y se queda aunque quien la presentó se quite de la lista.
 - Con los cambios parados se puede mirar todo, pero nadie puede entrar con X ni cambiar nada, tampoco el equipo. Eso incluye quitarse de la lista: hay que esperar a que se reanuden. Cerrar la sesión sí se puede.
 - El estado no enseña claves, ni qué plan tienen los servicios de fuera, ni cuánto se paga. De los topes solo dice cuánto se ha gastado entre todo el mundo, no quién. Las copias no se pueden ver, bajar ni restaurar desde la web.
 
@@ -71,6 +73,6 @@ Quien tiene las claves de la base de datos puede verla y cambiarla entera, y lo 
 
 ### El registro
 
-Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora, y si el cargo está escrito a mano. También se apunta quién hace una copia, para los cambios o los reanuda. Va en la misma operación: si no se puede apuntar, no se hace. La copia es la excepción, porque se guarda en otro sitio: se apunta después de hacerla. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
+Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora, y si el cargo está escrito a mano. También se apunta quién hace una copia, para los cambios o los reanuda, y quién cambia la fecha de un concurso, lo cierra, lo vuelve a abrir o apunta qué ha ganado. Va en la misma operación: si no se puede apuntar, no se hace. La copia es la excepción, porque se guarda en otro sitio: se apunta después de hacerla. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
 
 De cada persona guarda el número de su DNIA, no la arroba. Cuando alguien deja la lista, porque se quita o porque le quita el equipo, se borran los textos de lo que se le retiró y se le cambió, y en el registro queda solo su número, que no se vuelve a dar. Ese número ya no lleva a nadie, salvo mientras su cuenta esté vetada.

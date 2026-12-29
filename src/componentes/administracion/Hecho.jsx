@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { concurso } from '../../lib/comun/concursos.js'
+import { cierra, concurso } from '../../lib/comun/concursos.js'
 import { ROLES } from '../../lib/comun/equipo.js'
 import { firmas, votos } from '../comun/participa.js'
 import css from './panel.module.css'
@@ -12,7 +12,7 @@ const con = d => { const l = [d.ideas > 0 && (d.ideas === 1 ? '1 idea' : `${d.id
 
 const FRASES = {
   'retira-idea': (d, p) => <>ha retirado una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
-  'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{titulo(d.concurso)}»{d.votos > 0 && `, con ${votos(d.votos)}`}</>,
+  'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{titulo(d.concurso)}»{d.votos > 0 && `, con ${votos(d.votos)}`}{d.gano && ', que había ganado'}</>,
   'cambia-cargo': (d, p) => <>ha {d.mano ? 'escrito a mano' : 'cambiado'} el cargo <Quien p={p} tras="de" /></>,
   'cambia-provincia': (d, p) => <>ha cambiado la provincia <Quien p={p} tras="de" /></>,
   'saca-mapa': (d, p) => <>ha sacado del mapa <Quien p={p} tras="a" /></>,
@@ -20,6 +20,11 @@ const FRASES = {
   quita: (d, p) => `ha quitado de la lista al DNIA ${p.n}${con(d)}`,
   veta: (d, p) => `ha vetado al DNIA ${p.n}${con(d)}`,
   'levanta-veto': (d, p) => `ha levantado el veto al DNIA ${p.n}`,
+  'cambia-fecha': d => `ha cambiado el cierre de «${titulo(d.concurso)}»: era el ${cierra({ hasta: d.antes })} y ahora es el ${cierra(d)}`,
+  'cierra-concurso': d => `ha cerrado «${titulo(d.concurso)}», que se cerraba el ${cierra({ hasta: d.antes })}`,
+  'reabre-concurso': d => `ha vuelto a abrir «${titulo(d.concurso)}», hasta el ${cierra(d)}`,
+  'apunta-ganador': (d, p) => <>ha apuntado que «{titulo(d.concurso)}» lo ha ganado la candidatura <Quien p={p} tras="de" />, con {votos(d.votos)}</>,
+  'quita-ganador': d => `ha quitado la ganadora que estaba apuntada en «${titulo(d.concurso)}»`,
   'da-rol': (d, p) => d.antes ? <>ha pasado <Quien p={p} tras="a" /> de {rol(d.antes)} a {rol(d.rol)}</> : <>ha hecho {rol(d.rol)} <Quien p={p} tras="a" /></>,
   'quita-rol': (d, p) => <>ha quitado el rol de {rol(d.antes)} <Quien p={p} tras="a" /></>,
   'hace-copia': d => `ha hecho una copia, con ${d.personas === 1 ? '1 persona' : `${d.personas} personas`}`,

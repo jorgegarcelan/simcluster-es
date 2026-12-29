@@ -6,7 +6,7 @@ import { Hechos, hora } from './Hecho.jsx'
 import { Estado } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const TIPOS = [['', 'Todo'], ['retiradas', 'Lo retirado'], ['personas', 'Las personas'], ['roles', 'Los roles'], ['web', 'La web']]
+const TIPOS = [['', 'Todo'], ['retiradas', 'Lo retirado'], ['personas', 'Las personas'], ['concursos', 'Los concursos'], ['roles', 'Los roles'], ['web', 'La web']]
 const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' })
 
 // Qué ha hecho el equipo, de lo más nuevo a lo más viejo y por días. Solo se mira

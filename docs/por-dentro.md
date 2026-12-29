@@ -33,7 +33,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Los fundadores**, en `/fundadores`, son quien empezó el país y, detrás, quienes han dejado algo hecho, por orden de llegada: un cambio en `main`, un nombre de provincia que se ha quedado o un concurso ganado. Los dos primeros salen de GitHub. Antes de todo eso va la idea, el DNI open source de @alvarombt, que está escrita en `src/lib/servidor/fundadores.js`. Para que cuente un nombre, su aviso tiene que llevar la etiqueta `provincias` y cerrarlo como completado alguien que no sea quien lo abrió; al fusionar una PR con `Closes #número` se cierra así. La respuesta vale una hora, porque GitHub deja preguntar sesenta veces por hora.
 
-**Los concursos**, en `/concursos`, salen de `src/lib/comun/concursos.js`: qué se pide, cuántas imágenes caben, qué se hace con lo que gane y hasta cuándo. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar lo que ha ganado en `gano`, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo, y el dinero cambia solo en toda la web; lo demás se pone a mano.
+**Los concursos**, en `/concursos`, salen de `src/lib/comun/concursos.js`: qué se pide, cuántas imágenes caben, qué se hace con lo que gane y hasta cuándo. La fecha se puede cambiar después desde `/administracion`, y entonces manda la de la base. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar en `/administracion` lo que ha ganado, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo, y el dinero cambia solo en toda la web; lo demás se pone a mano.
 
 **Las bases de un concurso** salen debajo de la papeleta mientras está abierto: los pasos, las reglas, un ejemplo, las plantillas y el encargo, un texto que se copia para dárselo a un agente de IA. Las escribe `src/lib/comun/bases.js` con lo que pone en `concursos.js` y con los mismos topes que comprueba el servidor, así que al cambiar un tope cambian solas. Las plantillas se dibujan en SVG, en `public/plantillas`, y `npm run plantillas` saca el PNG de cada una y el ejemplo, que lo dibuja el taller.
 
@@ -64,6 +64,13 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 **Un veto** es una fila de `vetos` con el número de la cuenta de X. La mira `entra`, en `lista.js`, antes de dejar pasar a nadie. Si no se sabe ese número, lleva la arroba, y `entra` la cambia por el número de la primera cuenta que llega con ella. La base también los hace cumplir, con el disparador `sin_veto` de `personas`: así valen aunque se vuelva a una versión de la web que no los mire.
 
 **Las candidaturas y las ideas** se ven enteras en el panel, con las mismas funciones que sus páginas, `concursos` e `ideas`, así que tampoco dice quién ha votado. Para retirar algo se usan las rutas de siempre, `/api/concursos` y `/api/ideas`, que miran el rol.
+
+**Llevar los concursos** es solo del superadmin: cambiar el último día para votar, cerrar uno en el momento, volver a abrirlo y apuntar qué ha ganado. Está al final de `concursos.js`, en `src/lib/servidor`. Se guarda en la tabla `concursos`, que solo tiene los que se han tocado; de los demás vale la fecha del código. `concurso(id, l)`, en `src/lib/comun/concursos.js`, junta las dos cosas: quien necesite la fecha o el ganador tiene que darle lo que contesta `/api/concursos`.
+
+- Se cierra siempre a las 23:59:59 en la península, y como mucho dentro de un año.
+- Solo se apunta como ganadora la más votada, que es lo que dicen las bases, y con el concurso cerrado. Volver a abrirlo o retirarla quita lo apuntado.
+- La tarjeta que sale en X al compartir un concurso puede tardar una hora en enseñar la fecha nueva.
+- Si se vuelve a una versión de la web anterior a esto, vale otra vez la fecha del código.
 
 **El registro** está en `registro.js`, y solo lo ve el superadmin. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
 
@@ -97,7 +104,7 @@ Para añadir algo que pueda hacer el equipo:
 | Los fundadores | `src/componentes/fundadores/Fundadores.jsx`, `src/app/api/fundadores/route.js` y `src/lib/servidor/fundadores.js` |
 | Las etapas y lo que falta por decidir | `src/lib/comun/etapas.js`; el dibujo, en `src/componentes/ruta/Ruta.jsx` |
 | Las ideas y las enmiendas | `src/componentes/ideas/Ideas.jsx`, `src/app/api/ideas/route.js` y `src/lib/servidor/ideas.js`; lo que se admite, en `src/lib/comun/textoDeIdea.js` |
-| Abrir un concurso, o cambiar su fecha o sus textos | `src/lib/comun/concursos.js`. Si es nuevo, también su artículo, en los dos ficheros de la Constitución |
+| Abrir un concurso nuevo o cambiar los textos de uno | `src/lib/comun/concursos.js`. La fecha de uno que ya está abierto y lo que ha ganado se cambian en `/administracion/concursos`. Si es nuevo, también su artículo, en los dos ficheros de la Constitución |
 | Cómo se ven y cómo funcionan los concursos | `src/componentes/concursos/Concurso.jsx` y `Concursos.jsx`, `src/app/api/concursos/route.js` y `src/lib/servidor/concursos.js` |
 | Las bases de un concurso | Lo que solo tiene ese, en `src/lib/comun/concursos.js`; lo que tienen todos y el encargo para un agente de IA, en `bases.js`; cómo se ven, en `src/componentes/concursos/Bases.jsx` |
 | Las plantillas | Su SVG, en `public/plantillas`. Después, `npm run plantillas` |

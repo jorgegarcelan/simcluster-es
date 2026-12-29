@@ -12,7 +12,7 @@ export function visados(g, { concursos = [], ideas } = {}, propio = false) {
     { id: 'entrada', que: 'entrada', n: g.n, t: g.t, p: g.p },
     ...g.j ? [{ id: 'constitucion', que: 'constitucion' }] : falta('constitucion', 'constitucion', '/api/x'),
     ...concursos.flatMap(({ id, abierto, candidaturas: l }) => {
-      const c = concurso(id); if (!c) return []
+      const c = concurso(id, concursos); if (!c) return []
       const [suya] = suyas(l, g.a), ruta = `/concursos/${id}`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo
       const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : abierto && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', ruta, de) : []
       return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: suya.texto, votos: suya.votos }] : abierto ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
