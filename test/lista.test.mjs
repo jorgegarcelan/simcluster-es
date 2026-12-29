@@ -3,7 +3,7 @@ import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { acepta, pega } from '../desarrollo/pega.mjs'
+import { acepta, pega, SITIOS } from '../desarrollo/pega.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { sql, todo, vacia } from './base.mjs'
 
@@ -11,7 +11,7 @@ const LISTA = '../src/lib/servidor/lista.js', L = await import(LISTA), lista = a
 const x = await import('../src/app/api/x/route.js'), vuelve = await import('../src/app/api/x/vuelve/route.js')
 const foto = await import('../src/app/u/[u]/foto/route.js'), tarjeta = await import('../src/app/u/[u]/dnia.png/route.js'), { cabezaDe } = await import('../src/lib/servidor/cabeza.js')
 const { asunto } = await import('../src/lib/servidor/cargo.js'), preparado = (a, cargo) => sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto) values (${a}, true, 1, ${cargo}, 'Por algo', ${asunto(cargo)})`
-const { numeroDnia } = await import('../src/lib/comun/dnia.js'), WEB = 'https://ejemplo.test', { WEB: PUBLICA } = await import('../src/lib/comun/web.js')
+const { limpia } = await import('../src/lib/comun/textoDeIdea.js'), { numeroDnia } = await import('../src/lib/comun/dnia.js'), WEB = 'https://ejemplo.test', { WEB: PUBLICA } = await import('../src/lib/comun/web.js')
 console.log = () => {}; console.error = () => {} // las funciones apuntan lo que gastan y lo que falla
 
 // X: los tuits que se van escribiendo. El modelo da un cargo por cada cosa que haya detrás de «dice»
@@ -97,6 +97,21 @@ test('muchas altas a la vez desde dos servidores: ninguna se pierde ni repite n�
 test('20 altas y 30 entradas al día por conexión, y la IP no se guarda', async () => {
   const c = []; for (let i = 0; i < 31; i++) c.push(await navegador('203.0.113.7').entra(i < 21 ? `tope${i}` : 'tope0'))
   assert.deepEqual(c, [...Array(20).fill('/#x=bien'), '/#x=tope', ...Array(9).fill('/#x=bien'), '/#x=tope']); assert.equal(pega.entradas, 30, 'pasado el tope no se gasta'); assert.ok(!(await todo()).includes('203.0.113.7'))
+})
+
+test('volver de X con un código inventado no gasta el tope de todo el mundo', async () => {
+  const n = navegador('203.0.113.8'), url = new URL(acepta(await n.vaAX(), 'ana')); url.searchParams.set('code', 'inventado')
+  assert.equal(await n.vuelveDeX(url.href), '/#x=fallo'); assert.deepEqual((await sql`select que from republica.topes`).map(t => t.que), ['vueltas'], 'solo cuenta para esa conexión'); assert.equal(pega.entradas, 0)
+})
+
+test('un texto enorme no deja a la web pensando', async () => {
+  const t = performance.now(); assert.equal(L.arroba('/'.repeat(100_000) + '\nx'), null); limpia('a' + '\u0301\u0316'.repeat(50_000)); assert.ok(performance.now() - t < 500)
+})
+
+test('la foto de quien se quita mientras llega no se queda guardada', async t => {
+  const [A, { ver }] = await dentro('ana'), antes = SITIOS['unavatar.io']; t.after(() => { SITIOS['unavatar.io'] = antes }); almacen.vacia(); let quitada
+  SITIOS['unavatar.io'] = async () => { quitada = (await A('DELETE', { arroba: 'ana' })).quitada; return new Response('cara', { headers: { 'content-type': 'image/png' } }) }
+  assert.equal((await pide(foto, ver.replace('?', '/foto?'))).status, 404); assert.deepEqual([quitada, almacen.lee('foto-ana')], [true, undefined])
 })
 
 test('la provincia: se pide a quien le falta y solo la cambia su dueña', async () => {
@@ -185,9 +200,11 @@ test('en local, X vuelve a la dirección que está abierta, que no puede ser loc
   const { default: config } = await import('../next.config.mjs'), [, r] = await config('phase-development-server').redirects(); assert.deepEqual([r.source, r.has[0].value, r.destination], ['/api/x', 'localhost', 'http://127.0.0.1:4175/api/x'])
 })
 
-test('la dirección de antes lleva a la nueva, con su ruta', async () => {
+test('la dirección de antes lleva a la nueva, con su ruta, menos la copia de cada noche', async () => {
   const { default: config } = await import('../next.config.mjs'), [r, ...mas] = await config('phase-production-build').redirects(); assert.deepEqual(mas.map(x => x.source), ['/concursos/lema'])
-  assert.deepEqual([r.source, r.has, r.destination, r.permanent], ['/:ruta*', [{ type: 'host', value: 'republicadelsimcluster.vercel.app' }], `${PUBLICA}/:ruta*`, false]); assert.ok(!PUBLICA.includes(r.has[0].value), 'si fueran la misma, no acabaría nunca')
+  assert.deepEqual([r.has, r.destination, r.permanent], [[{ type: 'host', value: 'republicadelsimcluster.vercel.app' }], `${PUBLICA}/:ruta`, false]);
+  const { crons: [{ path }] } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')), va = new RegExp(`^${r.source.replace(':ruta', '')}$`); assert.deepEqual(['/', '/mapa', '/u/ana-1', '/api/copias', path].map(x => va.test(x)), [true, true, true, true, false], 'Vercel la pide ahí y no sigue los desvíos')
+  assert.ok(!PUBLICA.includes(r.has[0].value), 'si fueran la misma, no acabaría nunca')
 })
 
 test('lo que va al navegador no importa nada del servidor, y de src/ solo instrumentation.js carga desarrollo/', async () => {

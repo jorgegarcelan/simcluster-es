@@ -59,6 +59,18 @@ test('las imágenes se publican en su orden y se van con la candidatura', async 
   await presenta(ana, 'El duro', moneda, { imagenes: [await foto()] }); almacen.rompe(true); await assert.rejects(L.quita('ana', clave('ana'))); almacen.rompe(false); await L.quita('ana', clave('ana')); assert.deepEqual([await guardadas(), await va()], [[], []], 'quien se va se las lleva')
 })
 
+test('una imagen no puede mentir sobre lo que mide', async () => {
+  // Una marca sin largo hace saltar a quien se fíe de ella hasta una medida falsa, metida en un comentario
+  const b = Buffer.from(await foto(1700, 1700), 'base64'), comentario = n => { const c = Buffer.alloc(n + 2); c.writeUInt16BE(0xfffe); c.writeUInt16BE(n, 2); return c }, falsa = Buffer.from('ffc0001108006400640301', 'hex')
+  const mentira = Buffer.concat([b.subarray(0, 2), Buffer.from('ff01', 'hex'), comentario(60_000), comentario(20_000), b.subarray(2)]); falsa.copy(mentira, 4 + 0xfffe)
+  assert.equal((await (await dentro('ana'))('POST', { concurso: 'moneda', texto: 'El duro', imagenes: [mentira.toString('base64')] })).c, 400); assert.deepEqual(await guardadas(), [])
+})
+
+test('si el concurso se cierra mientras se revisan las imágenes, ya no se entra', async () => {
+  const ana = await dentro('ana'); pega.revisa = () => { moneda.hasta = new Date(Date.now() - 1000).toISOString(); return true }
+  assert.equal((await ana('POST', { concurso: 'moneda', texto: 'El duro', imagenes: [await foto()] })).c, 400); assert.deepEqual([await guardadas(), await va()], [[], []])
+})
+
 test('solo entran imágenes, las justas, y si se pueden enseñar', async () => {
   const ana = await dentro('ana'), manda = (imagenes, c = moneda) => ana('POST', { concurso: c.id, texto: 'El duro', imagenes }), buena = await foto(), partida = Buffer.from(buena, 'base64').subarray(0, 200).toString('base64')
   for (const [que, l] of Object.entries({ demasiadas: Array(moneda.imagenes + 1).fill(buena), 'no es una lista': buena, 'no es texto': [7], 'un PNG': [await foto(300, 140, 'png')], 'no es una imagen': [Buffer.from('<svg/>').toString('base64')], partida: [partida], enorme: [await foto(1700, 90)], minúscula: [await foto(20, 20)] })) assert.equal((await manda(l)).c, 400, que)

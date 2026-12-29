@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto'
 import { ponFoto } from '../../../../lib/servidor/foto.js'
 import { abre, conBio, sale, sesion, viaje } from '../../../../lib/servidor/galletas.js'
-import { arroba, entra, turnoEntra } from '../../../../lib/servidor/lista.js'
+import { arroba, entra, turnoEntra, turnoVuelve } from '../../../../lib/servidor/lista.js'
 import { quien } from '../../../../lib/servidor/x.js'
 
 export const maxDuration = 60
@@ -16,8 +16,9 @@ export async function GET(pet) {
   if (q.get('error')) return casa('cancelado')
   if (!estado || q.get('state') !== estado || !q.get('code')) return casa('perdido') // ha tardado mucho, ha vuelto a otro navegador o no salió de aquí
   try {
-    if (!(await turnoEntra(ip)).bien) return casa('tope')
-    const { bio, foto, ...x } = await quien(q.get('code'), secreto, pet), a = arroba(x.a); if (!a) throw new Error('X no ha dicho qué cuenta es')
+    if (!(await turnoVuelve(ip)).bien) return casa('tope')
+    const yo = await quien(q.get('code'), secreto, pet, async () => (await turnoEntra(ip)).bien); if (!yo) return casa('tope')
+    const { bio, foto, ...x } = yo, a = arroba(x.a); if (!a) throw new Error('X no ha dicho qué cuenta es')
     const s = sesion(pet), clave = s.a?.toLowerCase() === a.toLowerCase() ? s.clave : randomBytes(16).toString('hex'), r = await entra(a, ip, clave)
     if (r.tope) return casa('tope')
     await ponFoto(r.a, foto); return casa('bien', abre(r.a, clave, pet), conBio(r.a, bio, pet))

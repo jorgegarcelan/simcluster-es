@@ -35,7 +35,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
-**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
 **La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas y los concursos pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos y las imágenes de los concursos están en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
 

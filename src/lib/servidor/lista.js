@@ -7,12 +7,13 @@ import { asunto } from './cargo.js'
 import { ficheros } from './imagenes.js'
 
 // Al día, desde una misma conexión y entre todo el mundo. Todo esto cuesta dinero: lo que más, buscar tuits; lo que menos, el cargo de un enlace
-const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity] }
+const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], vueltas: [30, Infinity], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity] }
 const CAMBIOS = 3 // veces que cada persona puede cambiar de cargo pegando otro tuit
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 32)
 
-export const arroba = v => { // vale también el enlace de su perfil
-  const a = String(v ?? '').trim().replace(/^(https?:\/\/)?((www|mobile)\.)?(x|twitter)\.com\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '')
+// Vale también el enlace de su perfil. Se corta porque llega antes de saber de quién es, y con un texto enorme se eterniza
+export const arroba = v => {
+  const a = String(v ?? '').slice(0, 200).trim().replace(/^(https?:\/\/)?((www|mobile)\.)?(x|twitter)\.com\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '')
   return /^\w{1,15}$/.test(a) ? a : null
 }
 
@@ -68,6 +69,8 @@ export const entra = (a, ip, clave) => cambia(a, async (sql, g, sal) => {
 // Al cerrar la sesión se libera el sitio de ese navegador. Si no, cerrar y volver a entrar acabaría echando a los demás, y volver a entrar cuesta dinero
 export const cierra = (a, clave) => toca(a, clave, async (sql, g) => { if (!g.j) return { igual: true }; await sql`delete from republica.sesiones where persona = ${id(a)} and clave = ${hash(clave)}`; return {} })
 const gasta = (que, ip) => cambia(null, async (sql, _, sal) => await cabe(sql, sal, que, ip) ? { bien: true } : { igual: true, bien: false })
+// Volver de X es gratis y se puede hacer con un código inventado: solo cuenta para esa conexión. Preguntar qué cuenta es se paga, y cuenta para todo el mundo
+export const turnoVuelve = ip => gasta('vueltas', ip)
 export const turnoEntra = ip => gasta('entradas', ip)
 // A mano, sin pasar por X. Solo desde lista.mjs
 export const apunta = (a, clave = randomBytes(16).toString('hex')) => cambia(a, async (sql, ya) => ya ? { igual: true, ya: true, a: ya.a, n: ya.n } : { a, n: await alta(sql, a, clave, false), clave })

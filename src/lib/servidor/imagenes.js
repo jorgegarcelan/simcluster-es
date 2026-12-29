@@ -11,6 +11,7 @@ function mide(b) {
   for (let i = 2; i + 9 < b.length;) {
     if (b[i] !== 0xff) return null
     const que = b[i + 1]; if (que === 0xff) { i++; continue }
+    if (que < 0xc0 || que >= 0xd0 && que <= 0xd9) return null // estas no dicen lo que ocupan, y antes de la medida no pintan nada: con ellas se puede mentir
     if (que >= 0xc0 && que <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(que)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]
     i += 2 + b.readUInt16BE(i + 2)
   }

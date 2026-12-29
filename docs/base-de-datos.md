@@ -54,7 +54,10 @@ npm run base -- mira copias/lista-2027-01-31.json           # qué cambiaría. N
 npm run base -- cierra
 npm run base -- restaura copias/lista-2027-01-31.json
 npm run base -- abre
+npm run lista -- quita arroba                               # a cada persona que se hubiera quitado después de esa copia
 ```
+
+La copia devuelve también a quien se quitó de la lista después de hacerla. En lo que dice `mira`, son las líneas que empiezan por «Falta»: apúntalas antes de restaurar y vuelve a quitarlos en cuanto abras. Con la lista cerrada no se puede.
 
 Antes guarda cómo está todo, por si hay que deshacerlo. Si algo no queda igual que en la copia, no cambia nada. Los números que se hayan dado después no se vuelven a dar.
 

@@ -14,8 +14,8 @@ export function ida(pet) {
   return { recuerda: `${estado}.${secreto}`, url: `https://x.com/i/oauth2/authorize?${String(datos).replaceAll('+', '%20')}` }
 }
 
-// Quién ha vuelto con ese código: { a, bio, foto }. Las tres cosas van en la misma consulta y cuestan lo mismo que una
-export async function quien(code, secreto, pet) {
+// Quién ha vuelto con ese código: { a, bio, foto }. Las tres cosas van en la misma consulta y cuestan lo mismo que una. hayTurno se mira cuando ya se sabe que el código es bueno y antes de gastar; si no lo hay, null
+export async function quien(code, secreto, pet, hayTurno) {
   const pide = async (ruta, o) => {
     const r = await fetch('https://api.x.com/2' + ruta, { signal: AbortSignal.timeout(8000), ...o }), d = await r.json().catch(() => ({}))
     if (!r.ok) throw new Error(`X ha contestado ${r.status} en ${ruta}: ${[d.reason ?? d.error ?? d.title, d.detail ?? d.error_description].filter(Boolean).join('. ').slice(0, 300) || 'sin motivo'}`)
@@ -25,6 +25,7 @@ export async function quien(code, secreto, pet) {
     method: 'POST', body: String(new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: vuelta(pet), code_verifier: secreto })),
     headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: `Basic ${Buffer.from(`${process.env.X_CLIENT_ID}:${process.env.X_CLIENT_SECRET}`).toString('base64')}` },
   })
+  if (!await hayTurno()) return null
   const { data } = await pide('/users/me?user.fields=description,profile_image_url', { headers: { authorization: `Bearer ${access_token}` } })
   return { a: data.username, bio: data.description ?? '', foto: data.profile_image_url }
 }
