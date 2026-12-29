@@ -8,7 +8,7 @@ import { atiende, json, modera, PUBLICA } from '../../../lib/servidor/participa.
 export async function GET(pet) {
   try {
     if (!new URL(pet.url).searchParams.has('mias')) return json(200, { ideas: await ideas() }, PUBLICA)
-    const { a, clave } = sesion(pet), g = a && await busca(a, clave); return g?.j ? json(200, { yo: g.a, modera: modera(g.a), ideas: await ideas(g.a) }) : json(200, { ideas: await ideas() })
+    const { a, clave } = sesion(pet), g = a && await busca(a, clave); return g?.j ? json(200, { yo: g.a, modera: modera(g.n), ideas: await ideas(g.a) }) : json(200, { ideas: await ideas() })
   } catch (e) { console.error(e); return json(500, { error: 'leer' }) }
 }
 

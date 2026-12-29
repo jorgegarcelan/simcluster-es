@@ -34,9 +34,9 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
   const hay = lista.ideas && lista.candidaturas ? {} : await saca(sql)
   const ideas = lista.ideas ?? deQuienEsta(lista.gente, hay.ideas, 'f'), candidaturas = lista.candidaturas ?? deQuienEsta(lista.gente, hay.candidaturas, 'v')
   await sql`delete from republica.personas`; await sql`delete from republica.cargos`
-  await sql`insert into republica.personas (arroba, numero, alta, clave, sello, provincia, provincia_x, en_mapa, buscada, cambios)
-    select * from jsonb_to_recordset(${json(lista.gente.map(g => ({ arroba: g.a, numero: g.n, alta: g.t, clave: g.c, sello: g.j ? g.j === 1 ? 'x' : String(g.j) : null, provincia: g.p, provincia_x: g.px, en_mapa: !g.x, buscada: !!g.b, cambios: g.v ?? 0 })))}::jsonb)
-    as x (arroba text, numero int, alta timestamptz, clave text, sello text, provincia text, provincia_x text, en_mapa boolean, buscada boolean, cambios int)`
+  await sql`insert into republica.personas (arroba, numero, alta, clave, sello, provincia, provincia_x, en_mapa, buscada, cambios, cuenta)
+    select * from jsonb_to_recordset(${json(lista.gente.map(g => ({ arroba: g.a, numero: g.n, alta: g.t, clave: g.c, sello: g.j ? g.j === 1 ? 'x' : String(g.j) : null, provincia: g.p, provincia_x: g.px, en_mapa: !g.x, buscada: !!g.b, cambios: g.v ?? 0, cuenta: g.i })))}::jsonb)
+    as x (arroba text, numero int, alta timestamptz, clave text, sello text, provincia text, provincia_x text, en_mapa boolean, buscada boolean, cambios int, cuenta text)`
   await sql`insert into republica.sesiones (persona, clave, orden) select * from jsonb_to_recordset(${json(lista.gente.flatMap(g => (g.s ?? []).map((clave, i) => ({ persona: id(g.a), clave, orden: i + 1 }))))}::jsonb) as x (persona text, clave text, orden int)`
   await sql`insert into republica.cargos (de, preparado, orden, cargo, porque, asunto)
     select * from jsonb_to_recordset(${json([...lista.gente.flatMap(g => cargos(g.a, false, g.k ? [g.k, ...(g.o ?? [])] : [])), ...Object.entries(lista.listos ?? {}).flatMap(([a, l]) => cargos(a, true, l))])}::jsonb)
@@ -58,7 +58,7 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
 export const abre = si => base.cambia(async sql => { await sql`select 1 from republica.estado for update`; await sql`update republica.estado set abierta = ${si}` }) // el «for update» espera a que acaben los cambios a medias
 
 // ---------- Comparar dos listas, persona a persona
-const CAMPOS = { a: 'la arroba', n: 'el número', t: 'la fecha', c: 'la clave de su enlace', k: 'el cargo', o: 'las otras propuestas', v: 'las veces que ha cambiado de cargo', b: 'si se han buscado sus tuits', p: 'la provincia', px: 'la provincia de su perfil', j: 'el sello', s: 'las sesiones', x: 'si sale en el mapa' }
+const CAMPOS = { a: 'la arroba', n: 'el número', t: 'la fecha', c: 'la clave de su enlace', k: 'el cargo', o: 'las otras propuestas', v: 'las veces que ha cambiado de cargo', b: 'si se han buscado sus tuits', p: 'la provincia', px: 'la provincia de su perfil', i: 'la cuenta de X', j: 'el sello', s: 'las sesiones', x: 'si sale en el mapa' }
 // Que falte un campo es lo mismo que tenerlo vacío, y las fechas se comparan por el momento que dicen
 const valor = (g, c) => JSON.stringify(c === 't' && g.t ? +new Date(g.t) : Array.isArray(g[c]) && !g[c].length ? null : g[c] || null)
 const iguales = (x, y) => JSON.stringify(ordena(x)) === JSON.stringify(ordena(y)), ordena = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map(k => [k, ordena(o[k])])) : o

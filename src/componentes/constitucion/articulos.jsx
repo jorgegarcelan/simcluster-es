@@ -49,7 +49,7 @@ export const TEXTOS = {
   ] },
   secreto: { anexo: 'sobre', dice: [
     'El voto es libre, igual, directo y secreto. De cada concurso se hará público solo el recuento.',
-    'De la cuenta de X con la que se entra se guardarán la arroba y la foto.',
+    'De la cuenta de X con la que se entra se guardarán la arroba, la foto y su número, que no cambia aunque se cambie de arroba.',
   ] },
 
   territorio: { anexo: 'mapa', dice: [

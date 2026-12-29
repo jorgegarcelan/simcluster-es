@@ -13,6 +13,12 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Entrar con X** demuestra que la cuenta es tuya. X devuelve un código a `/api/x/vuelve`, con él se le pregunta qué cuenta es, y el permiso se tira. En la misma respuesta vienen la foto, que se guarda en lugar de la que hubiera, y la bio, que va en una cookie de una hora hasta que sale el cargo. X cobra cada entrada, y si contesta 403 es que la app no tiene un plan que lo permita. Antes se demostraba publicando un tuit, y quien lo hizo sigue dentro. A quien apuntó otra persona le basta con entrar para quedarse con su DNIA.
 
+**Quién es quién** lo dice el número que da X a cada cuenta, no la arroba, que se puede dejar y la puede coger otra persona. Lo mira `entra`, en `lista.js`:
+
+- Si alguien cambia de arroba en X, al volver a entrar se le cambia aquí y conserva todo lo suyo. Sus enlaces de antes dejan de funcionar, porque llevan la arroba.
+- Si alguien se queda con una arroba que en la lista es de otra cuenta, no entra, y se le dice que escriba. Se arregla solo cuando la otra persona entra con su arroba nueva. Si ya no va a volver, se la quita con `npm run lista -- quita arroba`, que borra todo lo suyo.
+- Quien entró antes de que se guardara el número lo tiene vacío hasta que vuelva a entrar con X. `npm run lista -- cuentas` se lo pregunta a X y lo pone. Mientras esté vacío, con la arroba basta.
+
 **La sesión** es una cookie de 400 días que la página no puede leer. Se renueva en cada visita, y con ella abierta `/api/x` no vuelve a mandar a X, que cobra cada vez. Al cerrarla, la clave de ese navegador deja de valer. Valen cinco navegadores por persona: al entrar en el sexto se cierra el más antiguo. Va con el dominio: si cambia, hay que entrar otra vez. El dominio está en `src/lib/comun/web.js`, y también en la app de X y en Vercel.
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. Cada provincia es de un verde más claro cuanta más gente vive en ella, y lleva las fotos que quepan. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
@@ -35,7 +41,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
-**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien está en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien tiene su número de DNIA en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
 **La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas y los concursos pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos y las imágenes de los concursos están en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
 

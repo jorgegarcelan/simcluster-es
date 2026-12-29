@@ -12,7 +12,7 @@ export const pega = {
   suyos: arroba => [], // los enlaces que encuentra la búsqueda de tuits de alguien
   cargos: entrada => [], // lo que escribe el modelo: [{ puesto, destino, porque, tuit }]
   perfiles: {}, // lo que contesta la API de X, si se pone X_BEARER_TOKEN: { arroba: { protected, tuits } }
-  fichas: {}, // lo que dice X de quien entra, además de su arroba: { arroba: { description, profile_image_url } }
+  fichas: {}, // lo que dice X de quien entra, además de su arroba: { arroba: { id, description, profile_image_url } }. Sin id, cada arroba es una cuenta distinta
   github: { commits: [], issues: [] }, // lo que contesta GitHub del repositorio. Sin nada, dice que se ha llegado al tope
   revisa: () => true, // si una imagen se puede publicar. Recibe sus bytes, y con null la revisión no contesta
   sinRed: false, // X no contesta al entrar
@@ -20,6 +20,7 @@ export const pega = {
   entradas: 0, // cuántas veces se ha preguntado a X quién es alguien, que también cuesta
   veces: { busca: 0, cargo: 0, x: 0 }, // cuántas peticiones de las que cuestan dinero se han hecho
 }
+export const cuenta = arroba => pega.fichas[arroba]?.id ?? String(BigInt(`0x${createHash('sha256').update(arroba.toLowerCase()).digest('hex').slice(0, 15)}`))
 // Lo que hace X cuando alguien da permiso: url es a la que le manda la web, y devuelve la de vuelta. El código vale una vez
 const codigos = new Map()
 export function acepta(url, arroba) {
@@ -30,7 +31,7 @@ function entrada(u, o) {
   if (pega.sinRed) return new Response('', { status: 503 })
   if (u.pathname === '/2/users/me') {
     pega.entradas++; const username = /^Bearer de-(\w+)$/.exec(o.headers.authorization)[1], pide = u.searchParams.get('user.fields')?.split(',') ?? [] // X solo da lo que se le pide
-    return Response.json({ data: { id: '1', name: 'De pega', username, ...Object.fromEntries(Object.entries(pega.fichas[username] ?? {}).filter(([k]) => pide.includes(k))) } })
+    return Response.json({ data: { id: cuenta(username), name: 'De pega', username, ...Object.fromEntries(Object.entries(pega.fichas[username] ?? {}).filter(([k]) => pide.includes(k))) } })
   }
   const q = new URLSearchParams(o.body), c = codigos.get(q.get('code')); codigos.delete(q.get('code'))
   const bien = c && c.vuelta === q.get('redirect_uri') && c.reto === createHash('sha256').update(q.get('code_verifier')).digest('base64url') && o.headers.authorization === `Basic ${btoa('de-pega:de-pega')}`
@@ -48,6 +49,7 @@ export const SITIOS = {
   'pbs.twimg.com': (u, o) => pega.xDeVerdad ? deVerdad(u, o) : new Response(u.pathname, { headers: { 'content-type': 'image/jpeg' } }), // las fotos de X. La de pega lleva dentro su dirección
   'api.x.com': (u, o) => {
     if (/oauth2|users\/me$/.test(u.pathname)) return pega.xDeVerdad ? deVerdad(u, o) : entrada(u, o)
+    if (u.pathname === '/2/users/by') return Response.json({ data: u.searchParams.get('usernames').split(',').filter(a => pega.fichas[a] !== null).map(a => ({ id: cuenta(a), name: 'De pega', username: a })) })
     pega.veces.x++; const [, a] = /username\/(\w+)/.exec(u.pathname) ?? [], [, id] = /users\/(\w+)\/tweets/.exec(u.pathname) ?? [], p = pega.perfiles[a ?? id]
     return Response.json({ data: a ? p && { id: a, description: '', protected: !!p.protected } : p.tuits.map(text => ({ text })) })
   },

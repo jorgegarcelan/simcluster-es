@@ -20,11 +20,11 @@ export const arroba = v => {
 export const provincia = v => typeof v === 'string' && Object.hasOwn(PROVINCIAS, v) ? v : null
 
 // ---------- Cada persona, con las letras que se usan aquí, en las copias y en lista.mjs
-// a: arroba; n: número; t: cuándo se apuntó; c: el resumen de la clave con la que se apuntó; k: el cargo, [cuál, por qué]; o: las otras propuestas; v: las veces que ha pegado otro tuit; b: si ya se han buscado los suyos; p: la provincia que ha elegido, por su código; px: la que pone en su perfil de X, hasta que elija; j: si ha demostrado que la cuenta es suya, 1 si entró con X o el número del tuit con el que selló el DNIA, que es como se hacía antes; s: los navegadores donde ha entrado; x: si se ha quitado del mapa
+// a: arroba; n: número; t: cuándo se apuntó; c: el resumen de la clave con la que se apuntó; k: el cargo, [cuál, por qué]; o: las otras propuestas; v: las veces que ha pegado otro tuit; b: si ya se han buscado los suyos; p: la provincia que ha elegido, por su código; px: la que pone en su perfil de X, hasta que elija; i: el número que da X a su cuenta, que no cambia aunque cambie de arroba; j: si ha demostrado que la cuenta es suya, 1 si entró con X o el número del tuit con el que selló el DNIA, que es como se hacía antes; s: los navegadores donde ha entrado; x: si se ha quitado del mapa
 export const persona = f => ({
   a: f.arroba, n: f.numero, ...(f.alta && { t: new Date(f.alta).toISOString() }), c: f.clave,
   ...(f.cargos.length && { k: f.cargos[0], o: f.cargos.slice(1) }), ...(f.cambios && { v: f.cambios }), ...(f.buscada && { b: 1 }),
-  ...(f.provincia && { p: f.provincia }), ...(f.provincia_x && { px: f.provincia_x }), ...(f.sello && { j: f.sello === 'x' ? 1 : f.sello, s: f.sesiones }), ...(!f.en_mapa && { x: 1 }),
+  ...(f.provincia && { p: f.provincia }), ...(f.provincia_x && { px: f.provincia_x }), ...(f.cuenta && { i: f.cuenta }), ...(f.sello && { j: f.sello === 'x' ? 1 : f.sello, s: f.sesiones }), ...(!f.en_mapa && { x: 1 }),
 })
 const id = a => a.toLowerCase(), hoy = () => new Date().toISOString().slice(0, 10)
 const suya = async (sql, a) => { const [f] = await sql`select * from republica.gente where id = ${id(a)}`; return f && persona(f) }
@@ -50,18 +50,32 @@ export async function cabe(sql, sal, que, ip) {
 }
 
 // clave: la de la sesión del navegador, que la guarda en una cookie. Con ella se le reconoce al volver. Si tenía cargos preparados, se los queda
-const alta = async (sql, a, clave, conX) => (await sql`with e as (update republica.estado set ultimo = ultimo + 1 returning ultimo),
-  p as (insert into republica.personas (arroba, numero, alta, clave, sello) select ${a}, ultimo, ${new Date().toISOString()}::timestamptz, ${hash(clave)}, case when ${conX} then 'x' end from e returning numero),
+const alta = async (sql, a, clave, conX, cuenta = null) => (await sql`with e as (update republica.estado set ultimo = ultimo + 1 returning ultimo),
+  p as (insert into republica.personas (arroba, numero, alta, clave, sello, cuenta) select ${a}, ultimo, ${new Date().toISOString()}::timestamptz, ${hash(clave)}, case when ${conX} then 'x' end, ${cuenta}::text from e returning numero),
   s as (insert into republica.sesiones (persona, clave, orden) select ${id(a)}, ${hash(clave)}, 1 where ${conX}),
   c as (insert into republica.cargos (de, orden, cargo, porque, asunto) select de, orden, cargo, porque, asunto from republica.cargos where de = ${id(a)} and preparado)
   select numero from p`)[0].numero
 // Hasta que entra con X, es de quien la apuntó. Después, solo de los navegadores donde ha entrado
 const esSuya = (g, clave) => typeof clave === 'string' && (g.j ? g.s.includes(hash(clave)) : g.c === hash(clave))
-// X ha dicho que la cuenta es suya. Si no estaba en la lista, se apunta; si la había apuntado otra persona, esa persona la pierde. Valen cinco navegadores: de los que hubiera se quedan los cuatro últimos
-export const entra = (a, ip, clave) => cambia(a, async (sql, g, sal) => {
-  if (!g) return ip && !await cabe(sql, sal, 'altas', ip) ? { igual: true, tope: true } : { a, n: await alta(sql, a, clave, true) }
-  if (g.j && esSuya(g, clave)) return { igual: true, a: g.a, n: g.n }
-  await sql`with p as (update republica.personas set sello = 'x' where id = ${id(a)} and sello is null),
+const borra = l => del(l, { abortSignal: AbortSignal.timeout(5000) }).catch(cause => { throw Object.assign(new Error('No se han podido borrar la foto y sus imágenes', { cause }), { firme: true }) })
+// Ha cambiado de arroba en X, y aquí se le cambia también, con todo lo suyo. La foto va por arroba: se borra la de antes, y al acabar de entrar se guarda otra vez
+const muda = async (sql, antes, a) => {
+  const l = await sql`delete from republica.cargos where de = ${id(antes)} returning preparado, orden, cargo, porque, asunto`
+  await sql`update republica.personas set arroba = ${a} where id = ${id(antes)}`
+  await sql`insert into republica.cargos (de, orden, cargo, porque, asunto) select ${id(a)}, * from jsonb_to_recordset(${JSON.stringify(l.filter(c => !c.preparado))}::jsonb) as x (orden int, cargo text, porque text, asunto text)`
+  await borra([`foto-${id(antes)}`])
+}
+// X ha dicho que la cuenta es suya. Quién es lo dice cuenta, el número que le da X, y no la arroba, que se puede dejar y la puede coger otra persona. Si no estaba en la lista, se apunta; si la había apuntado otra persona, esa persona la pierde.
+// ajena: aquí esa arroba es de otra cuenta, y no se entra. Valen cinco navegadores: de los que hubiera se quedan los cuatro últimos
+export const entra = (a, ip, clave, cuenta = null) => cambia(a, async (sql, g, sal) => {
+  if (g?.i !== cuenta) {
+    const [suyo] = cuenta ? await sql`select arroba from republica.personas where cuenta = ${cuenta} for update` : []
+    if (g && (g.i || suyo)) return { igual: true, ajena: true }
+    if (suyo) { await muda(sql, suyo.arroba, a); g = await suya(sql, a) }
+  }
+  if (!g) return ip && !await cabe(sql, sal, 'altas', ip) ? { igual: true, tope: true } : { a, n: await alta(sql, a, clave, true, cuenta) }
+  if (g.j && esSuya(g, clave)) { if (g.i || !cuenta) return { igual: true, a: g.a, n: g.n }; await sql`update republica.personas set cuenta = ${cuenta} where id = ${id(a)}`; return { a: g.a, n: g.n } }
+  await sql`with p as (update republica.personas set sello = coalesce(sello, 'x'), cuenta = coalesce(cuenta, ${cuenta}::text) where id = ${id(a)} and (sello is null or cuenta is null)),
     v as (delete from republica.sesiones where persona = ${id(a)} and clave in (select clave from republica.sesiones where persona = ${id(a)} order by orden desc offset 4))
     insert into republica.sesiones (persona, clave, orden) select ${id(a)}, ${hash(clave)}, coalesce(max(orden), 0) + 1 from republica.sesiones where persona = ${id(a)}`
   return { a: g.a, n: g.n }
@@ -74,6 +88,10 @@ export const turnoVuelve = ip => gasta('vueltas', ip)
 export const turnoEntra = ip => gasta('entradas', ip)
 // A mano, sin pasar por X. Solo desde lista.mjs
 export const apunta = (a, clave = randomBytes(16).toString('hex')) => cambia(a, async (sql, ya) => ya ? { igual: true, ya: true, a: ya.a, n: ya.n } : { a, n: await alta(sql, a, clave, false), clave })
+
+// Quienes entraron antes de que se guardara el número de su cuenta, y ponérselo. Solo desde lista.mjs
+export const sinCuenta = async () => (await todas()).filter(g => g.j && !g.i).map(g => g.a)
+export const ponCuenta = (a, cuenta) => toca(a, null, async (sql, g) => { if (g.i) return { igual: true }; await sql`update republica.personas set cuenta = ${cuenta} where id = ${id(a)}`; return { a: g.a } })
 
 // ---------- Los cargos. Nadie lleva el de otra persona, ni con otro puesto delante
 // Lo que ve cada cual de lo suyo. sitio: si le falta la provincia; otro: si hay más propuestas; quedan: cuántas veces puede pegar otro tuit; busca: si aún no se han buscado los suyos
@@ -129,7 +147,7 @@ export const quita = async (a, clave) => {
   const r = await toca(a, clave, async sql => {
     const l = await sql`select imagenes from republica.candidaturas where de = ${id(a)}`
     await sql`with c as (delete from republica.cargos where de = ${id(a)} and preparado) delete from republica.personas where id = ${id(a)}`
-    await del([`foto-${id(a)}`, ...ficheros(l.flatMap(x => x.imagenes))], { abortSignal: AbortSignal.timeout(5000) }).catch(cause => { throw Object.assign(new Error('No se han podido borrar la foto y sus imágenes', { cause }), { firme: true }) })
+    await borra([`foto-${id(a)}`, ...ficheros(l.flatMap(x => x.imagenes))])
     return { quitada: true }
   }); return r.fuera ? { igual: true, quitada: false } : r
 }

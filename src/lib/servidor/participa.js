@@ -2,11 +2,11 @@
 import { sesion } from './galletas.js'
 import { persona, toca, ver } from './lista.js'
 
-const MODERA = ['jgarcelan'] // quien puede retirar lo de otra persona
+const MODERA = [1] // quien puede retirar lo de otra persona, por el número de su DNIA, que no se vuelve a dar. Por la arroba no: si la deja, la puede coger cualquiera
 export const id = a => a.toLowerCase()
-export const modera = a => MODERA.includes(id(a))
-// Solo quien ha demostrado que la cuenta es suya. f recibe el sql y la sal del día
-export const conX = (a, clave, f) => toca(a, clave, (sql, g, sal) => g.j ? f(sql, sal) : { igual: true, fuera: true })
+export const modera = n => MODERA.includes(n)
+// Solo quien ha demostrado que la cuenta es suya. f recibe el sql, la sal del día y el número de su DNIA
+export const conX = (a, clave, f) => toca(a, clave, (sql, g, sal) => g.j ? f(sql, sal, g.n) : { igual: true, fuera: true })
 // De quien no sale en el mapa solo se enseña la arroba. filas: las de republica.gente
 export const autores = filas => new Map(filas.map(f => { const g = persona(f); return [f.id, { a: g.a, ...(!g.x && { ver: ver(g), k: g.k?.[0] }) }] }))
 

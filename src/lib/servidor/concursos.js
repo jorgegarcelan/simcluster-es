@@ -49,8 +49,8 @@ export const vota = (a, clave, cual, si, ip) => conX(a, clave, async (sql, sal) 
   return { votada: !!si }
 })
 // Con el concurso cerrado, solo quien modera: si no, quien gana podría cambiar el resultado
-export const retira = (a, clave, cual) => conX(a, clave, async sql => {
-  const [i] = await sql`select concurso, de from republica.candidaturas where id = ${cual}`; if (!i || i.de !== id(a) && !modera(a)) return { igual: true, noEsta: true }
-  const c = concurso(i.concurso); if (!modera(a) && !(c && abierto(c))) return CERRADO
+export const retira = (a, clave, cual) => conX(a, clave, async (sql, _, n) => {
+  const [i] = await sql`select concurso, de from republica.candidaturas where id = ${cual}`; if (!i || i.de !== id(a) && !modera(n)) return { igual: true, noEsta: true }
+  const c = concurso(i.concurso); if (!modera(n) && !(c && abierto(c))) return CERRADO
   const [{ imagenes }] = await sql`delete from republica.candidaturas where id = ${cual} returning imagenes`; await borra(imagenes); return { retirada: true } // si no se pueden borrar, no se retira
 })

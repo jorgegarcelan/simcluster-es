@@ -3,7 +3,7 @@ import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { acepta, pega, SITIOS } from '../desarrollo/pega.mjs'
+import { acepta, cuenta, pega, SITIOS } from '../desarrollo/pega.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { sql, todo, vacia } from './base.mjs'
 
@@ -55,6 +55,35 @@ test('entrar, volver a entrar y quitarse', async () => {
   const O = navegador(); assert.deepEqual([(await O('PUT', { arroba: 'ana_1', provincia: '08' })).c, (await O('DELETE', { arroba: 'ana_1' })).quitada], [404, false], 'nadie más la toca'); assert.equal(lista.POST, undefined, 'con la arroba sola no se apunta a nadie')
   assert.equal((await A('PUT', { arroba: 'ana_1' }, { origin: 'http://malo' })).c, 403); assert.equal((await A('PUT', { arroba: 'a b' })).c, 400); assert.equal((await A('PUT', 'zzz')).c, 400)
   assert.equal((await M('DELETE', { arroba: 'ana_1' })).quitada, true); assert.equal((await A('GET')).c, 404); assert.equal((await dentro('berto'))[1].n, 2, 'los números no se repiten')
+})
+
+// Quien deja su arroba en X y quien se la queda. La cuenta es el id que da X, y no cambia
+test('quien se queda con la arroba de otra persona no entra en lo suyo', async () => {
+  const [A, a] = await dentro('ana'), antes = await L.todas(); pega.fichas.ana = { id: '999' }; const O = navegador(); assert.equal(await O.entra('ana'), '/#x=ajena'); assert.equal(O.galleta(), '', 'sin sesión'); assert.deepEqual([(await O('GET')).a, (await A('GET')).n], [undefined, a.n])
+  assert.deepEqual(await L.todas(), antes, 'no cambia nada')
+})
+
+test('quien cambia de arroba en X sigue siendo quien era, y la de antes queda libre', async () => {
+  const [A] = await dentro('ana', '08'); await L.pon('ana', ['Notaria de Cafés', 'Por los cafés']); await preparado('ana', 'Fiscal de Cafés'); pega.fichas.ana2 = { id: cuenta('ana'), profile_image_url: 'https://pbs.twimg.com/profile_images/2/cara_normal.jpg' }
+  const M = navegador(); assert.equal(await M.entra('ana2'), '/#x=bien'); const m = await M('GET'); assert.deepEqual([m.a, m.n, m.p, m.k[0]], ['ana2', 1, '08', 'Notaria de Cafés']); assert.equal((await L.todas()).length, 1); assert.equal((await A('GET')).c, 404, 'en los demás navegadores hay que volver a entrar')
+  assert.deepEqual([almacen.lee('foto-ana'), almacen.lee('foto-ana2')], [undefined, '/profile_images/2/cara_400x400.jpg'])
+  pega.fichas.ana = { id: '999' }; const [, o] = await dentro('ana', null); assert.deepEqual([o.n, o.p, o.k], [2, undefined, undefined], 'quien coge la arroba libre empieza de cero')
+})
+
+test('si dos personas se cambian la arroba, ninguna entra en lo de la otra', async () => {
+  await dentro('ana'); await dentro('berto'); const [ana, berto] = ['ana', 'berto'].map(cuenta); Object.assign(pega.fichas, { ana: { id: berto }, berto: { id: ana } }); assert.deepEqual([await navegador().entra('ana'), await navegador().entra('berto')], ['/#x=ajena', '/#x=ajena'])
+})
+
+test('a quien entró antes de que se guardara su cuenta se le guarda al volver a entrar, y desde entonces no vale otra', async () => {
+  const sin = () => sql`update republica.personas set cuenta = null`, tiene = async () => (await L.todas())[0].i; const [A] = await dentro('ana'); await sin()
+  const M = navegador(); assert.equal(await M.entra('ana'), '/#x=bien'); assert.equal(await tiene(), cuenta('ana')); assert.equal((await A('GET')).c, 200, 'sigue dentro donde ya estaba')
+  const [, a, clave] = /^(\w+)\.(\w+)$/.exec(M.galleta()); await sin(); await L.entra(a, null, clave, cuenta('ana')); assert.deepEqual([await tiene(), (await M('GET')).c], [cuenta('ana'), 200], 'y sin perder la sesión si ya estaba dentro'); pega.fichas.ana = { id: '999' }; assert.equal(await navegador().entra('ana'), '/#x=ajena')
+})
+
+test('la orden que le pregunta a X las cuentas que faltan', async t => {
+  const dice = async () => { const l = [], { argv } = process; process.argv = ['node', 'lista.mjs', 'cuentas']; console.log = x => l.push(x); try { await import(`../scripts/lista.mjs?${Math.random()}`) } finally { process.argv = argv; console.log = () => {} } return l.join('\n') }
+  await dentro('Ana'); await dentro('berto'); await dentro('carla'); await deAntes('dani'); await sql`update republica.personas set cuenta = null where id <> 'carla'`; pega.fichas.berto = null
+  assert.equal(await dice(), '1 cuentas puestas. X no encuentra @berto: puede que ya no usen esa arroba.'); assert.deepEqual((await L.todas()).map(g => g.i), [cuenta('Ana'), undefined, cuenta('carla'), undefined], 'y de quien no ha entrado con X no se guarda')
 })
 
 test('quien se quita se va con todo, y si no se puede borrar todo, no se borra nada', async () => {

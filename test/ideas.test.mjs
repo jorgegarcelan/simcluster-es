@@ -30,8 +30,9 @@ test('proponer, firmar, quitar la firma y retirar', async () => {
   assert.equal((await berto('DELETE', { id })).c, 404, 'la de otra persona no se retira'); assert.equal((await publicas()).ideas.length, 1); assert.equal((await ana('DELETE', { id })).retirada, true); assert.equal((await publicas()).ideas.length, 0); assert.equal((await berto('PUT', { id, firma: true })).c, 404)
 })
 
-test('quien modera puede retirar cualquiera', async () => {
-  const ana = await dentro('ana'), jefe = await dentro('jgarcelan'), { id } = await ana('POST', { texto: TEXTO }); assert.equal((await ana('GET')).modera, false); assert.equal((await jefe('GET')).modera, true); assert.equal((await jefe('DELETE', { id })).c, 200); assert.equal((await publicas()).ideas.length, 0)
+test('quien modera puede retirar cualquiera, y lo es por su número y no por su arroba', async () => {
+  const jefe = await dentro('jefa'), ana = await dentro('ana'), { id } = await ana('POST', { texto: TEXTO }); assert.equal((await ana('GET')).modera, false); assert.equal((await jefe('GET')).modera, true); assert.equal((await jefe('DELETE', { id })).c, 200); assert.equal((await publicas()).ideas.length, 0)
+  await L.quita('jefa', null); const otra = await dentro('jefa'), { id: suya } = await ana('POST', { texto: TEXTO }); assert.equal((await otra('GET')).modera, false); assert.equal((await otra('DELETE', { id: suya })).c, 404, 'quien se queda con su arroba no hereda el poder')
 })
 
 test('solo quien ha entrado con X, y desde la web', async () => {

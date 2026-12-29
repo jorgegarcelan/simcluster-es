@@ -26,6 +26,15 @@ test('la misma persona entrando a la vez en dos navegadores se apunta una vez, y
   for (let i = 0; i < 4; i++) assert.equal((await L.busca('ana', clave(i)))?.n, 1)
 })
 
+test('al cambiar de arroba se va con todo lo suyo, aunque entre a la vez en varios navegadores', async () => {
+  await L.entra('ana', null, clave('a'), '7'); await L.entra('berto', null, clave('b'), '8'); await L.nombra('ana', [cargo('Cafés'), cargo('Té')], clave('a')); await L.nombra('berto', [cargo('Sillas')], clave('b'))
+  await sql`insert into republica.ideas (id, de, texto) values ('aaaaaaaaaaaa', 'ana', 'Una idea'), ('bbbbbbbbbbbb', 'berto', 'Otra idea')`; await sql`insert into republica.firmas (idea, de) values ('bbbbbbbbbbbb', 'ana')`
+  await sql`insert into republica.candidaturas (id, concurso, de, texto) values ('aaaaaaaaaaaa', 'moneda', 'ana', 'El duro'), ('bbbbbbbbbbbb', 'moneda', 'berto', 'El token')`; await sql`insert into republica.votos (concurso, candidatura, de) values ('moneda', 'bbbbbbbbbbbb', 'ana'), ('moneda', 'aaaaaaaaaaaa', 'berto')`
+  const antes = await C.vuelca(), r = await aLaVez(4, (S, i) => S.entra('Ana_2', null, clave(i), '7')); assert.deepEqual(r.map(x => [x.a, x.n]), Array(4).fill(['Ana_2', 1])); assert.deepEqual(await L.entra('berto', null, clave('z'), '7'), { igual: true, ajena: true }); assert.deepEqual(await L.entra('ana_2', null, clave('z')), { igual: true, ajena: true }, 'sin el número tampoco')
+  const ahora = await C.vuelca(), sin = ({ s, ...g }) => g; assert.deepEqual(ahora.gente.map(sin), antes.gente.map(g => sin(g.a === 'ana' ? { ...g, a: 'Ana_2' } : g))); assert.equal(ahora.gente[0].s.length, 5)
+  const otra = l => JSON.parse(JSON.stringify(l).replaceAll('"ana"', '"ana_2"')); assert.deepEqual([ahora.ideas, ahora.candidaturas], [otra(antes.ideas), otra(antes.candidaturas)])
+})
+
 test('si dos personas piden el mismo cargo a la vez, solo se lo queda una', async () => {
   await aLaVez(12, (S, i) => S.entra(`p${i}`, null, clave(i)))
   const r = await aLaVez(12, (S, i) => S.nombra(`p${i}`, [cargo('los Cafés', i % 2 ? 'Fiscal' : 'Notario/a'), cargo('Cafés'), cargo('Sillas')], clave(i)))
@@ -98,7 +107,7 @@ const COPIA = () => ({
     { a: 'Ana_1', n: 1, c: hash(clave('ana')), px: '28' },
     { a: 'leo', n: 3, t: '2026-12-27T18:00:00.123Z', c: hash(clave('leo')), k: cargo('Cafés'), o: [cargo('los Cafés', 'Fiscal')], j: '1234567890123456789', s: [hash(clave('leo')), hash(clave('leo2'))], p: '08' },
     { a: 'Eva', n: 7, t: '2026-12-28T09:30:00.000Z', c: hash(clave('eva')), k: cargo('Sillas'), o: [], v: 2, b: 1, p: '00', px: '41', j: 1, s: [5, 4, 3, 2, 1].map(i => hash(clave(`eva${i}`))), x: 1 },
-    { a: 'iris', n: 8, t: '2026-12-28T10:00:00.000Z', c: hash(clave('iris')), b: 1, j: 1, s: [] },
+    { a: 'iris', n: 8, t: '2026-12-28T10:00:00.000Z', c: hash(clave('iris')), b: 1, i: '1234567890123456789', j: 1, s: [] },
   ],
 })
 

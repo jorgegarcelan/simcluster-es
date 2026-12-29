@@ -18,7 +18,8 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 - La foto de perfil de X, que se borra cuando te quitas. La da X al entrar. Si no la tenemos, se le pide a [Unavatar](https://unavatar.io) con tu arroba.
 - Las ideas que propones y las que firmas, con la fecha.
 - En los concursos, lo que presentas, con sus imágenes, y a quién votas, con la fecha. De cada imagen se quita lo que lleve escrito dentro, como el sitio o el aparato con el que se hizo. Se borran al retirar la candidatura.
-- Si has entrado con X, y un resumen de la clave de cada navegador. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
+- Si has entrado con X, el número que da X a tu cuenta, para que nadie entre en lo tuyo si dejas tu arroba y la coge otra persona. No lo enseña la web.
+- Un resumen de la clave de cada navegador donde has entrado. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, el número de tu cuenta, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
 - En tu navegador, lo que lleva tu DNIA, los avisos de los concursos que ya has visto y lo que tengas a medio escribir. De ahí no sale.
 

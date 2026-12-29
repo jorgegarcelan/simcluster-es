@@ -45,6 +45,6 @@ export const firma = (a, clave, idea, si, ip) => conX(a, clave, async (sql, sal)
   else await sql`insert into republica.firmas (idea, de) values (${idea}, ${id(a)}) on conflict do nothing`
   return { firmada: !!si }
 })
-export const retira = (a, clave, idea) => conX(a, clave, async sql => {
-  const [i] = await sql`delete from republica.ideas where id = ${idea} and (de = ${id(a)} or ${modera(a)}) returning id`; return i ? { retirada: true } : { igual: true, noEsta: true }
+export const retira = (a, clave, idea) => conX(a, clave, async (sql, _, n) => {
+  const [i] = await sql`delete from republica.ideas where id = ${idea} and (de = ${id(a)} or ${modera(n)}) returning id`; return i ? { retirada: true } : { igual: true, noEsta: true }
 })
