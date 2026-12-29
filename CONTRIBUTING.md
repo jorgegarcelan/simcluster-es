@@ -11,7 +11,25 @@ Para arrancar la web, mira el [README](README.md#desarrollo). Después:
 | Entender cómo encaja todo | [Arquitectura](docs/arquitectura.md) |
 | Cambiar algo que se ve | [Diseño](DESIGN.md) |
 
-Si el cambio es pequeño, manda la PR directamente. Si añade una función o abre una etapa de la hoja de ruta, cuéntalo antes en [un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new) para no trabajar en balde.
+Si el cambio es pequeño, manda la PR directamente. Si añade una función o abre una etapa de la hoja de ruta, cuéntalo antes en [un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=cambio.yml) para no trabajar en balde.
+
+## Avisos
+
+Cada cosa tiene su sitio:
+
+| Tienes | Dónde va |
+| --- | --- |
+| Algo que falla o no se entiende | [Un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=fallo.yml) |
+| Un nombre mejor para una provincia | [Un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml) |
+| Un cambio del código que quieres hacer tú | [Un aviso](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=cambio.yml), antes de programarlo |
+| Una idea para el país o para la web | [Las ideas](https://republicadelsimcluster.tech/ideas), que las firma la gente |
+| Un fallo de seguridad o de privacidad | [En privado](SECURITY.md#avisar-de-un-fallo) |
+| Ganas de salir de la lista | [Tu perfil](SECURITY.md#quitarte-de-la-lista) |
+
+- Mira antes si ya hay uno igual. Si lo hay, comenta ahí.
+- Si quieres encargarte de uno, dilo en un comentario y espera a que se te asigne, para que no lo hagan dos personas.
+- La PR que lo resuelve lleva `Closes #número` en la descripción, y el aviso se cierra al fusionarla. Con un nombre de provincia, quien lo propuso entra entonces en [Fundadores](https://republicadelsimcluster.tech/fundadores).
+- Lo que no se va a hacer se cierra como «not planned», con el motivo.
 
 ## Cómo mandar un cambio
 
@@ -21,7 +39,7 @@ Si el cambio es pequeño, manda la PR directamente. Si añade una función o abr
 4. Si se ve en pantalla, míralo en móvil y en ordenador, y haz [capturas](#capturas).
 5. Abre la PR y rellena la plantilla: qué cambia, las capturas y cómo lo has comprobado.
 
-Nadie sube nada directamente a `main`. Una PR se fusiona cuando:
+Nadie sube nada directamente a `main`: GitHub no deja, tampoco a quien mantiene el proyecto. Las PR las fusiona @jorgegarcelan, cuando:
 
 1. Los checks están en verde y la rama está al día con `main`. `check` pasa las pruebas y compila; `capturas` mira que las haya si cambia algo que se ve.
 2. Todos los comentarios están resueltos: arreglados o contestados con un motivo.

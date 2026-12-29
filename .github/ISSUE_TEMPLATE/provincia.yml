@@ -1,5 +1,5 @@
 name: Un nombre mejor para una provincia
-description: Propón el nombre y el chiste
+description: Propón el nombre y el chiste. Si se queda, sales en Fundadores
 title: 'Provincia: '
 labels: [provincias]
 body:

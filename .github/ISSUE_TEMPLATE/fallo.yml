@@ -6,7 +6,7 @@ body:
     id: que
     attributes:
       label: Qué ha pasado
-      description: Qué estabas haciendo, qué esperabas y qué ha salido. No pongas tu enlace personal ni datos de otras personas.
+      description: Qué estabas haciendo, qué esperabas y qué ha salido. No pongas tu enlace personal ni datos de otras personas. Si es de seguridad, vuelve atrás y elige «Fallo de seguridad o de privacidad».
     validations: { required: true }
   - type: input
     id: donde

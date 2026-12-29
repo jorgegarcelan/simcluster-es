@@ -1,8 +1,8 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
   - name: Una idea para el país
     url: https://republicadelsimcluster.tech/ideas
-    about: Se propone en la web, entrando con X, y la gente la firma.
+    about: También para la web. Se propone allí, entrando con X, y la gente la firma.
   - name: Quitarme de la lista
     url: https://github.com/jorgegarcelan/simcluster-es/blob/main/SECURITY.md#quitarte-de-la-lista
     about: No hace falta abrir un aviso público.
