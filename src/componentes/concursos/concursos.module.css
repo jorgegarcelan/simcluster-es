@@ -35,7 +35,7 @@ ul.avisos{position:absolute;top:calc(-1*var(--orla) - 4px);right:calc(-1*var(--o
 .lado{position:sticky;top:24px}
 /* El formulario no cabe entero en un portátil: fijo por arriba, el botón no se vería hasta el final de la lista */
 @media(max-height:960px){.lado:has(form){top:auto;bottom:24px;align-self:end}}
-.lado>p:first-child a{min-height:var(--toque);display:inline-flex;align-items:center}
+.lado>p:first-child a,.abajo a{min-height:var(--toque);display:inline-flex;align-items:center}
 .lado .de{font-size:var(--t-lectura);line-height:1.4;margin-top:4px}
 .fecha{margin-top:12px;font-weight:700}
 .tuya{margin-top:24px;overflow-wrap:anywhere}

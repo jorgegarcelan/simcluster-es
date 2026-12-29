@@ -1,0 +1,25 @@
+/* Las bases de un concurso, debajo de la papeleta */
+.bases{margin:var(--sep-4) var(--lado) 0}
+.bases h2{font-size:var(--t-titulo-2);line-height:1;scroll-margin:calc(var(--orla) + 16px)}
+.bases h3{font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance;scroll-margin:24px}
+.bases :is(ol,.dos ul){margin:12px 0 0;padding:0 0 0 1.3em;font-size:var(--t-lectura);line-height:1.4;max-width:var(--renglon)}
+.bases :is(ol,.dos ul) li+li{margin-top:.4em}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-3) var(--sep-4);margin-top:var(--sep-3)}
+.parte{margin-top:var(--sep-4)}
+.parte>p,.agente h3+p{margin-top:8px;max-width:var(--renglon);font-size:var(--t-lectura);line-height:1.4}
+
+.plantillas{list-style:none;margin:var(--sep-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sep-3);align-items:end}
+.plantillas img{display:block;width:100%;height:auto;box-shadow:var(--sombra-hoja)}
+.plantillas h4{margin:16px 0 0;font-size:var(--t-lectura);line-height:1.2}
+.bajar{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+
+.agente{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--sep-2) var(--sep-4);align-items:start}
+.agente :global(.boton){margin-top:16px}
+.dice{margin-top:12px;font-weight:700}
+.dice:empty{display:none}
+.agente pre{margin:0;max-height:420px;overflow:auto;padding:var(--sep-2);background:var(--papel-claro);border:1px solid var(--linea);font:500 var(--t-nota)/1.5 var(--letra-maquina);white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media(max-width:860px){
+  .bases{--orla:var(--orla-fina);margin-inline:8px}
+  .dos,.agente{grid-template-columns:minmax(0,1fr)}
+}

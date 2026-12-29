@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { FORMATOS } from '../../lib/comun/bases.js'
 import { pegaEn, PORQUE } from '../../lib/comun/concursos.js'
 import { cuenta, limpia, pega } from '../../lib/comun/textoDeIdea.js'
 import { useBorrador } from '../comun/participa.js'
@@ -16,7 +17,7 @@ export function Presentarse({ c, yo, presenta }) {
   const anade = async ficheros => {
     const caben = [...ficheros].slice(0, quedan); if (!caben.length) return
     ponAbriendo(true); ponMal(''); const hechas = await Promise.all(caben.map(f => deFichero(f).catch(() => null))); ponAbriendo(false); ponL(l => [...l, ...hechas.filter(Boolean)].slice(0, c.imagenes))
-    const no = caben.filter((_, i) => !hechas[i]).map(f => f.name); if (no.length) ponMal(`No se ha podido abrir ${no.join(', ')}. Vale una imagen JPG, PNG o WebP.`); else if (ficheros.length > caben.length) ponMal(`Caben ${c.imagenes} imágenes. Las demás no se han puesto.`)
+    const no = caben.filter((_, i) => !hechas[i]).map(f => f.name); if (no.length) ponMal(`No se ha podido abrir ${no.join(', ')}. Valen en ${FORMATOS}.`); else if (ficheros.length > caben.length) ponMal(`Caben ${c.imagenes} imágenes. Las demás no se han puesto.`)
   }
   const quita = (i, ul) => { flushSync(() => ponL(l.filter(x => x !== i))); if (!ul.contains(document.activeElement)) ul.querySelector('input').focus() } // si se va el botón que se ha pulsado, el foco pasa a «Poner más»
   const manda = async e => {
@@ -39,7 +40,7 @@ export function Presentarse({ c, yo, presenta }) {
             <label htmlFor={suelta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{abriendo ? 'Abriendo…' : l.length ? 'Poner más' : 'Elige imágenes o suéltalas aquí'}</label>
           </li>}
         </ul>
-        {quedan > 1 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button></p>}
+        {quedan > 1 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
       </fieldset>
 
       <label htmlFor="porque">Por qué <span>(si quieres)</span></label>

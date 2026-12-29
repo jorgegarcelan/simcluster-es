@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
+  <title>Plantilla de la moneda de la República del Simcluster</title>
+  <desc>Dibuja en los grupos «cara» y «cruz», y cambia el fondo si quieres. Lo azul son guías: borra entero el grupo «guias» antes de guardar.</desc>
+  <defs>
+    <path id="cara-arriba" d="M175 400a245 245 0 0 1 490 0"/>
+    <path id="cara-abajo" d="M151 400a269 269 0 0 0 538 0"/>
+    <path id="cruz-arriba" d="M935 400a245 245 0 0 1 490 0"/>
+    <path id="cruz-abajo" d="M911 400a269 269 0 0 0 538 0"/>
+  </defs>
+  <g id="fondo"><rect width="1600" height="800" fill="#faf7ec"/></g>
+  <g id="cara"><circle cx="420" cy="400" r="327" fill="#fff" stroke="#17141f" stroke-width="6"/></g>
+  <g id="cruz"><circle cx="1180" cy="400" r="327" fill="#fff" stroke="#17141f" stroke-width="6"/></g>
+  <g id="guias">
+   <g fill="none" stroke="#1b2f6e" stroke-width="3">
+    <circle cx="420" cy="400" r="300" stroke-dasharray="12 10"/>
+    <circle cx="420" cy="400" r="214" stroke-dasharray="12 10"/>
+    <circle cx="1180" cy="400" r="300" stroke-dasharray="12 10"/>
+    <circle cx="1180" cy="400" r="214" stroke-dasharray="12 10"/>
+   </g>
+   <g fill="#1b2f6e">
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' font-size="34" letter-spacing="2" text-anchor="middle"><textPath href="#cara-arriba" startOffset="50%">REPÚBLICA DEL SIMCLUSTER</textPath></text>
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' font-size="34" letter-spacing="2" text-anchor="middle"><textPath href="#cara-abajo" startOffset="50%">2027</textPath></text>
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' x="420" y="402" font-size="84" text-anchor="middle">Cara</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="420" y="450" font-size="32" text-anchor="middle">aquí va el dibujo</text>
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' font-size="34" letter-spacing="2" text-anchor="middle"><textPath href="#cruz-arriba" startOffset="50%">REPÚBLICA DEL SIMCLUSTER</textPath></text>
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' font-size="34" letter-spacing="2" text-anchor="middle"><textPath href="#cruz-abajo" startOffset="50%">NOMBRE DE LA MONEDA</textPath></text>
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' x="1180" y="402" font-size="84" text-anchor="middle">Cruz</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="1180" y="450" font-size="32" text-anchor="middle">aquí va cuánto vale</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="800" y="778" font-size="26" text-anchor="middle">Lo azul son guías: que no salga en tu diseño.</text>
+   </g>
+  </g>
+</svg>

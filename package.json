@@ -16,7 +16,8 @@
     "base": "node --env-file=.env.lista scripts/base.mjs",
     "migraciones": "node --env-file=.env.lista db/migra.mjs",
     "geo": "node scripts/geo.mjs",
-    "orla": "node scripts/orla.mjs"
+    "orla": "node scripts/orla.mjs",
+    "plantillas": "node scripts/plantillas.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",

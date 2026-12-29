@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700">
+  <title>Plantilla del reverso del billete de la República del Simcluster</title>
+  <desc>El reverso es libre: dibuja lo que quieras en el grupo «reverso». Lo azul son guías: borra entero el grupo «guias» antes de guardar.</desc>
+  <g id="papel"><rect width="1600" height="700" fill="#fff"/></g>
+  <g id="reverso"></g>
+  <g id="guias">
+   <rect x="30" y="30" width="1540" height="640" fill="none" stroke="#1b2f6e" stroke-width="3" stroke-dasharray="12 10"/>
+   <g fill="#1b2f6e" text-anchor="middle">
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' x="800" y="350" font-size="84">Reverso libre</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="800" y="402" font-size="32">dibuja lo que quieras</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="800" y="646" font-size="26">Lo azul son guías: que no salga en tu diseño.</text>
+   </g>
+  </g>
+</svg>

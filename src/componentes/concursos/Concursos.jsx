@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { reglas } from '../../lib/comun/bases.js'
 import { cierra, CONCURSOS, DESPUES, primera } from '../../lib/comun/concursos.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
@@ -28,13 +29,7 @@ export function Concursos() {
         </section>
         <section>
           <h2>Las reglas</h2>
-          <ul>
-            <li>Hay que haber entrado con X.</li>
-            <li>Cada persona presenta una candidatura y tiene un voto en cada concurso. No puede votar la suya.</li>
-            <li>Se pueden poner imágenes, y se revisan antes de publicarlas. Si alguna no es tuya o no debería estar, se retira la candidatura.</li>
-            <li>El voto es secreto, y se puede cambiar hasta que se cierre.</li>
-            <li>Gana la más votada. Si hay empate, la que se presentó antes.</li>
-          </ul>
+          <ul>{reglas().map(r => <li key={r}>{r}</li>)}</ul>
         </section>
       </div>
     </main>
