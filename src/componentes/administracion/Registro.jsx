@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { puede } from '../../lib/comun/equipo.js'
 import { trae } from '../comun/participa.js'
 import { Tramos } from '../diseno/Tramos.jsx'
+import { Filtros } from './Cosa.jsx'
 import { Hechos, hora } from './Hecho.jsx'
 import { Estado } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const TIPOS = [['', 'Todo'], ['retiradas', 'Lo retirado'], ['personas', 'Las personas'], ['roles', 'Los roles']]
+const TIPOS = [['', 'Todo'], ['retiradas', 'Lo retirado'], ['personas', 'Las personas'], ['roles', 'Los roles'], ['web', 'La web']]
 const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' })
 
-// Qué ha hecho el equipo, de lo más nuevo a lo más viejo y por días. Solo se mira. Quien modera ve lo suyo
-export function Registro({ yo }) {
-  const todo = puede(yo.rol, 'registro'), [tipo, ponTipo] = useState(''), [busca, ponBusca] = useState(''), [r, ponR] = useState(null), [falla, ponFalla] = useState(null), vez = useRef(0)
+// Qué ha hecho el equipo, de lo más nuevo a lo más viejo y por días. Solo se mira
+export function Registro() {
+  const [tipo, ponTipo] = useState(''), [busca, ponBusca] = useState(''), [r, ponR] = useState(null), [falla, ponFalla] = useState(null), vez = useRef(0)
   // antes: el id del último que ya se ve, para pedir los siguientes
   const pide = async (antes = '') => {
     const n = ++vez.current, vale = () => n === vez.current; ponFalla(null)
@@ -21,11 +21,9 @@ export function Registro({ yo }) {
   const dias = Object.entries(Object.groupBy(r?.hechos ?? [], h => DIA.format(new Date(h.t))))
   return <>
     <h1>Registro</h1>
-    {!todo && <p className={css.fecha}>Lo que has hecho tú. El de todo el equipo lo ven los admins.</p>}
-    <div className={css.filtros}>
-      <div><label htmlFor="de-quien">Arroba o número del DNIA</label><input id="de-quien" type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={busca} onChange={e => ponBusca(e.target.value)} /></div>
-      {todo && <Tramos nombre="Qué se ve" opciones={TIPOS} vale={tipo} pon={ponTipo} />}
-    </div>
+    <Filtros nombre="Arroba o número del DNIA" busca={busca} pon={ponBusca}>
+      <Tramos nombre="Qué se ve" opciones={TIPOS} vale={tipo} pon={ponTipo} />
+    </Filtros>
     <section className={`hoja ${css.papel}`} aria-label="Lo que ha pasado">
       {dias.map(([dia, l]) => <div key={dia} className={css.dia}>
         <h2>{dia.replace(',', '')}</h2>

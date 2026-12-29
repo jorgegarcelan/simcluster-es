@@ -6,13 +6,14 @@ export const ROLES = { moderador: 'Moderador/a', admin: 'Admin', superadmin: 'Su
 const DESDE = {
   entrar: 'moderador', // en /administracion, y ver a las personas, las candidaturas y las ideas
   retirar: 'moderador', // ideas, enmiendas y candidaturas de otras personas
-  registro: 'admin', // el de todo el equipo. El suyo lo ve cada cual
   cambiar: 'admin', // el cargo de otra persona, por otro que salga de sus tuits, y su provincia, sacarla del mapa y cerrarle las sesiones
   escribirCargo: 'superadmin', // uno que no sale de sus tuits
   quitar: 'admin', // a alguien de la lista, y vetar su cuenta o levantar el veto
   quitarSinTope: 'superadmin',
   retirarCerrado: 'superadmin', // una candidatura de un concurso que ya se ha cerrado: cambia quién ha ganado
   roles: 'superadmin', // darlos y quitarlos
+  registro: 'superadmin', // ver lo que ha hecho el equipo
+  estado: 'superadmin', // ver los topes del día, las copias y si responden los servicios de fuera, hacer una copia y parar los cambios en toda la web
 }
 const altura = rol => Object.keys(ROLES).indexOf(rol)
 export const puede = (rol, que) => !!rol && altura(rol) >= altura(DESDE[que])
@@ -22,7 +23,8 @@ export const QUITAR_AL_DIA = 10 // las personas que puede quitar o vetar cada ad
 export const DA = ['admin', 'moderador'] // los que se pueden dar
 
 // Lo que se apunta en el registro, por tipos
-export const HECHOS = { retiradas: ['retira-idea', 'retira-candidatura'], personas: ['cambia-cargo', 'cambia-provincia', 'saca-mapa', 'cierra-sesiones', 'quita', 'veta', 'levanta-veto'], roles: ['da-rol', 'quita-rol'] }
+export const HECHOS = { retiradas: ['retira-idea', 'retira-candidatura'], personas: ['cambia-cargo', 'cambia-provincia', 'saca-mapa', 'cierra-sesiones', 'quita', 'veta', 'levanta-veto'], roles: ['da-rol', 'quita-rol'], web: ['hace-copia', 'para-cambios', 'reanuda-cambios'] }
 
-// Las secciones de /administracion, por grupos: [grupo, [[lo que va detrás en la dirección, nombre]…]]
-export const SECCIONES = [['', [['', 'Inicio']]], ['Gente', [['personas', 'Personas'], ['equipo', 'Equipo']]], ['Participación', [['concursos', 'Concursos'], ['ideas', 'Ideas y enmiendas']]], ['La web', [['registro', 'Registro']]]]
+// Las secciones de /administracion, por grupos: [grupo, [[lo que va detrás en la dirección, nombre, qué hay que poder para verla]…]]. Sin lo último, la ve todo el equipo
+const SECCIONES = [['', [['', 'Inicio']]], ['Gente', [['personas', 'Personas'], ['equipo', 'Equipo']]], ['Participación', [['concursos', 'Concursos'], ['ideas', 'Ideas y enmiendas']]], ['La web', [['registro', 'Registro', 'registro'], ['estado', 'Estado', 'estado']]]]
+export const secciones = rol => SECCIONES.map(([grupo, l]) => [grupo, l.filter(([, , que]) => puede(rol, que ?? 'entrar'))]).filter(([, l]) => l.length)

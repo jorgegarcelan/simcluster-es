@@ -26,8 +26,7 @@ export function Personas({ yo }) {
   // Al elegir, y no en un efecto: al cargar iría antes que el de Next, le borraría lo que guarda en el historial y «atrás» no repintaría la página
   const pon = c => v => { const x = { ...f, [c]: v }, l = Object.entries(x).filter(([, v]) => v); ponF(x); history.replaceState(null, '', l.length ? `?${new URLSearchParams(l)}` : location.pathname) }
   return <>
-    <h1>Personas</h1>
-    {vetos && <Tramos className={css.vistas} nombre="Qué se ve" opciones={[['', 'En la lista'], ['vetos', 'Cuentas vetadas']]} vale={f.que} pon={pon('que')} />}
+    <div className={css.titulo}><h1>Personas</h1>{vetos && <Tramos nombre="Qué se ve" opciones={[['', 'En la lista'], ['vetos', 'Cuentas vetadas']]} vale={f.que} pon={pon('que')} />}</div>
     {vetos && f.que === 'vetos' ? <Vetos /> : <Lista f={f} pon={pon} />}
   </>
 }
@@ -38,18 +37,18 @@ function Lista({ f, pon }) {
   useEffect(() => ponHasta(CUANTAS), [f])
   return <>
     <Filtros nombre="Arroba, número o cargo" busca={f.busca} pon={pon('busca')}>
-      <div><label htmlFor="quienes">Quiénes</label><select id="quienes" value={f.quienes} onChange={e => pon('quienes')(e.target.value)}>{Object.entries(QUIENES).map(([id, [texto]]) => <option key={id} value={id}>{texto}</option>)}</select></div>
-      <div><label htmlFor="de-donde">Provincia</label><Provincias id="de-donde" nada="Todas" autoComplete="off" required={false} value={f.provincia} onChange={e => pon('provincia')(e.target.value)} /></div>
+      <select aria-label="Quiénes" value={f.quienes} onChange={e => pon('quienes')(e.target.value)}>{Object.entries(QUIENES).map(([id, [texto]]) => <option key={id} value={id}>{texto}</option>)}</select>
+      <Provincias aria-label="Provincia" nada="Todas las provincias" autoComplete="off" required={false} value={f.provincia} onChange={e => pon('provincia')(e.target.value)} />
     </Filtros>
     <section className={`hoja ${css.papel}`} aria-label="Quién está en la lista">
       {!l.length || falla ? <Estado falla={falla} r={r} pide={pide} nada="No hay nadie así." /> : <>
         <p role="status">{personas(l.length)}</p>
-        <ul className={css.gente}>{l.slice(0, hasta).map(g => (
+        <ul className={`${css.gente} ${css.enteras}`}>{l.slice(0, hasta).map(g => (
           <li key={g.n}>
             <Retrato de={g} width="40" height="50" loading="lazy" />
             <p><Link href={`/administracion/personas/${g.n}`} prefetch={false}>@{g.a}</Link>{g.k ?? 'Sin cargo'}</p>
-            <p>{g.rol && <b>{ROLES[g.rol]}</b>}Número {g.n}, {g.p ? PROVINCIAS[g.p][0] : 'sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
-            <div className={css.abre} aria-hidden><Link className="boton hueco" href={`/administracion/personas/${g.n}`} prefetch={false} tabIndex={-1}>Ver ficha</Link></div>{/* lleva a lo mismo que la arroba, así que con el teclado y en el móvil sobra */}
+            <p>{g.p ? PROVINCIAS[g.p][0] : 'Sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
+            <p>{g.rol && <b>{ROLES[g.rol]}</b>}DNIA {g.n}</p>
           </li>
         ))}</ul>
         {l.length > hasta && <button className="boton hueco" type="button" onClick={() => ponHasta(hasta + CUANTAS)}>Ver más</button>}

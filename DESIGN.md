@@ -20,7 +20,7 @@ Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía ante
 2. **La tinta dice cómo está algo.** Lo decidido va impreso. Lo que va ganando o está por hablar, a lápiz. Lo que firma una persona, a boli. Lo que se cierra lleva lacre.
 3. **El amarillo es para lo que se pulsa y para lo que es tuyo.** Nada más va en amarillo.
 4. **El dibujo va en serio.** Colores planos. Sin degradados, brillos, personajes, iconos de relleno ni letreros en mayúsculas encima de los títulos.
-5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro.
+5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro. En `/administracion` no hay papeles sobre una mesa, sino una herramienta: sus tarjetas van redondeadas, con un borde fino y sin sombra, sobre `--papel`, y sus secciones llevan un icono de línea.
 6. **Cada función deja rastro.** Lo que alguien hace cambia algo que se ve: su pasaporte, el mapa, la Constitución o la portada.
 
 ## 2. Variables
@@ -114,6 +114,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | `--trazo` | `2px` | Los bordes que se tienen que ver |
 | `--radio` | `14px` | Las esquinas de un campo, de una lista abierta y de una pestaña |
 | `--radio-boton` | `24px` | Las de un botón y las de una opción: la mitad de su alto |
+| `--radio-tarjeta` | `20px` | Las de una tarjeta de `/administracion` |
 | `--orla` | `round(clamp(38px,6.2vw,96px),1px)` | El ancho de la orla de un documento |
 | `--orla-fina` | `round(clamp(30px,3.7vw,60px),1px)` | El de una orla cuando hay varias juntas |
 
@@ -233,7 +234,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/hoja-de-ruta` | Un documento con un hito por etapa, unidos por la trenza de la orla: lleno si ha llegado y hueco si falta. Lo que está por decidir, a lápiz |
 | `/mapa` | El mapa liso, con las fotos de carné en su provincia. Al lado, el censo, que se cambia por la ficha de la provincia que se elige |
 | `/que-es` | Un documento con el DNIA encima |
-| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, y la actual se une a la mesa. Encima, una hoja por cosa, con un renglón por persona, por propuesta o por cosa hecha. La ficha de una persona lleva un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las pestañas se pliegan |
+| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, con su icono delante, y la actual tiene el color de la página y se une a ella. Los iconos están en `Icono.jsx`: una caja de 24, trazo de 2 px y el color del texto. Van con el nombre de la sección, nunca solos ni de adorno en otro sitio. Al lado, tarjetas redondeadas con un renglón por persona, por propuesta o por cosa hecha. Los botones llevan el borde de 1 px, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las pestañas se pliegan |
 | La que no existe o se rompe | Solo la mesa: qué ha pasado, a todo el ancho, y un botón para seguir. Es `<Perdido titulo="…">`, de [`Perdido.jsx`](src/componentes/comun/Perdido.jsx) |
 
 ## 5. Bandera y mapa

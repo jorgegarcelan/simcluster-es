@@ -65,7 +65,13 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Las candidaturas y las ideas** se ven enteras en el panel, con las mismas funciones que sus páginas, `concursos` e `ideas`, así que tampoco dice quién ha votado. Para retirar algo se usan las rutas de siempre, `/api/concursos` y `/api/ideas`, que miran el rol.
 
-**El registro** está en `registro.js`. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
+**El registro** está en `registro.js`, y solo lo ve el superadmin. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
+
+**El inicio** lo da `inicio.js`: cuánto hay y cuánto ha llegado cada uno de los últimos 30 días, en hora de España. No cuenta lo que se ha retirado ni lo de quien se ha ido, porque ya no está. «Lo último» son las altas, las ideas y las candidaturas y, para el superadmin, también lo que hay en el registro.
+
+**El estado** lo da `estado.js`, también solo al superadmin: si los cambios están parados, las copias, los topes del día y si responden los servicios de fuera. Eso último va en otra petición, `?servicios`, porque puede tardar. Se les llama sin gastar: a la IA se le piden sus modelos, y a X, una dirección que sin un código no hace nada. Que respondan no quiere decir que quede saldo.
+
+**Parar los cambios** cierra la lista, igual que `npm run base -- cierra`: `cambia`, en `lista.js`, no deja pasar nada y las rutas contestan 503 con `parada`, que la web explica. Solo valen, con `aunque`, reanudarlos, hacer una copia y cerrar la sesión propia. Como tampoco se puede entrar con X, para reanudarlos hace falta una sesión del superadmin que ya esté abierta, o `npm run base -- abre`.
 
 Para añadir algo que pueda hacer el equipo:
 
@@ -106,8 +112,9 @@ Para añadir algo que pueda hacer el equipo:
 | Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js` |
 | Provincia, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
-| El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js` |
+| El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `Icono.jsx` |
 | Lo que se le puede hacer a una persona, y los vetos | `src/lib/servidor/personas.js`; cómo se ve, en `Personas.jsx` y `Ficha.jsx`, en `src/componentes/administracion` |
+| El inicio y el estado del panel | `src/lib/servidor/inicio.js` y `estado.js`; cómo se ven, en `Inicio.jsx`, `Actividad.jsx` y `EstadoWeb.jsx`, en `src/componentes/administracion` |
 | El registro | `src/lib/servidor/registro.js`; cómo se lee, en `src/componentes/administracion/Hecho.jsx` |
 | Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `src/lib/servidor/copia.js` y `src/app/api/copia` |

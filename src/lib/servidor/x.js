@@ -19,6 +19,8 @@ async function pide(ruta, o) {
   if (!r.ok) throw new Error(`X ha contestado ${r.status} en ${ruta.split('?')[0]}: ${[d.reason ?? d.error ?? d.title, d.detail ?? d.error_description].filter(Boolean).join('. ').slice(0, 300) || 'sin motivo'}`)
   return d
 }
+// Si contesta, sin gastar: sin un código esa dirección no hace nada
+export const responde = async () => (await fetch('https://api.x.com/2/oauth2/token', { signal: AbortSignal.timeout(5000) })).status < 500
 // Quién ha vuelto con ese código: { a, cuenta, bio, foto }. cuenta: el número que le da X, que no cambia nunca. Todo va en la misma consulta y cuesta lo mismo que una cosa. hayTurno se mira cuando ya se sabe que el código es bueno y antes de gastar; si no lo hay, null
 export async function quien(code, secreto, pet, hayTurno) {
   const { access_token } = await pide('/oauth2/token', {

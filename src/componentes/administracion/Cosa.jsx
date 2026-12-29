@@ -4,6 +4,7 @@ import { llano } from '../../lib/comun/textoDeIdea.js'
 import { fallo, manda } from '../comun/participa.js'
 import { Retira } from '../comun/Retira.jsx'
 import { Retrato } from '../comun/Retrato.jsx'
+import { Icono } from './Icono.jsx'
 import css from './panel.module.css'
 
 const madrid = mas => new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', ...mas }), DIA = madrid({ day: 'numeric', month: 'long' }), HORA = madrid({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -39,12 +40,12 @@ export function useHaz(ruta, metodo, pide) {
 
 export function useRetira(ruta, pide) { const [haz, aviso] = useHaz(ruta, 'DELETE', pide); return [(x, hecho) => haz({ id: x.id }, hecho), aviso] }
 
-// El buscador y lo demás que se elige encima de la lista. nombre: por qué se puede buscar
-export function Filtros({ nombre = 'Buscar por texto o por arroba', busca, pon, children }) {
-  return (
-    <div className={css.filtros}>
-      <div><label htmlFor="busca">{nombre}</label><input id="busca" type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={busca} onChange={e => pon(e.target.value)} /></div>
-      {children}
-    </div>
-  )
-}
+// Un campo para buscar. nombre: por qué se puede buscar
+export const Lupa = ({ nombre, vale, pon }) => (
+  <div className={css.lupa}>
+    <Icono de="busca" />
+    <input type="text" aria-label={nombre} placeholder={nombre} enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={vale} onChange={e => pon(e.target.value)} />
+  </div>
+)
+// El buscador y lo demás que se elige encima de la lista
+export const Filtros = ({ nombre = 'Texto o arroba', busca, pon, children }) => <div className={css.filtros}><Lupa nombre={nombre} vale={busca} pon={pon} />{children}</div>

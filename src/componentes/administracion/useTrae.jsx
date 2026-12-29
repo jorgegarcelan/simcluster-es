@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { trae } from '../comun/participa.js'
 
-// Lo que se lee de /api/administracion. r: lo que contesta, o null mientras llega. Si se pide dos veces, vale la última
+// Lo que se lee de /api/administracion. ruta: sin ella no se pide nada. r: lo que contesta, o null mientras llega. Si se pide dos veces, vale la última
 export function useTrae(ruta) {
   const [r, ponR] = useState(null), [falla, ponFalla] = useState(null), vez = useRef(0)
-  const pide = useCallback(async () => { const n = ++vez.current, vale = () => n === vez.current; ponFalla(null); try { const q = await trae(`administracion/${ruta}`); if (vale()) ponR(q) } catch (e) { if (vale()) ponFalla(e) } }, [ruta])
+  const pide = useCallback(async () => { if (!ruta) return; const n = ++vez.current, vale = () => n === vez.current; ponFalla(null); try { const q = await trae(`administracion/${ruta}`); if (vale()) ponR(q) } catch (e) { if (vale()) ponFalla(e) } }, [ruta])
   useEffect(() => { pide() }, [pide])
   return { r, falla, pide }
 }

@@ -11,6 +11,7 @@ import { Candidatura } from './Concursos.jsx'
 import { useRetira } from './Cosa.jsx'
 import { cuandoFue, Hechos } from './Hecho.jsx'
 import { Idea } from './Ideas.jsx'
+import { Pregunta } from './Pregunta.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
@@ -18,7 +19,7 @@ const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year:
 
 // Una persona, con todo lo que se sabe de ella y lo que se le puede cambiar. n: el número de su DNIA
 export function Ficha({ yo, n, ahora }) {
-  const suya = useTrae(`personas?n=${n}`), suyos = useTrae(`registro?sobre=${n}`), [ida, ponIda] = useState(''), aviso = useRef(null), { r } = suya, g = r?.persona
+  const suya = useTrae(`personas?n=${n}`), suyos = useTrae(puede(yo.rol, 'registro') && `registro?sobre=${n}`), [ida, ponIda] = useState(''), aviso = useRef(null), { r } = suya, g = r?.persona
   const pide = () => Promise.all([suya.pide(), suyos.pide()]), [retiraIdea, avisoIdeas] = useRetira('ideas', pide), [retiraCandidatura, avisoCandidaturas] = useRetira('concursos', pide)
   useEffect(() => { if (ida) aviso.current.focus() }, [ida])
   const vuelve = <p className={css.vuelve}><Link href="/administracion/personas">Volver a Personas</Link></p>
@@ -39,7 +40,7 @@ export function Ficha({ yo, n, ahora }) {
       <ul className={`${css.cosas} ${css.suyas}`}>{ideas.map(i => <Idea key={i.id} i={i} suya retira={retiraIdea} />)}</ul>
     </section>}
     {hechos.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="hecho">
-      <h2 id="hecho">{puede(yo.rol, 'registro') ? 'Lo que ha hecho el equipo' : 'Lo que has hecho tú'}</h2>
+      <h2 id="hecho">Lo que ha hecho el equipo</h2>
       <Hechos l={hechos} cuando={cuandoFue(ahora)} />
     </section>}
   </>
@@ -102,11 +103,4 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
       </fieldset>
     </section>
   )
-}
-
-// Lo que se pregunta antes de hacer algo que no se puede deshacer desde aquí. El segundo clic de un doble clic no cuenta
-function Pregunta({ si, haz, no, children }) {
-  const texto = useRef(null), desde = useRef(0)
-  useEffect(() => { desde.current = performance.now(); texto.current.focus({ preventScroll: true }) }, [])
-  return <div className={css.seguro}><p ref={texto} tabIndex={-1}>{children}</p><button className="boton hueco" type="button" onClick={() => performance.now() - desde.current > 600 && haz()}>{si}</button><button className="boton hueco" type="button" onClick={no}>No</button></div>
 }

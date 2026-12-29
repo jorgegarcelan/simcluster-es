@@ -33,7 +33,7 @@ En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constituci�
 
 En Fundadores se ven el usuario y la foto públicos de GitHub de quien ha cambiado el código o propuesto un nombre que se ha quedado, y la arroba de quien ha ganado un concurso. También la de quien publicó el DNI del que sale la idea, con su foto mientras salga en el mapa. De GitHub no se guarda nada: se le pregunta cada hora.
 
-Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. Se borra a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
+Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. El superadmin puede hacer otra en cualquier momento, que lleva lo mismo. Todas se borran a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
 
 ## Quién puede ver y cambiar qué
 
@@ -49,7 +49,10 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | Ponerle un cargo escrito a mano | No | No | Sí |
 | Quitar a otra persona de la lista y vetar su cuenta de X | No | Hasta 10 personas en 24 horas | Sí |
 | Ver las cuentas vetadas y levantar un veto | No | Sí, menos los que pone el superadmin | Sí |
-| Ver el registro | Lo que ha hecho | Entero | Entero |
+| Ver cuántas personas, ideas, firmas, candidaturas y votos llegan cada día | Sí | Sí | Sí |
+| Ver el registro de lo que hace el equipo | No | No | Sí |
+| Ver el estado: los topes del día, cuándo se hizo la última copia y si responden los servicios de fuera | No | No | Sí |
+| Hacer una copia y parar los cambios en toda la web | No | No | Sí |
 | Dar y quitar roles | No | No | Sí |
 
 - El superadmin es el DNIA número 1, y no hay otro. Desde la web no se puede quitar ni dar ese rol.
@@ -60,12 +63,14 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 - De quien no ha entrado nunca con X no sabemos cuál es su cuenta, así que se veta su arroba, que es lo que ven los admins. El veto pasa a la primera cuenta que intente entrar con ella. Si esa persona cambia antes de arroba, podrá entrar, y si la arroba la coge otra, le tocará a ella hasta que se levante.
 - El rol va con la persona, no con su arroba. Para tenerlo hay que haber entrado con X, y si alguien deja su arroba, quien se quede con ella no se queda con el rol. Quien se quita de la lista lo pierde.
 - El permiso se comprueba en el servidor en cada página, en cada consulta y en cada cambio. A quien no tiene un rol le contesta como si `/administracion` no existiera.
-- El voto de un concurso es secreto también para el equipo: `/administracion` solo enseña lo mismo que la web, el recuento.
+- El voto de un concurso es secreto también para el equipo: `/administracion` enseña el recuento de cada candidatura, como la web, y cuántos votos ha habido cada día entre todas.
+- Con los cambios parados se puede mirar todo, pero nadie puede entrar con X ni cambiar nada, tampoco el equipo. Eso incluye quitarse de la lista: hay que esperar a que se reanuden. Cerrar la sesión sí se puede.
+- El estado no enseña claves, ni qué plan tienen los servicios de fuera, ni cuánto se paga. De los topes solo dice cuánto se ha gastado entre todo el mundo, no quién. Las copias no se pueden ver, bajar ni restaurar desde la web.
 
 Quien tiene las claves de la base de datos puede verla y cambiarla entera, y lo que haga así no queda en el registro.
 
 ### El registro
 
-Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora, y si el cargo está escrito a mano. Va en la misma operación: si no se puede apuntar, no se hace. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
+Cuando alguien del equipo hace algo con otra persona o con lo suyo, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes, y si ha cambiado un cargo o una provincia, lo que ponía antes y lo que pone ahora, y si el cargo está escrito a mano. También se apunta quién hace una copia, para los cambios o los reanuda. Va en la misma operación: si no se puede apuntar, no se hace. La copia es la excepción, porque se guarda en otro sitio: se apunta después de hacerla. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
 
 De cada persona guarda el número de su DNIA, no la arroba. Cuando alguien deja la lista, porque se quita o porque le quita el equipo, se borran los textos de lo que se le retiró y se le cambió, y en el registro queda solo su número, que no se vuelve a dar. Ese número ya no lleva a nadie, salvo mientras su cuenta esté vetada.

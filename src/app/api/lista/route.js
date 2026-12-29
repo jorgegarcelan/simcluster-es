@@ -1,6 +1,7 @@
 import { cargosDe, tuitDe } from '../../../lib/servidor/cargo.js'
 import { abre, abrePanel, bioDe, sesion } from '../../../lib/servidor/galletas.js'
 import { arroba, busca, cierra, muestra, nombra, provincia, quita, rota, situa, turno, turnoBusca } from '../../../lib/servidor/lista.js'
+import { noSale } from '../../../lib/servidor/participa.js'
 import { tuitsDe } from '../../../lib/servidor/tuits.js'
 
 export const maxDuration = 120 // buscar los tuits de alguien puede tardar
@@ -10,13 +11,13 @@ const atiende = f => async pet => {
   if (URL.parse(pet.headers.get('origin') ?? '')?.host !== pet.headers.get('host')) return json(403, { error: 'origen' })
   const d = await pet.json().catch(() => null), a = arroba(d?.arroba); if (!a) return json(400, { error: 'arroba' })
   const s = sesion(pet), clave = /^[0-9a-f]{32}$/.test(d.clave) ? d.clave : s.a?.toLowerCase() === a.toLowerCase() ? s.clave : undefined // quien se apuntó antes de que hubiera cookie la manda en d
-  try { return await f(a, d, pet, clave) } catch (e) { console.error(e); return json(500, { error: 'guardar' }) }
+  try { return await f(a, d, pet, clave) } catch (e) { return noSale(e) }
 }
 
 // Quién eres, al volver
 export async function GET(pet) {
   const { a, clave } = sesion(pet); if (!a) return json(200, {})
-  try { const g = await busca(a, clave); return g ? json(200, g, abre(g.a, clave, pet), g.rol && abrePanel(g.a, clave, pet)) : json(404, { error: 'fuera' }, abre('', '', pet), abrePanel('', '', pet)) } catch (e) { console.error(e); return json(500, { error: 'guardar' }) }
+  try { const g = await busca(a, clave); return g ? json(200, g, abre(g.a, clave, pet), g.rol && abrePanel(g.a, clave, pet)) : json(404, { error: 'fuera' }, abre('', '', pet), abrePanel('', '', pet)) } catch (e) { return noSale(e) }
 }
 // Quien ya ha entrado. Según lo que llegue: pone la provincia, le saca o le quita del mapa, busca sus tuits, lee el del enlace, pasa a la siguiente propuesta o solo dice cómo está
 export const PUT = atiende(async (a, d, pet, clave) => {

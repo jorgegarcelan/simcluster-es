@@ -107,6 +107,10 @@ test('si X falla o faltan sus claves, se dice y no se apunta a nadie', async t =
   const { X_CLIENT_SECRET } = process.env; t.after(() => { process.env.X_CLIENT_SECRET = X_CLIENT_SECRET }); delete process.env.X_CLIENT_SECRET; assert.equal(await navegador().vaAX(), '/#x=cerrado'); assert.equal((await L.todas()).length, 0)
 })
 
+test('con los cambios parados no se sale hacia X, y a quien vuelve se le dice por qué no entra', async () => {
+  const A = navegador(), vuelta = acepta(await A.vaAX(), 'ana'); await sql`update republica.estado set abierta = false`; assert.equal(await navegador().vaAX(), '/#x=parada'); assert.equal(await A.vuelveDeX(vuelta), '/#x=parada'); assert.deepEqual([(await L.todas()).length, pega.entradas], [0, 0], 'ni se le pregunta a X, que cobra')
+})
+
 test('al entrar, X da la foto y la bio: la foto se guarda y la bio solo sirve para el cargo', async () => {
   const cara = n => `https://pbs.twimg.com/profile_images/${n}/cara_normal.jpg`, ve = async a => { const r = await pide(foto, a.ver.replace('?', '/foto?')); return r.status === 200 ? r.text() : r.status }
   pega.fichas = { ana: { description: 'Rompo cosas; en viernes 🚀', profile_image_url: cara(1) } }; tuit('ana', 'hoy dice Bicis'); let lee; const cargos = pega.cargos; pega.cargos = e => { lee = e; return cargos(e) }

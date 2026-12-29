@@ -17,6 +17,7 @@ export const pega = {
   revisa: () => true, // si una imagen se puede publicar. Recibe sus bytes, y con null la revisión no contesta
   revisaTexto: t => !/palabrota/i.test(t), // lo mismo con un texto. Para ver en local uno que no pasa, pon «palabrota»
   sinRed: false, // X no contesta al entrar
+  ia: 200, // lo que contesta la IA cuando solo se mira si responde
   xDeVerdad: false, // se entra con el X de verdad. Lo enciende x.mjs, y en las pruebas nunca
   entradas: 0, // cuántas veces se ha preguntado a X quién es alguien, que también cuesta
   veces: { busca: 0, cargo: 0, x: 0 }, // cuántas peticiones de las que cuestan dinero se han hecho
@@ -56,6 +57,7 @@ export const SITIOS = {
   },
   'api.github.com': u => u.searchParams.get('page') > 1 ? Response.json([]) : pega.github ? Response.json(pega.github[u.pathname.split('/').at(-1)] ?? []) : new Response('', { status: 403 }),
   'api.openai.com': async (u, { body }) => {
+    if (u.pathname === '/v1/models') return new Response('', { status: pega.ia })
     const pide = JSON.parse(body)
     if (u.pathname === '/v1/moderations') { const bien = typeof pide.input === 'string' ? pega.revisaTexto(pide.input) : pega.revisa(Buffer.from(pide.input[0].image_url.url.split(',')[1], 'base64')); return bien === null ? new Response('', { status: 503 }) : Response.json({ results: [{ flagged: !bien }] }) }
     if (!pide.tools) { pega.veces.cargo++; const cargos = await pega.cargos(JSON.parse(pide.input)); return cargos ? deOpenAI({ cargos }) : Response.json({ error: { code: 'de_pega' } }, { status: 400 }) }

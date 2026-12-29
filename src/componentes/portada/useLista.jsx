@@ -1,23 +1,27 @@
 // Todo lo que pasa con tu DNIA, en la portada y en tu perfil: entrar, poner la provincia, sacar el cargo y quitarse. Los componentes solo pintan lo que sale de aquí
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WEB } from '../../lib/comun/web.js'
+import { fallo } from '../comun/participa.js'
 import { mismaArroba, oye, pide, yo } from '../comun/sesion.js'
 
 export const NOTAS = {
   alta: 'De X leemos tu arroba, tu foto, tu bio y el número de tu cuenta, y no podemos publicar nada por ti. Una IA externa lee la bio y tuits públicos tuyos para darte el cargo, y no los guardamos. Sales en el mapa con tu foto y tu cargo, firmas la Constitución y cualquiera puede ver tu DNIA.',
   cargo: 'En X, pulsa compartir en el tuit y copia el enlace. Lo lee una IA externa y no lo guardamos.',
 }
-const NO = 'No se ha podido guardar. Prueba otra vez.', NOLEE = 'No se ha podido leer. Prueba otra vez.', FUERA = 'Se ha cerrado tu sesión en este navegador. Entra otra vez con X.'
+const NOLEE = 'No se ha podido leer. Prueba otra vez.', FUERA = 'Se ha cerrado tu sesión en este navegador. Entra otra vez con X.'
 // Cómo ha ido la vuelta de X: lo dice /api/x/vuelve
 const VUELTAS = {
   cancelado: 'No has entrado. X no nos ha dado permiso.',
   perdido: 'No has entrado. Has tardado más de diez minutos o X te ha devuelto a otro navegador. Prueba otra vez en este.',
   tope: 'Hoy ya ha entrado mucha gente. Prueba mañana.',
   cerrado: 'Ahora mismo no se puede entrar con X. Prueba más tarde.',
+  parada: 'Ahora mismo no se puede entrar. Quien lleva la web ha parado los cambios. Prueba más tarde.',
   fallo: 'X no responde. Prueba otra vez dentro de un minuto.',
   ajena: 'No has entrado. Aquí tu arroba es de otra cuenta de X, que la usaba antes. Escribe a @jgarcelan y lo arreglamos.',
   vetada: 'No has entrado. Quien lleva la web ha vetado tu cuenta de X. Si crees que es un error, escribe a @jgarcelan.',
 }
+// Si los cambios están parados, da igual lo que se estuviera haciendo
+const dice = (q, texto) => q.error === 'parada' ? fallo(q) : texto
 const FALLOS_CARGO = { cargo: 'De ese tuit no ha salido ningún cargo. Prueba con otro.', tope: 'Hoy ya se han leído muchos tuits. Prueba mañana.' }
 const ENFOCA = { sitio: 'donde', cargo: 'tuit', quita: 'seguro', '': 'quitarme' } // a dónde va el foco al abrir cada cosa. Sin nada: se ha dicho que no a quitarse
 const PRIMER_DIA = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no tiene guardada la fecha
@@ -77,22 +81,22 @@ export function useLista(ajena) {
   }
   function buscaMios() { // al poner la provincia se buscan tuits tuyos; si no sale nada, se pide el enlace de uno
     ponCabeza('Buscando tuits públicos tuyos. Puede tardar medio minuto.')
-    return consigue({ busca: true }, 'Buscando tus tuits…', null, () => { lleva({ busca: false }); ponCabeza('No hemos podido leer tuits tuyos.') })
+    return consigue({ busca: true }, 'Buscando tus tuits…', null, q => { lleva({ busca: false }); ponCabeza(dice(q, 'No hemos podido leer tuits tuyos.')) })
   }
   const leeTuit = enlace => {
     avisa('cargo', 'Leyendo el tuit. Tarda unos segundos.')
-    return consigue({ enlace }, 'Leyendo tu tuit…', () => enfoca({ id: 'puesto', mira: true }), q => avisa('cargo', q.dice ?? FALLOS_CARGO[q.error] ?? NOLEE, true))
+    return consigue({ enlace }, 'Leyendo tu tuit…', () => enfoca({ id: 'puesto', mira: true }), q => avisa('cargo', q.dice ?? FALLOS_CARGO[q.error] ?? dice(q, NOLEE), true))
   }
-  const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), () => avisa('otro', 'No se ha podido cambiar. Prueba otra vez.', true))
+  const otroCargo = () => consigue({ otro: true }, '', () => enfoca({ id: 'otro' }), q => avisa('otro', dice(q, 'No se ha podido cambiar. Prueba otra vez.'), true))
   const situa = provincia => {
     avisa('sitio')
     return espera('PUT', { provincia }, (ok, q) => {
-      if (!ok) return avisa('sitio', q.error === 'provincia' ? 'Elige tu provincia.' : NO, true)
+      if (!ok) return avisa('sitio', q.error === 'provincia' ? 'Elige tu provincia.' : fallo(q), true)
       lleva(q); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
     })
   }
-  const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? lleva(q) : avisa('mapa', NO, true))
-  const quita = () => espera('DELETE', {}, (ok, q) => q.quitada ? sale('Ya no estás en la lista.') : avisa('quita', 'No se ha podido quitar. Recarga la página y prueba otra vez.', true))
+  const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? lleva(q) : avisa('mapa', fallo(q), true))
+  const quita = () => espera('DELETE', {}, (ok, q) => q.quitada ? sale('Ya no estás en la lista.') : avisa('quita', dice(q, 'No se ha podido quitar. Recarga la página y prueba otra vez.'), true))
   // Abre X con el tuit escrito. El enlace es el de esa persona, así que debajo sale su DNIA sin adjuntar nada
   const cuenta = () => {
     const web = WEB + (r.ver ?? ''), cc = mismaArroba(r.a, 'jgarcelan') ? '' : '\n\ncc @jgarcelan'

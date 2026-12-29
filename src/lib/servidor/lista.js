@@ -36,10 +36,11 @@ export const todas = async () => (await base.lee(sql => sql`select * from republ
 
 // Todo lo que cambia algo pasa por aquí. f recibe a esa persona, si está en la lista, y mientras dura nadie más la cambia. Con la lista cerrada se puede mirar, pero no cambiar nada:
 // quien la cierra espera a que acaben los cambios a medias, y para eso es el «for key share». Cada consulta es un viaje a la base, así que se piden las menos posibles
-const cerrada = () => Object.assign(new Error('La lista está cerrada'), { firme: true })
-const cambia = (a, f) => base.cambia(async sql => {
+// aunque: que valga también con ella cerrada. Es para abrirla otra vez, hacer una copia y cerrar la sesión propia
+const cerrada = () => Object.assign(new Error('La lista está cerrada'), { firme: true, cerrada: true })
+const cambia = (a, f, aunque) => base.cambia(async sql => {
   const [e] = await sql`select abierta, (select sal from republica.dias where dia = ${hoy()}::date) as sal, (select 1 from republica.personas where id = ${a ? id(a) : ''} for update) as esta from republica.estado for key share`
-  if (!e.abierta) throw cerrada()
+  if (!e.abierta && !aunque) throw cerrada()
   return f(sql, e.esta && await suya(sql, a), e.sal)
 })
 
@@ -52,6 +53,11 @@ export async function cabe(sql, sal, que, ip) {
     select exists (select from suya) and (not ${hay} or exists (select from todas)) as cabe`
   return r.cabe
 }
+// Cuánto se ha gastado hoy de los topes que son para todo el mundo: [{ que, van, de }]. El día es el de UTC, como al contarlos
+export const topesDeHoy = () => base.lee(async sql => {
+  const l = await sql`select que, veces from republica.topes where dia = ${hoy()}::date and conexion = '*'`
+  return Object.entries(TOPES).filter(([, [, de]]) => de !== Infinity).map(([que, [, de]]) => ({ que, van: l.find(t => t.que === que)?.veces ?? 0, de }))
+})
 
 // clave: la de la sesión del navegador, que la guarda en una cookie. Con ella se le reconoce al volver. Si tenía cargos preparados, se los queda
 const alta = async (sql, a, clave, conX, cuenta = null) => (await sql`with e as (update republica.estado set ultimo = ultimo + 1 returning ultimo),
@@ -88,7 +94,7 @@ export const entra = (a, ip, clave, cuenta = null) => cambia(a, async (sql, g, s
   return { a: g.a, n: g.n }
 })
 // Al cerrar la sesión se libera el sitio de ese navegador. Si no, cerrar y volver a entrar acabaría echando a los demás, y volver a entrar cuesta dinero
-export const cierra = (a, clave) => toca(a, clave, async (sql, g) => { if (!g.j) return { igual: true }; await sql`delete from republica.sesiones where persona = ${id(a)} and clave = ${hash(clave)}`; return {} })
+export const cierra = (a, clave) => toca(a, clave, async (sql, g) => { if (!g.j) return { igual: true }; await sql`delete from republica.sesiones where persona = ${id(a)} and clave = ${hash(clave)}`; return {} }, true)
 const gasta = (que, ip) => cambia(null, async (sql, _, sal) => await cabe(sql, sal, que, ip) ? { bien: true } : { igual: true, bien: false })
 // Volver de X es gratis y se puede hacer con un código inventado: solo cuenta para esa conexión. Preguntar qué cuenta es se paga, y cuenta para todo el mundo
 export const turnoVuelve = ip => gasta('vueltas', ip)
@@ -112,7 +118,8 @@ export async function compartida(u) { // u: arroba-código
 }
 const vista = g => ({ k: g.k, p: vive(g), m: !g.x, j: !!g.j, sitio: !g.p, ver: ver(g), otro: !!g.o?.length, quedan: CAMBIOS - (g.v ?? 0), busca: !g.k && !g.b, rol: rolDe(g) ?? null })
 // Lo que se cambia desde la página pasa por aquí: solo toca lo suyo
-export const toca = (a, clave, f) => cambia(a, (sql, g, sal) => g && (clave === null || esSuya(g, clave)) ? f(sql, g, sal) : { igual: true, fuera: true })
+export const toca = (a, clave, f, aunque) => cambia(a, (sql, g, sal) => g && (clave === null || esSuya(g, clave)) ? f(sql, g, sal) : { igual: true, fuera: true }, aunque)
+export const estaCerrada = () => base.lee(async sql => !(await sql`select abierta from republica.estado`)[0].abierta)
 // Con la lista cerrada no se dice que alguien no está: puede que falte por copiar, y al saberlo la web le cerraría la sesión
 export const busca = (a, clave) => base.lee(async sql => {
   const g = await suya(sql, a); if (g && esSuya(g, clave)) return { a: g.a, n: g.n, t: g.t, ...vista(g) }

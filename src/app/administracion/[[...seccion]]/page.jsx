@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { Panel } from '../../../componentes/administracion/Panel.jsx'
-import { SECCIONES } from '../../../lib/comun/equipo.js'
+import { secciones } from '../../../lib/comun/equipo.js'
 import { quien } from '../../../lib/servidor/equipo.js'
 import { panel } from '../../../lib/servidor/galletas.js'
 
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 const entra = cache(async () => quien(panel({ headers: await headers() })))
 async function mira(params) {
   const yo = await entra(); if (!yo) notFound()
-  const [ruta = '', n, ...mas] = (await params).seccion ?? [], seccion = SECCIONES.flatMap(([, l]) => l).find(([r]) => r === ruta); if (!seccion || mas.length) notFound()
+  const [ruta = '', n, ...mas] = (await params).seccion ?? [], seccion = secciones(yo.rol).flatMap(([, l]) => l).find(([r]) => r === ruta); if (!seccion || mas.length) notFound()
   if (n !== undefined && !(ruta === 'personas' && /^[1-9]\d{0,8}$/.test(n))) notFound() // la ficha de alguien va por su número, que no cambia de manos
   return { yo, ruta, n: n && +n, nombre: n ? `DNIA ${n}` : seccion[1] }
 }

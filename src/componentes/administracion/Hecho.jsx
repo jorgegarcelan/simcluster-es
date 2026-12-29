@@ -6,13 +6,13 @@ import css from './panel.module.css'
 
 // Alguien, dentro de una frase. De quien se ha ido de la lista solo queda el número de su DNIA. tras: la palabra que lleva delante
 export const Quien = ({ p, tras = '' }) => p.a ? <>{tras} <Link href={`/administracion/personas/${p.n}`} prefetch={false}>@{p.a}</Link></> : `${{ '': 'El', a: 'al', de: 'del', por: 'por el' }[tras]} DNIA ${p.n} (ya no está)`
-const rol = r => ROLES[r].toLowerCase()
+const rol = r => ROLES[r].toLowerCase(), titulo = id => concurso(id)?.titulo ?? id
 // Lo que se ha ido con alguien al quitarle de la lista
 const con = d => { const l = [d.ideas > 0 && (d.ideas === 1 ? '1 idea' : `${d.ideas} ideas`), d.candidaturas > 0 && (d.candidaturas === 1 ? '1 candidatura' : `${d.candidaturas} candidaturas`)].filter(Boolean).join(' y '); return `${d.rol ? `, que era ${rol(d.rol)}` : ''}${l && `, con ${l}`}` }
 
 const FRASES = {
   'retira-idea': (d, p) => <>ha retirado una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
-  'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{concurso(d.concurso)?.titulo ?? d.concurso}»{d.votos > 0 && `, con ${votos(d.votos)}`}</>,
+  'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{titulo(d.concurso)}»{d.votos > 0 && `, con ${votos(d.votos)}`}</>,
   'cambia-cargo': (d, p) => <>ha {d.mano ? 'escrito a mano' : 'cambiado'} el cargo <Quien p={p} tras="de" /></>,
   'cambia-provincia': (d, p) => <>ha cambiado la provincia <Quien p={p} tras="de" /></>,
   'saca-mapa': (d, p) => <>ha sacado del mapa <Quien p={p} tras="a" /></>,
@@ -22,8 +22,15 @@ const FRASES = {
   'levanta-veto': (d, p) => `ha levantado el veto al DNIA ${p.n}`,
   'da-rol': (d, p) => d.antes ? <>ha pasado <Quien p={p} tras="a" /> de {rol(d.antes)} a {rol(d.rol)}</> : <>ha hecho {rol(d.rol)} <Quien p={p} tras="a" /></>,
   'quita-rol': (d, p) => <>ha quitado el rol de {rol(d.antes)} <Quien p={p} tras="a" /></>,
+  'hace-copia': d => `ha hecho una copia, con ${d.personas === 1 ? '1 persona' : `${d.personas} personas`}`,
+  'para-cambios': () => 'ha parado los cambios en toda la web',
+  'reanuda-cambios': () => 'ha reanudado los cambios',
+  // Lo que hace la gente. No está en el registro: solo sale en el inicio
+  'se-apunta': d => `se ha apuntado, con el número ${d.numero}`,
+  propone: d => `ha propuesto una ${d.articulo ? 'enmienda' : 'idea'}`,
+  'se-presenta': d => `se presenta a «${titulo(d.concurso)}» con «${d.con}»`,
 }
-// Una cosa del registro, en una frase. Si se vuelve a una versión anterior de la web, en el registro puede haber algo que esa aún no conocía
+// Una de esas cosas, en una frase. Si se vuelve a una versión anterior de la web, en el registro puede haber algo que esa aún no conocía
 const Hecho = ({ h }) => <><Quien p={h.quien} /> {FRASES[h.que]?.(h.detalle, h.sobre) ?? <>ha hecho algo que esta versión de la web no conoce: {h.que}</>}.</>
 
 const madrid = mas => new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', ...mas }), DIA = madrid({ day: 'numeric', month: 'short' }), HORA = madrid({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })

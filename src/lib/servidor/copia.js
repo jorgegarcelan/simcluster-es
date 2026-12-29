@@ -117,7 +117,7 @@ const deja = async (nombre, lista) => {
   await put(nombre, JSON.stringify(lista), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, abortSignal: AbortSignal.timeout(20_000) })
   if (!iguales((await trae(nombre)).lista, lista)) throw new Error(`${nombre} no se ha guardado bien`)
 }
-export async function copias() { const r = []; let cursor, mas = true; while (mas) { const p = await list({ prefix: CARPETA, cursor }); r.push(...p.blobs); cursor = p.cursor; mas = p.hasMore } return r.sort((a, b) => a.uploadedAt - b.uploadedAt) }
+export async function copias() { const r = []; let cursor, mas = true; while (mas) { const p = await list({ prefix: CARPETA, cursor, abortSignal: AbortSignal.timeout(10_000) }); r.push(...p.blobs); cursor = p.cursor; mas = p.hasMore } return r.sort((a, b) => a.uploadedAt - b.uploadedAt) }
 
 // La copia del día. No lleva los topes, para no guardar resúmenes de IP con su sal más de un día. Las de hace más de dos semanas se borran, para que quien se quita de la lista desaparezca también de ellas. Con nombre no se borra ninguna: es la de antes de restaurar, y podría llevarse la que se va a usar
 export async function guarda(como) {
@@ -127,5 +127,8 @@ export async function guarda(como) {
   return { nombre, personas: lista.gente.length, borradas: viejas.length }
 }
 const ahora = () => new Date().toISOString().replace(/[:.]/g, '-')
+export const esDeNoche = nombre => /\/lista-\d{4}-\d\d-\d\d\.json$/.test(nombre)
+// La que se hace desde /administracion. Va con la hora, para no tapar la de esa noche: si se hace porque algo ha ido mal, la buena es aquella
+export const guardaAMano = () => guarda(`a-mano-${ahora()}`)
 // Pone las tablas como estaban en una copia. Antes guarda cómo están ahora, por si hay que deshacerlo
 export async function restaura(nombre) { const { lista } = await trae(nombre), antes = (await vuelca()).gente.length ? (await guarda(`antes-de-restaurar-${ahora()}`)).nombre : null; return { personas: await mete(lista, true), antes } }

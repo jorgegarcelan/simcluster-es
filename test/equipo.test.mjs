@@ -6,8 +6,8 @@ import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, QUITAR_AL_DIA, ROLES } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
-const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/personas', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, QUITAR_AL_DIA, ROLES, secciones } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
+const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/personas', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'administracion/inicio', 'administracion/estado', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
@@ -32,13 +32,13 @@ const hechos = async (quien, q = '') => (await quien('GET', `administracion/regi
 
 test('de más a menos: superadmin, admin y moderador', () => {
   assert.deepEqual(Object.keys(ROLES), ['moderador', 'admin', 'superadmin']); assert.deepEqual(DA, ['admin', 'moderador'], 'el de superadmin no se da')
-  const pueden = que => [undefined, null, 'otro', ...Object.keys(ROLES)].filter(r => puede(r, que)); assert.deepEqual(['entrar', 'retirar', 'registro', 'cambiar', 'quitar', 'quitarSinTope', 'retirarCerrado', 'roles'].map(q => pueden(q).length), [3, 3, 2, 2, 2, 1, 1, 1])
+  const pueden = que => [undefined, null, 'otro', ...Object.keys(ROLES)].filter(r => puede(r, que)); assert.deepEqual(['entrar', 'retirar', 'cambiar', 'quitar', 'quitarSinTope', 'retirarCerrado', 'roles', 'registro', 'estado'].map(q => pueden(q).length), [3, 3, 2, 2, 1, 1, 1, 1, 1])
   for (const r of [undefined, ...Object.keys(ROLES)]) assert.equal(manda(r, r), false, 'nadie manda sobre su igual, y menos sobre sí'); assert.equal(manda('moderador', 'admin'), false); assert.equal(manda('admin', 'superadmin'), false); assert.equal(manda('moderador', undefined), true)
 })
 
 test('a quien no tiene rol le contestan como si no existiera, también con una sesión de pega o desde otra web', async () => {
   const q = await equipo(), antes = await todo(), { clave: aMano } = await L.apunta('carla'); await L.quita('carla', null)
-  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'],
+  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'], ['GET', 'administracion/inicio'], ['GET', 'administracion/estado'], ['GET', 'administracion/estado?servicios'], ['PUT', 'administracion/estado', { parados: true }], ['POST', 'administracion/estado', { copia: true }],
     ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }], ['PUT', 'administracion/personas', { n: await numero('berto'), mapa: false }], ['PUT', 'administracion/personas', { n: 9, veto: false }], ['DELETE', 'administracion/personas', { n: await numero('berto'), veta: true }]])
     for (const mas of [{}, { origin: 'http://malo' }]) { const r = await pide(cookie, metodo, ruta, datos, mas); assert.deepEqual([r.c, r.vacia], [404, true], `${metodo} ${ruta} ${cookie}`) }
   assert.deepEqual((await L.todas()).map(g => g.r ?? null), [null, 'admin', 'admin', 'moderador', 'moderador', null, null]); assert.equal(JSON.parse(antes).length, JSON.parse(await todo()).length)
@@ -50,7 +50,7 @@ test('los roles los da y los quita solo el superadmin, y nunca a sí mismo', asy
   for (const quien of ['ada', 'mara']) for (const [a, rol] of [['ana', 'moderador'], [quien, 'admin'], ['adan', null], ['milo', null], ['jefa', null]]) assert.equal(await da(quien, a, rol), 403, `${quien} a ${a}`)
   assert.equal(await da('jefa', 'jefa', 'admin'), 403); assert.equal(await da('jefa', 'jefa', null), 403); assert.deepEqual((await L.todas()).map(g => g.r ?? null), [null, 'admin', 'admin', 'moderador', 'moderador', null, null])
   for (const [datos, c] of [[{ n: 6, rol: 'superadmin' }, 400], [{ n: 6 }, 400], [{ n: 6, rol: ['admin'] }, 400], [{ n: 99, rol: 'admin' }, 404], [{ n: '6', rol: 'admin' }, 404], [{ n: 2 ** 40, rol: 'admin' }, 404], [{ rol: 'admin', arroba: 'ana' }, 404]]) assert.equal((await q.jefa('PUT', 'administracion/equipo', datos)).c, c, JSON.stringify(datos))
-  assert.equal(await da('jefa', 'milo', 'admin'), 200); assert.equal(await da('jefa', 'ada', null), 200); assert.equal((await q.ada('GET', 'administracion/equipo')).c, 404, 'lo pierde en el momento'); assert.equal((await q.milo('GET', 'administracion/registro')).hechos.length > 1, true)
+  assert.equal(await da('jefa', 'milo', 'admin'), 200); assert.equal(await da('jefa', 'ada', null), 200); assert.equal((await q.ada('GET', 'administracion/equipo')).c, 404, 'lo pierde en el momento'); assert.equal((await q.milo('PUT', 'administracion/personas', { n: 6, mapa: false })).c, 200, 'y quien sube, lo tiene')
   const { equipo: l } = await q.jefa('GET', 'administracion/equipo'); assert.deepEqual(l.map(g => [g.a, g.rol, !!g.desde]), [['jefa', 'superadmin', false], ['adan', 'admin', true], ['milo', 'admin', true], ['mara', 'moderador', true]])
 })
 
@@ -99,8 +99,8 @@ test('todo el equipo ve las candidaturas y las ideas, con lo que puede retirar c
 
 test('quien se queda con la arroba de un admin no se queda con su rol', async () => {
   const q = await equipo(); assert.deepEqual(await L.entra('ada', null, clave('x'), '99'), { igual: true, ajena: true }, 'mientras sea la suya aquí, no entra')
-  const sigue = await dentro('ada_2', cuenta('ada'), clave('ada')); assert.equal((await sigue('GET', 'administracion/registro')).c, 200, 'al cambiar de arroba conserva el rol'); assert.equal((await q.ada('GET', 'administracion/registro')).c, 404, 'y con la de antes no se entra')
-  const otra = await dentro('ada', '99', clave('x')); assert.equal((await otra('GET', 'administracion/registro')).c, 404); assert.deepEqual((await L.todas()).filter(g => /^ada/.test(g.a) && g.a !== 'adan').map(g => [g.a, g.r]), [['ada_2', 'admin'], ['ada', undefined]])
+  const sigue = await dentro('ada_2', cuenta('ada'), clave('ada')); assert.equal((await sigue('GET', 'administracion/equipo')).c, 200, 'al cambiar de arroba conserva el rol'); assert.equal((await q.ada('GET', 'administracion/equipo')).c, 404, 'y con la de antes no se entra')
+  const otra = await dentro('ada', '99', clave('x')); assert.equal((await otra('GET', 'administracion/equipo')).c, 404); assert.deepEqual((await L.todas()).filter(g => /^ada/.test(g.a) && g.a !== 'adan').map(g => [g.a, g.r]), [['ada_2', 'admin'], ['ada', undefined]])
 })
 
 test('quien se va pierde el rol, y al volver es otra persona', async () => {
@@ -108,11 +108,12 @@ test('quien se va pierde el rol, y al volver es otra persona', async () => {
   assert.equal((await q.jefa('DELETE', 'lista', { arroba: 'jefa' })).quitada, false, 'el superadmin no se quita desde la web'); assert.equal((await q.jefa('GET', 'administracion/equipo')).c, 200); assert.equal((await L.quita('jefa', null)).quitada, true, 'desde el ordenador, sí')
 })
 
-test('cada moderador ve en el registro lo suyo, y de quien se va solo queda el número', async () => {
+test('el registro solo lo ve el superadmin, y de quien se va solo queda el número', async () => {
   const q = await equipo(), una = await idea(q.ana, 'La idea de la persona que se va'), otra = await idea(q.berto); await q.mara('DELETE', 'ideas', { id: una }); await q.milo('DELETE', 'ideas', { id: otra })
-  assert.deepEqual((await hechos(q.mara)).map(h => h.sobre.a), ['ana']); assert.deepEqual(await hechos(q.mara, '?busca=milo'), []); assert.equal((await hechos(q.ada)).length, 6); assert.deepEqual((await hechos(q.ada, '?busca=an')).map(h => h.sobre.a), ['ana', 'adan'], 'busca por un trozo de la arroba')
-  await L.quita('ana', clave('ana')); assert.doesNotMatch(await todo(), /"ana"|persona que se va/); const [h] = await hechos(q.mara); assert.deepEqual([h.sobre, h.texto], [{ n: 6 }, undefined]); assert.equal((await hechos(q.ada, '?busca=6')).length, 1, 'se encuentra por su número')
-  await L.quita('mara', clave('mara')); const [suyo] = await hechos(q.ada, '?busca=6'); assert.deepEqual([suyo.quien, suyo.rol], [{ n: 4 }, 'moderador'], 'y de quien lo hizo, igual')
+  for (const a of ['mara', 'ada']) for (const de of ['', '?busca=mara', '?sobre=6']) { const r = await q[a]('GET', `administracion/registro${de}`); assert.deepEqual([r.c, r.hechos], [403, undefined], `${a} ${de}`) }
+  assert.equal((await hechos(q.jefa)).length, 6); assert.deepEqual((await hechos(q.jefa, '?busca=an')).map(h => h.sobre.a), ['ana', 'adan'], 'busca por un trozo de la arroba')
+  await L.quita('ana', clave('ana')); assert.doesNotMatch(await todo(), /"ana"|persona que se va/); const [h] = await hechos(q.jefa, '?busca=mara'); assert.deepEqual([h.sobre, h.texto], [{ n: 6 }, undefined]); assert.equal((await hechos(q.jefa, '?busca=6')).length, 1, 'se encuentra por su número')
+  await L.quita('mara', clave('mara')); const [suyo] = await hechos(q.jefa, '?busca=6'); assert.deepEqual([suyo.quien, suyo.rol], [{ n: 4 }, 'moderador'], 'y de quien lo hizo, igual')
 })
 
 test('el registro no se cambia ni se borra, y se lee por partes sin repetir ni saltarse nada', async () => {
@@ -267,4 +268,66 @@ test('los vetos de una arroba también van en las copias, y no se deshacen si ya
   const { nombre: antes } = await C.guarda('antes'); await q.jefa('DELETE', PERSONAS, { n, veta: true }); const { nombre: despues } = await C.guarda('despues'); assert.equal(await restaura(antes), 7, 'no vuelve con la copia de antes'); assert.deepEqual(await vetos(), [{ n, a: 'carla', i: null }])
   assert.equal((await L.entra('carla', null, clave('carla'), '555')).vetada, true); for (const c of [antes, despues]) { assert.equal(await restaura(c), 7); assert.deepEqual(await vetos(), [{ n, a: null, i: '555' }]) }
   await vacia(); await restaura(despues); assert.deepEqual(await vetos(), [{ n, a: 'carla', i: null }])
+})
+
+// ---------- El inicio y el estado
+const ESTADO = 'administracion/estado', suma = l => l.reduce((s, x) => s + x, 0)
+
+test('«La web», con el registro y el estado, es solo del superadmin, y también hacer una copia y parar los cambios', async () => {
+  const q = await equipo(), rutas = rol => secciones(rol).flatMap(([, l]) => l.map(([ruta]) => ruta)); assert.deepEqual(['moderador', 'admin'].map(rutas), Array(2).fill(['', 'personas', 'equipo', 'concursos', 'ideas'])); assert.deepEqual(rutas('superadmin').slice(-2), ['registro', 'estado']); assert.deepEqual(secciones(undefined), []); assert.ok(!secciones('admin').some(([grupo]) => grupo === 'La web'), 'ni el nombre del grupo')
+  for (const de of ['', '?servicios']) assert.deepEqual(await Promise.all(['mara', 'ada', 'jefa'].map(async a => (await q[a]('GET', ESTADO + de)).c)), [403, 403, 200], de)
+  for (const a of ['mara', 'ada']) for (const [metodo, datos] of [['PUT', { parados: true }], ['PUT', { parados: false }], ['POST', { copia: true }]]) assert.equal((await q[a](metodo, ESTADO, datos)).c, 403, `${a} ${metodo}`)
+  assert.equal(await L.estaCerrada(), false); assert.deepEqual(await C.copias(), []); assert.equal((await q.jefa('PUT', ESTADO, { parados: true }, { origin: 'http://malo' })).c, 403); for (const parados of [undefined, 1, 'true', null]) assert.equal((await q.jefa('PUT', ESTADO, { parados })).c, 400)
+  assert.equal(await L.estaCerrada(), false); assert.ok(!(await hechos(q.jefa)).some(h => /cambios|copia/.test(h.que)))
+})
+
+test('con los cambios parados se mira todo y no cambia nada nadie, tampoco el equipo, hasta que los reanuda el superadmin', async () => {
+  const q = await equipo(), id = await idea(q.ana); assert.equal((await q.jefa('PUT', ESTADO, { parados: true })).c, 200); const antes = await todo()
+  for (const [a, metodo, ruta, datos] of [['berto', 'PUT', 'ideas', { id, firma: true }], ['ana', 'DELETE', 'ideas', { id }], ['berto', 'POST', 'ideas', { texto: 'Otra cosa distinta.' }], ['ana', 'PUT', 'lista', { arroba: 'ana', provincia: '28' }], ['ana', 'DELETE', 'lista', { arroba: 'ana' }], ['mara', 'DELETE', 'ideas', { id }], ['ada', 'PUT', PERSONAS, { n: 6, mapa: false }], ['jefa', 'DELETE', PERSONAS, { n: 6 }], ['jefa', 'PUT', 'administracion/equipo', { n: 6, rol: 'moderador' }]])
+    { const r = await q[a](metodo, ruta, datos); assert.deepEqual([r.c, r.error], [503, 'parada'], `${a} ${metodo} ${ruta}`) }
+  await assert.rejects(L.entra('nueva', null, clave('nueva'), '77'), e => e.cerrada === true); assert.equal(await todo(), antes)
+  for (const [a, ruta] of [['ana', 'lista'], ['ana', 'ideas'], ['mara', 'administracion/ideas'], ['mara', 'administracion/inicio'], ['jefa', ESTADO]]) assert.equal((await q[a]('GET', ruta)).c, 200, `${a} mira ${ruta}`)
+  assert.equal((await q.mara('GET', 'administracion/inicio')).parados, true); assert.ok((await q.jefa('GET', ESTADO)).parados.t); assert.equal((await q.ada('PUT', ESTADO, { parados: false })).c, 403)
+  assert.equal((await q.jefa('PUT', ESTADO, { parados: true })).c, 200, 'otra vez no pasa nada'); assert.equal((await q.jefa('PUT', ESTADO, { parados: false })).c, 200); assert.equal((await q.berto('PUT', 'ideas', { id, firma: true })).c, 200); assert.equal((await q.jefa('GET', ESTADO)).parados, null)
+  assert.deepEqual((await hechos(q.jefa, '?tipo=web')).map(h => [h.que, h.quien.a, h.sobre]), [['reanuda-cambios', 'jefa', undefined], ['para-cambios', 'jefa', undefined]])
+  await C.abre(false); assert.deepEqual((await q.jefa('GET', ESTADO)).parados, {}, 'si se ha cerrado desde el ordenador, no se sabe cuándo'); await C.abre(true)
+})
+
+test('con los cambios parados se puede cerrar la sesión de un navegador', async () => {
+  const q = await equipo(); await q.jefa('PUT', ESTADO, { parados: true }); const r = await q.ana('DELETE', 'lista', { arroba: 'ana', sal: true }); assert.equal(r.c, 200); assert.ok(r.galletas.some(g => g.startsWith('sesion=.'))); await C.abre(true); assert.equal((await q.ana('GET', 'lista')).c, 404); assert.ok(await numero('ana'), 'sigue en la lista')
+})
+
+test('la copia al momento no tapa la de esa noche, vale también con los cambios parados y queda apuntada', async () => {
+  const q = await equipo(), { nombre: noche } = await C.guarda(), buena = almacen.lee(noche); await L.quita('berto', null); assert.equal((await q.jefa('GET', ESTADO)).copias.falta, false); await q.jefa('PUT', ESTADO, { parados: true })
+  const r = await q.jefa('POST', ESTADO, { copia: true }); assert.deepEqual([r.c, r.personas], [200, 6]); const l = (await C.copias()).map(c => c.pathname), otra = l.find(n => n !== noche); assert.equal(l.length, 2); assert.match(otra, /^copias\/a-mano-/); assert.equal(almacen.lee(noche), buena); assert.equal(JSON.parse(almacen.lee(otra)).gente.length, 6)
+  const { copias } = await q.jefa('GET', ESTADO); assert.deepEqual([copias.cuantas, copias.mano, copias.falta], [2, true, false]); almacen.envejece(noche, 2); assert.equal((await q.jefa('GET', ESTADO)).copias.falta, true, 'una a mano no quita que falte la de la noche')
+  assert.deepEqual((await hechos(q.jefa, '?tipo=web')).map(h => [h.que, h.detalle]), [['hace-copia', { personas: 6 }], ['para-cambios', {}]]); await C.restaura(otra); assert.equal((await L.todas()).length, 6, 'se restaura igual que las otras')
+})
+
+test('los topes del día dicen cuánto se ha gastado, y nada de quién', async () => {
+  const q = await equipo(); await idea(q.ana); await idea(q.berto, 'Otra cosa distinta.'); const r = await q.jefa('GET', ESTADO); assert.deepEqual(r.topes.map(t => t.que), ['busca', 'cargos', 'entradas', 'ideas', 'candidaturas']); assert.deepEqual(r.topes.find(t => t.que === 'ideas'), { que: 'ideas', van: 2, de: 300 })
+  assert.ok(!/conexion|sal"/.test(JSON.stringify(r)))
+})
+
+test('los servicios de fuera: responden, no responden o no aceptan la clave, y nunca se enseña ninguna', async t => {
+  const q = await equipo(), antes = { ...process.env }, como = async () => { const r = await q.jefa('GET', `${ESTADO}?servicios`); assert.ok(!JSON.stringify(r).includes('de-pega')); return Object.fromEntries(r.servicios.map(s => [s.id, s.como])) }
+  t.after(() => { pega.ia = 200; pega.sinRed = false; for (const c of ['OPENAI_API_KEY', 'X_CLIENT_ID', 'X_CLIENT_SECRET']) if (antes[c] === undefined) delete process.env[c]; else process.env[c] = antes[c] })
+  for (const c of ['OPENAI_API_KEY', 'X_CLIENT_ID', 'X_CLIENT_SECRET']) delete process.env[c]; assert.deepEqual(await como(), { base: 'bien', almacen: 'bien', x: 'sinClave', ia: 'sinClave' })
+  for (const c of ['OPENAI_API_KEY', 'X_CLIENT_ID', 'X_CLIENT_SECRET']) process.env[c] = 'de-pega'; const { x: entradas, cargo } = pega.veces; assert.deepEqual(await como(), { base: 'bien', almacen: 'bien', x: 'bien', ia: 'bien' }); assert.deepEqual([pega.veces.x, pega.veces.cargo], [entradas, cargo], 'mirarlo no gasta')
+  pega.ia = 401; assert.equal((await como()).ia, 'clave'); pega.ia = 503; pega.sinRed = true; const mal = await como(); assert.deepEqual([mal.ia, mal.x, mal.base], ['mal', 'mal', 'bien'])
+})
+
+test('el inicio cuenta lo de cada día y de los votos solo dice cuántos hay', async () => {
+  const q = await equipo(), id = await idea(q.ana), vieja = await idea(q.berto, 'Otra cosa distinta.'); await q.berto('PUT', 'ideas', { id, firma: true }); await q.mara('PUT', 'ideas', { id, firma: true })
+  await sql`insert into republica.candidaturas (id, concurso, de, texto) values ('aaaaaaaaaaaa', 'moneda', 'ana', 'El duro')`; for (const de of ['berto', 'milo']) await sql`insert into republica.votos (concurso, candidatura, de) values ('moneda', 'aaaaaaaaaaaa', ${de})`
+  await sql`update republica.ideas set cuando = now() - interval '3 days' where id = ${vieja}`; await sql`update republica.personas set alta = null where id = 'jefa'`; await sql`update republica.personas set alta = now() - interval '60 days' where id = 'ada'`
+  const r = await q.mara('GET', 'administracion/inicio'), c = r.cifras; assert.equal(r.dias.length, 30); assert.equal(r.dias.at(-1), new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }).format(new Date())); assert.deepEqual(Object.entries(c).map(([que, { total, dias }]) => [que, total, dias.length, suma(dias)]), [['altas', 7, 30, 5], ['ideas', 2, 30, 2], ['firmas', 2, 30, 2], ['candidaturas', 1, 30, 1], ['votos', 2, 30, 2]])
+  assert.equal(suma(c.ideas.dias.slice(-2)), 1); assert.deepEqual([r.parados, r.ultimo.length], [false, 8]); assert.ok(!r.ultimo.some(h => /vot/.test(h.que))); assert.ok(!/clave|cuenta/.test(JSON.stringify(r)))
+  assert.ok(r.ultimo.every((h, i) => !i || h.t <= r.ultimo[i - 1].t), 'de lo más nuevo a lo más viejo'); assert.ok(r.ultimo.some(h => h.que === 'se-presenta' && h.detalle.con === 'El duro' && h.quien.a === 'ana'))
+  await q.mara('DELETE', 'ideas', { id }); for (const a of ['mara', 'ada']) assert.ok((await q[a]('GET', 'administracion/inicio')).ultimo.every(h => ['se-apunta', 'propone', 'se-presenta'].includes(h.que)), 'lo del equipo, solo a quien ve el registro')
+  const d = await q.jefa('GET', 'administracion/inicio'); assert.equal(d.ultimo[0].que, 'retira-idea'); assert.equal('texto' in d.ultimo[0], false); assert.deepEqual([d.cifras.ideas.total, d.cifras.firmas.total], [1, 0])
+})
+
+test('con la web vacía el inicio y el estado también salen', async () => {
+  const jefa = await dentro('jefa'), r = await jefa('GET', 'administracion/inicio'); assert.deepEqual(Object.values(r.cifras).map(c => c.total), [1, 0, 0, 0, 0]); assert.deepEqual(r.ultimo.map(h => h.que), ['se-apunta']); const e = await jefa('GET', ESTADO); assert.deepEqual(e.copias, { cuantas: 0, falta: true }); assert.equal(e.parados, null)
 })

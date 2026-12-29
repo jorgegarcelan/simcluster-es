@@ -13,10 +13,10 @@ export function trae(ruta, mias) {
 // Devuelve [si ha ido bien, lo que contesta]
 export async function manda(ruta, metodo, datos) {
   try {
-    const r = await fetch(`/api/${ruta}`, { method: metodo, headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos), signal: AbortSignal.timeout(datos.imagenes?.length || datos.enlace ? 90000 : 20000) }); return [r.ok, await r.json()]
+    const r = await fetch(`/api/${ruta}`, { method: metodo, headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos), signal: AbortSignal.timeout(datos.imagenes?.length || datos.enlace || datos.copia ? 90000 : 20000) }); return [r.ok, await r.json()]
   } catch { return [false, {}] } finally { enCamino.clear() } // lo que se pidiera antes ya no vale
 }
-const FALLOS = { fuera: 'Se ha cerrado tu sesión. Entra otra vez con X.', tope: 'Has llegado al tope de hoy. Prueba mañana.', noEsta: 'Ya no está.', rol: 'Tu rol no te deja hacer eso.' }
+const FALLOS = { fuera: 'Se ha cerrado tu sesión. Entra otra vez con X.', tope: 'Has llegado al tope de hoy. Prueba mañana.', noEsta: 'Ya no está.', rol: 'Tu rol no te deja hacer eso.', parada: 'Quien lleva la web ha parado los cambios. Se puede mirar todo, pero no cambiar nada. Prueba más tarde.' }
 export const fallo = r => r.dice ?? FALLOS[r.error] ?? 'No se ha podido guardar. Prueba otra vez.'
 
 // g: quién eres, como lo dice useYo. dentro: si has entrado con X. todo: lo que contesta la ruta. manda: devuelve lo que ha pasado si algo va mal, y si va bien llama a luego. falta: por qué hay que volver a entrar

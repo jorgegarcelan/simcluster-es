@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DA, puede, ROLES } from '../../lib/comun/equipo.js'
 import { fallo, manda, trae } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
+import { Lupa } from './Cosa.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
@@ -42,9 +43,8 @@ function Busca({ equipo, persona }) {
   return (
     <section className={`hoja ${css.papel}`} aria-labelledby="dar">
       <h2 id="dar">Dar un rol</h2>
-      <p>Quien modera retira ideas, enmiendas y candidaturas. Un admin, además, cambia los datos de las personas, las quita o las veta, y ve todo el registro.</p>
-      <label htmlFor="a-quien">Arroba o número del DNIA</label>
-      <input id="a-quien" type="text" enterKeyHint="search" autoComplete="off" autoCapitalize="none" spellCheck={false} value={texto} onChange={e => ponTexto(e.target.value)} />
+      <p>Quien modera retira ideas, enmiendas y candidaturas. Un admin, además, cambia los datos de las personas y las quita o las veta.</p>
+      <Lupa nombre="Arroba o número del DNIA" vale={texto} pon={ponTexto} />
       <p role="status" className={css.dice}>{l === false ? 'No se ha podido buscar. Prueba otra vez.' : l && !l.length ? 'No hay nadie así en la lista.' : ''}</p>
       {l?.length > 0 && <ul className={css.gente}>{l.map(persona)}</ul>}
     </section>

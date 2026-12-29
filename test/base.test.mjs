@@ -97,8 +97,8 @@ test('con la lista cerrada se mira, pero no se cambia nada', async () => {
 // Mientras se restaura una copia, a las tablas les puede faltar gente que ya está dentro
 test('con la lista cerrada, a quien falte por copiar no se le cierra la sesión', async () => {
   const vuelve = async c => { const r = await web.GET(new Request('http://localhost/api/lista', { headers: { host: 'localhost', cookie: `sesion=ana.${clave(c)}` } })); return [r.status, r.headers.get('set-cookie')?.split(';')[0]] }
-  await C.abre(false); assert.deepEqual(await vuelve(1), [500, undefined], 'aún no está'); await C.abre(true); await L.entra('ana', null, clave(1)); await C.abre(false)
-  assert.deepEqual(await vuelve(1), [200, `sesion=ana.${clave(1)}`]); assert.deepEqual(await vuelve(2), [500, undefined], 'está, pero no este navegador'); await C.abre(true); assert.deepEqual(await vuelve(2), [404, 'sesion=.'], 'abierta, sí se le dice')
+  await C.abre(false); assert.deepEqual(await vuelve(1), [503, undefined], 'aún no está'); await C.abre(true); await L.entra('ana', null, clave(1)); await C.abre(false)
+  assert.deepEqual(await vuelve(1), [200, `sesion=ana.${clave(1)}`]); assert.deepEqual(await vuelve(2), [503, undefined], 'está, pero no este navegador'); await C.abre(true); assert.deepEqual(await vuelve(2), [404, 'sesion=.'], 'abierta, sí se le dice')
 })
 
 // Una copia con todas las rarezas: sin fecha, sellada con un tuit, con las sesiones cerradas, con cargos preparados de quien está y de quien no

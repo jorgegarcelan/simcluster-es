@@ -11,7 +11,7 @@ export const quien = async ({ a, clave }) => { const g = a && await busca(a, cla
 const nada = () => new Response(null, { status: 404, headers: { 'cache-control': 'no-store' } })
 const conRol = f => async pet => { let yo; try { yo = await quien(sesion(pet)) } catch (e) { console.error(e); return json(500, { error: 'leer' }) } return yo ? f(yo, pet) : nada() }
 // Para mirar. f recibe a quien mira y lo que lleva la dirección
-export const mira = f => conRol(async (yo, pet) => { try { return json(200, await f(yo, Object.fromEntries(new URL(pet.url).searchParams))) } catch (e) { console.error(e); return json(500, { error: 'leer' }) } })
+export const mira = f => conRol(async (yo, pet) => { try { const r = await f(yo, Object.fromEntries(new URL(pet.url).searchParams)); return r.noPuede ? json(403, { error: 'rol' }) : json(200, r) } catch (e) { console.error(e); return json(500, { error: 'leer' }) } })
 // Para cambiar algo. f recibe la arroba, la clave y lo que se manda
 export const hace = f => conRol((_, pet) => atiende(f)(pet))
 
