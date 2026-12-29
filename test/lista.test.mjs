@@ -50,11 +50,11 @@ test('las arrobas, el número y la letra', () => {
 })
 
 test('entrar, volver a entrar y quitarse', async () => {
-  const [A, a] = await dentro('Ana_1'); assert.deepEqual([a.c, a.n, a.a, a.j, a.clave], [200, 1, 'Ana_1', true, undefined])
-  const M = navegador(); assert.equal(await M.entra('ana_1'), '/#x=bien'); const m = await M('GET'); assert.deepEqual([m.n, m.a, m.p], [1, 'Ana_1', '28'], 'en el móvil es la misma persona'); assert.equal((await A('GET')).c, 200, 'y en el ordenador sigue dentro')
+  await dentro('jefa'); const [A, a] = await dentro('Ana_1'); assert.deepEqual([a.c, a.n, a.a, a.j, a.clave], [200, 2, 'Ana_1', true, undefined])
+  const M = navegador(); assert.equal(await M.entra('ana_1'), '/#x=bien'); const m = await M('GET'); assert.deepEqual([m.n, m.a, m.p], [2, 'Ana_1', '28'], 'en el móvil es la misma persona'); assert.equal((await A('GET')).c, 200, 'y en el ordenador sigue dentro')
   const O = navegador(); assert.deepEqual([(await O('PUT', { arroba: 'ana_1', provincia: '08' })).c, (await O('DELETE', { arroba: 'ana_1' })).quitada], [404, false], 'nadie más la toca'); assert.equal(lista.POST, undefined, 'con la arroba sola no se apunta a nadie')
   assert.equal((await A('PUT', { arroba: 'ana_1' }, { origin: 'http://malo' })).c, 403); assert.equal((await A('PUT', { arroba: 'a b' })).c, 400); assert.equal((await A('PUT', 'zzz')).c, 400)
-  assert.equal((await M('DELETE', { arroba: 'ana_1' })).quitada, true); assert.equal((await A('GET')).c, 404); assert.equal((await dentro('berto'))[1].n, 2, 'los números no se repiten')
+  assert.equal((await M('DELETE', { arroba: 'ana_1' })).quitada, true); assert.equal((await A('GET')).c, 404); assert.equal((await dentro('berto'))[1].n, 3, 'los números no se repiten')
 })
 
 // Quien deja su arroba en X y quien se la queda. La cuenta es el id que da X, y no cambia
@@ -88,7 +88,7 @@ test('la orden que le pregunta a X las cuentas que faltan', async t => {
 
 test('quien se quita se va con todo, y si no se puede borrar todo, no se borra nada', async () => {
   await preparado('ana', 'Cónsul en Cafés'); await preparado('berto', 'Notario/a de Sillas'); pega.fichas.ana = { profile_image_url: 'https://pbs.twimg.com/profile_images/1/cara_normal.jpg' }
-  const [A] = await dentro('ana'); assert.ok(almacen.lee('foto-ana'), 'tiene foto'); const antes = await todo()
+  await dentro('jefa'); const [A] = await dentro('ana'); assert.ok(almacen.lee('foto-ana'), 'tiene foto'); const antes = await todo()
   almacen.rompe(true); assert.deepEqual(await A('DELETE', { arroba: 'ana' }), { c: 500, error: 'guardar' }); assert.equal(await todo(), antes, 'si falla la foto, sigue como estaba'); assert.equal((await A('GET')).c, 200, 'y puede volver a probar')
   almacen.rompe(false); assert.equal((await A('DELETE', { arroba: 'ana' })).quitada, true)
   assert.equal(almacen.lee('foto-ana'), undefined); assert.doesNotMatch(await todo(), /"ana"/i, 'no queda ni su arroba'); assert.match(await todo(), /"berto"/, 'lo de otra persona no se toca')
@@ -138,6 +138,7 @@ test('un texto enorme no deja a la web pensando', async () => {
 })
 
 test('la foto de quien se quita mientras llega no se queda guardada', async t => {
+  await dentro('jefa')
   const [A, { ver }] = await dentro('ana'), antes = SITIOS['unavatar.io']; t.after(() => { SITIOS['unavatar.io'] = antes }); almacen.vacia(); let quitada
   SITIOS['unavatar.io'] = async () => { quitada = (await A('DELETE', { arroba: 'ana' })).quitada; return new Response('cara', { headers: { 'content-type': 'image/png' } }) }
   assert.equal((await pide(foto, ver.replace('?', '/foto?'))).status, 404); assert.deepEqual([quitada, almacen.lee('foto-ana')], [true, undefined])
@@ -171,6 +172,7 @@ test('quien ya estaba conserva su sesión, su número y su cargo', async () => {
 })
 
 test('la sesión: una cookie que la página no puede leer', async () => {
+  const N = navegador(); await N.entra('Berta'); assert.ok(N.puestas.some(g => /^panel=; Path=\/administracion; Max-Age=0;/.test(g)), 'la de /administracion, si era de otra cuenta, no se queda'); await L.quita('Berta', null); await vacia()
   const [A, a] = await dentro('Ana'); assert.match(A.puestas[0], /^sesion=Ana\.[0-9a-f]{32}; Path=\/api; Max-Age=34560000; HttpOnly; SameSite=Lax; Secure$/, 'se renueva en cada visita'); assert.deepEqual([a.a, a.n, a.p], ['Ana', 1, '28']); assert.deepEqual(await navegador()('GET'), { c: 200 })
   const X = navegador(); X.pon(`Ana.${'a'.repeat(32)}`); assert.equal((await X('GET')).c, 404, 'una clave inventada no vale'); X.pon('<b>.x'); assert.deepEqual(await X('GET'), { c: 200 }); assert.equal((await X('PUT', { arroba: 'ana', clave: null, provincia: '01' })).c, 404)
   assert.equal((await A('DELETE', { arroba: 'ana', sal: true })).quitada, false); assert.equal(A.galleta(), ''); assert.equal((await L.todas()).length, 1, 'cerrar la sesión no quita de la lista')

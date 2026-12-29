@@ -16,8 +16,8 @@ beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revi
 
 const clave = a => createHash('md5').update(a).digest('hex')
 // Un navegador donde ha entrado esa persona. Cada uno, desde su conexión
-const dentro = async (a, ip = a) => {
-  await L.entra(a, null, clave(a))
+const dentro = async (a, ip = a, cuenta = null) => {
+  await L.entra(a, null, clave(a), cuenta)
   return async (metodo, datos, mas = {}) => {
     const r = await ruta[metodo](new Request(`${WEB}/api/concursos?mias`, { method: metodo, headers: { host: 'ejemplo.test', cookie: `sesion=${a}.${clave(a)}`, 'x-real-ip': ip, ...(metodo !== 'GET' && { origin: WEB }), ...mas }, ...(datos && { body: JSON.stringify(datos) }) })); return { c: r.status, cache: r.headers.get('cache-control'), ...await r.json() }
   }
@@ -51,7 +51,7 @@ const foto = async (w = 300, h = 140, tipo = 'jpeg') => { const cv = createCanva
 const guardadas = async () => (await almacen.list({ prefix: 'disenos/' })).blobs.map(b => b.pathname), pide = nombre => rutaDisenos.GET(new Request(`${WEB}/api/disenos/${nombre}`), { params: Promise.resolve({ nombre }) })
 
 test('las imágenes se publican en su orden y se van con la candidatura', async () => {
-  const ana = await dentro('ana'), id = await presenta(ana, 'El duro', moneda, { imagenes: [await foto(), await foto(100, 400)] }), [{ imagenes }] = (await publicos()).concursos[0].candidaturas
+  await dentro('jefa'); const ana = await dentro('ana'), id = await presenta(ana, 'El duro', moneda, { imagenes: [await foto(), await foto(100, 400)] }), [{ imagenes }] = (await publicos()).concursos[0].candidaturas
   assert.deepEqual(imagenes.map(n => n.split('-')[1]), ['300x140', '100x400']); assert.deepEqual((await guardadas()).sort(), imagenes.map(n => `disenos/${n}`).sort())
   const r = await pide(imagenes[0]); assert.deepEqual([r.status, r.headers.get('content-type'), r.headers.get('x-content-type-options')], [200, 'image/jpeg', 'nosniff']); assert.equal(Buffer.from(await r.arrayBuffer()).readUInt16BE(0), 0xffd8)
   await almacen.put('fotos/x', 'secreto', {}); for (const malo of ['nada', '../fotos/x', `${'a'.repeat(24)}-10x10`]) assert.equal((await pide(malo)).status, 404, malo)
@@ -92,14 +92,14 @@ test('el nombre y el porqué también se revisan, y si no pasan no se guarda nad
 })
 
 test('al cerrarse gana la más votada y, si empatan, la que se presentó antes. Ya no cambia nada', async () => {
-  const jefe = await dentro('jefa'), ana = await dentro('ana'), berto = await dentro('berto'), duro = await presenta(ana, 'El duro'), token = await presenta(berto, 'El token'); await sql`update republica.candidaturas set cuando = cuando - interval '1 hour' where id = ${duro}`
+  const jefe = await dentro('jefa', 'jefa', '1'), ana = await dentro('ana'), berto = await dentro('berto'), duro = await presenta(ana, 'El duro'), token = await presenta(berto, 'El token'); await sql`update republica.candidaturas set cuando = cuando - interval '1 hour' where id = ${duro}`
   await ana('PUT', { id: token, voto: true }); await berto('PUT', { id: duro, voto: true }); moneda.hasta = new Date(Date.now() - 1000).toISOString(); assert.equal((await publicos()).concursos[0].abierto, false); assert.equal((await publicos()).concursos[1].abierto, true)
   const carla = await dentro('carla'); for (const r of [await carla('POST', { concurso: 'moneda', texto: 'La perra' }), await carla('PUT', { id: token, voto: true }), await ana('PUT', { id: token, voto: false }), await ana('DELETE', { id: duro })]) assert.deepEqual([r.c, r.dice], [400, 'Este concurso ya está cerrado.'])
-  assert.deepEqual(await va(), [['El duro', 1], ['El token', 1]]); assert.equal((await jefe('DELETE', { id: duro })).c, 200, 'quien modera sí puede'); assert.deepEqual(await va(), [['El token', 1]])
+  assert.deepEqual(await va(), [['El duro', 1], ['El token', 1]]); assert.equal((await jefe('DELETE', { id: duro })).c, 200, 'el superadmin sí puede'); assert.deepEqual(await va(), [['El token', 1]])
 })
 
 test('quien se va se lleva su voto, pero no cambia el resultado que ya está apuntado', async () => {
-  const [ana, berto, carla, dani] = await Promise.all(['ana', 'berto', 'carla', 'dani'].map(a => dentro(a))), token = await presenta(ana, 'El token'), duro = await presenta(berto, 'El duro'); await carla('PUT', { id: token, voto: true }); await dani('PUT', { id: token, voto: true }); await ana('PUT', { id: duro, voto: true })
+  await dentro('jefa'); const [ana, berto, carla, dani] = await Promise.all(['ana', 'berto', 'carla', 'dani'].map(a => dentro(a))), token = await presenta(ana, 'El token'), duro = await presenta(berto, 'El duro'); await carla('PUT', { id: token, voto: true }); await dani('PUT', { id: token, voto: true }); await ana('PUT', { id: duro, voto: true })
   const l = async () => (await publicos()).concursos[0].candidaturas; moneda.hasta = new Date(Date.now() - 1000).toISOString(); assert.equal(primera(moneda, await l()).texto, 'El token')
   await L.quita('carla', clave('carla')); await L.quita('dani', clave('dani')); assert.equal(primera(moneda, await l()).texto, 'El duro', 'sin apuntarlo, el recuento cambia')
   const apuntado = { ...moneda, gano: 'El token' }, { a, id, votos } = primera(apuntado, await l()); assert.deepEqual([a, id, votos], ['ana', token, undefined]); await L.quita('ana', clave('ana')); assert.deepEqual(primera(apuntado, await l()), { texto: 'El token' })
@@ -121,7 +121,7 @@ test('el voto es secreto', async () => {
 })
 
 test('al irse alguien se van su candidatura y su voto, y las copias lo llevan todo', async () => {
-  const ana = await dentro('ana'), berto = await dentro('berto'), duro = await presenta(ana, 'El duro', moneda, { porque: 'Porque sí.', imagenes: [await foto()] }), token = await presenta(berto, 'El token'); await ana('PUT', { id: token, voto: true }); await berto('PUT', { id: duro, voto: true })
+  await dentro('jefa'); const ana = await dentro('ana'), berto = await dentro('berto'), duro = await presenta(ana, 'El duro', moneda, { porque: 'Porque sí.', imagenes: [await foto()] }), token = await presenta(berto, 'El token'); await ana('PUT', { id: token, voto: true }); await berto('PUT', { id: duro, voto: true })
   const { nombre } = await C.guarda(), buena = await C.vuelca(); await L.quita('ana', clave('ana')); assert.deepEqual(await va(), [['El token', 0]]); assert.ok(!(await todo()).includes('ana')); assert.ok(C.compara(buena, await C.vuelca(), { conserva: true }).includes('Cambian los concursos o sus votos.'))
   await C.abre(false); await C.restaura(nombre); assert.deepEqual(C.compara(buena, await C.vuelca(), { conserva: true }), []); assert.deepEqual(await va(), [['El duro', 1], ['El token', 1]])
   assert.ok(buena.candidaturas[0].i.length); const sinImagenes = JSON.parse(almacen.lee(nombre)); for (const c of sinImagenes.candidaturas) delete c.i; for (const i of sinImagenes.ideas) delete i.m; await almacen.put('copias/sin.json', JSON.stringify(sinImagenes)); await C.restaura('copias/sin.json'); assert.equal((await publicos()).concursos[0].candidaturas[0].imagenes, undefined, 'una copia de antes de las imágenes también vale')

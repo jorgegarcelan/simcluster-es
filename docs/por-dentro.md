@@ -39,15 +39,34 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La revisión.** Antes de publicar una candidatura, `src/lib/servidor/revisa.js` se la enseña a una IA externa. En el nombre y en el porqué busca insultos, odio, sexo y violencia; en las imágenes, solo sexo y violencia, así que un símbolo de odio dibujado hay que retirarlo a mano. Si algo no pasa, o si no contesta, no se publica nada. En local, para ver cómo queda, presenta algo que lleve la palabra «palabrota».
 
-**Las imágenes de un concurso.** Cada candidatura al de la moneda y los billetes lleva hasta seis. El navegador las encoge antes de mandarlas. El servidor las vuelve a dibujar, que así se cae lo que llevaran escrito dentro, como el sitio donde se hizo la foto. Están en el almacén de Vercel y se ven en `/api/disenos/…`. Se borran al retirar la candidatura o al quitarse de la lista, y quien está en `MODERA` puede retirar la de cualquiera.
+**Las imágenes de un concurso.** Cada candidatura al de la moneda y los billetes lleva hasta seis. El navegador las encoge antes de mandarlas. El servidor las vuelve a dibujar, que así se cae lo que llevaran escrito dentro, como el sitio donde se hizo la foto. Están en el almacén de Vercel y se ven en `/api/disenos/…`. Se borran al retirar la candidatura o al quitarse de la lista, y [el equipo](#el-equipo) puede retirar la de otra persona.
 
 **El dinero** que se ve en la web es el que gana ese concurso, con su nombre y su primera imagen. Quien no tiene un diseño hecho lo dibuja en el taller, que le da tres imágenes: los ocho billetes por delante, la moneda por las dos caras y los ocho por detrás. Lo que se puede elegir ahí está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`.
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
-**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y quien tiene su número de DNIA en `MODERA`, en `participa.js`, las de cualquiera, también en los concursos. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+**Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y [el equipo](#el-equipo), las de otras personas. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
 **La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas y los concursos pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos y las imágenes de los concursos están en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
+
+## El equipo
+
+`/administracion` es para quien lleva la web. Se entra desde el perfil. Hay tres roles: superadmin, admin y moderador/a. Qué puede cada uno está en [SECURITY.md](../SECURITY.md#quién-puede-ver-y-cambiar-qué) y, en el código, en `src/lib/comun/equipo.js`.
+
+**El rol** es una columna de `personas`, así que se va con la persona si se quita de la lista. El superadmin no se apunta ahí: es el DNIA número 1. Para usar un rol hay que haber entrado con X y tener guardado el número de la cuenta. Si está vacío, basta con cerrar la sesión y volver a entrar.
+
+**El permiso** lo comprueba `src/lib/servidor/equipo.js`, y la página solo esconde lo que no se puede hacer. Las rutas de `/api/administracion` usan `mira`, para leer, y `hace`, para cambiar. Todo lo que se le hace a otra persona pasa por `sobre`, que vuelve a mirar el rol dentro de la transacción y que la otra persona esté por debajo.
+
+**La cookie.** La de la sesión solo llega a `/api`. Quien tiene un rol lleva además `panel`, igual que esa y solo para `/administracion`, porque la página decide si existe antes de contestar. La pone `/api/lista`. La primera vez que se abre `/administracion` en un navegador aún no está: sale que la página no existe, llega la cookie y se recarga sola.
+
+**El registro** está en `registro.js`. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
+
+Para añadir algo que pueda hacer el equipo:
+
+1. Di desde qué rol se puede, en `DESDE`, en `src/lib/comun/equipo.js`, y ponlo en la tabla de `SECURITY.md`.
+2. Hazlo con `sobre` y llama a `apunta`.
+3. Escribe su frase en `src/componentes/administracion/Hecho.jsx` y ponlo en `HECHOS`.
+4. Prueba en `test/equipo.test.mjs` quién puede y quién no.
 
 ## Qué tocar
 
@@ -79,6 +98,9 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `src/lib/servidor/cargo.js` |
 | Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js` |
 | Provincia, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
+| Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
+| El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js` |
+| El registro | `src/lib/servidor/registro.js`; cómo se lee, en `src/componentes/administracion/Hecho.jsx` |
 | Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `src/lib/servidor/copia.js` y `src/app/api/copia` |
 

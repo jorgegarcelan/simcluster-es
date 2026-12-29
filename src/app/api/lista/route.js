@@ -1,11 +1,11 @@
 import { autorDe, cargosDe, delDnia } from '../../../lib/servidor/cargo.js'
-import { abre, bioDe, sesion } from '../../../lib/servidor/galletas.js'
+import { abre, abrePanel, bioDe, sesion } from '../../../lib/servidor/galletas.js'
 import { arroba, busca, cierra, muestra, nombra, provincia, quita, rota, situa, turno, turnoBusca } from '../../../lib/servidor/lista.js'
 import { tuitsDe } from '../../../lib/servidor/tuits.js'
 
 export const maxDuration = 120 // buscar los tuits de alguien puede tardar
 
-const json = (c, o, cookie) => Response.json(o, { status: c, headers: { 'cache-control': 'no-store', ...(cookie && { 'set-cookie': cookie }) } })
+const json = (c, o, ...galletas) => Response.json(o, { status: c, headers: [['cache-control', 'no-store'], ...galletas.filter(Boolean).map(g => ['set-cookie', g])] })
 const atiende = f => async pet => {
   if (URL.parse(pet.headers.get('origin') ?? '')?.host !== pet.headers.get('host')) return json(403, { error: 'origen' })
   const d = await pet.json().catch(() => null), a = arroba(d?.arroba); if (!a) return json(400, { error: 'arroba' })
@@ -16,7 +16,7 @@ const atiende = f => async pet => {
 // Quién eres, al volver
 export async function GET(pet) {
   const { a, clave } = sesion(pet); if (!a) return json(200, {})
-  try { const g = await busca(a, clave); return g ? json(200, g, abre(g.a, clave, pet)) : json(404, { error: 'fuera' }, abre('', '', pet)) } catch (e) { console.error(e); return json(500, { error: 'guardar' }) }
+  try { const g = await busca(a, clave); return g ? json(200, g, abre(g.a, clave, pet), g.rol && abrePanel(g.a, clave, pet)) : json(404, { error: 'fuera' }, abre('', '', pet), abrePanel('', '', pet)) } catch (e) { console.error(e); return json(500, { error: 'guardar' }) }
 }
 // Quien ya ha entrado. Según lo que llegue: pone la provincia, le saca o le quita del mapa, busca sus tuits, lee el del enlace, pasa a la siguiente propuesta o solo dice cómo está
 export const PUT = atiende(async (a, d, pet, clave) => {
@@ -40,7 +40,7 @@ export const PUT = atiende(async (a, d, pet, clave) => {
 })
 // Con sal, solo se cierra la sesión en este navegador, y su clave deja de valer
 export const DELETE = atiende(async (a, d, pet, clave) => {
-  if (d.sal) { if (clave) await cierra(a, clave); return json(200, { quitada: false }, abre('', '', pet)) }
+  if (d.sal) { if (clave) await cierra(a, clave); return json(200, { quitada: false }, abre('', '', pet), abrePanel('', '', pet)) }
   const quitada = !!clave && (await quita(a, clave)).quitada
-  return json(200, { quitada }, quitada && abre('', '', pet))
+  return json(200, { quitada }, ...(quitada ? [abre('', '', pet), abrePanel('', '', pet)] : []))
 })

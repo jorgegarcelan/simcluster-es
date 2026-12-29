@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
+import { ROLES, SUPERADMIN } from '../../lib/comun/equipo.js'
 import { PROVINCIAS } from '../../lib/comun/provincias.js'
 import { cierraSesion } from '../comun/sesion.js'
 import { PideProvincia, PideTuit } from '../portada/Formularios.jsx'
@@ -30,13 +31,17 @@ export function Tramites({ lista }) {
           <div>{r.m && <Link className="boton hueco" href={`/mapa?p=${p}`}>Verme</Link>}{boton(() => lista.muestra(!r.m), r.m ? 'Quitarme' : 'Salir en el mapa')}</div>
           {fallo('mapa')}
         </div>}
+        {r.rol && <div className={css.tramite}>
+          <h3>Equipo</h3><p>{ROLES[r.rol]}</p>
+          <div><Link className="boton hueco" href="/administracion" prefetch={false}>Administración</Link></div>
+        </div>}
         <div className={css.tramite}>
           <h3>Sesión</h3><p role="status">{cerrando || (r.j ? 'Abierta con X en este navegador' : 'Sin sellar')}</p>
           <div>{!r.j && <a className="boton hueco" href="/api/x">Entrar con X</a>}{boton(sal, 'Cerrar sesión')}</div>
         </div>
         <div className={css.tramite}>
-          <h3>Lista</h3><p>Eres el número {r.n}</p>
-          <div>{abierto !== 'quita' && boton(e => { ponDesde(e.timeStamp); lista.abre('quita') }, 'Quitarme de la lista', { id: 'quitarme' })}</div>
+          <h3>Lista</h3><p>Eres el número {r.n}{r.n === SUPERADMIN && ', que lleva la web y no se puede quitar desde aquí'}</p>
+          <div>{abierto !== 'quita' && r.n !== SUPERADMIN && boton(e => { ponDesde(e.timeStamp); lista.abre('quita') }, 'Quitarme de la lista', { id: 'quitarme' })}</div>
           {/* No sale donde estaba el botón, pero si se cierra algo de arriba puede quedar ahí. El segundo de dos clics seguidos no cuenta */}
           {abierto === 'quita' && <div className={`${css.ancho} ${css.seguro}`}>
             <p id="seguro" tabIndex={-1}><b>¿Seguro que quieres quitarte?</b> Se borran tu número, tu cargo, tu foto, tus ideas, tus firmas, tus candidaturas y tus votos. No se puede deshacer.</p>

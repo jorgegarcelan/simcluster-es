@@ -10,7 +10,7 @@ No pongas claves, cookies, enlaces personales (`/u/arroba-código`) ni datos de 
 
 ## Quitarte de la lista
 
-Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas con sus imágenes y tus votos. Sirve aunque te apuntara otra persona. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
+Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa «Quitarme de la lista». Te pide que lo confirmes, porque no se puede deshacer. Con ello se borran también tus ideas, tus firmas, tus candidaturas con sus imágenes y tus votos. Sirve aunque te apuntara otra persona. Quien tiene el número 1 no puede hacerlo desde la web, porque es quien da los roles. Si no puedes, escribe a [@jgarcelan en X](https://x.com/jgarcelan).
 
 ## Qué se guarda
 
@@ -20,13 +20,41 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 - En los concursos, lo que presentas, con sus imágenes, y a quién votas, con la fecha. De cada imagen se quita lo que lleve escrito dentro, como el sitio o el aparato con el que se hizo. Se borran al retirar la candidatura.
 - Si has entrado con X, el número que da X a tu cuenta, para que nadie entre en lo tuyo si dejas tu arroba y la coge otra persona. No lo enseña la web.
 - Un resumen de la clave de cada navegador donde has entrado. La clave no se guarda, y el permiso que da X tampoco: se usa una vez, para saber tu arroba, el número de tu cuenta, tu foto y tu bio. De quien selló su DNIA con un tuit, el número del tuit.
+- Si llevas la web, tu rol. Se borra al quitarte.
+- Lo que hace el equipo con lo de otras personas, en el [registro](#el-registro).
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
 - En tu navegador, lo que lleva tu DNIA, los avisos de los concursos que ya has visto y lo que tengas a medio escribir. De ahí no sale.
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a un servicio externo de IA la arroba, la bio y los tuits que son públicos, con la opción de no almacenar la conversación. Ese servicio puede retenerlos hasta 30 días para vigilar abusos. También se le manda lo que presentas a un concurso, el nombre, el porqué y las imágenes, sin decir de quién es, para que diga si hay insultos, odio, sexo o violencia antes de publicarlo.
 
-En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constitución, la firma y la provincia de quien ha entrado con X y sale en el mapa: quien se quita del mapa deja de salir también ahí. En las ideas, quién propone cada una y quién la ha firmado. En los concursos, quién presenta cada candidatura, sus imágenes y cuántos votos lleva: la web no enseña a quién ha votado cada cual, aunque en la base de datos sí queda apuntado para que nadie vote dos veces. De quien no sale en el mapa solo se ve la arroba. Quien ya tuviera el enlace de tu DNIA, que también está en el mapa, lo puede seguir abriendo hasta que te quites de la lista. El enlace enseña tu pasaporte, con lo que has presentado y las ideas que has propuesto, pero no si has votado. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entran el servidor de la web y quien administra la lista. La conexión va cifrada, y antes de usarla se comprueba que al otro lado está Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
+En el mapa se ven la arroba, la foto, la provincia y el cargo. En la Constitución, la firma y la provincia de quien ha entrado con X y sale en el mapa: quien se quita del mapa deja de salir también ahí. En las ideas, quién propone cada una y quién la ha firmado. En los concursos, quién presenta cada candidatura, sus imágenes y cuántos votos lleva: la web no enseña a quién ha votado cada cual, aunque en la base de datos sí queda apuntado para que nadie vote dos veces. De quien no sale en el mapa solo se ve la arroba. Quien ya tuviera el enlace de tu DNIA, que también está en el mapa, lo puede seguir abriendo hasta que te quites de la lista. El enlace enseña tu pasaporte, con lo que has presentado y las ideas que has propuesto, pero no si has votado. La lista no está en este repositorio: está en una base de datos de Supabase, en Fráncfort, y las fotos, en un almacén privado de Vercel. En los dos solo entran el servidor de la web y quien tiene las claves, que es @jgarcelan. La conexión va cifrada, y antes de usarla se comprueba que al otro lado está Supabase. La API pública de Supabase no enseña esas tablas, y aunque se abriera por error no dejaría leer ni cambiar nada.
 
 En Fundadores se ven el usuario y la foto públicos de GitHub de quien ha cambiado el código o propuesto un nombre que se ha quedado, y la arroba de quien ha ganado un concurso. También la de quien publicó el DNI del que sale la idea, con su foto mientras salga en el mapa. De GitHub no se guarda nada: se le pregunta cada hora.
 
 Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas y los votos, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. Se borra a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
+
+## Quién puede ver y cambiar qué
+
+Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/administracion`. Tiene tres roles:
+
+| | Moderador/a | Admin | Superadmin |
+| --- | --- | --- | --- |
+| Entrar en `/administracion` y ver quién forma el equipo | Sí | Sí | Sí |
+| Retirar ideas, enmiendas y candidaturas de otras personas | Sí | Sí | Sí |
+| Retirar una candidatura de un concurso ya cerrado | No | No | Sí |
+| Ver el registro | Lo que ha hecho | Entero | Entero |
+| Dar y quitar roles | No | No | Sí |
+
+- El superadmin es el DNIA número 1, y no hay otro. Desde la web no se puede quitar ni dar ese rol.
+- Solo se toca lo de quien tiene menos rol: un admin no retira lo de otro admin ni lo del superadmin, y quien modera, tampoco lo de otra persona que modera. Nadie se cambia el rol.
+- El rol va con la persona, no con su arroba. Para tenerlo hay que haber entrado con X, y si alguien deja su arroba, quien se quede con ella no se queda con el rol. Quien se quita de la lista lo pierde.
+- El permiso se comprueba en el servidor en cada página, en cada consulta y en cada cambio. A quien no tiene un rol le contesta como si `/administracion` no existiera.
+- El voto de un concurso es secreto también para el equipo: `/administracion` solo enseña lo mismo que la web, el recuento.
+
+Quien tiene las claves de la base de datos puede verla y cambiarla entera, y lo que haga así no queda en el registro.
+
+### El registro
+
+Cuando alguien del equipo retira algo de otra persona o cambia un rol, se apunta quién lo ha hecho, qué rol tenía, a quién, qué y cuándo. Si ha retirado algo, también lo que decía, sin las imágenes. Va en la misma operación: si no se puede apuntar, no se hace. Desde la web no se puede cambiar ni borrar, y la base de datos tampoco lo deja.
+
+De cada persona guarda el número de su DNIA, no la arroba. Cuando alguien se quita de la lista se borra el texto de lo que se le retiró, y en el registro queda solo su número, que ya no lleva a nadie y no se vuelve a dar.
