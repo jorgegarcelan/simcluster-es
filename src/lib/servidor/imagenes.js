@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto'
 import { del, get, put } from '@vercel/blob'
 import { LADO, PESO, vale } from '../comun/imagenes.js'
+import { imagenVale } from './revisa.js'
 
 const fichero = nombre => `disenos/${nombre}`, espera = ms => ({ abortSignal: AbortSignal.timeout(ms) })
 
@@ -24,17 +25,10 @@ async function abre(texto) {
   const { createCanvas, loadImage } = await import('@napi-rs/canvas') // aquí y no arriba: pesa, y solo hace falta al presentarse
   try { const cv = createCanvas(w, h); cv.getContext('2d').drawImage(await loadImage(b), 0, 0, w, h); return { nombre: `${randomBytes(12).toString('hex')}-${w}x${h}`, b: await cv.encode('jpeg', 88) } } catch { return null }
 }
-// La misma IA externa que da los cargos dice si se puede enseñar: ni sexo ni violencia. Si no contesta, no se publica
-async function sePuede({ b }) {
-  const r = await fetch('https://api.openai.com/v1/moderations', { method: 'POST', signal: AbortSignal.timeout(15_000), headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'omni-moderation-latest', input: [{ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b.toString('base64')}` } }] }) })
-  const [dice] = r.ok ? (await r.json()).results ?? [] : []; if (typeof dice?.flagged !== 'boolean') throw new Error(`No se han podido revisar las imágenes: ${r.status}`)
-  return !dice.flagged
-}
-
 // textos: cada imagen en base64. Devuelve { imagenes } o, si alguna no vale, { mal }
 export async function guarda(textos) {
   const l = await Promise.all(textos.map(abre)); if (l.includes(null)) return { mal: 'Una de las imágenes no se puede abrir. Quítala o prueba con otra.' }
-  if ((await Promise.all(l.map(sePuede))).includes(false)) return { mal: 'Una de las imágenes no se puede publicar: no pasa la revisión.' }
+  if ((await Promise.all(l.map(x => imagenVale(x.b)))).includes(false)) return { mal: 'Una de las imágenes no se puede publicar: no pasa la revisión.' }
   const imagenes = l.map(x => x.nombre)
   try { await Promise.all(l.map(x => put(fichero(x.nombre), x.b, { access: 'private', contentType: 'image/jpeg', addRandomSuffix: false, ...espera(15_000) }))) } catch (e) { await tira(imagenes); throw e }
   return { imagenes }

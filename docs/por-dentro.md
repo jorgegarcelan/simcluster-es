@@ -2,7 +2,7 @@
 
 Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsimcluster.tech). Se entra con X, se elige provincia y se recibe un DNIA con un cargo sacado de sus tuits.
 
-`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, el modelo de IA, la revisión de las imágenes, GitHub y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
+`npm run dev` la abre en `http://localhost:4175` con gente inventada. La base de datos, el almacén de Vercel, los tuits, el modelo de IA, la revisión de lo que se presenta a un concurso, GitHub y las fotos son de pega: están en `desarrollo/`, que también usan las pruebas. Al parar se borra todo. Lo único que sale a internet son las tipografías, la entrada con X y las fotos de perfil.
 
 - «Entrar con X» es el de verdad, y X cobra cada entrada. Pon `X_CLIENT_ID` y `X_CLIENT_SECRET` en `.env.local` y da de alta `http://127.0.0.1:4175/api/x/vuelve` en tu app de [console.x.com](https://console.x.com). Sin claves se ve la página, pero no se puede entrar.
 - Para sacar un cargo de un tuit, pega `https://x.com/tu_arroba/status/12345` con tu arroba. Vale cualquier número.
@@ -37,7 +37,9 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Las bases de un concurso** salen debajo de la papeleta mientras está abierto: los pasos, las reglas, las plantillas y el encargo, un texto que se copia para dárselo a un agente de IA. Las escribe `src/lib/comun/bases.js` con lo que pone en `concursos.js` y con los mismos topes que comprueba el servidor, así que al cambiar un tope cambian solas. Las plantillas se dibujan en SVG, en `public/plantillas`, y `npm run plantillas` saca el PNG de cada una.
 
-**Las imágenes de un concurso.** Cada candidatura al de la moneda y los billetes lleva hasta seis. El navegador las encoge antes de mandarlas. El servidor las vuelve a dibujar, que así se cae lo que llevaran escrito dentro, como el sitio donde se hizo la foto, y se las enseña a una IA externa, que dice si tienen sexo o violencia. Si dice que sí, o si no contesta, no se publica nada. Están en el almacén de Vercel y se ven en `/api/disenos/…`. Se borran al retirar la candidatura o al quitarse de la lista, y quien está en `MODERA` puede retirar la de cualquiera.
+**La revisión.** Antes de publicar una candidatura, `src/lib/servidor/revisa.js` se la enseña a una IA externa. En el nombre y en el porqué busca insultos, odio, sexo y violencia; en las imágenes, solo sexo y violencia, así que un símbolo de odio dibujado hay que retirarlo a mano. Si algo no pasa, o si no contesta, no se publica nada. En local, para ver cómo queda, presenta algo que lleve la palabra «palabrota».
+
+**Las imágenes de un concurso.** Cada candidatura al de la moneda y los billetes lleva hasta seis. El navegador las encoge antes de mandarlas. El servidor las vuelve a dibujar, que así se cae lo que llevaran escrito dentro, como el sitio donde se hizo la foto. Están en el almacén de Vercel y se ven en `/api/disenos/…`. Se borran al retirar la candidatura o al quitarse de la lista, y quien está en `MODERA` puede retirar la de cualquiera.
 
 **El dinero** que se ve en la web es el que gana ese concurso, con su nombre y su primera imagen. Quien no tiene un diseño hecho lo dibuja en el taller, que le da la moneda y el billete como dos imágenes más. Lo que se puede elegir ahí está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`.
 
@@ -68,7 +70,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 | Cómo se ven y cómo funcionan los concursos | `src/componentes/concursos/Concurso.jsx` y `Concursos.jsx`, `src/app/api/concursos/route.js` y `src/lib/servidor/concursos.js` |
 | Las bases de un concurso | Lo que solo tiene ese, en `src/lib/comun/concursos.js`; lo que tienen todos y el encargo para un agente de IA, en `bases.js`; cómo se ven, en `src/componentes/concursos/Bases.jsx` |
 | Las plantillas | Su SVG, en `public/plantillas`. Después, `npm run plantillas` |
-| Las imágenes de los concursos | Cuánto pueden pesar y medir, en `src/lib/comun/imagenes.js`; cómo se revisan y se guardan, en `src/lib/servidor/imagenes.js`; cómo se ven, en `src/componentes/concursos/Galeria.jsx` |
+| Las imágenes de los concursos | Cuánto pueden pesar y medir, en `src/lib/comun/imagenes.js`; cómo se abren y se guardan, en `src/lib/servidor/imagenes.js`; cómo se revisan, en `revisa.js`; cómo se ven, en `src/componentes/concursos/Galeria.jsx` |
 | El taller donde se dibujan la moneda y el billete | `src/componentes/concursos/Taller.jsx`; lo que se puede elegir, en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js` |
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
