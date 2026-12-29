@@ -1,7 +1,7 @@
 // Lo que encuentra el buscador del mapa
+import { llano } from '../../lib/comun/textoDeIdea.js'
 import { FALTA, largo, nombre, SITIOS } from './provinciasDelMapa.js'
 
-const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const TODAS = Object.keys(SITIOS).filter(p => p !== FALTA).sort((a, b) => largo(a).localeCompare(largo(b), 'es')).map(p => ({ p, dice: [llano(largo(p)), llano(nombre(p))] }))
 // 0: empieza por lo escrito. 1: lo hace alguna de sus palabras. 2: lo lleva dentro. null: no está
 const encaja = (dice, q) => { const l = dice.flatMap(t => t.startsWith(q) ? 0 : new RegExp(`[^a-z0-9]${q.replace(/\W/g, '\\$&')}`).test(t) ? 1 : t.includes(q) ? 2 : []); return l.length ? Math.min(...l) : null }

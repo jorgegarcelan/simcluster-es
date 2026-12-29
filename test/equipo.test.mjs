@@ -6,7 +6,7 @@ import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, ROLES } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
-const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/registro', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
+const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
@@ -36,7 +36,7 @@ test('de más a menos: superadmin, admin y moderador', () => {
 
 test('a quien no tiene rol le contestan como si no existiera, también con una sesión de pega o desde otra web', async () => {
   const q = await equipo(), antes = await todo(), { clave: aMano } = await L.apunta('carla'); await L.quita('carla', null)
-  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }]])
+  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }]])
     for (const mas of [{}, { origin: 'http://malo' }]) { const r = await pide(cookie, metodo, ruta, datos, mas); assert.deepEqual([r.c, r.vacia], [404, true], `${metodo} ${ruta} ${cookie}`) }
   assert.deepEqual((await L.todas()).map(g => g.r ?? null), [null, 'admin', 'admin', 'moderador', 'moderador', null, null]); assert.equal(JSON.parse(antes).length, JSON.parse(await todo()).length)
   assert.equal((await q.jefa('PUT', 'administracion/equipo', { n: 6, rol: 'admin' }, { origin: 'http://malo' })).c, 403, 'ni el superadmin desde otra web'); assert.deepEqual(Object.keys(RUTAS['administracion/registro']), ['GET'], 'el registro solo se mira')
@@ -84,6 +84,14 @@ test('con un concurso cerrado, solo el superadmin retira una candidatura, y los 
   const ve = async quien => !!(await q[quien]('GET', 'concursos?mias')).concursos[0].candidaturas[0].modera; assert.deepEqual([await ve('mara'), await ve('ada'), await ve('jefa')], [false, false, true])
   for (const a of ['mara', 'ada', 'ana']) assert.match((await q[a]('DELETE', 'concursos', { id: duro })).dice, /cerrado/); assert.equal((await q.jefa('DELETE', 'concursos', { id: duro })).c, 200)
   const l = await hechos(q.jefa, '?tipo=retiradas'); assert.deepEqual(l.map(h => [h.que, h.sobre.a, h.texto, h.detalle]), [['retira-candidatura', 'ana', 'El duro\nPorque sí.', { concurso: 'moneda', votos: 2 }], ['retira-candidatura', 'berto', 'El token\nPorque sí.', { concurso: 'moneda', votos: 0 }]]); assert.doesNotMatch(JSON.stringify(l), /milo|adan/, 'quién la votó no sale')
+})
+
+test('todo el equipo ve las candidaturas y las ideas, con lo que puede retirar cada cual y sin quién ha votado', async t => {
+  const { CONCURSOS: [moneda] } = await import('../src/lib/comun/concursos.js'), { hasta } = moneda; t.after(() => { moneda.hasta = hasta }); moneda.hasta = new Date(Date.now() + 864e5).toISOString()
+  const q = await equipo(), de = {}; for (const [a, texto] of [['ana', 'El duro'], ['mara', 'El token'], ['ada', 'La perra']]) { de[a] = (await q[a]('POST', 'concursos', { concurso: 'moneda', texto, porque: 'Porque sí.' })).id; await idea(q[a]) } for (const a of ['milo', 'adan']) await q[a]('PUT', 'concursos', { id: de.ana, voto: true })
+  const candidaturas = async quien => { const r = await q[quien]('GET', 'administracion/concursos'); assert.equal(r.c, 200); return r.concursos.find(c => c.id === 'moneda').candidaturas }, ideas = async quien => (await q[quien]('GET', 'administracion/ideas')).ideas
+  for (const [quien, puede] of [['milo', ['ana']], ['adan', ['ana', 'mara']], ['jefa', ['ada', 'ana', 'mara']]]) for (const ve of [candidaturas, ideas]) { const l = await ve(quien); assert.deepEqual(l.map(x => x.a).sort(), ['ada', 'ana', 'mara']); assert.deepEqual(l.filter(x => x.modera).map(x => x.a).sort(), puede, quien) }
+  const [x] = await candidaturas('jefa'); assert.deepEqual([x.a, x.texto, x.porque, x.votos], ['ana', 'El duro', 'Porque sí.', 2]); assert.doesNotMatch(JSON.stringify(await candidaturas('jefa')), /milo|adan/, 'quién la ha votado no sale')
 })
 
 test('quien se queda con la arroba de un admin no se queda con su rol', async () => {

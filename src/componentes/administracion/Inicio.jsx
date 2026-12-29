@@ -18,8 +18,8 @@ export function Inicio({ yo, ahora }) {
     <p className={css.fecha}>{mayuscula(HOY.format(ahora).replace(',', ''))}</p>
     <div className={css.acciones}>
       {puede(yo.rol, 'roles') && <Link className="boton" href="/administracion/equipo">Dar un rol</Link>}
-      <Link className="boton hueco" href="/ideas">Revisar las ideas</Link>
-      <Link className="boton hueco" href="/concursos">Revisar las candidaturas</Link>
+      <Link className="boton hueco" href="/administracion/ideas">Revisar las ideas</Link>
+      <Link className="boton hueco" href="/administracion/concursos">Revisar las candidaturas</Link>
     </div>
     <section className={`hoja ${css.papel}`} aria-labelledby="ultimo">
       <h2 id="ultimo">{puede(yo.rol, 'registro') ? 'Lo último' : 'Lo último que has hecho'}</h2>
