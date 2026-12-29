@@ -20,7 +20,7 @@ const CAMBIOS = [['lola', 'Enciende el servidor', 20], ['iker', 'Traza el mapa',
 const NOMBRES_NUEVOS = [['vera', 'Teruel', 23], ['leo', 'Badajoz', 25]], dia = n => `2026-12-${n}T10:00:00Z`
 pega.github = {
   commits: CAMBIOS.map(([a, message, n]) => ({ author: deGithub(`demo_${a}`), commit: { message, author: { date: dia(n) } } })).reverse(),
-  issues: NOMBRES_NUEVOS.map(([a, p, n]) => ({ user: deGithub(`demo_${a}`), title: `Provincia: ${p}`, state_reason: 'completed', closed_at: dia(n) })),
+  issues: NOMBRES_NUEVOS.map(([a, p, n]) => ({ user: deGithub(`demo_${a}`), title: `Provincia: ${p}`, state_reason: 'completed', closed_by: deGithub('demo_jefa'), closed_at: dia(n) })),
 }
 
 // El tuit vale con cualquier número: https://x.com/tu_arroba/status/12345. Es de quien diga el enlace, que se sabe por lo que se manda a /api/lista
