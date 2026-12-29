@@ -1,0 +1,15 @@
+name: Quiero hacer un cambio
+description: Cuéntalo antes de programarlo, para no trabajar en balde
+labels: [enhancement]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué cambiarías
+      description: Qué pasa ahora y qué pasaría después. Si no lo vas a programar tú, proponlo en la web, en Ideas.
+    validations: { required: true }
+  - type: textarea
+    id: como
+    attributes:
+      label: Cómo lo harías
+      description: Qué ficheros tocarías. Di si cambia las tablas, los datos que se guardan o lo que se gasta.
