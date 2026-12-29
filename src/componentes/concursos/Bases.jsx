@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { encargo, pasos, reglas } from '../../lib/comun/bases.js'
+import { esDinero } from '../../lib/comun/concursos.js'
 import { Documento } from '../diseno/Documento.jsx'
 import css from './bases.module.css'
 
@@ -25,10 +26,10 @@ export function Bases({ c }) {
       </div>
 
       {c.ejemplo && <section className={css.parte}>
-        <h3>Un ejemplo de serie</h3>
-        <p>Está hecho en el taller de esta página. El tuyo no tiene que parecerse.</p>
+        <h3>{esDinero(c) ? 'Un ejemplo de serie' : 'Un ejemplo'}</h3>
+        <p>{esDinero(c) && 'Está hecho en el taller de esta página. '}El tuyo no tiene que parecerse.</p>
         <ul className={css.plantillas}>{c.ejemplo.map(({ id, titulo, mide: [width, height] }) => (
-          <li key={id}><a href={`/plantillas/${id}.webp`}><img src={`/plantillas/${id}.webp`} width={width} height={height} alt={`${titulo} de ocho billetes de ejemplo`} loading="lazy" decoding="async" /></a><h4>{titulo}</h4></li>
+          <li key={id}><a href={`/plantillas/${id}.webp`}><img src={`/plantillas/${id}.webp`} width={width} height={height} alt={esDinero(c) ? `${titulo} de ocho billetes de ejemplo` : `${titulo}, de ejemplo`} loading="lazy" decoding="async" /></a><h4>{titulo}</h4></li>
         ))}</ul>
       </section>}
 
@@ -48,7 +49,7 @@ export function Bases({ c }) {
       <section className={`${css.parte} ${css.agente}`}>
         <div>
           <h3>Encárgaselo a un agente de IA</h3>
-          <p>Lleva las reglas, las medidas{c.plantillas && ', las plantillas'} y cómo trabajar contigo. Cópialo y pégalo en el agente que uses.</p>
+          <p>Lleva las reglas{c.imagenes && ', las medidas'}{c.plantillas && ', las plantillas'} y cómo trabajar contigo. Cópialo y pégalo en el agente que uses.</p>
           <button className="boton" type="button" onClick={copia}>Copiar para un agente de IA</button>
           <p role="status" className={css.dice}>{dice}</p>
         </div>

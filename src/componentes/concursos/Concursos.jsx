@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { reglas } from '../../lib/comun/bases.js'
-import { cierra, concurso, CONCURSOS, DESPUES, primera } from '../../lib/comun/concursos.js'
+import { cierra, concurso, CONCURSOS, DESPUES, esDinero, primera } from '../../lib/comun/concursos.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { Dinero } from '../comun/Dinero.jsx'
@@ -36,14 +36,14 @@ export function Concursos() {
   )
 }
 
-// Una convocatoria: cómo es lo que va primero, qué se pide y hasta cuándo. Al cerrarse lleva el lacre
+// Una convocatoria: cómo es lo que va primero, si se puede enseñar, qué se pide y hasta cuándo. Al cerrarse lleva el lacre
 function Bando({ c, de, avisos }) {
   const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3)
   return (
     <Documento as="li">
       <div className={css.dentro}>
         <h2>{c.titulo}</h2>
-        <div className={css.dibujo}>{va?.imagenes ? <Galeria x={va} destacada /> : <Dinero x={va} />}</div>
+        {(va?.imagenes || esDinero(c)) && <div className={css.dibujo}>{va?.imagenes ? <Galeria x={va} destacada /> : <Dinero x={va} />}</div>}
         <div className={css.convoca}>
           <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
           {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}

@@ -1,7 +1,7 @@
 // Los concursos, en orden. Para abrir uno, añádelo aquí: sus páginas salen solas, y sus bases, con bases.js
 import { pega } from './textoDeIdea.js'
 
-// id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
+// id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner; sin ella, el concurso es de solo texto. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
 export const CONCURSOS = [
   { id: 'moneda', titulo: 'La moneda y los billetes', que: 'El país no tiene dinero. Falta decidir cómo se llama y cómo son sus monedas y sus billetes.', gana: 'La propuesta que gane será el dinero de la República.', pide: 'Nombre de la moneda', largo: { min: 3, max: 24 }, imagenes: 6, hasta: '2027-01-17T23:59:59+01:00',
     explica: 'Por qué, y cuánto vale en euros',
@@ -23,9 +23,13 @@ export const cierra = c => dia.format(new Date(c.hasta)).replace(',', '') // «d
 export const enFrase = c => c.titulo[0].toLowerCase() + c.titulo.slice(1) // «la moneda y los billetes»
 // Qué le pasa a lo que se quiere presentar, o nada si vale
 export const pegaEn = (c, texto) => pega(texto, c.largo)
+// Cómo se llama a lo que se presenta en una frase: «El nombre», «Ese texto»
+export const loQuePide = c => c.pide.startsWith('Nombre') ? 'nombre' : 'texto'
 // Las imágenes que se van a presentar. Las del taller llevan en nombre el que tienen impreso, y las subidas no lo llevan
 export const conOtroNombre = (l, nombre) => l.some(i => i.nombre && i.nombre !== nombre)
 // Los dibujos nuevos van donde estaban los de antes, porque la primera imagen es la que se ve como dinero en toda la web. Si no caben todos, las subidas se quedan
 export const cambiaDibujos = (l, hechas, max) => { const subidas = l.filter(i => !i.nombre), n = l.findIndex(i => i.nombre); return subidas.toSpliced(n < 0 ? subidas.length : n, 0, ...hechas.slice(0, max - subidas.length)) }
+// Si va de dinero. Solo ahí se ofrece el taller, y solo ahí lo que no lleva imágenes se enseña como una moneda
+export const esDinero = c => c.id === 'moneda'
 // Cómo es el dinero ahora mismo: la candidatura que ha ganado o va primero, con su nombre y sus imágenes, o null. concursos: lo que contesta /api/concursos
-export const dinero = (concursos = []) => primera(concurso('moneda', concursos), concursos.find(x => x.id === 'moneda')?.candidaturas)
+export const dinero = (concursos = []) => primera(concurso(CONCURSOS.find(esDinero).id, concursos), concursos.find(esDinero)?.candidaturas)

@@ -1,6 +1,6 @@
 // Las candidaturas de cada concurso y los votos. Verlas puede cualquiera; presentarse y votar, quien ha entrado con X. Qué concursos hay está en src/lib/comun/concursos.js; cuándo se cierran y qué ha ganado, si se ha cambiado desde /administracion, en la base
 import { randomBytes } from 'node:crypto'
-import { concurso, CONCURSOS, pegaEn, PORQUE } from '../comun/concursos.js'
+import { concurso, CONCURSOS, loQuePide, pegaEn, PORQUE } from '../comun/concursos.js'
 import { puede } from '../comun/equipo.js'
 import * as base from './base.js'
 import { borra, guarda, tira } from './imagenes.js'
@@ -43,7 +43,7 @@ export async function presenta(a, clave, { concurso: cual, texto, porque, imagen
     const r = await conX(a, clave, async sql => {
       if (!abierto(await uno(sql, cual))) return CERRADO // revisarlo todo tarda
       const [i] = await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, imagenes) values (${nueva}, ${c.id}, ${id(a)}, ${t}, nullif(${p}, ''), ${JSON.stringify(imagenes)}::jsonb) on conflict do nothing returning id`
-      return i ? { id: i.id } : { mal: (await yaEsta(sql, c, a)).length ? YA : 'Ese nombre ya lo ha presentado otra persona. Puedes votarlo o buscar otro.' }
+      return i ? { id: i.id } : { mal: (await yaEsta(sql, c, a)).length ? YA : `Ese ${loQuePide(c)} ya lo ha presentado otra persona. Puedes votarlo o buscar otro.` }
     }); hecha = !!r.id; return r
   } catch (e) { // si ha fallado al confirmar, puede que se haya guardado
     hecha = await base.lee(async sql => (await sql`select 1 from republica.candidaturas where id = ${nueva}`).length > 0).catch(() => true); throw e
