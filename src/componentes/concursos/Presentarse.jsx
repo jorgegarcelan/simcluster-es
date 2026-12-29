@@ -40,7 +40,7 @@ export function Presentarse({ c, yo, presenta }) {
             <label htmlFor={suelta}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{abriendo ? 'Abriendo…' : l.length ? 'Poner más' : 'Elige imágenes o suéltalas aquí'}</label>
           </li>}
         </ul>
-        {quedan > 1 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
+        {quedan > 2 && <p>¿No tienes ninguna? <button className="enlace" type="button" onClick={() => ponTaller(true)}>Dibújalas en el taller</button>{c.plantillas && <> o <a href="#plantillas">baja una plantilla</a></>}</p>}
       </fieldset>
 
       <label htmlFor="porque">Por qué <span>(si quieres)</span></label>

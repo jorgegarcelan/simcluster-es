@@ -30,8 +30,8 @@
 @media(min-width:861px){
   .taller{grid-template-columns:minmax(0,5fr) minmax(0,9fr);gap:var(--sep-3) var(--sep-4)}
   .pieza{grid-template-rows:auto 1fr;gap:var(--sep-3)}
-  .vista{height:clamp(200px,32vh,340px)}
+  .vista{--alto:clamp(200px,32vh,340px);height:var(--alto)}
   .vista .moneda{width:auto;height:100%;max-width:none}
-  .vista>canvas{width:auto;height:100%}
+  .vista .billete{width:min(100%,var(--alto)*16/7)}
   .guias{grid-template-columns:repeat(3,minmax(0,1fr))}
 }

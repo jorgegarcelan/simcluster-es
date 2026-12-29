@@ -159,7 +159,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | **Sello** | `<Sello a="ana" n={1} />` | Un sello de correos con el retrato grabado. Para quien ha hecho el país, no para decorar. Pequeño, de unos 120 px: al lado va lo que ha hecho |
 | **Escudo** | `<Escudo hueco="var(--papel)" />` | El de la bandera, suelto y del color del texto. `hueco` es el color de las líneas de dentro |
 | **Dinero** | `<Dinero x={dinero(concursos)} />` | El que va ganando: la primera imagen de su candidatura o, si no lleva, una moneda de muestra con su nombre grabado |
-| **Moneda y billete** | `<Moneda d={d} nombre={nombre} />` y `<Billete d={d} nombre={nombre} de={persona} />` | Los que se dibujan en el taller. `MonedaEntera` tiene las dos caras y se le da la vuelta. Con `lapiz`, calcada, mientras no es de verdad |
+| **Moneda y billete** | `<Moneda d={d} nombre={nombre} />` y `<Billete d={d} nombre={nombre} de={persona} />` | Los que se dibujan en el taller. `MonedaEntera` y `BilleteEntero` tienen las dos caras y se les da la vuelta. Con `lapiz`, calcada, mientras no es de verdad |
 | **Imágenes de una candidatura** | `<Galeria x={candidatura} />` | Una fila que se pasa de lado y se abre en grande al pulsarla. Cada imagen se ve entera, sin recortar |
 | **Clip, celo, grapa y cantoneras** | `<Clip />`, `<Celo />`, `<Grapa />` y `<Cantoneras />`, de `Pegado.jsx` | Con lo que se sujeta un papel a otro. Uno por papel |
 | **Bandera** | `<Bandera caja={…} />` | Ondea y está grabada a línea. Una por página, y grande. En pequeño, `/bandera.svg` |

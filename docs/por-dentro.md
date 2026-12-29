@@ -39,7 +39,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Las imágenes de un concurso.** Cada candidatura al de la moneda y los billetes lleva hasta seis. El navegador las encoge antes de mandarlas. El servidor las vuelve a dibujar, que así se cae lo que llevaran escrito dentro, como el sitio donde se hizo la foto, y se las enseña a una IA externa, que dice si tienen sexo o violencia. Si dice que sí, o si no contesta, no se publica nada. Están en el almacén de Vercel y se ven en `/api/disenos/…`. Se borran al retirar la candidatura o al quitarse de la lista, y quien está en `MODERA` puede retirar la de cualquiera.
 
-**El dinero** que se ve en la web es el que gana ese concurso, con su nombre y su primera imagen. Quien no tiene un diseño hecho lo dibuja en el taller, que le da la moneda y el billete como dos imágenes más. Lo que se puede elegir ahí está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`.
+**El dinero** que se ve en la web es el que gana ese concurso, con su nombre y su primera imagen. Quien no tiene un diseño hecho lo dibuja en el taller, que le da tres imágenes: el anverso del billete, la moneda por las dos caras y el reverso del billete. Lo que se puede elegir ahí está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`.
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 

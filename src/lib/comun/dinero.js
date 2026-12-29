@@ -177,15 +177,22 @@ function cara(a, foto, w, h, tinta, paso) {
   const clave = `${a} ${!!foto} ${w} ${tinta}`; if (!caras.has(clave)) { if (caras.size > 40) caras.delete(caras.keys().next().value); caras.set(clave, grabado(a, { w, h, tinta, paso, escala: 1, foto })) }
   return caras.get(clave)
 }
-// a y foto: de quién es la cara. h: el relieve del motivo, sin la moneda
-export function billete(cv, d, { nombre = '', a = '', foto = null, h = relieve(d, false, true) } = {}) {
-  const x = cv.getContext('2d'), e = cv.width / ANCHO, [oscura, clara, papel] = TINTAS[d.tinta], fina = cv.width > 700, cx = 800, cy = 352, serie = semilla(escribe(d)).toString(16).toUpperCase().padStart(8, '0')
+// Lo que llevan las dos caras: el papel, el fondo y el marco
+function hoja(cv, d) {
+  const x = cv.getContext('2d'), e = cv.width / ANCHO, [oscura, clara, papel] = TINTAS[d.tinta], fina = cv.width > 700
   x.setTransform(e, 0, 0, e, 0, 0); x.fillStyle = papel; x.fillRect(0, 0, ANCHO, ALTO)
   // El fondo: dos familias de ondas que se cruzan
   x.save(); x.beginPath(); x.rect(44, 44, ANCHO - 88, ALTO - 88); x.clip(); x.lineWidth = fina ? 1.1 : 1.8; x.strokeStyle = clara; x.globalAlpha = .6
   for (let k = 0; k < 2; k++) for (let y = 20; y < ALTO; y += fina ? 13 : 24) { x.beginPath(); for (let X = 30; X <= ANCHO - 30; X += 8) { const Y = y + 9 * Math.sin(X / 90 + (k ? 1 : -1) * y / 40) + 5 * Math.sin(X / 37 * (k ? 1 : -1)); x[X > 30 ? 'lineTo' : 'moveTo'](X, Y) } x.stroke() }
   x.restore()
   x.strokeStyle = oscura; x.lineWidth = 5; x.strokeRect(30, 30, ANCHO - 60, ALTO - 60); x.lineWidth = 1.5; x.strokeRect(42, 42, ANCHO - 84, ALTO - 84)
+  return { x, e, fina, oscura, papel }
+}
+// Un motivo de los de la moneda, grabado con el centro en X, Y
+const graba = (x, h, X, Y, s, fina, tinta) => { x.save(); x.translate(X, Y); x.scale(s, s); x.translate(-MEDIO, -MEDIO); rayado(x, h, { paso: fina ? 3.6 : 5.2, sube: 9, tinta, suelto: true }); x.restore() }
+// a y foto: de quién es la cara
+export function billete(cv, d, { nombre = '', a = '', foto = null } = {}) {
+  const { x, e, fina, oscura, papel } = hoja(cv, d), cx = 800, cy = 352, serie = semilla(escribe(d)).toString(16).toUpperCase().padStart(8, '0')
   // Las rosetas: la grande, con el valor, y dos en las esquinas
   x.lineWidth = fina ? 1.2 : 1.7; roseta(x, cx, cy, 224, d, fina); x.lineWidth = fina ? 1 : 1.5; for (const [X, Y] of [[1452, 148], [148, 552]]) roseta(x, X, Y, 94, d)
   x.fillStyle = papel; x.globalAlpha = .82; x.beginPath(); x.arc(cx, cy, 96, 0, TAU); x.fill(); x.globalAlpha = 1
@@ -196,15 +203,27 @@ export function billete(cv, d, { nombre = '', a = '', foto = null, h = relieve(d
   x.fillStyle = papel; ovalo(18); x.fill(); x.save(); ovalo(0); x.clip(); x.drawImage(cara(a, foto, Math.round(2 * rx * e), Math.round(2 * ry * e), oscura, Math.max(2.6, 5 * e)), ox - rx, oy - ry, 2 * rx, 2 * ry); x.restore()
   x.strokeStyle = oscura; x.lineWidth = 6; ovalo(5); x.stroke(); x.lineWidth = 1.5; ovalo(14); x.stroke()
   // El motivo de la moneda, grabado a la derecha
-  x.save(); x.translate(1236, 396); x.scale(1.5, 1.5); x.translate(-MEDIO, -MEDIO); rayado(x, h, { paso: fina ? 3.6 : 5.2, sube: 9, tinta: oscura, suelto: true }); x.restore()
+  graba(x, relieve(d, false, true), 1236, 396, 1.5, fina, oscura)
   letra(x, 'República del Simcluster', cx, 102, { s: 44, max: 620, c: oscura, halo: papel })
   letra(x, nombre || 'Moneda sin nombre', cx, 614, { s: 40, max: 460, c: oscura, halo: papel }); letra(x, d.leyenda || 'Tu leyenda', cx, 650, { f: TEXTO, p: 700, s: 27, max: 520, c: oscura, halo: papel, g: 8 })
   letra(x, serie, 1548, 646, { f: MONO, p: 500, s: 30, c: ROJO, a: 'right', halo: papel, g: 8 }); letra(x, serie, 60, 82, { f: MONO, p: 500, s: 30, c: ROJO, a: 'left', halo: papel, g: 8 })
 }
+// El reverso: el dibujo en un medallón y el valor a cada lado
+export function reverso(cv, d, { nombre = '' } = {}) {
+  const { x, fina, oscura, papel } = hoja(cv, d), cx = 800, cy = 350
+  x.lineWidth = fina ? 1.2 : 1.7; x.save(); x.translate(cx, cy); x.rotate(-Math.PI / 2); corona(x, 216, 286, d.puntas * d.cruce * 2 + 1, d.puntas, d.hondura / 14); x.restore()
+  x.fillStyle = papel; x.beginPath(); x.arc(cx, cy, 214, 0, TAU); x.fill(); x.strokeStyle = oscura; x.lineWidth = 1.5; x.stroke()
+  graba(x, relieve({ ...d, motivo: d.reverso }, false, true), cx, cy, 1.36, fina, oscura)
+  for (const X of [282, ANCHO - 282]) {
+    x.strokeStyle = oscura; x.lineWidth = fina ? 1.1 : 1.6; roseta(x, X, 300, 190, d, fina); x.fillStyle = papel; x.globalAlpha = .82; x.beginPath(); x.arc(X, 300, 82, 0, TAU); x.fill(); x.globalAlpha = 1
+    letra(x, String(d.billete), X, 304, { s: 136, max: 300, base: 'middle', c: oscura, halo: papel, g: 16 })
+  }
+  letra(x, nombre || 'Moneda sin nombre', 282, 594, { s: 44, max: 400, c: oscura, halo: papel }); letra(x, d.leyenda || 'República del Simcluster', ANCHO - 282, 592, { f: TEXTO, p: 700, s: 40, max: 400, c: oscura, halo: papel, g: 8 })
+}
 
-// Las imágenes de un diseño, para presentarlas: el billete y las dos caras de la moneda, juntas
+// Las imágenes de un diseño, para presentarlas: el billete, las dos caras de la moneda, juntas, y el reverso del billete
 export async function estampa(d, { nombre, a, foto }) {
-  await fuentes(); const b = lienzo(1600, 700), dos = lienzo(1600, 800), x = dos.getContext('2d'); billete(b, d, { nombre, a, foto }); x.fillStyle = '#faf7ec'; x.fillRect(0, 0, 1600, 800)
+  await fuentes(); const b = lienzo(1600, 700), r = lienzo(1600, 700), dos = lienzo(1600, 800), x = dos.getContext('2d'); billete(b, d, { nombre, a, foto }); reverso(r, d, { nombre }); x.fillStyle = '#faf7ec'; x.fillRect(0, 0, 1600, 800)
   for (const cruz of [false, true]) { const m = lienzo(700, 700); moneda(m, d, { nombre, cruz }); x.drawImage(m, cruz ? 830 : 70, 50) }
-  return [b, dos]
+  return [b, dos, r]
 }
