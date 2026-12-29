@@ -1,12 +1,15 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation'
 import css from './pie.module.css'
 
 // Abajo, en todas las páginas: las dos líneas que lee la máquina, como en el DNIA, y la letra pequeña
 const linea = s => s.toUpperCase().replace(/\W/g, '<').padEnd(40, '<').slice(0, 40)
+// Donde no se dice la página: la portada, los pasaportes y lo que no existe. Ahí el servidor y el navegador no ven la misma dirección, y React da error si el texto cambia.
+// A /administracion sin permiso le toca lo mismo, para que no se distinga de lo que no existe
+const CALLADAS = [null, 'u', 'administracion', '/_not-found']
 export function Pie() {
-  const ruta = usePathname(), pagina = ruta === '/' || ruta.startsWith('/u/') ? 'republica del simcluster' : ruta.slice(1)
+  const ruta = usePathname(), pagina = CALLADAS.includes(useSelectedLayoutSegment()) ? 'republica del simcluster' : ruta.slice(1)
   return (
     <footer className={css.pie}>
       <div className={css.maquina} aria-hidden="true">{[linea(`IDSCES ${pagina}`), linea('SIMCLUSTER ES PLUS ULTRATHINK')].map(l => <p key={l}>{[...l].map((c, i) => <span key={i}>{c}</span>)}</p>)}</div>
