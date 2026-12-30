@@ -163,9 +163,9 @@
   .anillas svg{left:-54px;translate:0 -73%}
   .carpeta .riel{display:block;width:8px;margin-left:-8px;background:var(--piel)}
   /* Cerrada cabe en la pantalla, aunque la hoja de dentro sea más larga */
-  .carpeta{--alto:min(calc(var(--ancho)*1.3),calc(100svh - 240px))}
+  .carpeta{--alto:min(calc(var(--ancho)*1.3),calc(100svh - 240px - var(--abajo)))}
   .carpeta .tapa,.carpeta .pasta{align-self:start;width:100%;height:var(--alto)}
-  .carpeta .mandos{position:sticky;z-index:1;bottom:0;margin:0 -8px;padding:8px 16px;border-top:1px solid var(--linea);background:var(--fondo)}
+  .carpeta .mandos{position:sticky;z-index:1;bottom:var(--abajo);margin:0 -8px;padding:8px 16px;border-top:1px solid var(--linea);background:var(--fondo)}
   .carpeta .pliego :is(a,button){scroll-margin-block:80px} /* para que los mandos no tapen lo que tiene el foco */
   .mandos p{display:block;flex:1;text-align:center;font-weight:700;line-height:1.3;text-wrap:balance}
 }

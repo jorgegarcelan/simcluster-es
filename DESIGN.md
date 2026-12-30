@@ -1,6 +1,6 @@
 # Diseño
 
-Versión 1.3 · 30-12-2026
+Versión 1.4 · 30-12-2026
 
 Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales. El humor está en los textos, no en el dibujo.
 
@@ -20,7 +20,7 @@ Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía ante
 2. **La tinta dice cómo está algo.** Lo decidido va impreso. Lo que va ganando o está por hablar, a lápiz. Lo que firma una persona, a boli. Lo que se cierra lleva lacre.
 3. **El amarillo es para lo que se pulsa y para lo que es tuyo.** Nada más va en amarillo.
 4. **El dibujo va en serio.** Colores planos. Sin degradados, brillos, personajes, iconos de relleno ni letreros en mayúsculas encima de los títulos.
-5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro. Hay dos sitios que no son papeles sobre una mesa, sino una herramienta: `/administracion` y `/panel`. Ahí todo va en tarjetas redondeadas y sin sombra, con un icono de línea al lado de cada título. En las demás páginas el papel sigue recto y no hay iconos.
+5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro. Hay dos sitios que no son papeles sobre una mesa, sino una herramienta: `/administracion` y `/panel`. Ahí todo va en tarjetas redondeadas y sin sombra, con un icono de línea al lado de cada título. En las demás páginas el papel sigue recto y no hay más iconos que los de la barra.
 6. **Cada función deja rastro.** Lo que alguien hace cambia algo que se ve: su pasaporte, el mapa, la Constitución o la portada.
 
 ## 2. Variables
@@ -115,12 +115,13 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | `--radio` | `14px` | Las esquinas de un campo, de una lista abierta y de una pestaña |
 | `--radio-boton` | `24px` | Las de un botón y las de una opción: la mitad de su alto |
 | `--radio-tarjeta` | `20px` | Las de una tarjeta de las herramientas, `/administracion` y `/panel`. En las demás páginas no se usa |
+| `--abajo` | `0px` | Lo que ocupan las secciones de la barra, que en el móvil van pegadas abajo: ahí vale 64 px. Lo que se pegue al borde de abajo de la pantalla lleva `bottom:var(--abajo)`, para que no lo tapen |
 | `--orla` | `round(clamp(38px,6.2vw,96px),1px)` | El ancho de la orla de un documento |
 | `--orla-fina` | `round(clamp(30px,3.7vw,60px),1px)` | El de una orla cuando hay varias juntas |
 
 - Dentro de una pieza, los huecos pequeños van en múltiplos de 4 px.
 - Lo que se pulsa va redondeado, y el papel, recto. Lo que va dentro de una lista abierta lleva `calc(var(--radio) - 4px)`, para que su curva vaya a la par de la de fuera.
-- Se diseña primero a 375 px. Por debajo de 860 px todo va en una columna, y por debajo de 1240 px las pestañas de la barra bajan a otra fila, que se arrastra.
+- Se diseña primero a 375 px. Por debajo de 860 px todo va en una columna, y las secciones de la barra bajan al pie de la pantalla.
 
 ### 2.5 Sombras y movimiento
 
@@ -143,7 +144,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | Pieza | Cómo se usa | Reglas |
 | --- | --- | --- |
 | **Mesa** | `class="mesa"` | El fondo verde. Lo que hay dentro va en blanco |
-| **Icono** | `<Icono de="gente" />` | Solo en las herramientas: `/administracion` y `/panel`. Una caja de 24, trazo de 2 px y el color del texto. Va siempre con su nombre escrito al lado, menos el de contar algo en X, que lleva `aria-label`. Los dibujos están todos en [`Icono.jsx`](src/componentes/diseno/Icono.jsx) |
+| **Icono** | `<Icono de="gente" />` | Solo en las herramientas, `/administracion` y `/panel`, y en las secciones de la barra. Una caja de 24, trazo de 2 px y el color del texto. Va siempre con su nombre escrito al lado, menos el de contar algo en X, que lleva `aria-label`. Los dibujos están todos en [`Icono.jsx`](src/componentes/diseno/Icono.jsx) |
 | **Hoja** | `class="hoja"` | Un papel suelto encima de la mesa, sin orla: un formulario, una idea |
 | **Documento** | `<Documento>` | Un papel oficial, con orla, roseta y margen. Para lo que tiene peso de ley. Si van varios juntos, `--orla:var(--orla-fina)` |
 | **Titular** | `<Titular>Hoja de ruta</Titular>` | El `h1`, a todo el ancho y sobre verde. Solo admite texto. En el móvil, si es largo, se parte solo en dos líneas. Con `pisado`, el papel de debajo le tapa los pies |
@@ -217,7 +218,7 @@ export default function PaginaDePresupuestos() { return <Presupuestos /> }
 
 La barra y el pie ya salen. Faltan dos cosas:
 
-- Para que tenga su pestaña, se añade a `PAGINAS`, en [`Barra.jsx`](src/componentes/comun/Barra.jsx). Con el ordenador a 1241 px tienen que caber todas en una fila.
+- Para que salga en la barra, se añade a su sección en `SECCIONES`, en [`Barra.jsx`](src/componentes/comun/Barra.jsx). Las secciones son cinco y no se añaden más: en el móvil van las cinco abajo. Las páginas de una sección tienen que caber en una fila a 375 px.
 - La barra solo sabe quién eres si la página lo pregunta al abrirse, con `refresca()`, de [`sesion.js`](src/componentes/comun/sesion.js). Las que usan `useParticipa` ya lo hacen.
 
 En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--verde')`, de [`color.js`](src/componentes/diseno/color.js).
