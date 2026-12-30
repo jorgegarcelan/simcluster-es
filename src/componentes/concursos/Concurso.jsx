@@ -13,8 +13,9 @@ import { Presentarse } from './Presentarse.jsx'
 import css from './concursos.module.css'
 
 // Un concurso: a la izquierda, qué se pide y tu candidatura; a la derecha, la papeleta con todas. Debajo, mientras está abierto, sus bases
-export function Concurso({ id }) {
-  const { g, dentro, todo, ponTodo, falla, pide, manda, falta } = useParticipa('concursos'), c = concurso(id, todo?.concursos), [orden, ponOrden] = useState('votos'), [nueva, ponNueva] = useState(null)
+// mira: la candidatura por la que se abre, si se llega por el enlace de quien pide el voto
+export function Concurso({ id, mira }) {
+  const { g, dentro, todo, ponTodo, falla, pide, manda, falta } = useParticipa('concursos'), c = concurso(id, todo?.concursos), [orden, ponOrden] = useState('votos'), [nueva, ponNueva] = useState(mira)
   const de = todo?.concursos.find(x => x.id === id), l = de?.candidaturas ?? [], mia = l.find(x => x.mia), cerrado = de && !de.abierto, va = primera(c, l), ids = l.map(x => x.id).sort().join()
 
   const avisos = useAvisosAqui(id).filter(x => !['abierto', 'gana'].includes(x.que)) // eso ya lo dice la página
@@ -39,7 +40,7 @@ export function Concurso({ id }) {
         {c.espera && c.aplazado && <p className="tampon">Aplazado</p>}
         {l.length > 1 && <Tramos nombre="Orden" opciones={[['votos', 'Más votadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />}
       </div>
-      <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las candidaturas.' : !todo ? 'Cargando las candidaturas…' : !l.length ? cerrado ? 'No se presentó nadie.' : sePresenta(c) ? 'No se ha presentado nadie todavía.' : `Las candidaturas se presentan desde el ${abre(c)}.` : ''}</p>
+      <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las candidaturas.' : !todo ? 'Cargando las candidaturas…' : !l.length ? cerrado ? 'No se presentó nadie.' : sePresenta(c) ? 'No se ha presentado nadie todavía.' : `Las candidaturas se presentan desde el ${abre(c)}.` : mira && !l.some(x => x.id === mira) ? 'La candidatura de ese enlace ya no está.' : ''}</p>
       {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
       <ul className={css.candidaturas}>{vista.map(x => <Candidatura key={x.id} x={x} c={c} dentro={dentro} cerrado={cerrado} gana={cerrado && x.id === va?.id} vota={vota} retira={retira} />)}</ul>
     </section>

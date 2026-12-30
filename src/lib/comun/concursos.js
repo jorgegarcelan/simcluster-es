@@ -54,8 +54,10 @@ export const plazo = c => c.espera ? `desde el ${abre(c)}` : `hasta el ${cierra(
 export const cuandoSeVota = c => `${c.aplazado ? 'Se vuelve a votar' : 'Empieza'} el ${abre(c)}.`
 export const queEspera = c => `${c.aplazado ? 'Aplazado. ' : ''}${cuandoSeVota(c)}` // donde no está el tampón, que ya lo dice
 export const enFrase = c => c.titulo[0].toLowerCase() + c.titulo.slice(1) // «la moneda y los billetes»
+// La página del concurso, abierta por esa candidatura. X no manda lo que va detrás de una #, así que va en la dirección: por ella se sabe qué diseño enseñar
+export const rutaDe = (c, x) => `/concursos/${c.id}/${x.id}`
 // El tuit con el que alguien pide el voto para lo suyo. No menciona a nadie: lo mandaría cada cual, y a quien saliera le llegaría uno por candidatura
-export const pideElVoto = (c, x) => `https://x.com/intent/post?${new URLSearchParams({ text: `Me presento al concurso de la República del Simcluster para elegir ${enFrase(c)}:\n\n«${x.texto}»\n\nSe vota ${plazo(c)}: ${WEB}/concursos/${c.id}` })}`
+export const pideElVoto = (c, x) => `https://x.com/intent/post?${new URLSearchParams({ text: `Me presento al concurso de la República del Simcluster para elegir ${enFrase(c)}:\n\n«${x.texto}»\n\nSe vota ${plazo(c)}: ${WEB}${rutaDe(c, x)}` })}`
 // Qué le pasa a lo que se quiere presentar, o nada si vale
 export const pegaEn = (c, texto) => pega(texto, c.largo)
 // Cómo se llama a lo que se presenta en una frase: «El nombre», «Ese texto»

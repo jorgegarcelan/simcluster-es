@@ -173,7 +173,7 @@ test('los que esperan van detrás de los que se votan y delante de los cerrados,
 
 test('el tuit para pedir el voto lleva la fecha y el enlace, y no menciona a nadie', () => {
   for (const c of DE_VERDAD) for (const espera of c.desde ? [undefined, true] : [undefined]) {
-    const t = new URL(pideElVoto({ ...c, espera }, { texto: 'La mía' })).searchParams.get('text'); assert.doesNotMatch(t, /@|undefined/, c.id); assert.ok(t.includes('«La mía»') && t.endsWith(`: https://republicadelsimcluster.tech/concursos/${c.id}`), t); assert.match(t, espera ? /Se vota desde el / : /Se vota hasta el /)
+    const t = new URL(pideElVoto({ ...c, espera }, { id: 'a1b2c3d4e5f6', texto: 'La mía' })).searchParams.get('text'); assert.doesNotMatch(t, /@|undefined/, c.id); assert.ok(t.includes('«La mía»') && t.endsWith(`: https://republicadelsimcluster.tech/concursos/${c.id}/a1b2c3d4e5f6`), t); assert.match(t, espera ? /Se vota desde el / : /Se vota hasta el /)
   }
 })
 

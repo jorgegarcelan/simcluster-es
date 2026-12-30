@@ -20,6 +20,8 @@ export const fechas = () => base.lee(async sql => { const l = await puestos(sql)
 export const elAbierto = l => l && enOrden(l.filter(c => abierto(c) && !espera(c)))[0] // el que se vota. Si hay varios, el que se cierra antes
 // Para lo que se escribe en la página antes de que llegue nada. Al compilar puede no haber base, y entonces vale la fecha del código
 export const elDeLaPagina = async cual => process.env.DATABASE_URL ? base.lee(sql => uno(sql, cual)).catch(() => conEspera(concurso(cual))) : conEspera(concurso(cual))
+// Una candidatura, para la imagen que enseña X: cómo se llama y sus imágenes. Nada si se ha retirado, si es de otro concurso o si el suyo se ha cerrado. No dice de quién es ni cuántos votos lleva
+export const laDeX = async (c, cual) => abierto(c) && /^[0-9a-f]{12}$/.test(cual ?? '') ? base.lee(async sql => (await sql`select id, texto, imagenes from republica.candidaturas where id = ${cual} and concurso = ${c.id} and de in (select id from republica.gente)`)[0]) : undefined
 const CERRADO = { mal: 'Este concurso ya está cerrado.' }, noAdmite = c => !abierto(c) ? CERRADO : sePresenta(c) ? null : { mal: queEspera(c) }
 
 // Van por votos y, si empatan, primero la que se presentó antes: así se decide quién gana. yo: la arroba de quien mira, ya comprobada, para decirle cuál es la suya y a cuál ha votado. A quién vota cada cual no sale de aquí. rol: el que tenga, y entonces las que puede retirar llevan «modera»
