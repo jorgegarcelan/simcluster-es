@@ -39,6 +39,7 @@ export const TEXTOS = {
     'El DNIA acredita la identidad de su titular ante nadie.',
     'Tendrá validez hasta que se caiga producción.',
   ] },
+  diseno: { anexo: 'diseno', concurso: 'dnia', vota: 'Ver los diseños y votar', dice: 'El DNIA de la República lleva el diseño' },
   contexto: { anexo: 'plano', dice: [
     'Todas las personas tienen derecho a disfrutar de una ventana de contexto digna y adecuada.',
     'Los poderes públicos harán efectivo este derecho regulando el uso de los tokens de acuerdo con el interés general, para impedir la especulación.',

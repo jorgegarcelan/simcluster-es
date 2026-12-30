@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useRef } from 'react'
-import { cierra, concurso, dinero } from '../../lib/comun/concursos.js'
+import { cierra, concurso, dinero, primera } from '../../lib/comun/concursos.js'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { MUESTRA } from '../../lib/comun/disenos.js'
 import { GEO } from '../../lib/comun/geo.js'
@@ -65,6 +65,12 @@ function LaMoneda({ todo }) {
   return va?.imagenes ? <div className={css.dinero}>{va.imagenes.slice(0, 2).map(n => <img key={n} {...imagen(n)} alt="" />)}{prueba}</div> : <div className={css.moneda}><Moneda d={MUESTRA} nombre={va?.texto ?? ''} cruz lapiz={!!prueba} />{prueba}</div>
 }
 
+// El DNIA que va ganando. Mientras no haya ninguno con imágenes, la plantilla en blanco
+function ElDiseno({ todo }) {
+  const va = primera(concurso('dnia', todo?.concursos), todo?.concursos.find(x => x.id === 'dnia')?.candidaturas)
+  return todo && <div className={css.dinero}><img {...(va?.imagenes ? imagen(va.imagenes[0]) : { src: '/plantillas/dnia-anverso.svg', width: 1600, height: 1000 })} alt={va?.imagenes ? `El diseño de «${va.texto}»` : 'La plantilla del DNIA, sin rellenar'} /></div>
+}
+
 // El escudo con la cinta en blanco, donde irá el lema
 const Lema = () => (
   <svg className={css.lema} viewBox="0 0 320 330" role="img" aria-label="El escudo, a lápiz, con la cinta del lema en blanco">
@@ -98,4 +104,4 @@ function Enmiendas({ ideas }) {
   </div>
 }
 
-export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, mapa: Mapa, tela: Tela, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmiendas: Enmiendas }
+export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, diseno: ElDiseno, mapa: Mapa, tela: Tela, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmiendas: Enmiendas }

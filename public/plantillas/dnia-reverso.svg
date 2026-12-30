@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Plantilla del reverso del DNIA de la República del Simcluster</title>
+  <desc>El reverso es libre: dibuja lo que quieras en el grupo «reverso», y cambia el papel y el marco si quieres. Lo azul son guías: borra entero el grupo «guias» antes de guardar.</desc>
+  <g id="papel"><rect width="1600" height="1000" fill="#fff"/></g>
+  <g id="marco"><rect x="3" y="3" width="1594" height="994" rx="54" fill="none" stroke="#17141f" stroke-width="6"/></g>
+  <g id="reverso"></g>
+  <g id="guias">
+   <rect x="64" y="64" width="1472" height="872" fill="none" stroke="#1b2f6e" stroke-width="3" stroke-dasharray="12 10"/>
+   <g fill="#1b2f6e" text-anchor="middle">
+    <text font-family='"Special Gothic Expanded One", "Arial Black", sans-serif' x="800" y="500" font-size="96">Reverso libre</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="800" y="566" font-size="40">dibuja lo que quieras</text>
+    <text font-family='"Special Gothic", Arial, sans-serif' x="800" y="900" font-size="28">Lo azul son guías: que no salga en tu diseño.</text>
+   </g>
+  </g>
+</svg>

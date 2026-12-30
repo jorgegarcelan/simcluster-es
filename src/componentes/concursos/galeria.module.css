@@ -3,6 +3,8 @@
 .galeria[data-son="1"]{--base:clamp(230px,32vw,480px)}
 .galeria[data-son="2"]{--base:clamp(150px,19vw,300px)}
 .galeria::after{content:"";flex:9999 1 0}
+/* Dos caras, igual de grandes también cuando no caben en la misma fila */
+@media(max-width:860px){.galeria[data-son="2"]::after{content:none}}
 .galeria li{flex:var(--forma) 1 calc(var(--forma)*var(--alto));max-width:calc(var(--forma)*var(--alto)*1.6)}
 .galeria button{display:block;width:100%;padding:0;border:0;background:none;box-shadow:var(--sombra-hoja);cursor:zoom-in}
 .galeria button:hover{outline:var(--trazo) solid var(--texto);outline-offset:2px}
