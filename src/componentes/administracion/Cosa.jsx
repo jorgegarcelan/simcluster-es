@@ -4,7 +4,7 @@ import { llano } from '../../lib/comun/textoDeIdea.js'
 import { fallo, manda } from '../comun/participa.js'
 import { Retira } from '../comun/Retira.jsx'
 import { Retrato } from '../comun/Retrato.jsx'
-import { Icono } from './Icono.jsx'
+import { Icono } from '../diseno/Icono.jsx'
 import css from './panel.module.css'
 
 const madrid = mas => new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', ...mas }), DIA = madrid({ day: 'numeric', month: 'long' }), HORA = madrid({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })

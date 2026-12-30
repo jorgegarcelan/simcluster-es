@@ -1,6 +1,6 @@
 # Diseño
 
-Versión 1.2 · 28-12-2026
+Versión 1.3 · 30-12-2026
 
 Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales. El humor está en los textos, no en el dibujo.
 
@@ -20,7 +20,7 @@ Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía ante
 2. **La tinta dice cómo está algo.** Lo decidido va impreso. Lo que va ganando o está por hablar, a lápiz. Lo que firma una persona, a boli. Lo que se cierra lleva lacre.
 3. **El amarillo es para lo que se pulsa y para lo que es tuyo.** Nada más va en amarillo.
 4. **El dibujo va en serio.** Colores planos. Sin degradados, brillos, personajes, iconos de relleno ni letreros en mayúsculas encima de los títulos.
-5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro. En `/administracion` no hay papeles sobre una mesa, sino una herramienta: sus tarjetas van redondeadas, con un borde fino y sin sombra, sobre `--papel`, y sus secciones llevan un icono de línea.
+5. **El papel se corta recto y lo que se pulsa va redondeado.** Un botón, un campo o una pestaña llevan las esquinas redondas. Una hoja, no. También las lleva lo que las tiene de verdad: el DNIA, el pasaporte o las tapas de un libro. Hay dos sitios que no son papeles sobre una mesa, sino una herramienta: `/administracion` y `/panel`. Ahí todo va en tarjetas redondeadas y sin sombra, con un icono de línea al lado de cada título. En las demás páginas el papel sigue recto y no hay iconos.
 6. **Cada función deja rastro.** Lo que alguien hace cambia algo que se ve: su pasaporte, el mapa, la Constitución o la portada.
 
 ## 2. Variables
@@ -38,10 +38,10 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | --- | --- | --- | --- |
 | `--papel` | `#f1ecd9` | El fondo de la portada y de los documentos | |
 | `--papel-claro` | `#faf7ec` | Las hojas sueltas: formularios, ideas, listas abiertas, sellos y lo que va pegado en la Constitución | |
-| `--papel-voto` | `#eed3b3` | La papeleta de un concurso, como la del Senado, y los artículos que se están votando | |
+| `--papel-voto` | `#eed3b3` | La papeleta de un concurso, como la del Senado, los artículos que se están votando y la tarjeta del concurso en el panel | |
 | `--blanco` | `#fff` | El texto sobre verde y el fondo de los campos | 8,3:1 sobre `--verde` |
 | `--tinta` | `#17141f` | El texto sobre papel y sobre amarillo | 15,3:1 sobre `--papel`, 12,6:1 sobre `--papel-voto`, 11,6:1 sobre `--amarillo` |
-| `--tinta-suave` | `#57505f` | El ejemplo que se ve en un campo vacío | 7,7:1 sobre `--blanco` |
+| `--tinta-suave` | `#57505f` | El ejemplo que se ve en un campo vacío y, en el panel, la cifra de antes | 7,7:1 sobre `--blanco` |
 | `--sepia` | `#2a1a10` | El texto de los documentos | 14,2:1 sobre `--papel` |
 | `--verde` | `#0b5a3c` | La mesa, el mar, la pestaña de la página en la que estás y la orla | 7,0:1 sobre `--papel` |
 | `--verde-oscuro` | `#07402b` | La barra, el pie, las provincias donde no vive nadie y la bandera donde le da la sombra | 11,8:1 con `--blanco` |
@@ -114,7 +114,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | `--trazo` | `2px` | Los bordes que se tienen que ver |
 | `--radio` | `14px` | Las esquinas de un campo, de una lista abierta y de una pestaña |
 | `--radio-boton` | `24px` | Las de un botón y las de una opción: la mitad de su alto |
-| `--radio-tarjeta` | `20px` | Las de una tarjeta de `/administracion` |
+| `--radio-tarjeta` | `20px` | Las de una tarjeta de las herramientas, `/administracion` y `/panel`. En las demás páginas no se usa |
 | `--orla` | `round(clamp(38px,6.2vw,96px),1px)` | El ancho de la orla de un documento |
 | `--orla-fina` | `round(clamp(30px,3.7vw,60px),1px)` | El de una orla cuando hay varias juntas |
 
@@ -143,6 +143,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | Pieza | Cómo se usa | Reglas |
 | --- | --- | --- |
 | **Mesa** | `class="mesa"` | El fondo verde. Lo que hay dentro va en blanco |
+| **Icono** | `<Icono de="gente" />` | Solo en las herramientas: `/administracion` y `/panel`. Una caja de 24, trazo de 2 px y el color del texto. Va siempre con su nombre escrito al lado, menos el de contar algo en X, que lleva `aria-label`. Los dibujos están todos en [`Icono.jsx`](src/componentes/diseno/Icono.jsx) |
 | **Hoja** | `class="hoja"` | Un papel suelto encima de la mesa, sin orla: un formulario, una idea |
 | **Documento** | `<Documento>` | Un papel oficial, con orla, roseta y margen. Para lo que tiene peso de ley. Si van varios juntos, `--orla:var(--orla-fina)` |
 | **Titular** | `<Titular>Hoja de ruta</Titular>` | El `h1`, a todo el ancho y sobre verde. Solo admite texto. En el móvil, si es largo, se parte solo en dos líneas. Con `pisado`, el papel de debajo le tapa los pies |
@@ -226,6 +227,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | Página | Qué papel es |
 | --- | --- |
 | `/` | Papel, sin mesa. Manda la bandera: el nombre va por detrás y el DNIA, por delante. Si ya es de alguien, el DNIA va en grande y encima del escudo, para verlo sin bajar. Debajo, los artículos en concurso, el dinero que va ganando y el mapa |
+| `/panel` | El estado del país, igual para todo el mundo: una herramienta encima de la mesa, con tarjetas de `--papel-claro` sin borde ni sombra. Arriba, en amarillo, lo tuyo: tu DNIA y tres cosas que puedes hacer, cada una con la cifra que mueve, antes y después. A quien está en la lista y no ha entrado con X, el sitio se lo lleva eso: qué gana, el único botón amarillo de esa parte y, debajo, en renglones, lo demás. Debajo, doce indicadores, que cuadran en seis, en cuatro, en tres y en dos columnas; el mapa, que se colorea por lo que se elija, con una provincia al lado; lo que se hace entre todos, con una cara o una casilla por cada cosa; lo último que ha pasado, y los puestos libres. Toda tarjeta acaba en algo que se puede hacer. Lo que tiene fecha lleva una línea, y lo que es parte de un total, una barra, en `--verde` y sin leyenda. Lo que no existe, como el Gobierno, sale vacante y a lápiz: no se inventa ninguna cifra |
 | `/perfil` y `/u/…` | Un pasaporte. En una página, el DNIA; en la otra, un visado por cada cosa que esa persona ha hecho. En el tuyo, lo que te falta va a lápiz y lleva a donde se hace. Debajo, lo que has presentado y los trámites. Si no has entrado, está cerrado |
 | `/constitucion` | Un archivador encuadernado en piel, como un código antiguo, con el título grabado en oro. Llega cerrado, y «Abrir» le da la vuelta a la tapa. Dentro, los títulos en las pestañas y una hoja por artículo, con algo pegado en la de al lado. Lo que se está votando va en papel de papeleta, con un hueco que se rellena a lápiz y, al cerrarse, a tinta. Las enmiendas van grapadas a su artículo, y la última hoja es un artículo en blanco, por si alguien lo propone. Al final se firma por provincias y por embajadas: con más gente hay más hojas. «Leerla seguida» la deja como un documento, que es también lo que sale al imprimirla |
 | `/concursos` | Una convocatoria por concurso, con lo que va ganando y los tres primeros a lápiz |
@@ -237,7 +239,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/embajadas` | Las placas de todas, por su número, y debajo de cada una, quién está al frente. Al final, un hueco a rayas para la siguiente |
 | `/embajadas/…` | La placa de la puerta, a todo el ancho. Debajo, un documento con el embajador o la embajadora, que firma, y su historia, y al lado, una hoja con quién vive allí. Si no hay nadie, «Vacante», a lápiz. Si aún no está abierta, la placa es de papel y va a lápiz |
 | `/que-es` | Un documento con el DNIA encima |
-| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, con su icono delante, y la actual tiene el color de la página y se une a ella. Los iconos están en `Icono.jsx`: una caja de 24, trazo de 2 px y el color del texto. Van con el nombre de la sección, nunca solos ni de adorno en otro sitio. Al lado, tarjetas redondeadas con un renglón por persona, por propuesta o por cosa hecha. Los botones llevan el borde de 1 px, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las pestañas se pliegan |
+| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, con su icono delante, y la actual tiene el color de la página y se une a ella. Al lado, tarjetas redondeadas con un renglón por persona, por propuesta o por cosa hecha. Los botones llevan el borde de 1 px, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las pestañas se pliegan |
 | La que no existe o se rompe | Solo la mesa: qué ha pasado, a todo el ancho, y un botón para seguir. Es `<Perdido titulo="…">`, de [`Perdido.jsx`](src/componentes/comun/Perdido.jsx) |
 
 ## 5. Bandera y mapa

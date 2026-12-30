@@ -1,3 +1,4 @@
+import { SALTA } from '../componentes/comun/alPanel.js'
 import { Barra } from '../componentes/comun/Barra.jsx'
 import { Pie } from '../componentes/comun/Pie.jsx'
 import { Visitas } from '../componentes/comun/Visitas.jsx'
@@ -14,5 +15,5 @@ export const viewport = { themeColor: '#07402b' } // --verde-oscuro, como la bar
 
 // Las visitas se cuentan solo en la web publicada: en local no sale nada a internet, y las vistas previas no son visitas
 export default function Raiz({ children }) {
-  return <html lang="es" className={letras}><body><Barra />{children}<Pie />{process.env.VERCEL_ENV === 'production' && <Visitas />}</body></html>
+  return <html lang="es" className={letras}><body><script dangerouslySetInnerHTML={{ __html: SALTA }} /><Barra />{children}<Pie />{process.env.VERCEL_ENV === 'production' && <Visitas />}</body></html>
 }

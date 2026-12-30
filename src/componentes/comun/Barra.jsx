@@ -2,13 +2,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { alPanel } from './alPanel.js'
 import { apunta, useAvisos } from './avisos.js'
 import { trae } from './participa.js'
 import { Retrato } from './Retrato.jsx'
 import { useYo } from './sesion.js'
 import css from './barra.module.css'
 
-const PAGINAS = [['/mapa', 'Mapa'], ['/constitucion', 'Constitución'], ['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/fundadores', 'Fundadores'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es']]
+const PAGINAS = [['/panel', 'Panel'], ['/mapa', 'Mapa'], ['/constitucion', 'Constitución'], ['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/fundadores', 'Fundadores'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es']]
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined
 
 // Arriba, en todas las páginas: las pestañas de un archivador. La de la página en la que estás queda por delante
@@ -20,7 +21,7 @@ export function Barra() {
   const casa = ruta === '/' // ahí el nombre ya está en grande
   return (
     <header className={css.barra}>
-      <Link className={css.casa} href="/"><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span>República <span>del Simcluster</span></span>}</Link>
+      <Link className={css.casa} href={alPanel(g) ? '/panel' : '/'}><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span>República <span>del Simcluster</span></span>}</Link>
       <nav className={css.paginas} aria-label="Páginas" ref={lista}>{PAGINAS.map(([r, nombre]) => (
         <Link key={r} href={r} aria-current={actual(ruta, r)} onNavigate={e => { if (ruta === r && (location.search || location.hash)) { e.preventDefault(); location.assign(r) } }}>{nombre}{r === '/concursos' && nuevos > 0 && <><span className="oculto">, {nuevos === 1 ? 'un aviso' : `${nuevos} avisos`}</span><b aria-hidden="true">{nuevos}</b></>}</Link>
       ))}</nav>

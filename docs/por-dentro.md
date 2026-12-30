@@ -38,6 +38,16 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 
+**El panel del país**, en `/panel`, es el mismo para todo el mundo, y arriba le propone a cada cual lo que puede hacer. Nada de lo que enseña se guarda: las cuentas las hace `src/lib/comun/panel.js` en el navegador.
+
+- `/api/panel` da la gente del mapa, por orden de llegada y con la fecha, y las embajadas abiertas. Los votos, las candidaturas y las ideas salen de sus rutas de siempre. Los avisos abiertos en GitHub, que son la deuda técnica, van en `/api/fundadores`, que se guarda una hora. Si no llegan, ese indicador no sale.
+- Quien se quita del mapa no cuenta en ninguna cifra. Quien se apuntó el primer día no tiene fecha guardada, y se le cuenta en el 27 de diciembre de 2026.
+- Solo se compara con ayer, o se dibuja una línea, lo que lleva fecha: la gente y las ideas. Del paro o del suelo vacío no se guarda cómo estaban, así que no se dice.
+- Las tareas dependen de lo que le falta a cada persona, y llevan la cifra que mueven, antes y después. Para avisar a alguien se ofrece a una sola persona, que sale de la arroba de quien mira: así no le escribe todo el mundo a la misma.
+- A quien está en la lista y no ha entrado con X, lo primero que le dice es eso, con lo que gana, en `ganas`. Ahí solo va lo que hoy es verdad: si cambia lo que se puede hacer sin entrar, hay que cambiarlo.
+- Del concurso sale el recuento, y nunca quién ha votado.
+- Quien ya tiene el DNIA sellado, con cargo y provincia, entra por aquí: si abre `/`, un guion en línea lo lleva al panel, y la bandera de la barra también. Al volver de X sí pasa por la portada, que es donde se sella. A los demás la portada les pide lo que falta, de una en una y con un solo botón amarillo: la provincia, el cargo y, si solo queda eso, entrar con X. Está en `src/componentes/comun/alPanel.js`.
+
 **La hoja de ruta**, en `/hoja-de-ruta`, sale de `src/lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 
 **La Constitución**, en `/constitucion`, sale de dos ficheros: `src/lib/comun/constitucion.js` dice qué títulos y artículos hay y en qué orden, y `src/componentes/constitucion/articulos.jsx`, lo que dice cada uno. Es un archivador con una hoja por artículo, así que se le pueden meter hojas donde haga falta: los números se cuentan solos. El `id` de un artículo no se cambia, porque es su dirección y con él se guardan sus enmiendas. Los que están en concurso tienen un hueco, que se rellena solo: a lápiz con lo que va ganando y a tinta cuando se cierra. La firma quien ha entrado con X y sale en el mapa. No se guarda aparte: quien se quita del mapa o de la lista se lleva su firma.
@@ -108,6 +118,7 @@ Para añadir algo que pueda hacer el equipo:
 |---|---|
 | Colores, letras, medidas y piezas comunes | `src/componentes/diseno`: [la guía](../DESIGN.md) |
 | La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro` y `EnElMapa` |
+| El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
 | El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js` |
 | La barra de arriba y el pie | `src/componentes/comun/Barra.jsx` y `Pie.jsx` |
 | Lo que sale si una página no existe o se rompe | `src/app/not-found.jsx` y `src/app/error.jsx` |
@@ -136,7 +147,7 @@ Para añadir algo que pueda hacer el equipo:
 | Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js` |
 | Provincia, país, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
-| El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `Icono.jsx` |
+| El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `src/componentes/diseno/Icono.jsx` |
 | Lo que se le puede hacer a una persona, y los vetos | `src/lib/servidor/personas.js`; cómo se ve, en `Personas.jsx` y `Ficha.jsx`, en `src/componentes/administracion` |
 | El inicio y el estado del panel | `src/lib/servidor/inicio.js` y `estado.js`; cómo se ven, en `Inicio.jsx`, `Actividad.jsx` y `EstadoWeb.jsx`, en `src/componentes/administracion` |
 | El registro | `src/lib/servidor/registro.js`; cómo se lee, en `src/componentes/administracion/Hecho.jsx` |

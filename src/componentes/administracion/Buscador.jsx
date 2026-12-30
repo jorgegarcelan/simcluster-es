@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { secciones } from '../../lib/comun/equipo.js'
 import { llano } from '../../lib/comun/textoDeIdea.js'
-import { Icono } from './Icono.jsx'
+import { Icono } from '../diseno/Icono.jsx'
 import css from './panel.module.css'
 
 // Ir a una sección escribiendo su nombre, o buscar a alguien. Se abre con el botón o con ⌘K, que fuera de un Mac es Ctrl K. rol: solo salen las que puede ver. seccion: en la que se está
