@@ -6,7 +6,7 @@ import { Cosa, esta, Filtros, nuevas, useRetira } from './Cosa.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const VER = { '': () => true, ideas: i => !i.articulo, enmiendas: i => !!i.articulo }
+const VER = { '': () => true, ideas: i => !i.articulo, concursos: i => i.etapa === 'concursos', enmiendas: i => !!i.articulo }
 
 export const Idea = ({ i, retira, ...mas }) => (
   <Cosa x={i} tema={i.articulo ? aQueVa(i.articulo) : ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA} n={i.firmas} apoyos={i.firmas === 1 ? 'firma' : 'firmas'} si={i.firmas ? `Sí, con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'} {...mas}
@@ -22,7 +22,7 @@ export function Ideas() {
   return <>
     <h1>Ideas y enmiendas</h1>
     <Filtros busca={busca} pon={ponBusca}>
-      <Tramos nombre="Qué se ve" opciones={[['', 'Todo'], ['ideas', 'Ideas'], ['enmiendas', 'Enmiendas']]} vale={ver} pon={ponVer} />
+      <Tramos nombre="Qué se ve" opciones={[['', 'Todo'], ['ideas', 'Ideas'], ['concursos', 'Concursos que se piden'], ['enmiendas', 'Enmiendas']]} vale={ver} pon={ponVer} />
       <Tramos nombre="Orden" opciones={[['nuevas', 'Más nuevas'], ['firmas', 'Más firmadas']]} vale={orden} pon={ponOrden} />
     </Filtros>
     {aviso}

@@ -174,7 +174,7 @@ test('los dibujos del taller recuerdan su nombre, y los nuevos sustituyen a los 
 })
 
 // Lo que se ve. cartel lleva imágenes y plantillas, como el de la moneda, pero no va de dinero
-const [{ Bases }, { Candidatura }, { Concursos }, { Presentarse }, { Obra }] = await Promise.all(['concursos/Bases', 'concursos/Candidatura', 'concursos/Concursos', 'concursos/Presentarse', 'perfil/Obra'].map(f => import(`../src/componentes/${f}.jsx`)))
+const [{ Bases }, { Candidatura }, { Concursos }, { Presentarse }, { Pedido }, { Obra }] = await Promise.all(['concursos/Bases', 'concursos/Candidatura', 'concursos/Concursos', 'concursos/Presentarse', 'concursos/Siguiente', 'perfil/Obra'].map(f => import(`../src/componentes/${f}.jsx`)))
 const cartel = { ...moneda, id: 'cartel', titulo: 'El cartel', pide: 'Título del cartel', pasos: [], reglas: [], encargo: [] }, foto1 = `${'a'.repeat(24)}-300x140`, una = { id: 'x1', a: 'ana', ver: '/u/ana-1', texto: 'La cosa', votos: 2 }
 
 test('el formulario solo pide imágenes si el concurso las lleva, y solo ofrece el taller en el de la moneda', () => {
@@ -195,6 +195,13 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
     for (const [id, si] of [['moneda', true], ['otro', false], ['cartel', false]]) { assert.equal(obra(id).includes('<canvas'), si, `el perfil, con ${id}`); assert.match(obra(id), /La cosa.+2 votos/) }
     assert.match(obra('cartel', { imagenes: [foto1] }), /<img[^>]+\/api\/disenos\//)
   } finally { CONCURSOS.pop() }
+})
+
+test('un concurso que se pide: quién lo pide, cuántas firmas lleva y qué puede hacer cada cual', () => {
+  const i = { id: 'i1', a: 'ana', ver: '/u/ana-1', texto: 'Un concurso para el himno', firmas: 2, ultimas: [] }, de = mas => pinta(Pedido, { i: { ...i, ...mas }, dentro: true })
+  assert.match(de(), /<h3>El himno<\/h3><p>Lo pide <a href="\/u\/ana-1">@ana<\/a>, con 2 firmas\.<\/p>.+>Firmar<\/button>/); assert.doesNotMatch(de(), /Retirar|Quitar|intent/); assert.match(de({ firmas: 0, ver: undefined }), /<p>Lo pide @ana\.<\/p>/)
+  assert.match(de({ firmada: true }), /intent\/post.+Quitar mi firma/); assert.match(de({ mia: true, firmas: 1 }), /<p>Lo pides tú, con 1 firma\.<\/p>.+intent\/post.+Retirar/); assert.doesNotMatch(de({ mia: true }), />Firmar</, 'nadie firma lo suyo'); assert.match(de({ modera: true }), />Firmar<.+Retirar/)
+  assert.match(decodeURIComponent(de({ mia: true }).replaceAll('+', ' ')), /«El himno»\n\nSe firma aquí: https:\/\/republicadelsimcluster\.tech\/concursos#siguiente/)
 })
 
 test('las bases de uno que no va de dinero no hablan de billetes ni del taller', () => {

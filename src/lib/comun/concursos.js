@@ -1,5 +1,5 @@
 // Los concursos, en orden. Para abrir uno, añádelo aquí: sus páginas salen solas, y sus bases, con bases.js
-import { pega } from './textoDeIdea.js'
+import { limpia, llano, pega } from './textoDeIdea.js'
 
 // id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner; sin ella, el concurso es de solo texto. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
 export const CONCURSOS = [
@@ -11,7 +11,20 @@ export const CONCURSOS = [
     plantillas: [{ id: 'moneda', titulo: 'La moneda', mide: [1600, 800], que: 'Las dos caras, cada una de 660 px de diámetro, con el centro en (420, 400) y en (1180, 400).' }, { id: 'billete-anverso', titulo: 'El anverso del billete', mide: [1600, 700], que: 'Ocupa toda la imagen, con el marco a 30 px del borde.' }, { id: 'billete-reverso', titulo: 'El reverso del billete', mide: [1600, 700], que: 'En blanco, para que pongas lo que quieras.' }, { id: 'escudo', titulo: 'El escudo de la República', mide: [800, 800], que: 'Va en el anverso de los ocho billetes. No lleva guías ni fondo.' }],
     ejemplo: [{ id: 'serie-anverso', titulo: 'Los anversos', mide: [1600, 1434] }, { id: 'serie-reverso', titulo: 'Los reversos', mide: [1600, 1434] }] },
 ]
-export const DESPUES = ['El lema del país', 'La televisión pública', 'El diario en papel', 'El periódico digital'] // los que vienen, sin orden decidido
+export const DESPUES = ['El lema del país', 'La televisión pública', 'El diario en papel', 'El periódico digital'] // los que hemos pensado nosotros. Cualquiera los puede pedir, y entonces se firman
+
+// Pedir un concurso es proponer una idea de la etapa «concursos», con estas palabras delante para que se entienda también en /ideas y en el panel
+const DELANTE = 'Un concurso para '
+export const PIDE = { min: 3, max: 80 } // lo que va detrás
+export const loQueFalta = t => limpia(t).replace(/^un concurso (para|de|sobre) /i, '')
+export const peticion = t => DELANTE + loQueFalta(t).replace(/^(El|La|Los|Las|Un|Una) /, x => x.toLowerCase()) // «Un concurso para el himno»
+// Lo que se enseña de una en /concursos: «El himno»
+export const loPedido = texto => { const t = texto.slice(DELANTE.length); return t[0].toUpperCase() + t.slice(1) }
+// Los que se piden, que en esa etapa también hay ideas para los que ya están abiertos. Van por firmas y, si empatan, primero lo que se pidió antes, y lo que hemos pensado y no ha pedido nadie. ideas: lo que contesta /api/ideas
+export function pedidos(ideas) {
+  const l = ideas.filter(i => i.etapa === 'concursos' && i.texto.startsWith(DELANTE)).sort((x, y) => y.firmas - x.firmas || (x.t < y.t ? -1 : 1)), hay = new Set(l.map(i => llano(i.texto)))
+  return { l, libres: DESPUES.filter(d => !hay.has(llano(peticion(d)))) }
+}
 export const PORQUE = { min: 0, max: 140 } // la explicación, que se puede dejar vacía
 
 // l: lo que contesta /api/concursos, o lo que hay en la base. De ahí salen la fecha buena y, si está apuntado, gano: el nombre de lo que ganó, tal cual se presentó

@@ -27,12 +27,28 @@ ul.avisos{position:absolute;top:calc(-1*var(--orla) - 4px);right:calc(-1*var(--o
 .plazo p{font-weight:700}
 .lacre{position:absolute;right:0;bottom:0;width:max(84px,18cqw);height:auto}
 
-.resto{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:var(--sep-4) var(--sep-2);padding:var(--sep-5) var(--lado) 0}
-.resto h2{font-size:var(--t-titulo-3);line-height:1.05}
-.resto ul{margin:16px 0 0;padding:0 0 0 1.1em;font-size:var(--t-lectura);line-height:1.4;max-width:var(--renglon)}
-.resto li+li{margin-top:.4em}
-.resto section>p{margin-top:8px}
-.resto section>p a{min-height:var(--toque);display:inline-flex;align-items:center}
+.reglas{padding:var(--sep-5) var(--lado) 0}
+.reglas h2{font-size:var(--t-titulo-3);line-height:1.05}
+.reglas ul{margin:16px 0 0;padding:0 0 0 1.1em;font-size:var(--t-lectura);line-height:1.4;max-width:var(--renglon)}
+.reglas li+li{margin-top:.4em}
+
+/* Los que vienen: a la izquierda, pedir uno, y a la derecha, los pedidos, por firmas */
+.siguiente{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,9fr);gap:var(--sep-3);align-items:start;padding:var(--sep-5) var(--lado) 0;scroll-margin:16px}
+.siguiente h2{font-size:var(--t-titulo-2);line-height:1}
+.siguiente h2+p{margin-top:16px;font-size:var(--t-lectura);line-height:1.4}
+.pedir{display:grid;gap:8px;margin-top:24px}
+.pedir button{margin-top:8px;justify-self:start}
+.pedir p{font-size:var(--t-nota)}
+.pedidos{padding:var(--sep-1) var(--sep-2)}
+.pedidos ul{list-style:none;margin:0;padding:0}
+.pedidos li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--sep-2);align-items:center;padding:20px 0;border-bottom:1px solid var(--linea)}
+.pedidos li:last-child{border-bottom:0}
+.pedidos li:focus{outline:none}
+.pedidos h3{font:400 var(--t-titulo-3)/1.1 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.pedidos h3+p{margin-top:4px}
+.pedidos fieldset{display:flex;flex-wrap:wrap;align-items:center;justify-content:end;gap:4px 20px}
+.pedidos fieldset a{display:inline-flex;align-items:center}
+.pedidos .dice{grid-column:1/-1}
 
 /* Un concurso: a la izquierda, de qué va y tu candidatura; a la derecha, la papeleta */
 .uno{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,9fr);gap:0 var(--sep-3);align-items:start;padding:var(--sep-2) var(--lado) 0}
@@ -127,7 +143,10 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
   .dentro{grid-template:"titulo" "dibujo" "convoca"/minmax(0,1fr)}
   .dentro:has(>.avisos){grid-template:"avisos" "titulo" "dibujo" "convoca"/minmax(0,1fr)}
   .dibujo canvas{width:min(72%,260px)}
-  .resto,.uno{grid-template-columns:minmax(0,1fr)}
+  .siguiente,.uno{grid-template-columns:minmax(0,1fr)}
+  .pedidos{margin-inline:calc(8px - var(--lado))}
+  .pedidos li{grid-template-columns:minmax(0,1fr);gap:12px}
+  .pedidos fieldset{justify-content:start}
   .lado{position:static}
   .papeleta{margin:var(--sep-4) calc(8px - var(--lado)) 0}
   .candidatura{grid-template-columns:64px minmax(0,1fr) auto;gap:0 12px}
