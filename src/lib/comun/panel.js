@@ -1,6 +1,6 @@
 // El estado del país: qué cifras salen en el panel, de dónde sale cada una y qué puede hacer cada cual para moverlas. Se calcula con lo que ya es público, que es lo que contestan /api/panel, /api/concursos, /api/ideas y /api/fundadores. No se guarda nada
 // Lo que no ha llegado va sin definir, y entonces lo que depende de ello no sale
-import { cierra, concurso, enFrase, primera } from './concursos.js'
+import { cierra, concurso, dinero, enFrase, enOrden, esDinero, primera } from './concursos.js'
 import { FUERA } from './embajadas.js'
 import { GEO } from './geo.js'
 import { semilla } from './grabado.js'
@@ -26,10 +26,10 @@ export const enX = (texto, ruta = '/panel') => 'https://x.com/intent/post?' + ne
 // ---------- El recuento
 // gente: quien sale en el mapa, por orden de llegada, con t, cuándo llegó. embajadas: las abiertas. estrenos: las provincias estrenadas, que pueden haberse quedado sin nadie. avisos: cuántos hay abiertos en GitHub
 export function cuentas({ gente, embajadas = [], estrenos = [], concursos, ideas, avisos }, ahora = Date.now()) {
-  const por = Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p), va = concursos?.find(c => c.abierto), cuantos = f => gente.filter(f).length
+  const por = Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p), va = concursos && enOrden(concursos.filter(c => c.abierto))[0], cuantos = f => gente.filter(f).length
   return {
     gente, n: gente.length, por, embajadas, estrenos, estrenadas: new Set(estrenos.map(e => e.p)), ideas, avisos, ahora, conX: cuantos(g => g.j), sinCargo: cuantos(g => !g.k), sinSitio: cuantos(g => !g.p), fuera: cuantos(g => g.p === FUERA), sinPais: cuantos(g => g.p === FUERA && !g.e),
-    vacias: IDS.filter(p => !por.has(p)),
+    vacias: IDS.filter(p => !por.has(p)), moneda: dinero(concursos),
     ...va && { concurso: { ...concurso(va.id, concursos), candidaturas: va.candidaturas, votos: va.candidaturas.reduce((s, x) => s + x.votos, 0), quedan: Math.max(0, Math.ceil((new Date(concurso(va.id, concursos).hasta) - ahora) / DIA)) } },
   }
 }
@@ -121,7 +121,7 @@ export function tareas(g, c, mias = false) {
     ...pon(mias && ajena, 'firmar', 'firma', 'Firmar una idea', 'Hay una más abajo esperando la tuya.', 'Firmas', mas(ideas?.reduce((s, i) => s + i.firmas, 0)), 'Leerla', '#firma'),
     ...pon(mias && ideas && !ideas.some(i => i.mia), 'proponer', 'ideas', 'Proponer algo', ideas?.length ? `Con una idea más, el PIB crece un ${num(100 / ideas.length)}\u00a0%.` : 'La primera idea del país puede ser tuya.', 'PIB', mas(ideas?.length), 'Proponer', '/ideas'),
     ...repoblar,
-    ...pon(mias && v && !l.some(x => x.mia), 'presentarse', 'moneda', 'Presentar tu propuesta', `Para ${v && enFrase(v)}. Hay hasta el ${v && cierra(v)}.`, 'Candidaturas', mas(l.length), 'Presentarla', `/concursos/${v?.id}`),
+    ...pon(mias && v && !l.some(x => x.mia), 'presentarse', v && esDinero(v) ? 'moneda' : 'voto', 'Presentar tu propuesta', `Para ${v && enFrase(v)}. Hay hasta el ${v && cierra(v)}.`, 'Candidaturas', mas(l.length), 'Presentarla', `/concursos/${v?.id}`),
   ]
 }
 // Qué gana al entrar con X quien ya está en la lista: [icono, qué]. Solo lo que hoy es verdad: quien no sale en el mapa no firma la Constitución, y sin un concurso abierto no hay qué votar

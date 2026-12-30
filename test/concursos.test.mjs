@@ -10,7 +10,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js'), rutaDisenos = await import('../src/app/api/disenos/[nombre]/route.js')
-const { cambiaDibujos, cierra, CONCURSOS, conOtroNombre, pegaEn, PORQUE, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS
+const { cambiaDibujos, cierra, CONCURSOS, conOtroNombre, enOrden, pegaEn, PORQUE, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1) // aquí solo están el de la moneda y los inventados
 const otro = { id: 'otro', titulo: 'Otro', que: '', gana: '', pide: 'Otra cosa', largo: { min: 3, max: 80 } }; CONCURSOS.push(otro) // para ver que cada uno va por su lado, y que no todos llevan imágenes
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
@@ -129,10 +129,18 @@ test('al irse alguien se van su candidatura y su voto, y las copias lo llevan to
   const { candidaturas, ...vieja } = JSON.parse(almacen.lee(nombre)); vieja.gente = vieja.gente.filter(g => g.a !== 'berto'); await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.restaura('copias/vieja.json'); assert.deepEqual(await va(), [['El duro', 0]], 'una copia de antes no se los lleva por delante'); assert.match(C.revisa({ ...vieja, candidaturas }).join(), /berto/)
 })
 
+test('se enseña antes el que se cierra antes, y los cerrados van detrás', async () => {
+  const { elAbierto } = await import('../src/lib/servidor/concursos.js')
+  const de = (id, hasta, abierto) => ({ id, hasta, abierto }), l = [de('viejo', '2026-01-01', false), de('lejos', '2027-03-01', true), de('nuevo', '2026-06-01', false), de('pronto', '2027-01-01', true)]
+  assert.deepEqual(enOrden(l).map(c => c.id), ['pronto', 'lejos', 'nuevo', 'viejo']); assert.deepEqual(enOrden(l.map(({ abierto, ...c }) => c)).map(c => c.id), ['viejo', 'nuevo', 'pronto', 'lejos'], 'sin saber si están abiertos, por fecha')
+  otro.hasta = new Date(Date.now() + 36e5).toISOString(); assert.equal(elAbierto(CONCURSOS).id, 'otro'); otro.hasta = '2026-01-01'; assert.equal(elAbierto(CONCURSOS).id, 'moneda'); moneda.hasta = '2026-01-01'; assert.equal(elAbierto(CONCURSOS), undefined); assert.equal(elAbierto(undefined), undefined)
+  const h2 = l => [...pinta(Concursos, { l }).matchAll(/<h2>(.+?)<\/h2>/g)].map(m => m[1]).filter(t => /^(Otro|La moneda)/.test(t)); assert.deepEqual(h2([de('moneda', '2026-01-01', false), de('otro', '2027-01-01', true)]), ['Otro', moneda.titulo])
+})
+
 test('los concursos están bien puestos', () => {
   for (const c of DE_VERDAD) if (c.gano) assert.ok(!pegaEn(c, c.gano) && new Date(c.hasta) < new Date(), 'gano se apunta al cerrarse')
   for (const c of DE_VERDAD) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80 && (c.imagenes ?? 0) <= 12); assert.match(c.hasta, /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/) }
-  assert.equal(new Set(DE_VERDAD.map(c => c.id)).size, DE_VERDAD.length); assert.equal(cierra({ hasta: '2027-01-10T23:59:59+01:00' }), 'domingo 10 de enero')
+  assert.equal(DE_VERDAD[0].id, 'moneda'); assert.equal(new Set(DE_VERDAD.map(c => c.id)).size, DE_VERDAD.length); assert.equal(cierra({ hasta: '2027-01-10T23:59:59+01:00' }), 'domingo 10 de enero')
 })
 
 test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son como dicen', async () => {

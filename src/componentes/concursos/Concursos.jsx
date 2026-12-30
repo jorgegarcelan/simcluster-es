@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { reglas } from '../../lib/comun/bases.js'
-import { cierra, concurso, CONCURSOS, esDinero, primera } from '../../lib/comun/concursos.js'
+import { cierra, concurso, CONCURSOS, enOrden, esDinero, primera } from '../../lib/comun/concursos.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { Dinero } from '../comun/Dinero.jsx'
@@ -13,15 +13,15 @@ import { Galeria } from './Galeria.jsx'
 import { Siguiente } from './Siguiente.jsx'
 import css from './concursos.module.css'
 
-// Todos los concursos, con cómo va cada uno
-export function Concursos() {
+// Todos los concursos, con cómo va cada uno. l: su fecha y si están abiertos, para que salgan ya en orden mientras llega cómo van
+export function Concursos({ l }) {
   const { todo, falla, pide } = useParticipa('concursos'), avisos = useAvisosAqui().filter(x => x.que !== 'abierto') // que hay concursos ya lo dice la página
   return (
     <main className={`mesa ${css.pagina}`}>
       <Titular>Concursos</Titular>
       <p className={css.entrada}>Lo que le falta al país lo propone y lo vota su gente. Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link>.</p>
       {falla && <p role="status" className={css.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-      <ul className={css.bandos}>{CONCURSOS.map(c => <Bando key={c.id} c={concurso(c.id, todo?.concursos)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
+      <ul className={css.bandos}>{enOrden(todo?.concursos ?? l ?? CONCURSOS).map(c => <Bando key={c.id} c={concurso(c.id, todo?.concursos ?? l)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
       <Siguiente />
       <section className={css.reglas}>
         <h2>Las reglas</h2>

@@ -8,7 +8,7 @@ import { sql, vacia } from './base.mjs'
 import { pinta } from './pinta.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), { GET } = await import('../src/app/api/panel/route.js'), { GET: fundadores } = await import('../src/app/api/fundadores/route.js')
-const { aQuien, boletin, cerca, cuentaDerbi, cuentaIndicador, cuentas, curva, derbi, estreno, FUNDACION, hito, indicadores, inflacion, num, ganas, numero, pct, tareas } = await import('../src/lib/comun/panel.js'), { PROVINCIAS } = await import('../src/lib/comun/provincias.js'), { GEO } = await import('../src/lib/comun/geo.js')
+const { aQuien, boletin, cerca, cuentaDerbi, cuentaIndicador, cuentas, curva, derbi, estreno, FUNDACION, hito, indicadores, inflacion, num, ganas, numero, pct, tareas } = await import('../src/lib/comun/panel.js'), { PROVINCIAS } = await import('../src/lib/comun/provincias.js'), { GEO } = await import('../src/lib/comun/geo.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js')
 const { SALTA, alPanel } = await import('../src/componentes/comun/alPanel.js'), { Dentro } = await import('../src/componentes/portada/Dentro.jsx')
 const { TeToca } = await import('../src/componentes/panel/TeToca.jsx'), { Cifras } = await import('../src/componentes/panel/Cifras.jsx'), { Agenda } = await import('../src/componentes/panel/Agenda.jsx'), { Actualidad } = await import('../src/componentes/panel/Actualidad.jsx'), { Poder } = await import('../src/componentes/panel/Poder.jsx')
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.github = { commits: [], issues: [] } })
@@ -138,6 +138,13 @@ const todo = (g, c, mias = true) => { const concursos = c.concurso ? [moneda(c.c
 test('lo que lleva a otra tarjeta del panel encuentra la tarjeta', () => {
   const gente = carnet([vive('ana', '28'), vive('berto', '41', { k: undefined })]), c = cuenta(gente, { ideas: [idea('i1', { ultimas: [] })], concursos: [moneda([candidata('El token', 1)])], avisos: 1 })
   for (const g of [null, ANA]) { const html = Object.values(todo(g, c)).join(''), van = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]); assert.ok(van.length > 3); for (const id of van) assert.ok(html.includes(` id="${id}"`), `falta #${id}`) }
+})
+
+test('con varios concursos abiertos sale el que se cierra antes, y el dinero sigue siendo el de la moneda', t => {
+  const inventado = { id: 'himno', titulo: 'El himno del país' }; CONCURSOS.push(inventado); t.after(() => CONCURSOS.splice(CONCURSOS.indexOf(inventado), 1))
+  const pronto = { id: 'himno', abierto: true, hasta: '2026-12-31T23:59:59+01:00', candidaturas: [candidata('El silencio', 2)] }, c = cuenta(carnet([vive('ana', '28')]), { concursos: [moneda([candidata('El token', 1)]), pronto] })
+  assert.deepEqual([c.concurso.id, c.concurso.quedan, c.moneda.texto], ['himno', 2, 'El token']); const { poder, actualidad } = todo(ANA, c); assert.match(poder, /«El token», en funciones/); assert.match(poder, /El himno del país.+Hay una propuesta\. La plaza se cubre el jueves 31 de diciembre\./); assert.doesNotMatch(poder, /Casa de la moneda|economía/); assert.ok(actualidad)
+  const luego = cuenta(carnet([vive('ana', '28')]), { concursos: [moneda([candidata('El token', 1)]), { ...pronto, abierto: false }] }); assert.equal(luego.concurso.id, 'moneda'); assert.match(todo(ANA, luego).poder, /Casa de la moneda/)
 })
 
 test('cada icono va con su texto, y lo que abre X o GitHub se abre aparte', () => {

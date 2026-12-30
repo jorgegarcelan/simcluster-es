@@ -1,6 +1,6 @@
 // Las candidaturas de cada concurso y los votos. Verlas puede cualquiera; presentarse y votar, quien ha entrado con X. Qué concursos hay está en src/lib/comun/concursos.js; cuándo se cierran y qué ha ganado, si se ha cambiado desde /administracion, en la base
 import { randomBytes } from 'node:crypto'
-import { concurso, CONCURSOS, loQuePide, pegaEn, PORQUE } from '../comun/concursos.js'
+import { concurso, CONCURSOS, enOrden, loQuePide, pegaEn, PORQUE } from '../comun/concursos.js'
 import { puede } from '../comun/equipo.js'
 import * as base from './base.js'
 import { borra, guarda, tira } from './imagenes.js'
@@ -16,7 +16,7 @@ const puestos = async sql => (await sql`select id, hasta, gano from republica.co
 const uno = async (sql, cual) => concurso(cual, await puestos(sql))
 // Todos, con su fecha y sin candidaturas
 export const fechas = () => base.lee(async sql => { const l = await puestos(sql); return CONCURSOS.map(c => concurso(c.id, l)) })
-export const elAbierto = l => l?.find(abierto) // el primero que lo esté
+export const elAbierto = l => l && enOrden(l.filter(abierto))[0] // si hay varios, el que se cierra antes
 // Para lo que se escribe en la página antes de que llegue nada. Al compilar puede no haber base, y entonces vale la fecha del código
 export const elDeLaPagina = async cual => process.env.DATABASE_URL ? base.lee(sql => uno(sql, cual)).catch(() => concurso(cual)) : concurso(cual)
 const CERRADO = { mal: 'Este concurso ya está cerrado.' }

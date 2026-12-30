@@ -1,6 +1,6 @@
 // Cómo se divide la Constitución. Lo que dice cada artículo está en src/componentes/constitucion/articulos.jsx
 // El número de un artículo sale de su sitio, y puede cambiar si se mete otro antes. Su id no: con él se guardan las enmiendas y es su dirección, /constitucion#capital
-// fijo: no se enmienda. La bandera y lo que protege el artículo 18, porque lo dice él; la moneda, porque la decide su concurso
+// fijo: no se enmienda. La bandera y lo que protege el de lo que no se toca, porque lo dice él; la moneda, porque la decide su concurso
 const T = [
   { id: 'preliminar', nombre: 'Título preliminar', corto: 'P', l: [['estado', 'Del Estado'], ['lengua', 'De la lengua'], ['bandera', 'De la bandera', true], ['capital', 'De la capital']] },
   { id: 'derechos', nombre: 'Título I', corto: 'I', de: 'De los derechos y deberes fundamentales', l: [['nacionalidad', 'De la nacionalidad'], ['igualdad', 'De la igualdad'], ['cargos', 'De los cargos'], ['dnia', 'Del DNIA'], ['contexto', 'De la ventana de contexto'], ['descanso', 'Del descanso'], ['secreto', 'Del secreto y de los datos']] },
