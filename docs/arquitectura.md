@@ -4,7 +4,7 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/panel`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
+| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `src/app/api` |
 | Lo que se ve, con una carpeta por página | `src/componentes` |
 | Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |
@@ -28,7 +28,7 @@ flowchart LR
 1. **`/api/x`** manda a X a dar el permiso. Quien ya tiene la sesión abierta no sale de la web.
 2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador.
 3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
-4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia, y **`/embajadas`**, a la que vive fuera de España.
+4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia, **`/provincias`**, cada una por separado, y **`/embajadas`**, a la que vive fuera de España.
 
 Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y enmiendas a la Constitución y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. Las imágenes de una candidatura se ven en `/api/disenos/…`. La hoja de ruta enseña la más firmada de cada etapa.
 

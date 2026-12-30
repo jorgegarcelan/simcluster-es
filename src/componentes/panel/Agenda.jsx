@@ -1,6 +1,7 @@
 import { GEO } from '../../lib/comun/geo.js'
-import { aQuien, buscaGente, cerca, enX, estreno, hito, num, traeGente } from '../../lib/comun/panel.js'
+import { aQuien, avisaSinSellar, buscaGente, cerca, enX, estreno, hito, num, traeGente } from '../../lib/comun/panel.js'
 import { enFrase } from '../../lib/comun/concursos.js'
+import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba } from '../comun/sesion.js'
 import { nombre } from '../mapa/provinciasDelMapa.js'
@@ -28,7 +29,7 @@ export function Agenda({ g, c }) {
         <Tarjeta id="repoblacion" icono="sitio" titulo="Repoblación">
           <p>{vacias.length ? `${vacias.length === 1 ? 'Queda una provincia' : `Quedan ${vacias.length} provincias`} de 52 sin nadie.` : 'Hay gente en las 52 provincias.'}{ultima && <> La última la estrenó <Va a={ultima.g.ver}>@{ultima.g.a}</Va>: {nombre(ultima.p)}.</>}</p>
           <Casillas llenas={por.size} total={52} tuya={orden.indexOf(por.has(g?.p) ? g.p : '')} />
-          {vacia && <details><summary>Ver las vacías</summary><ul>{vacias.map(p => <li key={p}><Va a={`/mapa?p=${p}`}>{nombre(p)}</Va></li>)}</ul></details>}
+          {vacia && <details><summary>Ver las vacías</summary><ul>{vacias.map(p => <li key={p}><Va a={rutaDe(p)}>{nombre(p)}</Va></li>)}</ul></details>}
           <div className={css.pie}>{vacia ? <Va a={buscaGente(vacia)} className="boton hueco">Buscar gente de {nombre(vacia)}</Va> : <Va a="/mapa" className="boton hueco">Ver el mapa</Va>}</div>
         </Tarjeta>
         <Tarjeta id="empleo" icono="paro" titulo="Pleno empleo">
@@ -42,7 +43,7 @@ export function Agenda({ g, c }) {
           <p>{sinSellar.length ? `${num(c.conX)} ${c.conX === 1 ? 'persona firma' : 'personas firman'} la Constitución. ${sinSellar.length === 1 ? 'A una le falta' : `A ${num(sinSellar.length)} les falta`} entrar con X.` : n ? 'Todo el país ha firmado la Constitución. Que alguien la lea.' : 'Todavía no hay quien firme la Constitución.'}</p>
           <Casillas llenas={c.conX} total={n} />
           <div className={css.pie}>{!g?.j ? <Va a="/api/x" className="boton hueco">Entrar con X</Va>
-            : sinSello ? <Va a={enX(`@${sinSello.a}, tu DNIA de la República del Simcluster está sin sellar. Se sella entrando con X, y ya firmas la Constitución.`)} className="boton hueco">Avisar a @{sinSello.a}</Va>
+            : sinSello ? <Va a={avisaSinSellar(sinSello.a)} className="boton hueco">Avisar a @{sinSello.a}</Va>
             : <Va a="/constitucion" className="boton hueco">Ver las firmas</Va>}</div>
         </Tarjeta>
         {v?.candidaturas.length > 0 && <Tarjeta id="quorum" icono="voto" titulo="Quórum">

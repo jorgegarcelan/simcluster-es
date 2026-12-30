@@ -34,7 +34,7 @@ export function texto(x, t, X, Y, { f = TEXTO, p = 700, s = 30, c = C.tinta, max
   if (max && x.measureText(t).width > max) { while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); t += '…' }
   x.fillText(t, X, Y); return s
 }
-function lineas(x, t, max) { // una si cabe; si no, dos de largo parecido
+export function lineas(x, t, max) { // una si cabe; si no, dos de largo parecido
   x.font = `600 48px ${TEXTO}`; const l = t.split(' '), ancho = (a, b) => x.measureText(l.slice(a, b).join(' ')).width; if (l.length < 2 || ancho(0) <= max) return [t]
   const n = l.map((_, i) => i).slice(1).sort((a, b) => Math.max(ancho(0, a), ancho(a)) - Math.max(ancho(0, b), ancho(b)))[0]
   return [l.slice(0, n).join(' '), l.slice(n).join(' ')]

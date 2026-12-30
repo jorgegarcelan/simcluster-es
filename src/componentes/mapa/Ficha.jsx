@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Fragment, useEffect, useRef } from 'react'
 import { embajada, ruta } from '../../lib/comun/embajadas.js'
+import { rutaDe } from '../../lib/comun/provincias.js'
 import { WEB } from '../../lib/comun/web.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mide } from '../diseno/mide.js'
@@ -11,7 +12,7 @@ import css from './ficha.module.css'
 const tuit = (p, gente, yo) => {
   const tuya = !!yo, n = yo?.e ? gente.filter(g => g.e === yo.e).length : gente.length, sitio = yo?.e ? `la embajada del Simcluster en ${embajada(yo.e)}` : p === FUERA ? 'fuera de España, o sea, en Localhost' : `${nombre(p)} (${largo(p)})`
   const texto = tuya ? n === 1 ? `Vivo en ${sitio} y estoy sin vecinos.` : `Vivo en ${sitio}. Ya somos ${n}.` : n ? `En ${sitio} ya ${n === 1 ? 'vive una persona' : `viven ${n} personas`}.` : `En ${sitio} no vive nadie todavía. ¿Quién la repuebla?`
-  return 'https://x.com/intent/post?' + new URLSearchParams({ text: `${texto}\n\nRepública del Simcluster: ${WEB}/mapa?p=${p}` })
+  return 'https://x.com/intent/post?' + new URLSearchParams({ text: `${texto}\n\nRepública del Simcluster: ${WEB}${p === FUERA ? `/mapa?p=${p}` : rutaDe(p)}` })
 }
 
 // La hoja de una provincia, con quien vive en ella. La de fuera de España va por embajadas. busco: la arroba que se ha buscado, que va la primera. pais: la embajada que se ha buscado, lo mismo. enfoca: si se ha abierto con un gesto de quien mira, para llevar ahí el teclado
@@ -31,6 +32,7 @@ export function Ficha({ p, gente, soyYo, busco, pais, enfoca, entra, cierra }) {
         {entra}
         {p === FUERA && yo && !yo.e && <Link className={`boton ${entra ? 'hueco' : ''}`} href="/perfil#sitio">Decir en qué país vives</Link>}
         {p === FUERA && <Link className="boton hueco" href="/embajadas">Ver las embajadas</Link>}
+        {p !== FUERA && p !== FALTA && <Link className="boton hueco" href={rutaDe(p)}>Ver la provincia</Link>}
         {p !== FALTA && <a className="boton hueco" href={tuit(p, gente, yo)} target="_blank" rel="noopener">{n ? 'Contarlo en X' : 'Buscarle gente en X'}</a>}
       </div>
       {n > 0 && grupos.map(([e, suya]) => <Fragment key={e}>
