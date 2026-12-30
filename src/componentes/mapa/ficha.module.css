@@ -26,7 +26,7 @@
 .acciones:empty{display:none}
 
 @media(max-width:860px){
-  .ficha{position:fixed;z-index:4;inset:auto 0 var(--abajo);max-height:calc(58svh - var(--abajo));overflow-y:auto;overscroll-behavior:contain;padding:20px var(--lado) 24px;box-shadow:0 -12px 32px -8px var(--velo)}
+  :global(.hoja).ficha{position:fixed;z-index:4;inset:auto 0 var(--abajo);max-height:calc(58svh - var(--abajo));overflow-y:auto;overscroll-behavior:contain;padding:20px var(--lado) 24px;box-shadow:0 -12px 32px -8px var(--velo)}
 }
 @media (max-width:860px) and (prefers-reduced-motion:no-preference){
   .ficha{animation:sube .35s var(--curva-vuelta)}
