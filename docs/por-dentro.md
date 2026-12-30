@@ -42,6 +42,8 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - La imagen que enseña X, `/provincias/28/cartel.png`, dice cuánta gente vive y con quién se pica, y no lleva a nadie. Su dirección cambia cuando cambia lo que se ve.
 - Localhost no tiene página: son las embajadas.
 
+**La gente.** En `/gente` está quien sale en el mapa, primero quien acaba de llegar. Se busca por arroba, cargo o provincia en el navegador, con lo que ya ha llegado. El cargo del día sale de la fecha y de quien estaba antes de hoy, así que no cambia porque llegue alguien.
+
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 
 **El panel del país**, en `/panel`, es el mismo para todo el mundo, y arriba le propone a cada cual lo que puede hacer. Nada de lo que enseña se guarda: las cuentas las hace `src/lib/comun/panel.js` en el navegador.
@@ -147,6 +149,7 @@ Para añadir algo que pueda hacer el equipo:
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | Qué países hay y cómo se llama cada embajada | `src/lib/comun/embajadas.js` |
 | Las páginas de las provincias y lo que se cuenta de ellas en X | `src/componentes/provincias`; las cuentas, en `src/lib/comun/provincia.js` y `src/lib/comun/panel.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
+| La página de la gente y el cargo del día | `src/componentes/gente` y `src/lib/comun/gente.js` |
 | Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
 | Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js` |

@@ -1,0 +1,21 @@
+// Lo que enseña /gente. Se calcula con la gente del mapa, por orden de llegada
+import { FUERA, pais, sitio } from './embajadas.js'
+import { semilla } from './grabado.js'
+import { diaDe, enX } from './panel.js'
+import { PROVINCIAS } from './provincias.js'
+import { llano } from './textoDeIdea.js'
+
+// A quién le toca hoy. Sale de la fecha y de quien ya estaba ayer, para que no cambie a media mañana porque llegue alguien. Si no había nadie, de quien haya
+export function cargoDelDia(gente, ahora) {
+  const hoy = diaDe(ahora), con = gente.filter(g => g.k), antes = con.filter(g => diaDe(g.t) < hoy), l = antes.length ? antes : con
+  return l[semilla(hoy) % (l.length || 1)]
+}
+export const cuentaCargo = ({ a, k }, mio) => enX(mio ? `Hoy el cargo del día de la República del Simcluster es el mío: ${k}.` : `Hoy el cargo del día de la República del Simcluster es ${k}, de @${a}. Enhorabuena.`, '/gente')
+
+// Dónde se busca. Con arroba delante, solo en las arrobas. De quien vive fuera, su país, porque «Vivo fuera de España» lo diría de cualquiera
+const dice = ({ a, k, p, e }, arroba) => llano((arroba ? [a] : [a, k ?? 'sin cargo', sitio(p, e), p === FUERA ? e && pais(e) : PROVINCIAS[p]?.[0]]).join(' '))
+// Lo que se encuentra. cual: toda, la de la provincia de quien mira o la que ha llegado hoy. Quien acaba de llegar va primero
+export const filtra = (gente, { texto = '', cual = 'toda', yo, ahora }) => {
+  const arroba = texto.trim().startsWith('@'), q = llano(texto.trim().replace(/^@/, '')), hoy = diaDe(ahora)
+  return gente.filter(g => (cual === 'mia' ? g.p === yo?.p : cual === 'hoy' ? diaDe(g.t) === hoy : true) && (!q || dice(g, arroba).includes(q))).reverse()
+}
