@@ -13,6 +13,8 @@ const TRAZOS = {
   estado: 'M3 12H7L10 5.5L14 18.5L17 12H21',
   busca: 'M10 16.5A6.5 6.5 0 1 0 10 3.5A6.5 6.5 0 0 0 10 16.5ZM15 15L21 21',
   vuelve: 'M20 12H4.5M10.5 6L4.5 12L10.5 18',
+  mas: 'M4 6.5H20M4 12H20M4 17.5H20', // lo que no cabe abajo en el móvil
+  hecho: 'M4.5 12.5L10 18L19.5 7',
   // Los de /panel, uno por indicador y por tarjeta
   gente: 'M9 11.5A3.5 3.5 0 1 0 9 4.5A3.5 3.5 0 0 0 9 11.5ZM2.5 19.5C2.8 16 5.2 14.5 9 14.5S15.2 16 15.5 19.5M16 4.8A3.5 3.5 0 0 1 16 11.2M18 14.9C20 15.6 21.3 17 21.5 19.5',
   paro: 'M3.5 8H20.5V19.5H3.5ZM9 8V5H15V8M3.5 13H20.5M12 11.5V14.5',

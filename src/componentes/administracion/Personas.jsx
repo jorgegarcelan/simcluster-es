@@ -6,36 +6,32 @@ import { puede, ROLES } from '../../lib/comun/equipo.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
-import { Confirma, esta, Filtros, useHaz } from './Cosa.jsx'
+import { Confirma, Filtros, Nueva, useHaz } from './Cosa.jsx'
 import { Quien } from './Hecho.jsx'
+import { enDireccion, filtra, QUIENES } from './quienes.js'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
 const CUANTAS = 50 // las que se pintan de una vez
-const QUIENES = {
-  '': ['Toda la lista', () => true], mapa: ['Salen en el mapa', g => g.m], fuera: ['No salen en el mapa', g => !g.m], sinx: ['No han entrado con X', g => !g.j],
-  sincargo: ['No tienen cargo', g => !g.k], sinsitio: ['No tienen provincia', g => !g.p], equipo: ['Llevan la web', g => g.rol],
-}
 const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
 const personas = n => n === 1 ? '1 persona' : `${n} personas`
 
 // Quién está en la lista y qué cuentas están vetadas. Lo que se ha elegido va en la dirección, para que siga igual al ir atrás desde una ficha
-export function Personas({ yo }) {
+export function Personas({ yo, nuevo }) {
   const q = useSearchParams(), [f, ponF] = useState(() => Object.fromEntries(['que', 'busca', 'quienes', 'provincia'].map(c => [c, q.get(c) ?? '']))), vetos = puede(yo.rol, 'quitar')
   // Al elegir, y no en un efecto: al cargar iría antes que el de Next, le borraría lo que guarda en el historial y «atrás» no repintaría la página
-  const pon = c => v => { const x = { ...f, [c]: v }, l = Object.entries(x).filter(([, v]) => v); ponF(x); history.replaceState(null, '', l.length ? `?${new URLSearchParams(l)}` : location.pathname) }
+  const pon = c => v => { const x = { ...f, [c]: v }; ponF(x); history.replaceState(null, '', enDireccion(x) || location.pathname) }
   return <>
     <div className={css.titulo}><h1>Personas</h1>{vetos && <Tramos nombre="Qué se ve" opciones={[['', 'En la lista'], ['vetos', 'Cuentas vetadas']]} vale={f.que} pon={pon('que')} />}</div>
-    {vetos && f.que === 'vetos' ? <Vetos /> : <Lista f={f} pon={pon} />}
+    {vetos && f.que === 'vetos' ? <Vetos /> : <Lista f={f} pon={pon} esNueva={g => g.n !== yo.n && nuevo.esNuevo(g)} />}
   </>
 }
 
-function Lista({ f, pon }) {
-  const { r, falla, pide } = useTrae('personas'), [hasta, ponHasta] = useState(CUANTAS), [, cumple] = QUIENES[f.quienes] ?? QUIENES[''], busca = f.busca.trim()
-  const l = (r?.personas ?? []).filter(g => cumple(g) && (!f.provincia || g.p === f.provincia) && (String(g.n) === busca || esta(busca, g.a, g.k)))
+function Lista({ f, pon, esNueva }) {
+  const { r, falla, pide } = useTrae('personas'), [hasta, ponHasta] = useState(CUANTAS), l = filtra(r?.personas ?? [], f)
   useEffect(() => ponHasta(CUANTAS), [f])
   return <>
-    <Filtros nombre="Arroba, número o cargo" busca={f.busca} pon={pon('busca')}>
+    <Filtros nombre="Arroba, número, cargo o provincia" busca={f.busca} pon={pon('busca')}>
       <select aria-label="Quiénes" value={f.quienes} onChange={e => pon('quienes')(e.target.value)}>{Object.entries(QUIENES).map(([id, [texto]]) => <option key={id} value={id}>{texto}</option>)}</select>
       <Provincias aria-label="Provincia" nada="Todas las provincias" autoComplete="off" required={false} value={f.provincia} onChange={e => pon('provincia')(e.target.value)} />
     </Filtros>
@@ -45,7 +41,7 @@ function Lista({ f, pon }) {
         <ul className={`${css.gente} ${css.enteras}`}>{l.slice(0, hasta).map(g => (
           <li key={g.n}>
             <Retrato de={g} width="40" height="50" loading="lazy" />
-            <p><Link href={`/administracion/personas/${g.n}`} prefetch={false}>@{g.a}</Link>{g.k ?? 'Sin cargo'}</p>
+            <p><Link href={`/administracion/personas/${g.n}`} prefetch={false}>@{g.a}</Link>{esNueva(g) && <Nueva />}<span>{g.k ?? 'Sin cargo'}</span></p>
             <p>{domicilio(g.p, g.e) ?? 'Sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
             <p>{g.rol && <b>{ROLES[g.rol]}</b>}DNIA {g.n}</p>
           </li>

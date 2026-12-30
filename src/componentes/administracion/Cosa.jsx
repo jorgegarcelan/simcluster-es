@@ -19,13 +19,17 @@ export function Confirma({ que, haz, children }) {
   return <><fieldset aria-disabled={ocupado}><Retira que={que} retira={si}>{children}</Retira></fieldset><p role="status" className={css.dice}>{dice}</p></>
 }
 
-// Una idea o una candidatura, con quién la ha hecho. tema: a qué va, si hace falta decirlo. n: cuántos apoyos tiene, y apoyos, cómo se llaman. suya: si ya se sabe de quién es, y no hay que decirlo. si: lo que dice al confirmar que se retira. retira: devuelve lo que ha pasado si algo va mal, y no está si no se puede
-export function Cosa({ x, tema, n, apoyos, suya, si, retira, children }) {
+// Lo que ha llegado desde la última vez que se miró
+export const Nueva = () => <b className={css.nueva}>Nueva</b>
+
+// Una idea o una candidatura, con quién la ha hecho. tema: a qué va, si hace falta decirlo. n: cuántos apoyos tiene, y apoyos, cómo se llaman. suya: si ya se sabe de quién es, y no hay que decirlo. nueva: si ha llegado desde la última vez que se miró. si: lo que dice al confirmar que se retira. retira: devuelve lo que ha pasado si algo va mal, y no está si no se puede
+export function Cosa({ x, tema, n, apoyos, suya, nueva, si, retira, children }) {
   const t = new Date(x.t)
   return (
     <li>
       {!suya && <Retrato de={x} width="40" height="50" loading="lazy" />}
       <div className={css.que}>
+        {nueva && <Nueva />}
         {children}
         <p className={css.deQuien}>{!suya && <><Link href={`/administracion/personas/${x.n}`} prefetch={false}>@{x.a}</Link>{x.k && `, ${x.k}`}</>}<span>{tema && `${tema}, `}<time dateTime={x.t}>{DIA.format(t)} a las {HORA.format(t)}</time></span></p>
         {retira && <Confirma haz={() => retira(x)}>{si}</Confirma>}

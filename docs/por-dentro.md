@@ -132,7 +132,11 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El registro** está en `registro.js`, y solo lo ve el superadmin. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
 
-**El inicio** lo da `inicio.js`: cuánto hay y cuánto ha llegado cada uno de los últimos 30 días, en hora de España. No cuenta lo que se ha retirado ni lo de quien se ha ido, porque ya no está. «Lo último» son las altas, las ideas y las candidaturas y, para el superadmin, también lo que hay en el registro.
+**El inicio** lo da `inicio.js`: cuánto hay y cuánto ha llegado cada uno de los últimos 30 días, en hora de España. No cuenta lo que se ha retirado ni lo de quien se ha ido, porque ya no está. «Lo último» son las altas, las ideas y las candidaturas y, para el superadmin, también lo que hay en el registro. «Hasta dónde llega la gente» son cinco cuentas: de quién ha participado no se saca la lista, porque ahí van los votos.
+
+**Lo que hay por hacer** lo da `pendiente`, también en `inicio.js`, y se pide en todas las secciones, porque de ahí salen los números del menú. Lo monta `PorHacer.jsx`, que junta lo que falla, según el estado de la web, con los concursos que se acaban o que no tienen apuntada la ganadora, con quienes no tienen cargo y con lo que ha llegado sin mirar. Hasta dónde ha mirado cada cual se guarda en su navegador, en `mirado`: en otro aparato lleva su propia cuenta, y en uno nuevo se empieza sin nada por mirar. Lo suyo no cuenta.
+
+**Lo que ya se ha visto** de cada sección se queda en la memoria de la pestaña, en `useTrae.jsx`: al volver sale al momento y se cambia cuando llega lo de ahora. Si el servidor contesta que ya no hay rol, se borra.
 
 **El estado** lo da `estado.js`, también solo al superadmin: si los cambios están parados, las copias, los topes del día y si responden los servicios de fuera. Eso último va en otra petición, `?servicios`, porque puede tardar. Se les llama sin gastar: a la IA se le piden sus modelos, y a X, una dirección que sin un código no hace nada. Que respondan no quiere decir que quede saldo.
 
@@ -186,7 +190,7 @@ Para añadir algo que pueda hacer el equipo:
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
 | El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `src/componentes/diseno/Icono.jsx` |
 | Lo que se le puede hacer a una persona, y los vetos | `src/lib/servidor/personas.js`; cómo se ve, en `Personas.jsx` y `Ficha.jsx`, en `src/componentes/administracion` |
-| El inicio y el estado del panel | `src/lib/servidor/inicio.js` y `estado.js`; cómo se ven, en `Inicio.jsx`, `Actividad.jsx` y `EstadoWeb.jsx`, en `src/componentes/administracion` |
+| El inicio, lo que hay por hacer y el estado del panel | `src/lib/servidor/inicio.js` y `estado.js`; cómo se ven, en `Inicio.jsx`, `PorHacer.jsx`, `Actividad.jsx` y `EstadoWeb.jsx`, en `src/componentes/administracion` |
 | El registro | `src/lib/servidor/registro.js`; cómo se lee, en `src/componentes/administracion/Hecho.jsx` |
 | Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `src/lib/servidor/copia.js` y `src/app/api/copia` |
