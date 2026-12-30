@@ -1,6 +1,7 @@
 /* Aquí no hay papeles sobre una mesa, sino una herramienta: tarjetas redondeadas, con un borde fino, sobre el papel de la portada.
    A la izquierda, el archivador, de pie. La sección en la que estás tiene el color de la página y se une a ella, como en la barra de la web, que aquí no sale */
 body:has(.panel)>:is(header,footer){display:none}
+body:has(.panel){padding-bottom:0}
 .panel{--borde:color-mix(in srgb,currentColor 16%,transparent);--encima:color-mix(in srgb,currentColor 6%,transparent);display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100svh}
 .menu{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;padding:20px 0 20px 16px;overflow-y:auto;background:var(--verde-oscuro);color:var(--blanco);--fondo:var(--verde-oscuro);--texto:var(--blanco)}
 .menu a{display:inline-flex;align-items:center;min-height:var(--toque)}

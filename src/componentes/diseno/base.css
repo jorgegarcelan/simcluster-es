@@ -1,5 +1,7 @@
 /* Lo que es igual en toda la web: letras, campos, botones, enlaces y los dos fondos. Lo de una sola página va en su CSS Module */
 *{box-sizing:border-box;min-width:0}
+/* En el móvil, las secciones de la barra van pegadas abajo, y la página acaba por encima */
+@media screen and (max-width:860px){:root{--abajo:64px}body{padding-bottom:var(--abajo)}html{scroll-padding-bottom:var(--abajo)}}
 body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--papel);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
 h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
 h3{margin:0}

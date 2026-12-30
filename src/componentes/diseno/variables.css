@@ -75,6 +75,7 @@
   --orla:round(clamp(38px,6.2vw,96px),1px);
   --orla-fina:round(clamp(30px,3.7vw,60px),1px);
   --margen:clamp(4px,1.8vw,34px);
+  --abajo:0px;
 
   /* Sombras: la de un papel sobre la mesa, la de un documento, la de una cosa que se puede coger y la del lacre. Las dos últimas son para filter */
   --sombra-hoja:0 1px 1px #02190f59,0 10px 20px -10px #02190f8c;
