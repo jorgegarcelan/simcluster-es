@@ -1,12 +1,16 @@
 .pagina{padding-bottom:var(--sep-5)}
 
-/* El impreso, y al lado cómo va quedando el papel */
-.citar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--sep-3);align-items:start;padding:var(--sep-2) var(--lado) 0}
-.impreso{display:grid;gap:var(--sep-2);padding:var(--sep-3)}
-.impreso>p{font-size:var(--t-lectura);line-height:1.4}
-.impreso label{display:block;margin-bottom:8px}
+/* Lo que se rellena, en una tarjeta, y al lado cómo va quedando el papel, que se queda a la vista */
+.citar{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,8fr);gap:var(--sep-3);align-items:start}
+.citar>:last-child{position:sticky;top:24px}
+.impreso{gap:var(--sep-2)}
+.impreso label[for]{display:block;margin-bottom:8px}
 .impreso [role=status]:not(:empty){margin-top:8px;overflow-wrap:anywhere}
-.impreso>:last-child{justify-self:start}
+.motivos{margin:0 -12px}
+.motivos legend{margin-left:12px}
+.motivos label{line-height:1.25}
+.envia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.envia p{flex:1 1 12em;font-size:var(--t-nota)}
 
 /* La que se recibe: el papel y, debajo, qué hacer con él */
 .una>*{max-width:1080px;margin-inline:max(var(--lado),(100% - 1080px)/2)}
@@ -16,4 +20,5 @@
 .toca p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
 
-@media(max-width:860px){.citar{grid-template-columns:minmax(0,1fr)}.impreso,.toca{padding:var(--sep-2)}}
+/* En el móvil el papel va primero: debajo de los diez motivos no lo vería nadie */
+@media(max-width:860px){.citar{grid-template-columns:minmax(0,1fr);gap:var(--sep-2)}.citar>:last-child{position:static;order:-1}.toca{padding:var(--sep-2)}}

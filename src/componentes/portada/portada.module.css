@@ -30,12 +30,12 @@
 /* La mesa verde sube por encima de la bandera */
 .sobre{position:relative;z-index:4;padding:var(--sep-4) var(--lado)}
 .constitucion{container-type:inline-size}
-.constitucion h2{font-size:calc(100cqw/6.25);line-height:.95;white-space:nowrap}
+.constitucion h2{font-size:min(112px,100cqw/6.25);line-height:.95;white-space:nowrap}
 .constitucion h2 span{display:inline-block}
 .constitucion h2+p{font-size:var(--t-entrada);line-height:1.45;margin-top:.5em;text-wrap:wrap}
 .constitucion article{margin-top:var(--sep-4)}
 .dinero{display:block;width:min(62%,760px);margin:var(--sep-4) auto 0}
-.dinero img{width:auto;max-width:100%;max-height:420px;margin:0 auto;rotate:-3deg;box-shadow:var(--sombra-documento)}
+.dinero img{width:auto;max-width:100%;max-height:260px;margin:0 auto;rotate:-3deg;box-shadow:var(--sombra-documento)}
 .dinero canvas{max-width:300px;margin:0 auto;filter:var(--sombra-objeto)}
 .entera{margin-top:var(--sep-4);text-align:center;font-size:var(--t-lectura)}
 .entera a{display:inline-flex;align-items:center;min-height:var(--toque)}

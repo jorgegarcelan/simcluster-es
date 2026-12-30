@@ -7,7 +7,7 @@ import { Documento } from '../diseno/Documento.jsx'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Firma } from '../diseno/Firma.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
-import { Titular } from '../diseno/Titular.jsx'
+import panel from '../panel/panel.module.css'
 import { ANEXOS } from './anexos.jsx'
 import { Articulo, Enmiendas, estaPorEscribir, Hueco } from './Articulo.jsx'
 import { DISPOSICIONES, TEXTOS } from './articulos.jsx'
@@ -49,14 +49,25 @@ export function Constitucion() {
   ]
   return (
     <main className={`mesa ${css.pagina}`}>
-      <Titular pisado>Constitución</Titular>
-      <Carpeta pliegos={pliegos} alAbrir={<Estado faltan={faltan} cuantas={ideas?.filter(i => i.articulo).length} />} />
+      <div className={`${panel.cabeza} ${css.cabeza}`}><h1>Constitución</h1><p>Se hace entre todos, y se puede enmendar</p></div>
+      <Carpeta pliegos={pliegos} alAbrir={<Estado faltan={faltan} cuantas={ideas?.filter(i => i.articulo).length} />} atajos={<Articulado vota={vota} />} />
     </main>
   )
 }
 
 // Cómo va, para quien todavía no la ha abierto
 const Estado = ({ faltan, cuantas }) => <p>Tiene {ARTICULOS.length} artículos{faltan ? `, y ${faltan} están por decidir` : ''}. {cuantas ? `Hay ${cuantas === 1 ? 'una enmienda presentada' : `${cuantas} enmiendas presentadas`}.` : 'Se le pueden presentar enmiendas.'}</p>
+
+// Un papel por artículo, que abre la carpeta por su hoja: impreso si ya vale, de papeleta si se está votando y sin rellenar si falta por escribir
+const Articulado = ({ vota }) => {
+  const como = x => vota(x) ? 'voto' : estaPorEscribir(TEXTOS[x.id]) ? 'falta' : 'vale', DICE = { vale: 'En vigor', voto: 'A votación', falta: 'Por escribir' }
+  return (
+    <div className={css.articulado}>
+      <ul>{ARTICULOS.map(x => <li key={x.id} data-como={como(x)}><a href={`#${x.id}`} aria-label={`Artículo ${x.n}, ${x.de}. ${DICE[como(x)]}`} data-de={x.de}>{x.n}</a></li>)}</ul>
+      <dl>{Object.entries(DICE).map(([k, dice]) => { const n = ARTICULOS.filter(x => como(x) === k).length; return n > 0 && <div key={k} data-como={k}><dt>{dice}</dt><dd>{n}</dd></div> })}</dl>
+    </div>
+  )
+}
 
 const Preambulo = () => (
   <div className={css.portada}><Documento className={css.preambulo}>

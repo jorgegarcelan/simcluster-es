@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { arroba } from '../../lib/comun/arroba.js'
 import { cita, comoEsta, motivo, MOTIVOS } from '../../lib/comun/citaciones.js'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
-import { Titular } from '../diseno/Titular.jsx'
+import { Tramos } from '../diseno/Tramos.jsx'
+import panel from '../panel/panel.module.css'
 import { Va } from '../panel/piezas.jsx'
 import { Cedula } from './Cedula.jsx'
 import css from './citaciones.module.css'
@@ -16,11 +17,10 @@ export function Citar({ gente, de }) {
   const yo = useYo(), [texto, ponTexto] = useState(de), [por, ponPor] = useState(motivo()), envia = useRef(null); useEffect(() => { refresca() }, [])
   const a = arroba(texto), soy = !!a && mismaArroba(a, yo?.a), { g, esta } = comoEsta(a, gente), vale = a && !soy && esta !== 'dentro'
   return (
-    <main className={`mesa ${css.pagina}`}>
-      <Titular>Cita a quien falta</Titular>
+    <main className={`mesa ${panel.pagina}`}>
+      <div className={panel.cabeza}><h1>Cita a quien falta</h1><p>Le llega en X este papel con su nombre</p></div>
       <div className={css.citar}>
-        <form className={`hoja ${css.impreso}`} onSubmit={e => { e.preventDefault(); envia.current?.click() }}>
-          <p>Le llega en X este papel con su nombre. Lo publicas tú, y aquí no se guarda a quién citas.</p>
+        <form className={`${panel.tarjeta} ${css.impreso}`} onSubmit={e => { e.preventDefault(); envia.current?.click() }}>
           <div>
             <label htmlFor="a">A quién citas</label>
             <input id="a" value={texto} onChange={e => ponTexto(e.target.value)} maxLength="200" placeholder="@arroba" autoComplete="off" autoCapitalize="off" spellCheck="false" aria-describedby="dice" />
@@ -29,8 +29,11 @@ export function Citar({ gente, de }) {
               : esta === 'dentro' ? <>@{g.a} ya ha comparecido. <Va a={g.ver}>Ver su pasaporte</Va></>
               : esta === 'lista' ? `@${g.a} está en la lista, pero le falta entrar con X. Cítale igual.` : ''}</p>
           </div>
-          <div><label htmlFor="por">Motivo</label><select id="por" value={por} onChange={e => ponPor(e.target.value)}>{Object.entries(MOTIVOS).map(([id, que]) => <option key={id} value={id}>{que}</option>)}</select></div>
-          {vale ? <a className="boton" ref={envia} href={cita(g?.a ?? a, por)} target="_blank" rel="noopener" onClick={() => cuenta(por)}>Citar en X</a> : <button className="boton" type="submit" disabled>Citar en X</button>}
+          <Tramos lista rotulo nombre="Motivo" opciones={Object.entries(MOTIVOS)} vale={por} pon={ponPor} className={css.motivos} />
+          <div className={css.envia}>
+            {vale ? <a className="boton" ref={envia} href={cita(g?.a ?? a, por)} target="_blank" rel="noopener" onClick={() => cuenta(por)}>Citar en X</a> : <button className="boton" type="submit" disabled>Citar en X</button>}
+            <p>Lo publicas tú. Aquí no se guarda a quién citas.</p>
+          </div>
         </form>
         <Cedula a={g?.a ?? a} por={por} dentro={esta === 'dentro'} />
       </div>

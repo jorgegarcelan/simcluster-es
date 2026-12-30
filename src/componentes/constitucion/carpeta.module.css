@@ -82,9 +82,9 @@
   .atras svg{scale:-1 1}
 }
 
-/* Con sitio, las dos páginas. Lo que se resta al alto es la barra, el título, que crece con el ancho, y los botones: así se ve entera sin bajar */
+/* Con sitio, las dos páginas. Lo que se resta al alto es la barra, el título y los botones: así se ve entera sin bajar */
 @media screen and (scripting:enabled) and (min-width:1000px){
-  .carpeta{--alto:clamp(540px,calc(100svh - 284px - 10.9vw),900px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 70px));width:calc(2*(var(--ancho) + var(--hueco) + var(--borde)))}
+  .carpeta{--alto:clamp(540px,calc(100svh - 340px),560px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 70px));width:calc(2*(var(--ancho) + var(--hueco) + var(--borde)))}
   .carpeta>.libro{height:calc(var(--alto) + 2*var(--borde))}
   .carpeta .pliego{position:absolute;inset:var(--borde);grid-template-columns:var(--ancho) var(--ancho);justify-content:space-between}
   .carpeta .pagina{position:relative;grid-row:1;height:var(--alto);padding:calc(7*var(--u)) calc(8*var(--u));background:var(--papel-claro);box-shadow:0 0 0 .5px color-mix(in srgb,var(--sepia) 40%,transparent)}
@@ -134,7 +134,7 @@
 }
 /* Los botones, a los lados si caben. Aquí la barra ya va en una fila */
 @media screen and (scripting:enabled) and (min-width:1240.02px){
-  .carpeta{--alto:clamp(540px,calc(100svh - 172px - min(10.9vw,198px)),900px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 140px))}
+  .carpeta{--alto:clamp(540px,calc(100svh - 280px),560px);--ancho:min(calc(var(--alto)*.8),calc(50vw - var(--lado) - 140px))}
   .carpeta .flecha{position:absolute;top:calc(var(--alto)/2 - 12px)}
   .atras{left:calc(50% - 50vw + var(--lado))}
   .alante{right:calc(50% - 50vw + var(--lado))}
@@ -173,10 +173,11 @@
 /* Mientras está cerrada, al lado se dice cómo va y está el botón de abrirla */
 @media screen and (scripting:enabled){
   .carpeta .alLado{display:grid;justify-items:start;gap:20px;font-size:var(--t-entrada);line-height:1.35}
+  .alLado>div{width:100%}
   .abierta .alLado{visibility:hidden;opacity:0}
 }
 @media screen and (scripting:enabled) and (min-width:1000px){
-  .alLado{position:absolute;top:calc(var(--borde) + var(--alto)*.5);left:calc(50% + var(--ancho)*.42);right:0;max-width:20em;translate:0 -50%}
+  .alLado{position:absolute;top:calc(var(--borde) + var(--alto)*.5);left:calc(50% + var(--ancho)*.42);right:-40px;max-width:16em;translate:0 -50%}
 }
 @media screen and (scripting:enabled) and (max-width:999.98px){
   .carpeta .alLado{padding:20px 8px}

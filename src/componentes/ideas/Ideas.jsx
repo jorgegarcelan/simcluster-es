@@ -3,10 +3,11 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ARTICULOS, enFrase, NUEVO, seEnmienda } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
-import { Titular } from '../diseno/Titular.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
+import panel from '../panel/panel.module.css'
+import { Tarjeta } from '../panel/piezas.jsx'
 import { Idea } from './Idea.jsx'
-import { useParticipa } from '../comun/participa.js'
+import { firmas, useParticipa } from '../comun/participa.js'
 import { Proponer } from './Proponer.jsx'
 import { mismaArroba } from '../comun/sesion.js'
 import css from './ideas.module.css'
@@ -35,22 +36,27 @@ export function Ideas() {
   const retira = i => manda('DELETE', { id: i.id }, () => cambia(i.id, () => []))
   useEffect(() => { const e = nueva && document.getElementById(nueva); if (e) { e.focus(); ponNueva(null) } }, [nueva, puestos])
 
+  const cuantasFirmas = todo?.ideas.reduce((n, i) => n + i.firmas, 0)
   return (
-    <main className={`mesa ${css.pagina}`}>
-      <Titular>Ideas para el país</Titular>
+    <main className={`mesa ${panel.pagina}`}>
+      <div className={panel.cabeza}><h1>Ideas para el país</h1><p>{todo?.ideas.length > 1 && `${todo.ideas.length} ideas, con ${firmas(cuantasFirmas)}`}</p></div>
       <div className={css.cuerpo}>
-        <div className={css.lado}>
-          <p className={css.entrada}>Di qué falta, qué sobra o qué harías en una etapa de la <Link href="/hoja-de-ruta">hoja de ruta</Link>. También se presentan aquí las enmiendas a la <Link href="/constitucion">Constitución</Link>. Las que te gusten se firman.</p>
-          {g !== undefined && (dentro ? <Proponer key={etapa} para={etapa === 'otra' ? '' : etapa === 'enmiendas' ? `articulo:${NUEVO}` : etapa} propone={propone} /> : <div className={css.entra}>
-            <a className="boton" href="/api/x">Entrar con X</a>
-            <p role="status">{falta ?? (g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Hace falta para proponer y para firmar.')}</p>
-          </div>)}
-        </div>
+        {g !== undefined && (dentro ? <Proponer key={etapa} yo={g} para={etapa === 'otra' ? '' : etapa === 'enmiendas' ? `articulo:${NUEVO}` : etapa} propone={propone} /> : <section className={`${panel.tarjeta} ${css.entra}`} aria-labelledby="falta">
+          <h2 id="falta">¿Qué le falta al país?</h2>
+          <p role="status">{falta ?? (g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Entra con X para decirlo y para firmar las ideas de los demás.')}</p>
+          <a className="boton" href="/api/x">Entrar con X</a>
+        </section>)}
+
+        <Tarjeta id="temas" icono="ideas" titulo="Temas" className={css.temas}>
+          <Tramos lista nombre="Ver las de" opciones={VER.map(([e, titulo]) => [e, titulo, cuantas(e)])} vale={articulo ? 'enmiendas' : etapa} pon={mira} />
+          <p>Las etapas son las de la <Link href="/hoja-de-ruta">hoja de ruta</Link>. Las enmiendas cambian la <Link href="/constitucion">Constitución</Link>.</p>
+        </Tarjeta>
 
         <section className={css.lista} aria-label="Ideas">
-          <Tramos nombre="Ver las de" className={css.etapas} opciones={VER.map(([e, titulo]) => [e, `${titulo} ${cuantas(e) || ''}`])} vale={articulo ? 'enmiendas' : etapa} pon={mira} />
-          {articulo && <p className={css.solo}>Solo las {suyo ? `del ${enFrase(suyo)}` : 'que añaden un artículo'}. <button className="enlace" type="button" onClick={() => mira('enmiendas')}>Ver todas las enmiendas</button></p>}
-          {todo?.ideas.length > 1 && <Tramos nombre="Orden" className={css.orden} opciones={[['firmas', 'Más firmadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />}
+          {(articulo || todo?.ideas.length > 1) && <div className={css.mando}>
+            {articulo && <p>Solo las {suyo ? `del ${enFrase(suyo)}` : 'que añaden un artículo'}. <button className="enlace" type="button" onClick={() => mira('enmiendas')}>Ver todas las enmiendas</button></p>}
+            {todo?.ideas.length > 1 && <Tramos nombre="Orden" opciones={[['firmas', 'Más firmadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />}
+          </div>}
           <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las ideas.' : !todo ? 'Cargando las ideas…' : !l.length ? articulo ? suyo ? 'Nadie ha presentado una enmienda a este artículo todavía.' : 'Nadie ha propuesto un artículo todavía.' : etapa === 'enmiendas' ? 'Nadie ha presentado una enmienda todavía.' : etapa ? 'Nadie ha propuesto nada para esta etapa todavía.' : 'Nadie ha propuesto nada todavía.' : ''}</p>
           {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
           <ul className={css.ideas}>{l.map(i => <Idea key={i.id} i={i} yo={dentro ? g.a : null} firma={firma} retira={retira} />)}</ul>

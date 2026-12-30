@@ -5,6 +5,7 @@ import { aQueVa } from '../../lib/comun/constitucion.js'
 import { embajada, FUERA, ruta, sitio } from '../../lib/comun/embajadas.js'
 import { enX, num } from '../../lib/comun/panel.js'
 import { rutaDe } from '../../lib/comun/provincias.js'
+import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
 import { Icono } from '../diseno/Icono.jsx'
 import panel from '../panel/panel.module.css'
@@ -21,9 +22,9 @@ const vive = ({ p, e }) => !p ? 'que todavía no ha dicho dónde vive' : p === F
 export function Boletin({ x, salio, ultimo }) {
   const g = useYo(), soy = a => mismaArroba(a, g?.a); useEffect(() => { refresca() }, [])
   const { n, altas, embajadas, ideas, candidaturas } = x, nombradas = altas.filter(a => a.k), mio = g && salio[g.a.toLowerCase()], nada = !altas.length && !embajadas.length && !ideas.length && !candidaturas.length
-  // Cada apartado: [título, lo que lleva: [clave, si es de quien mira, texto], lo que se añade al final]
+  // Cada apartado: [título, lo que lleva: [clave, si es de quien mira, texto, de quién es la foto], lo que se añade al final]
   const apartados = [
-    ['Altas en el padrón', altas.map(a => [a.a, soy(a.a), <>Se da de alta a <Quien de={a} />, {vive(a)}.</>])],
+    ['Altas en el padrón', altas.map(a => [a.a, soy(a.a), <>Se da de alta a <Quien de={a} />, {vive(a)}.</>, a])],
     ['Nombramientos', nombradas.map(a => [a.a, soy(a.a), <>Se nombra a <Quien de={a} /> <b>{a.k}</b>.</>]), 'No consta que nadie lo haya pedido.'],
     ['Relaciones exteriores', embajadas.map(m => [m.e, soy(m.de.a), <><Quien de={m.de} /> abre la embajada en <Va a={ruta(m.e)}>{embajada(m.e)}</Va>.</>])],
     ['Disposiciones', ideas.map(i => [i.id, soy(i.de.a), <>{i.articulo ? aQueVa(i.articulo) : 'Se somete a firma'}, a propuesta de <Quien de={i.de} />: <Va a="/ideas" className={css.cita}>«{i.texto}»</Va></>])],
@@ -32,12 +33,15 @@ export function Boletin({ x, salio, ultimo }) {
   ].filter(([, l]) => l.length)
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Boletín Oficial</h1><p>Un número al día con lo que pasa en el país</p></div>
       <div className={css.dos}>
         <article className={css.numero} aria-label={`Número ${n}`}>
-          <header><img src="/bandera.svg" width="60" height="40" alt="" /><p><b>Núm. {n}</b></p><p><time dateTime={x.t}>{mayuscula(entero.format(new Date(x.t)))}</time></p></header>
+          <header>
+            <img src="/bandera.svg" width="120" height="80" alt="" />
+            <div><h1>Boletín Oficial</h1><p className="libro">de la República del Simcluster</p></div>
+            <div className={css.fecha}><p><b>Núm. {n}</b></p><p><time dateTime={x.t}>{mayuscula(entero.format(new Date(x.t)))}</time></p></div>
+          </header>
           {nada && <p className={css.nada}>{x.abierto ? 'Hoy no ha pasado nada todavía. Se puede arreglar.' : 'Ese día no pasó nada. Se publica igual.'}</p>}
-          {apartados.map(([titulo, l, mas], i) => <section key={titulo}><h2>{ROMANOS[i]}. {titulo}</h2><Renglones l={l} />{mas && <p className="libro">{mas}</p>}</section>)}
+          {apartados.map(([titulo, l, mas], i) => <section key={titulo} className={l.length > 1 ? css.columnas : ''}><h2>{ROMANOS[i]}. {titulo}</h2><Renglones l={l} />{mas && <p className="libro">{mas}</p>}</section>)}
           <p className={css.cierre}>{x.abierto ? `El país va por ${personas(x.personas)}, y el día no ha acabado.` : `El país cierra el día con ${personas(x.personas)}.`}</p>
           <nav className={css.pasa} aria-label="Otros números">{n > 1 && <Va a={rutaDelNumero(n - 1)} className="boton hueco" rel="prev">Núm. {n - 1}</Va>}{n < ultimo && <Va a={rutaDelNumero(n + 1)} className="boton hueco" rel="next">Núm. {n + 1}</Va>}</nav>
         </article>
@@ -48,6 +52,7 @@ export function Boletin({ x, salio, ultimo }) {
             <div className={panel.pie}>{!g ? <a className="boton" href="/api/x">Entrar con X</a> : !mio ? <Va a="/perfil" className="boton">Salir en el mapa</Va> : mio === n ? <Va a={enX(`Ya es oficial: salgo en el Boletín Oficial de la República del Simcluster, número ${n}.`, rutaDelNumero(n))} className="boton">Contarlo en X</Va> : <Va a={rutaDelNumero(mio)} className="boton">Verlo</Va>}</div>
           </section>}
           <Tarjeta id="numeros" icono="boletin" titulo="Todos los números" dice={ultimo > 10 ? `${num(ultimo)} hasta hoy` : undefined}>
+            <p>Sale uno al día, con lo que pasa en el país.</p>
             <ul className={css.numeros}>{cercanos(n, ultimo).map(m => <li key={m}><Va a={rutaDelNumero(m)} aria-current={m === n ? 'page' : undefined}><b>Núm. {m}</b><span>{m === ultimo ? 'Hoy' : corto.format(new Date(fechaDe(m)))}</span></Va></li>)}</ul>
           </Tarjeta>
           <Tarjeta id="salir" icono="firma" titulo="Salir en el de hoy">
@@ -62,6 +67,6 @@ export function Boletin({ x, salio, ultimo }) {
 
 // Con muchos, los que no caben se despliegan. Si uno es de quien mira, llegan ya desplegados
 function Renglones({ l }) {
-  const pon = l => <ol>{l.map(([id, suyo, dice]) => <li key={id} className={suyo ? css.tuya : ''}><p>{dice}</p></li>)}</ol>, resto = l.slice(CABEN)
+  const pon = l => <ol>{l.map(([id, suyo, dice, foto]) => <li key={id} className={`${suyo ? css.tuya : ''} ${foto?.ver ? css.conFoto : ''}`}>{foto?.ver && <Retrato de={foto} width="40" height="50" loading="lazy" />}<p>{dice}</p></li>)}</ol>, resto = l.slice(CABEN)
   return <>{pon(l.slice(0, CABEN))}{resto.length > 0 && <details key={resto.some(([, suyo]) => suyo)} open={resto.some(([, suyo]) => suyo)}><summary>{resto.length === 1 ? 'Y otra más' : `Y ${num(resto.length)} más`}</summary>{pon(resto)}</details>}</>
 }

@@ -1,4 +1,22 @@
 .pagina{overflow-x:clip;padding-bottom:var(--sep-4)}
+.cabeza{padding:var(--sep-2) var(--lado) var(--sep-1)}
+
+/* Un papel por artículo, al lado de la carpeta cerrada. Al señalar uno, su nombre sale donde está la leyenda */
+.articulado{--hueco-de-papel:color-mix(in srgb,var(--blanco) 60%,transparent);position:relative}
+.articulado ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--toque),1fr));gap:4px;list-style:none;margin:0;padding:0}
+.articulado li a{display:grid;place-items:center;aspect-ratio:4/5;min-height:var(--toque);background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-hoja);font:400 var(--t-texto)/1 var(--letra-titular);text-decoration:none}
+.articulado [data-como=voto] a{background:var(--papel-voto)}
+.articulado [data-como=falta] a{background:none;border:1px dashed var(--hueco-de-papel);box-shadow:none;color:var(--blanco)}
+.articulado li a:hover{background:var(--amarillo);color:var(--tinta)}
+.articulado li a::after{content:attr(data-de);position:absolute;left:0;bottom:0;visibility:hidden;color:var(--texto);font:700 var(--t-texto)/28px var(--letra-texto)}
+.articulado li a:is(:hover,:focus-visible)::after{visibility:visible}
+.articulado ul:has(a:is(:hover,:focus-visible))+dl{visibility:hidden}
+.articulado dl{display:flex;flex-wrap:wrap;gap:0 20px;margin:12px 0 0;font-size:var(--t-nota);line-height:28px}
+.articulado dl>div{display:flex;align-items:center;gap:8px}
+.articulado dl>div::before{content:"";width:12px;height:15px;background:var(--papel-claro)}
+.articulado dl>[data-como=voto]::before{background:var(--papel-voto)}
+.articulado dl>[data-como=falta]::before{background:none;border:1px dashed var(--hueco-de-papel)}
+.articulado dd{margin:0;font-weight:700}
 
 /* El preámbulo es un documento con su orla, impreso en la primera hoja */
 .portada{container-type:inline-size;width:100%;height:100%}

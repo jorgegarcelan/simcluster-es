@@ -1,7 +1,7 @@
 /* Filas de la misma altura: cada imagen crece según su forma, y lo que sobra en la última lo ocupa un hueco. --baja: menos altura cuanto más apaisadas son, para que ocupen lo mismo unas que otras */
-.galeria{--base:clamp(104px,13.4vw,240px);--alto:calc(var(--base)*var(--baja));list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.galeria[data-son="1"]{--base:clamp(230px,32vw,480px)}
-.galeria[data-son="2"]{--base:clamp(150px,19vw,300px)}
+.galeria{--base:clamp(96px,9.4vw,136px);--alto:calc(var(--base)*var(--baja));list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.galeria[data-son="1"]{--base:clamp(170px,16vw,230px)}
+.galeria[data-son="2"]{--base:clamp(130px,13vw,184px)}
 .galeria::after{content:"";flex:9999 1 0}
 /* Dos caras, igual de grandes también cuando no caben en la misma fila */
 @media(max-width:860px){.galeria[data-son="2"]::after{content:none}}
@@ -11,7 +11,7 @@
 .galeria img{display:block;width:100%;height:auto}
 
 /* La primera, grande, y las demás debajo */
-.destacada{--base:clamp(68px,6.4vw,96px)}
+.destacada{--base:clamp(68px,5vw,72px)}
 .destacada::after{content:none}
 .destacada li{max-width:calc(var(--forma)*var(--alto)*2.4)}
 .destacada li:first-child{flex:0 0 100%;max-width:calc(var(--forma)*min(420px,64vw))}

@@ -5,7 +5,7 @@
 .membrete b,.membrete span{display:block;line-height:1.25}
 .que{font:400 min(var(--t-titulo-2),7cqw)/1 var(--letra-titular);letter-spacing:-.02em}
 .quien{display:grid;gap:4px;padding:var(--sep-2) 0;font:700 var(--t-entrada)/1.2 var(--letra-texto);letter-spacing:0}
-.quien b{font:400 min(13cqw,99cqw/var(--mide,8))/1.1 var(--letra-titular);letter-spacing:-.02em;white-space:nowrap}
+.quien b{font:400 min(var(--t-titulo-1),99cqw/var(--mide,8))/1.1 var(--letra-titular);letter-spacing:-.02em;white-space:nowrap}
 .quien b:global(.lapiz){font:400 min(10cqw,var(--t-titulo-1))/1.2 var(--letra-lapiz);letter-spacing:0}
 /* A la derecha de los dos datos cortos queda el sitio del tampón */
 .datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 27cqw;gap:12px var(--sep-2);margin:0}

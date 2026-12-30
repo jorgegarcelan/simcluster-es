@@ -13,9 +13,9 @@ const sale = q => 1 - (1 - q) ** 3, va = q => q < .5 ? 4 * q ** 3 : 1 - (2 - 2 *
 
 // Una carpeta de anillas encuadernada en piel. Se pasa con las pestañas, con los botones, con las flechas del teclado o arrastrando la hoja
 // pliegos: [{ id, pestana, nombre, papel, texto, anexo }]: texto va en la página de la derecha y anexo, en la de la izquierda; en el móvil, uno debajo de otro. alReves: se lee antes la izquierda. pestana: lo que pone en la suya, y titulo, cómo se llama; si no tiene, va con la de antes. pie: lo que pone al pie de la hoja. guarda: su cara izquierda es la tapa por dentro
-// alAbrir: lo que se dice al lado mientras está cerrada
+// alAbrir: lo que se dice al lado mientras está cerrada. atajos: enlaces a sus hojas, debajo del botón de abrirla
 // Sin JavaScript, al imprimirla o si se pide, sale seguida, como un documento
-export function Carpeta({ pliegos, alAbrir }) {
+export function Carpeta({ pliegos, alAbrir, atajos }) {
   const [i, ponI] = useState(0), [abierta, ponAbierta] = useState(null), [giro, ponGiro] = useState(null), [seguida, ponSeguida] = useState(false)
   // abierta: null hasta que el navegador se pone en marcha. Sin JavaScript no hay carpeta que abrir
   const libro = useRef(null), hueco = useRef(null), vuela = useRef(null), mano = useRef(null), aqui = useRef(0), indice = useRef(null), abre = useRef(null), alante = useRef(null); aqui.current = i
@@ -31,6 +31,8 @@ export function Carpeta({ pliegos, alAbrir }) {
   }
   const recoge = () => { const v = vuela.current; if (v) { cancelAnimationFrame(v.turno); v.hoja.quita(); vuela.current = null } ponGiro(null) }
   const sube = () => { const y = libro.current?.getBoundingClientRect().top; if (y < 0) scrollTo({ top: scrollY + y - 8, behavior: quieto() ? 'instant' : 'smooth' }) } // en el móvil las hojas son más largas que la pantalla, y la nueva se lee desde arriba
+  // Un atajo la abre ya por su hoja
+  const salta = e => { const a = e.target.closest('a[href^="#"]'), k = a ? pliegos.findIndex(p => p.id === a.hash.slice(1)) : -1; if (k < 0 || e.metaKey || e.ctrlKey) return; e.preventDefault(); ponI(k); pon(true); sube() }
   const pasa = useCallback(j => {
     if (j < 0) return pon(false); ponAbierta(true); if (j > fin || j === aqui.current) return
     recoge(); sube(); const k = aqui.current; if (!quieto() && libro.current) ponGiro({ a: Math.min(j, k), b: Math.max(j, k), s: Math.sign(j - k) })
@@ -115,7 +117,7 @@ export function Carpeta({ pliegos, alAbrir }) {
         <button className={css.tapa} type="button" onClick={() => pon(true)} tabIndex={-1} aria-hidden="true"><span className={css.fuera}><Piel cerrada={!abierta} /></span><span className={css.dentro}><Cuero /><Aguas /></span></button>
       </Caja>
       <Filtros />
-      {!seguida && <div className={css.alLado} inert={!!abierta}>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button></div>}
+      {!seguida && <div className={css.alLado} inert={!!abierta}>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button><div onClick={salta}>{atajos}</div></div>}
       <div className={css.mandos}>
         <button className={`${css.flecha} ${css.atras}`} type="button" onClick={() => pasa(i - 1)} aria-label={i ? 'Hoja anterior' : 'Cerrar la carpeta'} disabled={!abierta}><Punta /></button>
         <p role="status">{actual.nombre}</p>

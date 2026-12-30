@@ -1,55 +1,63 @@
-.pagina{padding-bottom:var(--sep-4);overflow-x:clip}
-.entrada{padding:var(--sep-2) var(--lado) 0;font-size:var(--t-entrada);line-height:1.35;max-width:calc(44em + 2*var(--lado))}
-.documento{margin:var(--sep-3) var(--lado) 0}
+/* Una sola hoja de papel. Las etapas de ahora van arriba, a lo ancho, y las que faltan, debajo y en papel de borrador */
+.etapas{--hito:clamp(64px,5.4vw,80px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:clip;background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-documento)}
+.etapas>li{--fondo:var(--papel-claro);--texto:var(--tinta);--dentro:var(--sep-3);container-type:inline-size;position:relative;grid-column:span 2;display:flex;flex-direction:column;gap:12px;padding:var(--dentro);background:var(--fondo);scroll-margin:16px}
+.etapas>:is(.ahora,.hecha){grid-column:span 3}
+.etapas>li+li{border-left:1px solid var(--linea)}
+.etapas>.falta{--cuadro:color-mix(in srgb,var(--boli) 10%,transparent);border-top:1px solid var(--linea);background:repeating-linear-gradient(var(--cuadro) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,var(--cuadro) 0 1px,transparent 1px 16px),var(--papel)}
 
-/* La trenza pasa por debajo de los hitos: entera hasta donde se ha llegado, y más floja lo que falta */
-.etapas{--hito:clamp(132px,12vw,210px);container-type:inline-size;list-style:none;margin:0;padding:0}
-.etapas>li{position:relative;display:grid;grid-template:auto 1fr/var(--hito) minmax(0,7fr) minmax(0,5fr);gap:0 var(--sep-3);padding-bottom:var(--sep-5);scroll-margin-top:16px}
-.etapas>li:last-child{padding-bottom:0}
-.etapas>li:not(:last-child)::before{content:"";position:absolute;left:calc(var(--hito)/2 - 20px);top:calc(var(--hito)/2);bottom:calc(var(--hito)/-2);width:40px;background:url(../diseno/trenza.svg) 50% 0 repeat-y;opacity:.4}
+/* La trenza va de un hito al siguiente por debajo: entera hasta donde se ha llegado, y más floja lo que falta. El dibujo es vertical, así que se tumba */
+.etapas>li::before{content:"";position:absolute;top:calc(var(--dentro) + var(--hito)/2);left:calc(var(--dentro) + var(--hito)/2 - 20px);width:40px;height:calc(100cqw + 2*var(--dentro));background:url(../diseno/trenza.svg) 50% 0 repeat-y;transform-origin:50% 0;rotate:-90deg;opacity:.4}
+.etapas>li:last-child::before{content:none}
 .etapas>.hecha::before,.etapas>.ahora:has(+.ahora)::before{opacity:1}
+/* La primera que falta la recibe por la izquierda, de la fila de arriba */
+.etapas>:not(.falta)+.falta::after{content:"";position:absolute;top:calc(var(--dentro) + var(--hito)/2);left:-20px;width:40px;height:calc(var(--dentro) + var(--hito)/2);background:url(../diseno/trenza.svg) 50% 0 repeat-y;transform-origin:50% 0;rotate:-90deg;opacity:.4}
 
-.hito{position:relative;grid-row:1/3;align-self:start;display:grid;place-items:center;width:var(--hito);height:var(--hito);background:url(../diseno/hito-falta.svg) 50%/100%;color:var(--verde);font:400 calc(var(--hito)*.27)/1 var(--letra-titular)}
+.alto{position:relative;z-index:1;display:flex;align-items:center}
+.hito{display:grid;place-items:center;width:var(--hito);height:var(--hito);background:url(../diseno/hito-falta.svg) 50%/100%;color:var(--verde);font:400 calc(var(--hito)*.27)/1 var(--letra-titular)}
 .ahora .hito{background-image:url(../diseno/hito-ahora.svg);color:var(--papel)}
 .hecha .hito{background-image:url(../diseno/hito-hecho.svg);color:var(--papel)}
+.como{padding:4px 12px;background:var(--fondo);font-weight:700}
+.falta .como{background:var(--papel);color:var(--lapiz);font:400 var(--t-titulo-3)/1.2 var(--letra-lapiz)}
 
-.que h2{font-size:var(--t-titulo-3);line-height:1.02;text-wrap:balance}
-.que>p{font-size:var(--t-lectura);line-height:1.5;max-width:var(--renglon);margin-top:.7em}
-.gente{grid-column:2}
-.acciones,.que>.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-top:12px;font-size:var(--t-texto)}
-.acciones a:not(:global(.boton)){min-height:var(--toque);display:inline-flex;align-items:center}
+.etapas h2{margin-top:4px;font-size:var(--t-titulo-3);line-height:1.02;text-wrap:balance}
+.ahora h2{font-size:min(var(--t-titulo-2),10cqw)}
+.etapas>li>:global(.libro){font-size:var(--t-lectura);line-height:1.45;max-width:var(--renglon)}
+.falta>:global(.libro){font-size:var(--t-texto)}
 
-/* Lo que está sin decidir va a lápiz */
-.decidir{grid-area:1/3/3/4;align-self:start;padding-left:var(--sep-2);border-left:1px solid var(--linea)}
-.decidir h3{font-size:var(--t-texto);line-height:1.3}
-.decidir ul{list-style:none;margin:8px 0 0;padding:0;font-size:var(--t-lectura);line-height:1.5}
-.decidir li+li{margin-top:.55em}
-
-.idea{margin:20px 0 0;padding:var(--sep-2);max-width:40em}
-.idea blockquote{margin:0;font-size:var(--t-lectura);line-height:1.45;overflow-wrap:anywhere;text-wrap:pretty}
-.idea figcaption{margin-top:8px;font-size:var(--t-nota);overflow-wrap:anywhere}
-
-.ahora .que{grid-column:2/4}
-.ahora h2{font-size:var(--t-titulo-1);line-height:.96}
-.cifras{display:flex;flex-wrap:wrap;gap:16px var(--sep-4);margin:24px 0 16px}
-.cifras>div{display:flex;flex-direction:column-reverse}
+.cifras{display:grid;gap:16px;margin-top:4px}
+.cifras dl{display:flex;flex-wrap:wrap;gap:12px var(--sep-4);margin:0}
+.cifras dl>div{display:flex;flex-direction:column-reverse}
 .cifras dd{margin:0;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.02em}
+.cifras>:last-child{grid-template-columns:repeat(26,minmax(0,1fr))}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.acciones a:not(:global(.boton)){display:inline-flex;align-items:center;min-height:var(--toque)}
+.concursos li{padding:8px 0 12px;border-top:1px solid var(--linea)}
+.concursos a{display:flex;align-items:center;min-height:var(--toque);font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em}
+.concursos span{overflow-wrap:anywhere;line-height:1.35}
 
-.concursos{list-style:none;margin:16px 0 0;padding:0;font-size:var(--t-lectura);line-height:1.35}
-.concursos a{display:inline-flex;align-items:center;min-height:var(--toque);margin-right:12px;font-weight:700}
-.concursos span{overflow-wrap:anywhere}
+/* Lo que está sin decidir va a lápiz, con su casilla por marcar */
+.decidir h3{font-size:var(--t-texto);line-height:1.3}
+.decidir ul{margin-top:8px;font-size:var(--t-lectura);line-height:1.4}
+.decidir li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding:4px 0}
+.decidir li::before{content:"";width:18px;height:18px;margin-top:4px;border:var(--trazo) dashed var(--lapiz)}
 
-@media(max-width:860px){
-  .documento{--orla:var(--orla-fina);margin-inline:8px}
-  .etapas{--hito:64px}
-  .etapas>li{grid-template:auto/var(--hito) minmax(0,1fr);gap:0 12px;padding-bottom:var(--sep-5)}
-  .etapas>li:not(:last-child)::before{width:24px;left:calc(var(--hito)/2 - 12px);background-size:24px auto}
-  .hito{grid-row:1/4}
-  .ahora .que{grid-column:2}
-  .que h2,.ahora h2{font-size:min(var(--t-titulo-2),(100cqw - var(--hito) - 12px)/8.4)} /* «constituyente» es la palabra más larga, y tiene que caber */
-  .decidir{grid-area:auto/2;margin-top:20px}
-  .cifras{gap:12px 32px}
-  .concursos li+li{margin-top:8px}
-  .concursos a{padding-top:4px}
-  .concursos span{display:block}
+.gente{margin-top:auto}
+.gente figure{margin:0;padding-top:16px;border-top:1px solid var(--linea)}
+.gente blockquote{margin:0;font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere;text-wrap:pretty}
+.gente figcaption{margin-top:8px;font-size:var(--t-nota);overflow-wrap:anywhere}
+
+.otra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px var(--sep-3);margin-top:var(--sep-2)}
+.otra h2{font-size:var(--t-titulo-2);line-height:1}
+.otra p{margin-top:8px;font-size:var(--t-lectura);line-height:1.4}
+
+@media(max-width:1000px){
+  .etapas>:is(li,.ahora,.hecha){grid-column:1/-1}
+  .etapas>li+li{border-left:0;border-top:1px solid var(--linea)}
+  /* En una columna, la trenza baja de un hito al siguiente por el margen */
+  .etapas{--hito:60px;margin:0 calc(8px - var(--lado))}
+  .etapas>li{--dentro:20px;padding-left:56px}
+  .etapas>li::before{top:calc(var(--dentro) + var(--hito)/2);bottom:calc(-1*var(--dentro) - var(--hito)/2);left:22px;width:24px;height:auto;background-size:24px auto;rotate:none}
+  .etapas>:not(.falta)+.falta::after{content:none}
+  .alto{margin-left:-52px}
+  .cifras>:last-child{grid-template-columns:repeat(13,minmax(0,1fr));max-width:340px}
 }

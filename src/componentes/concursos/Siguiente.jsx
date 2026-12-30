@@ -6,7 +6,11 @@ import { WEB } from '../../lib/comun/web.js'
 import { firmas, useBorrador, useParticipa } from '../comun/participa.js'
 import { Retira } from '../comun/Retira.jsx'
 import { mismaArroba } from '../comun/sesion.js'
+import { Icono } from '../diseno/Icono.jsx'
+import panel from '../panel/panel.module.css'
 import css from './concursos.module.css'
+
+const ICONOS = { 'El lema del país': 'lema', 'La televisión pública': 'tele', 'El diario en papel': 'boletin', 'El periódico digital': 'codigo' }
 
 const enX = i => 'https://x.com/intent/post?' + new URLSearchParams({ text: `Quiero que la República del Simcluster abra este concurso:\n\n«${loPedido(i.texto)}»\n\nSe firma aquí: ${WEB}/concursos#siguiente` })
 
@@ -25,18 +29,13 @@ export function Siguiente() {
 
   return (
     <section id="siguiente" className={css.siguiente} aria-labelledby="cual">
-      <div>
-        <h2 id="cual">¿Cuál abrimos después?</h2>
-        <p>Firma los que quieras ver abiertos. Para elegir el siguiente se miran las firmas.</p>
-        {g !== undefined && (dentro ? <Pedir propone={propone} /> : <div className={css.tuya}><a className="boton" href="/api/x">Entrar con X</a><p role="status">{falta ?? 'Hace falta para pedir uno y para firmar.'}</p></div>)}
-      </div>
-      <div className={`hoja ${css.pedidos}`}>
-        {!todo ? <p role="status" className={css.estado}>{falla ? 'No se han podido cargar los que se piden.' : 'Cargando los que se piden…'} {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}</p>
-          : <ul>
-            {puestos.map(id => l.find(i => i.id === id)).filter(Boolean).map(i => <Pedido key={i.id} i={i} dentro={dentro} firma={firma} retira={retira} />)}
-            {libres.map(d => <Libre key={d} d={d} dentro={dentro} propone={propone} />)}
-          </ul>}
-      </div>
+      <div className={panel.rotulo}><h2 id="cual">¿Cuál abrimos después?</h2><p>Para elegir el siguiente se miran las firmas.</p></div>
+      {!todo && <p role="status">{falla ? 'No se han podido cargar los que se piden.' : 'Cargando los que se piden…'} {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}</p>}
+      <ul className={css.pedidos}>
+        {todo && puestos.map(id => l.find(i => i.id === id)).filter(Boolean).map(i => <Pedido key={i.id} i={i} dentro={dentro} firma={firma} retira={retira} />)}
+        {todo && libres.map(d => <Libre key={d} d={d} dentro={dentro} propone={propone} />)}
+        {g !== undefined && <li className={css.otro}>{dentro ? <Pedir propone={propone} /> : <><div><h3>¿Falta alguno?</h3><p role="status">{falta ?? 'Entra con X para pedirlo y para firmar los demás.'}</p></div><a className="boton" href="/api/x">Entrar con X</a></>}</li>}
+      </ul>
     </section>
   )
 }
@@ -53,6 +52,7 @@ export function Pedido({ i, dentro, firma, retira }) {
   const { ocupado, dice, ponDice, haz } = useHaz(), que = loPedido(i.texto)
   return (
     <li id={i.id} tabIndex={-1} className={i.mia ? css.mia : ''}>
+      <Icono de={ICONOS[que] ?? 'concursos'} />
       <div>
         <h3>{que}</h3>
         <p>{i.mia ? 'Lo pides tú' : <>Lo pide {i.ver ? <Link href={i.ver} prefetch={false}>@{i.a}</Link> : `@${i.a}`}</>}{i.firmas > 0 && `, con ${firmas(i.firmas)}`}.</p>
@@ -73,7 +73,8 @@ export function Pedido({ i, dentro, firma, retira }) {
 function Libre({ d, dentro, propone }) {
   const { ocupado, dice, ponDice, haz } = useHaz()
   return (
-    <li>
+    <li className={css.libre}>
+      <Icono de={ICONOS[d] ?? 'concursos'} />
       <div><h3>{d}</h3><p>No lo ha pedido nadie todavía.</p></div>
       <fieldset aria-disabled={ocupado}><button className="boton hueco" type="button" aria-label={`Pedir «${d}»`} onClick={() => dentro ? haz(() => propone(d)) : ponDice(entra('pedirlo'))}>Pedirlo</button></fieldset>
       <p role="status" className={css.dice}>{dice}</p>
@@ -89,7 +90,7 @@ function Pedir({ propone }) {
   }
   return (
     <form className={css.pedir} noValidate onSubmit={manda}>
-      <label htmlFor="falta">Pide otro: un concurso para…</label>
+      <label htmlFor="falta">Un concurso para…</label>
       <input id="falta" type="text" value={texto} placeholder="el himno" autoComplete="off" aria-describedby="falta-dice" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
       <button className="boton" disabled={ocupado}>Pedirlo</button>
       <p id="falta-dice" role="status" className={mal ? 'mal' : ''}>{mal || 'Sale con tu arroba. Cuenta como una de tus tres ideas del día.'}</p>

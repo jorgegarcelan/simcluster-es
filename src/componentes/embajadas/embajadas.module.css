@@ -16,7 +16,7 @@
 .siguiente h2{font-size:var(--t-titulo-3);line-height:1.05}
 
 /* Una: la placa arriba, y debajo el libro de la embajada y quién vive allí */
-.una>*{max-width:1240px;margin-inline:max(var(--lado),(100% - 1240px)/2)}
+.una>*{max-width:1280px;margin-inline:max(var(--lado),(100% - 1280px)/2)}
 .una{padding-top:var(--sep-3)}
 .una>.vuelve{padding-inline:0}
 .cuenta{margin-top:var(--sep-2);text-align:center}

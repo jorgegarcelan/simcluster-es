@@ -240,7 +240,7 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
   assert.match(pinta(Candidatura, { x: { ...una, imagenes: [foto1] }, c: cartel }), /\/api\/disenos\//)
 
   CONCURSOS.push(cartel); try {
-    const [, ...bandos] = pinta(Concursos).split('<li class="documento'); assert.deepEqual(bandos.map(b => b.includes('class="dibujo"')), [true, false, false], 'en la lista no queda ni el hueco')
+    const [, ...carteles] = pinta(Concursos).split('<li class="cartel'); assert.deepEqual(carteles.map(b => b.includes('<canvas')), [true, false, false]); for (const b of carteles) assert.match(b, /<div class="vitrina">(?!<\/div>)/, 'en la lista ninguna vitrina se queda vacía')
     const obra = (id, mas) => pinta(Obra, { g: { a: 'ana' }, todo: { concursos: [{ id, candidaturas: [{ ...una, ...mas }] }] } })
     for (const [id, si] of [['moneda', true], ['otro', false], ['cartel', false]]) { assert.equal(obra(id).includes('<canvas'), si, `el perfil, con ${id}`); assert.match(obra(id), /La cosa.+2 votos/) }
     assert.match(obra('cartel', { imagenes: [foto1] }), /<img[^>]+\/api\/disenos\//)

@@ -1,5 +1,5 @@
 .pagina{padding-bottom:var(--sep-5)}
-.cuerpo{position:relative;max-width:calc(1240px + 2*var(--lado));margin:0 auto;padding:var(--sep-1) var(--lado) 0}
+.cuerpo{position:relative;max-width:calc(1280px + 2*var(--lado));margin:0 auto;padding:var(--sep-1) var(--lado) 0}
 /* Las notas asoman por encima del pasaporte, sin taparlo */
 .cuerpo ul.avisos{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:end;margin-bottom:-4px}
 
@@ -29,7 +29,7 @@ ul+.solicita{margin-top:32px}
 .falla{margin-top:16px;font-weight:700}
 
 /* Lo que ha presentado: cada cosa como es */
-.obra{max-width:calc(1240px + 2*var(--lado));margin:0 auto;padding:var(--sep-5) var(--lado) 0}
+.obra{max-width:calc(1280px + 2*var(--lado));margin:0 auto;padding:var(--sep-5) var(--lado) 0}
 .obra h2,.tramites h2{font-size:var(--t-titulo-2);line-height:1}
 .obra ul{list-style:none;margin:var(--sep-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sep-4) var(--sep-3);align-items:end}
 .obra a{display:grid;gap:16px;text-decoration:none}
@@ -44,7 +44,7 @@ ul+.solicita{margin-top:32px}
 .idea span{font-size:var(--t-lectura);line-height:1.4}
 
 /* Los trámites */
-.tramites{max-width:1240px;margin:var(--sep-5) auto 0;padding:var(--sep-3)}
+.tramites{max-width:1280px;margin:var(--sep-5) auto 0;padding:var(--sep-3)}
 .tramites h2{margin-bottom:var(--sep-2)}
 .tramite{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
 .tramite h3{font-size:var(--t-texto)}

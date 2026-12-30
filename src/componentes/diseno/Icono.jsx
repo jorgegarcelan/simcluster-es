@@ -1,6 +1,6 @@
 import css from './icono.module.css'
 
-// Los iconos de línea de las herramientas, /administracion, /panel, /provincias, /gente y /boletin, y de la barra. Todos en una caja de 24 y con el mismo trazo. Van siempre con su texto al lado, que es el que lee un lector de pantalla
+// Los iconos de línea de las herramientas, que están en DESIGN.md, y de la barra. Todos en una caja de 24 y con el mismo trazo. Van siempre con su texto al lado, que es el que lee un lector de pantalla
 const TRAZOS = {
   // Los del menú de /administracion, uno por sección, con el nombre que lleva en la dirección
   '': 'M4 11.5L12 4.5L20 11.5M6 10V19.5H18V10M10 19.5V14.5H14V19.5',
@@ -36,6 +36,8 @@ const TRAZOS = {
   movil: 'M7 3H17V21H7ZM10.5 18H13.5',
   bandera: 'M5.5 21V3.5M5.5 4.5H18.5L15.5 8.8L18.5 13H5.5',
   va: 'M4.5 12H19.5M13.5 6L19.5 12L13.5 18',
+  lema: 'M4 5H20V16H12.5L8 20V16H4ZM8.5 9H15.5M8.5 12.5H13',
+  tele: 'M3.5 8H20.5V19.5H3.5ZM8 3.5L12 8L16 3.5M17 11.5V11.6M17 15.5V15.6M7 11.5H13V16H7Z',
   fuera: 'M14 4.5H19.5V10M19.5 4.5L11 13M17 14V19.5H4.5V7H10',
 }
 export const Icono = ({ de }) => <svg className={css.icono} viewBox="0 0 24 24" aria-hidden="true"><path d={TRAZOS[de]} /></svg>

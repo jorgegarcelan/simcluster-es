@@ -1,54 +1,77 @@
-.pagina{padding-bottom:var(--sep-5)}
-.cuerpo{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,9fr);gap:0 var(--sep-3);align-items:start;padding:var(--sep-2) var(--lado) 0}
-.lado{position:sticky;top:24px}
-.entrada{font-size:var(--t-entrada);line-height:1.35}
-.entra{margin-top:24px}
-.entra p{margin-top:12px}
-
-.proponer{display:grid;gap:8px;margin-top:24px;padding:var(--sep-2)}
-.proponer textarea{font-size:var(--t-lectura)}
-.proponer select+label{margin-top:8px}
-.proponer button{margin-top:8px}
-.proponer p{font-size:var(--t-nota)}
-
-.orden{margin-top:var(--sep-2)}
-.solo{margin-top:12px;font-size:var(--t-lectura)}
-.estado{margin-top:16px;font-size:var(--t-lectura)}
+/* Como el panel, es una herramienta: a la izquierda, los temas, y al lado, donde se propone y los pliegos que hay para firmar */
+.cuerpo{display:grid;grid-template:"temas pon" auto "temas lista" 1fr/minmax(260px,3fr) minmax(0,9fr);gap:12px;align-items:start}
+.temas{grid-area:temas;position:sticky;top:12px}
+.temas fieldset{margin:0 -12px}
+.temas p{padding-top:12px;border-top:1px solid var(--linea);font-size:var(--t-nota)}
+.lista{grid-area:lista;display:grid;gap:12px}
+/* Mientras no se sabe quién eres no hay nada arriba, y la lista ocupa su sitio */
+.cuerpo:not(:has(form,.entra)) .lista{grid-row:1/3}
+.mando{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-top:4px}
+.mando>fieldset{margin-left:auto}
+.estado{font-size:var(--t-lectura)}
 .estado:empty{display:none}
+.estado+:global(.enlace){justify-self:start}
 
-/* Cada idea es un pliego: lo que se pide y los renglones para firmarlo */
-.ideas{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:var(--sep-1)}
-.idea{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:0 var(--sep-3);padding:var(--sep-2);scroll-margin:16px}
+.entra,.proponer{grid-area:pon}
+.entra{--fondo:var(--amarillo);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--sep-3);align-items:center}
+.cuerpo .entra h2{font-size:var(--t-titulo-2);line-height:1}
+.entra p{font-size:var(--t-lectura)}
+.entra :global(.boton){grid-area:1/2/3/3;background:var(--tinta);color:var(--blanco)}
+
+.proponer{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px var(--sep-2)}
+.proponer img{width:64px;height:80px;border-radius:var(--radio)}
+.proponer label{display:block;margin-bottom:8px;font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em}
+.proponer textarea{display:block;font-size:var(--t-lectura);line-height:1.4;font-family:var(--letra-libro)}
+.envia{grid-column:2;display:flex;align-items:center;gap:12px}
+.envia select{flex:1}
+.proponer .envia label{margin:0;font:700 var(--t-texto)/1.2 var(--letra-texto);letter-spacing:0}
+.proponer>p{grid-column:2;font-size:var(--t-nota)}
+
+/* Cada idea es un pliego: quién la pide, qué pide y un renglón con las últimas firmas y sitio para la siguiente. La tuya, en amarillo */
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
 .idea:focus{outline:none}
-.pide{display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.texto{font-size:var(--t-entrada);line-height:1.35;overflow-wrap:anywhere}
-.autor{display:grid;justify-items:start;gap:8px}
-.autor>a,.autor>span{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:50px;text-decoration:none}
-.autor img{display:block;width:40px;height:50px;object-fit:cover;background:var(--blanco)}
-.autor b,.autor>* span span{display:block;line-height:1.3;overflow-wrap:anywhere}
-.mia .autor b{background:var(--amarillo);width:fit-content;padding:0 .25em}
+.mia{--fondo:var(--amarillo)}
+.autor{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:var(--t-nota)}
+.autor>:first-child{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:50px;text-decoration:none}
+.autor img{width:40px;height:50px;border-radius:8px}
+.autor b,.autor span span{display:block;line-height:1.3;overflow-wrap:anywhere}
+.autor b{font-size:var(--t-texto)}
 .autor a:hover b{text-decoration:underline;text-underline-offset:3px}
-.autor p a{display:inline-flex;align-items:center;min-height:var(--toque);margin:-12px 0}
-.autor p{align-items:center;display:flex;flex-wrap:wrap;gap:0 12px;font-size:var(--t-nota)}
-.renglones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--sep-1)}
+.autor time{flex:none;padding-top:4px}
+.texto{font-size:var(--t-lectura);line-height:1.42;overflow-wrap:anywhere}
+.tema{margin-top:auto;font-size:var(--t-nota)}
+.tema a{display:inline-flex;align-items:center;min-height:var(--toque);margin:-12px 0}
+.renglones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
 .renglones li{container-type:inline-size;display:flex;align-items:end;height:44px;padding:0 4px 4px;border-bottom:1px solid var(--texto);font-size:var(--t-firma)}
 .renglones .mas{font:var(--t-nota)/1.3 var(--letra-texto)}
-.pliego fieldset{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px}
-.dice{margin-top:8px;font-weight:700}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--boton)}
+.pie p{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.pie p b{font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
+.pie fieldset{display:flex;flex-wrap:wrap;align-items:center;justify-content:end;gap:4px 20px}
+.dice{font-weight:700}
 .dice:empty{display:none}
 
 /* La tuya se escribe al firmar */
 @media (prefers-reduced-motion:no-preference){.recien{animation:escribe .7s var(--curva-pluma)}}
 @keyframes escribe{from{clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%)}to{clip-path:polygon(-2% -40%,112% -40%,106% 140%,-8% 140%)}}
 
-@media(max-width:860px){
-  .cuerpo{grid-template-columns:minmax(0,1fr)}
-  .lado{position:static}
-  .lista{margin-top:var(--sep-4)}
-  /* En una sola fila que se arrastra, de lado a lado de la pantalla */
-  .etapas{flex-wrap:nowrap;margin:0 calc(-1*var(--lado));padding:8px var(--lado);overflow-x:auto;scrollbar-width:none}
-  .etapas label{flex:none}
-  .orden{margin-top:8px}
-  .ideas{margin-inline:calc(8px - var(--lado))}
-  .idea{grid-template-columns:minmax(0,1fr);gap:20px}
+@media(max-width:1000px){
+  .cuerpo{grid-template:"pon" "temas" "lista"/minmax(0,1fr)}
+  .cuerpo:not(:has(form,.entra)) .lista{grid-row:auto}
+  /* Los temas, en una sola fila que se arrastra de lado a lado de la pantalla */
+  .temas{--fondo:var(--verde);--texto:var(--blanco);position:static;padding:0}
+  .temas>:is(h2,p){display:none}
+  .temas fieldset{display:flex;flex-wrap:nowrap;gap:8px;margin:0 calc(-1*var(--lado));padding:8px var(--lado) 0;overflow-x:auto;scrollbar-width:none}
+  .temas fieldset label{flex:none;padding:4px 16px;border:1px solid;border-radius:var(--radio-boton);gap:8px}
+  .temas fieldset label:has(:checked){background:var(--blanco);color:var(--tinta)}
+}
+@media(max-width:700px){
+  .entra{grid-template-columns:minmax(0,1fr);gap:12px}
+  .entra :global(.boton){grid-area:auto;justify-self:start}
+  .proponer{grid-template-columns:minmax(0,1fr)}
+  .proponer img{display:none}
+  .envia,.proponer>p{grid-column:1}
+  .envia{flex-wrap:wrap}
+  .envia button{flex:1 0 100%}
 }
