@@ -39,3 +39,6 @@ export async function fundadores() {
   ].toSorted((x, y) => esPrimero(y) - esPrimero(x) || new Date(x.t) - new Date(y.t))
   return [...Map.groupBy(l, x => esPrimero(x) ? 'primero' : `${x.foto ? 'github' : 'x'} ${x.a.toLowerCase()}`).values()].map(([x, ...mas]) => ({ ...x, ...(x === IDEA && foto && { foto }), mas: mas.length }))
 }
+
+// Cuántos avisos hay abiertos: la deuda técnica del panel. En GitHub una PR también es un aviso, y aquí no cuenta. Si no contesta, se queda sin definir y el panel no la enseña
+export const deuda = async () => { try { return (await github('issues?state=open')).filter(n => !n.pull_request).length } catch (e) { console.error(e) } }

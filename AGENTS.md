@@ -20,7 +20,7 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 ## Dónde está cada cosa
 
-- `src/app`: las páginas y las rutas. Son `/`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion`, `/u/…` y `/api/…`.
+- `src/app`: las páginas y las rutas. Son `/`, `/panel`, `/mapa`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion`, `/u/…` y `/api/…`.
 - `src/componentes`: lo que se ve, con una carpeta por página y su CSS Module dentro. En `diseno`, las variables del CSS y las piezas comunes. En `comun`, lo demás que usan varias: la barra, el pie, el retrato y la sesión.
 - `src/lib/servidor`: las reglas y los datos. Ningún componente puede importarla: ahí están las claves y la base de datos.
 - `src/lib/comun`: lo que usan el servidor y el navegador. El mapa, los retratos, el DNIA, el dinero, las provincias, los concursos, los artículos de la Constitución y las etapas.

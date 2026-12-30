@@ -8,7 +8,7 @@ import { Retrato } from './Retrato.jsx'
 import { useYo } from './sesion.js'
 import css from './barra.module.css'
 
-const PAGINAS = [['/mapa', 'Mapa'], ['/constitucion', 'Constitución'], ['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/fundadores', 'Fundadores'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es']]
+const PAGINAS = [['/panel', 'Panel'], ['/mapa', 'Mapa'], ['/constitucion', 'Constitución'], ['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/fundadores', 'Fundadores'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es']]
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined
 
 // Arriba, en todas las páginas: las pestañas de un archivador. La de la página en la que estás queda por delante

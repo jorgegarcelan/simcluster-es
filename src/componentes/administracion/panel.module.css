@@ -10,7 +10,6 @@ body:has(.panel)>:is(header,footer){display:none}
 .cabeza{padding-left:4px}
 .cabeza button{display:none}
 .plegado,.abierto{flex:1;display:flex;flex-direction:column}
-.icono{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .menu nav{margin-top:16px}
 .menu nav p{margin:20px 0 4px;padding-left:16px;font-size:var(--t-nota);opacity:.75}
 .menu ul{list-style:none;margin:0;padding:0}

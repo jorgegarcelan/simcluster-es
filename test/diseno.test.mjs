@@ -32,6 +32,13 @@ test('los tamaños de letra y los huecos no se ponen a ojo', () => {
   }
 })
 
+// Las esquinas redondas y los iconos son de las herramientas. Lo demás son papeles, y van rectos
+test('solo las herramientas llevan tarjetas redondeadas e iconos', () => {
+  const HERRAMIENTAS = ['administracion', 'panel'], suya = f => HERRAMIENTAS.includes(f.split(/[\\/]/)[2])
+  assert.deepEqual(HOJAS.filter(([f, css]) => css.includes('--radio-tarjeta') && !suya(f)).map(([f]) => f), []); assert.deepEqual(globSync('src/componentes/**/*.jsx', { cwd: RAIZ }).filter(f => /from '[^']*\/Icono\.jsx'/.test(lee(f)) && !suya(f)), [])
+  for (const h of HERRAMIENTAS) assert.match(FILAS.find(([n]) => n === 'radio-tarjeta').at(-1), new RegExp(`\`/${h}\``), `la guía no dice que /${h} es una herramienta`)
+})
+
 test('todas las variables que se usan existen, y todas las que hay se usan', () => {
   const usadas = new Set(), propias = new Set(['f'])
   for (const f of globSync('src/{app,componentes}/**/*.{css,js,jsx}', { cwd: RAIZ })) {

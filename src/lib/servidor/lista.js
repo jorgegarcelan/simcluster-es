@@ -169,6 +169,11 @@ export const embajadas = async (e = null) => {
     return { e: m.pais, n: m.numero, t: fecha(m.abierta), abrio: abrio ? publica(abrio) : null, frente: frente ? { ...publica(frente), t: antes.findLast(x => x.a === frente.a)?.t ?? frente.et } : null, gente: suya.map(publica), antes }
   })
 }
+// Lo que enseña el panel: la gente del mapa, con cuándo llegó, y las embajadas abiertas
+export const enPanel = async () => {
+  const [gente, abiertas] = await Promise.all([todas(), embajadas()])
+  return { gente: gente.filter(g => !g.x).map(g => ({ ...publica(g), ...(g.t && { t: g.t }) })), embajadas: abiertas.map(({ e, t, abrio }) => ({ e, t, ...(abrio && { abrio: abrio.a }) })) }
+}
 // Uno a mano, a quien ya está en la lista. otra: de quién es, si ya lo lleva otra persona
 export const ponCargo = async (sql, a, k) => {
   const [otra] = await sql`select coalesce(p.arroba, c.de) as a from republica.cargos c left join republica.personas p on p.id = c.de where c.asunto = ${asunto(k[0])} and c.de <> ${id(a)}`; if (otra) return { igual: true, otra: otra.a }
