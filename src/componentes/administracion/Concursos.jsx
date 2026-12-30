@@ -5,7 +5,7 @@ import { puede } from '../../lib/comun/equipo.js'
 import { votos } from '../comun/participa.js'
 import { Galeria } from '../concursos/Galeria.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
-import { Cosa, esta, Filtros, nuevas, useRetira } from './Cosa.jsx'
+import { Cosa, esta, Filtros, nuevas, Titulo, useRetira } from './Cosa.jsx'
 import { Pregunta } from './Pregunta.jsx'
 import { alMandar, useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
@@ -42,11 +42,14 @@ function Uno({ yo, ahora, de, pide, busca, orden, esNueva, retira }) {
   const c = concurso(de.id, [de]), todas = de.candidaturas, gana = !de.abierto && primera(c, todas)?.id, suyos = todas.reduce((s, x) => s + x.votos, 0)
   const l = todas.filter(x => esta(busca, x.a, x.texto, x.porque)), vista = orden === 'votos' ? l : l.toSorted(nuevas)
   return (
-    <section className={`hoja ${css.papel}`} aria-labelledby={`concurso-${c.id}`}>
-      <h2 id={`concurso-${c.id}`}>{c.titulo}</h2>
-      <p>{todas.length > 0 && `${de.abierto ? 'Hay' : 'Hubo'} ${candidaturas(todas.length)} y ${votos(suyos)}. `}<Link href={`/concursos/${c.id}`}>Ver su página</Link></p>
-      <Plazo c={c} de={de} va={primera(c, todas)} lleva={puede(yo.rol, 'concursos')} ahora={ahora} pide={pide} />
-      {vista.length > 0 ? <ul className={css.cosas}>{vista.map(x => <Candidatura key={x.id} x={x} abierto={de.abierto} gana={x.id === gana} nueva={esNueva(x)} retira={retira} />)}</ul> : <p role="status">{todas.length ? 'No hay ninguna así.' : de.abierto ? 'No se ha presentado nadie todavía.' : 'No se presentó nadie.'}</p>}
+    <section aria-labelledby={`concurso-${c.id}`}>
+      <div className={`hoja ${css.papel} ${css.voto}`}>
+        <Titulo id={`concurso-${c.id}`} icono="concursos">{c.titulo}</Titulo>
+        <p>{todas.length > 0 && `${de.abierto ? 'Hay' : 'Hubo'} ${candidaturas(todas.length)} y ${votos(suyos)}. `}<Link href={`/concursos/${c.id}`}>Ver su página</Link></p>
+        <Plazo c={c} de={de} va={primera(c, todas)} lleva={puede(yo.rol, 'concursos')} ahora={ahora} pide={pide} />
+        {!vista.length && <p role="status">{todas.length ? 'No hay ninguna así.' : de.abierto ? 'No se ha presentado nadie todavía.' : 'No se presentó nadie.'}</p>}
+      </div>
+      {vista.length > 0 && <ul className={css.cosas}>{vista.map(x => <Candidatura key={x.id} x={x} abierto={de.abierto} gana={x.id === gana} nueva={esNueva(x)} retira={retira} />)}</ul>}
     </section>
   )
 }

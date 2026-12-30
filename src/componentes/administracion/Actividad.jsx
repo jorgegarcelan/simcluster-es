@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Tramos } from '../diseno/Tramos.jsx'
+import { Titulo } from './Cosa.jsx'
 import css from './panel.module.css'
 
 const FILAS = [['altas', 'Altas'], ['ideas', 'Ideas'], ['firmas', 'Firmas'], ['candidaturas', 'Candidaturas'], ['votos', 'Votos'], ['citas', 'Citaciones']]
@@ -11,7 +12,7 @@ export function Actividad({ dias, cifras, filas = FILAS }) {
   const mira = e => { const d = e.target.closest('[data-i]'); ponI(d ? +d.dataset.i : null) }
   const tecla = e => { const paso = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Escape') ponI(null); if (paso) { e.preventDefault(); ponI(i === null ? n - 1 : Math.min(n - 1, Math.max(0, i + paso))) } }
   return <>
-    <div className={css.titulo}><h2 id="actividad">Actividad</h2><Tramos nombre="Cuántos días" opciones={[7, 14, 30].map(x => [x, `${x} días`])} vale={n} pon={x => { ponN(x); ponI(null) }} /></div>
+    <div className={css.titulo}><Titulo id="actividad" icono="sube">Actividad</Titulo><Tramos nombre="Cuántos días" opciones={[7, 14, 30].map(x => [x, `${x} días`])} vale={n} pon={x => { ponN(x); ponI(null) }} /></div>
     <div className={css.barras} role="group" aria-label="Por días. Con las flechas se ve cada uno" tabIndex={0} data-mira={i !== null || undefined} onPointerMove={mira} onPointerDown={mira} onPointerLeave={e => e.pointerType === 'mouse' && ponI(null)} onKeyDown={tecla} onBlur={() => ponI(null)}>
       {filas.map(([que, nombre]) => { const suyos = cifras[que].dias.slice(-n), alto = Math.max(1, ...suyos); return (
         <div key={que}>

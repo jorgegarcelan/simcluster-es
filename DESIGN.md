@@ -1,6 +1,6 @@
 # Diseño
 
-Versión 1.4 · 30-12-2026
+Versión 1.5 · 30-12-2026
 
 Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales. El humor está en los textos, no en el dibujo.
 
@@ -38,7 +38,7 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | --- | --- | --- | --- |
 | `--papel` | `#f1ecd9` | El fondo de la portada y de los documentos | |
 | `--papel-claro` | `#faf7ec` | Las hojas sueltas: formularios, ideas, listas abiertas, sellos y lo que va pegado en la Constitución | |
-| `--papel-voto` | `#eed3b3` | La papeleta de un concurso, como la del Senado, los artículos que se están votando y la tarjeta del concurso en el panel | |
+| `--papel-voto` | `#eed3b3` | La papeleta de un concurso, como la del Senado, los artículos que se están votando y la tarjeta del concurso en el panel y en la administración | |
 | `--blanco` | `#fff` | El texto sobre verde y el fondo de los campos | 8,3:1 sobre `--verde` |
 | `--tinta` | `#17141f` | El texto sobre papel y sobre amarillo | 15,3:1 sobre `--papel`, 12,6:1 sobre `--papel-voto`, 11,6:1 sobre `--amarillo` |
 | `--tinta-suave` | `#57505f` | El ejemplo que se ve en un campo vacío y, en el panel, la cifra de antes | 7,7:1 sobre `--blanco` |
@@ -246,7 +246,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/embajadas` | Las placas de todas, por su número, y debajo de cada una, quién está al frente. Al final, un hueco a rayas para la siguiente |
 | `/embajadas/…` | La placa de la puerta, a todo el ancho. Debajo, un documento con el embajador o la embajadora, que firma, y su historia, y al lado, una hoja con quién vive allí. Si no hay nadie, «Vacante», a lápiz. Si aún no está abierta, la placa es de papel y va a lápiz |
 | `/que-es` | Un documento con el DNIA encima |
-| `/administracion` | Un archivador de pie: las secciones son pestañas a la izquierda, con su icono delante, y la actual tiene el color de la página y se une a ella. Al lado, tarjetas redondeadas con un renglón por persona, por propuesta o por cosa hecha. Los botones llevan el borde de 1 px, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. El inicio empieza por lo que hay por hacer, un renglón por cosa, y después van las cifras. Lo que ha llegado y no se ha mirado lleva su número en `--amarillo` en la pestaña, como los avisos en la barra de la web, y «Nueva» en su renglón. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las cuatro secciones que más se usan van abajo, como las de la web, y «Más» abre el archivador entero encima |
+| `/administracion` | Una herramienta encima de la mesa, como `/panel`. El menú es una tarjeta de `--verde-oscuro` a la izquierda, con un icono por sección, y la actual va en `--blanco`, como abajo en el móvil. Al lado, tarjetas de `--papel-claro` sin borde ni sombra: una por idea y por candidatura, con quién la ha hecho arriba y lo que se puede hacer al pie, y en las demás, un renglón por persona o por cosa hecha. Lo que a alguien le falta va a lápiz. Los botones llevan el borde de 1 px y claro, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva su DNIA encima de la mesa y, al lado, un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. El inicio empieza por lo que hay por hacer, en `--amarillo` mientras quede algo, y después van las cifras, cada una con su línea. Lo que ha llegado y no se ha mirado lleva su número en `--amarillo` en el menú, como los avisos en la barra de la web, y «Nueva» en su renglón. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las cuatro secciones que más se usan van abajo, como las de la web, y «Más» abre el menú entero encima |
 | La que no existe o se rompe | Solo la mesa: qué ha pasado, a todo el ancho, y un botón para seguir. Es `<Perdido titulo="…">`, de [`Perdido.jsx`](src/componentes/comun/Perdido.jsx) |
 
 ## 5. Bandera y mapa

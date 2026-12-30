@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { cierra, concurso } from '../../lib/comun/concursos.js'
 import { Icono } from '../diseno/Icono.jsx'
+import { Titulo } from './Cosa.jsx'
 import { COMO, cuanto, SERVICIOS, TOPES } from './EstadoWeb.jsx'
 import { Estado } from './useTrae.jsx'
 import css from './panel.module.css'
@@ -22,13 +23,14 @@ function cosas({ acaban, apuntar = [], sinCargo }, cuantas, estado, fuera) {
   ].filter(Boolean)
 }
 
-// Lo que pide que alguien haga algo, y dónde se hace. espera: lo del equipo. estado y fuera: cómo está la web, que solo lo ve quien la lleva, y no se dice que está todo hecho hasta saberlo
+// Lo que pide que alguien haga algo, y dónde se hace. Va en amarillo mientras quede algo. espera: lo del equipo. estado y fuera: cómo está la web, que solo lo ve quien la lleva, y no se dice que está todo hecho hasta saberlo
 export function PorHacer({ espera: { r, falla, pide }, nuevo, estado, fuera, lleva }) {
   const l = r ? cosas(r, nuevo.cuantas, estado.r, fuera.r) : [], sabe = !lleva || (estado.r || estado.falla) && (fuera.r || fuera.falla)
+  const queda = l.length > 0 && !falla
   return (
-    <section className={`hoja ${css.papel}`} aria-labelledby="hacer">
-      <h2 id="hacer">Por hacer</h2>
-      {l.length > 0 && !falla ? <ul className={css.hacer}>{l.map(([icono, dice, va]) => <li key={dice}><Link href={`/administracion/${va}`}><Icono de={icono} />{dice}<Icono de="va" /></Link></li>)}</ul>
+    <section className={`hoja ${css.papel} ${queda ? css.toca : ''}`} aria-labelledby="hacer">
+      <Titulo id="hacer" icono="hecho">Por hacer</Titulo>
+      {queda ? <ul className={css.hacer}>{l.map(([icono, dice, va]) => <li key={dice}><Link href={`/administracion/${va}`}><Icono de={icono} />{dice}<Icono de="va" /></Link></li>)}</ul>
         : <Estado falla={falla} r={sabe ? r : null} pide={pide} nada="Nada. Está todo al día." />}
     </section>
   )
