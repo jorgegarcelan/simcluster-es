@@ -33,14 +33,14 @@ test('los tamaños de letra y los huecos no se ponen a ojo', () => {
 })
 
 // Las esquinas redondas y los iconos son de las herramientas. Lo demás son papeles, y van rectos. La barra lleva un icono por sección
-// Al compilar, base.css puede cargarse después que el CSS de la página. Con una clase sola, el color lo pondría .hoja o .mesa, y en local no se ve
-test('quien cambia el color de una hoja o de la mesa lo hace con más fuerza que ellas', () => {
+// Al compilar, base.css puede cargarse después que el CSS de la página. Con una clase sola, el color y la sombra los pondría .hoja o .mesa, y en local no se ve
+test('quien cambia el color o la sombra de una hoja o de la mesa lo hace con más fuerza que ellas', () => {
   let miradas = 0
   for (const f of globSync('src/**/*.jsx', { cwd: RAIZ })) {
     const t = lee(f), deDonde = /import css from '(.+\.css)'/.exec(t)?.[1]; if (!deDonde) continue
     const css = lee(new URL(deDonde, new URL(f, RAIZ))).replace(/\/\*[\s\S]*?\*\//g, '')
     for (const [, clases] of t.matchAll(/className=\{`([^`]*\b(?:hoja|mesa)\b[^`]*)`\}/g)) for (const [, c] of clases.matchAll(/css\.(\w+)/g)) for (const [, quien, reglas] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      miradas++; if (/(^|;)\s*--(fondo|texto):/.test(reglas)) assert.ok(!quien.split(',').some(s => s.trim() === `.${c}`), `${deDonde}: .${c} cambia el color con una clase sola. Ponle delante la de quien la lleva dentro`)
+      miradas++; if (/(^|;)\s*(--fondo|--texto|background|color|box-shadow):/.test(reglas)) assert.ok(!quien.split(',').some(s => s.trim() === `.${c}`), `${deDonde}: .${c} cambia el color o la sombra con una clase sola. Ponle delante la de quien la lleva dentro, o :global(.hoja)`)
     }
   }
   assert.ok(miradas > 100)
