@@ -13,6 +13,7 @@ const DIA = 864e5, CURVA = 30, HITOS = [100, 250, 500, 1000, 2500, 5000, 10000, 
 const IDS = Object.keys(GEO), nombre = p => PROVINCIAS[p][1], largo = p => PROVINCIAS[p][0], misma = (x, y) => x?.toLowerCase() === y?.toLowerCase()
 const cifra = new Intl.NumberFormat('es', { maximumFractionDigits: 1 }), enMadrid = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }) // en sueco, la fecha es AAAA-MM-DD
 export const num = n => cifra.format(n)
+export const diaDe = t => enMadrid.format(new Date(t ?? FUNDACION)) // el día de aquí, como AAAA-MM-DD
 export const parte = (x, total) => total ? x / total : 0
 export const pct = (x, total) => `${num(100 * parte(x, total))}\u00a0%`
 const mayuscula = t => t[0].toUpperCase() + t.slice(1)
@@ -37,7 +38,7 @@ const votantes = c => Math.max(c.conX, c.concurso.votos)
 // Cuántos había al acabar cada día, hasta hoy. Lo que no tiene fecha es del primero
 export function curva(fechas, ahora) {
   const hoy = enMadrid.format(ahora), dias = []; for (let t = FUNDACION; ; t += DIA) { dias.push(enMadrid.format(t)); if (dias.at(-1) >= hoy) break }
-  const cuando = fechas.map(t => enMadrid.format(new Date(t ?? FUNDACION))); return dias.slice(-CURVA).map(d => cuando.filter(x => x <= d).length)
+  const cuando = fechas.map(diaDe); return dias.slice(-CURVA).map(d => cuando.filter(x => x <= d).length)
 }
 // Cuánto han crecido los cargos: lo que miden los diez últimos frente a los de antes. Con pocos no dice nada
 export function inflacion(cargos) {

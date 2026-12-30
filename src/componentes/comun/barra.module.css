@@ -51,7 +51,8 @@
 @media(max-width:620px){
   .casa>span{font-size:var(--t-nota)}
   .casa>span>span{display:block}
-  .paginas a{padding-inline:12px}
+  .paginas{gap:4px}
+  .paginas a{padding-inline:12px;font-size:var(--t-nota)}
 }
 @media(max-width:350px){.casa>span{display:none}}
 @media print{.secciones,.paginas{display:none}}
