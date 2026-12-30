@@ -1,11 +1,10 @@
 // El dibujo de la moneda y del billete. Qué lleva cada diseño lo explica disenos.js
 import { delBillete, VALORES } from './disenos.js'
 import { escudo } from './dnia.js'
-import { grabado, semilla } from './grabado.js'
+import { grabado, lienzo, semilla } from './grabado.js'
 
 const TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif', MONO = '"Chivo Mono", ui-monospace, monospace', TAU = Math.PI * 2
 export const fuentes = () => Promise.all([`40px ${TITULAR}`, `700 30px ${TEXTO}`, `500 30px ${MONO}`].map(f => document.fonts.load(f, 'aÑ0')))
-const lienzo = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })
 
 // ---------- La moneda: un relieve, y encima líneas paralelas que suben por él, como se grababan las medallas en los catálogos
 const N = 400, MEDIO = 200 // el relieve se calcula en un cuadrado de este lado, con el centro en el medio

@@ -54,6 +54,13 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
 
+**Las imágenes que enseña X.** Además de cada persona, cada provincia y cada embajada, tienen la suya el panel, el mapa, la Constitución, los concursos y los fundadores. Las demás páginas llevan la general, `public/og.png`. Se dibujan en `tarjeta.js`, y ninguna de las cinco lleva a nadie.
+
+- Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
+- Si la base falla o tarda más de cuatro segundos, salen sin cifras. De eso se encarga `siLlega`, en `cabeza.js`.
+- La última de cada una se guarda en memoria, con `responde`, para no volver a dibujarla cada vez que alguien la pide.
+- Las de la Constitución y los fundadores solo cambian con el código, y se dibujan al publicar. Si cambia la tapa de la Constitución hay que volver a guardar `src/lib/servidor/tapa.webp`, que es una captura de la de su página.
+
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 
 **El panel del país**, en `/panel`, es el mismo para todo el mundo, y arriba le propone a cada cual lo que puede hacer. Nada de lo que enseña se guarda: las cuentas las hace `src/lib/comun/panel.js` en el navegador.
@@ -163,7 +170,7 @@ Para añadir algo que pueda hacer el equipo:
 | La página de la gente y el cargo del día | `src/componentes/gente` y `src/lib/comun/gente.js` |
 | Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
-| Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js` |
+| Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js`; las imágenes, en `src/lib/servidor/tarjeta.js` |
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `src/lib/servidor/cargo.js` |
 | Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js` |
 | Provincia, país, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |

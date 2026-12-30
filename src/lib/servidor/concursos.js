@@ -16,6 +16,7 @@ const puestos = async sql => (await sql`select id, hasta, gano from republica.co
 const uno = async (sql, cual) => concurso(cual, await puestos(sql))
 // Todos, con su fecha y sin candidaturas
 export const fechas = () => base.lee(async sql => { const l = await puestos(sql); return CONCURSOS.map(c => concurso(c.id, l)) })
+export const elAbierto = l => l?.find(abierto) // el primero que lo esté
 // Para lo que se escribe en la página antes de que llegue nada. Al compilar puede no haber base, y entonces vale la fecha del código
 export const elDeLaPagina = async cual => process.env.DATABASE_URL ? base.lee(sql => uno(sql, cual)).catch(() => concurso(cual)) : concurso(cual)
 const CERRADO = { mal: 'Este concurso ya está cerrado.' }
