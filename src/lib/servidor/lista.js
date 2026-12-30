@@ -171,10 +171,13 @@ export const embajadas = async (e = null) => {
 }
 // La gente del mapa, por orden de llegada y con cuándo llegó
 export const enOrden = async () => (await todas()).filter(g => !g.x).map(g => ({ ...publica(g), ...(g.t && { t: g.t }) }))
-// Lo que enseña el panel: esa gente y las embajadas abiertas
+// Las provincias estrenadas, por orden: [{ p, t: cuándo, a: quién }]. Las primeras no llevan fecha ni nombre, porque ya tenían gente cuando se empezó a apuntar. Tampoco lleva nombre la de quien no sale en el mapa o se ha ido
+export const estrenos = async () => (await base.lee(sql => sql`select e.provincia as p, e.estrenada as t, g.arroba as a from republica.estrenos e left join republica.personas g on g.id = e.persona and g.en_mapa order by e.estrenada nulls first, e.provincia`))
+  .map(({ p, t, a }) => ({ p, ...(t && { t: new Date(t).toISOString() }), ...(a && { a }) }))
+// Lo que enseña el panel: esa gente, las embajadas abiertas y las provincias estrenadas
 export const enPanel = async () => {
-  const [gente, abiertas] = await Promise.all([enOrden(), embajadas()])
-  return { gente, embajadas: abiertas.map(({ e, t, abrio }) => ({ e, t, ...(abrio && { abrio: abrio.a }) })) }
+  const [gente, abiertas, estrenadas] = await Promise.all([enOrden(), embajadas(), estrenos()])
+  return { gente, embajadas: abiertas.map(({ e, t, abrio }) => ({ e, t, ...(abrio && { abrio: abrio.a }) })), estrenos: estrenadas }
 }
 // Uno a mano, a quien ya está en la lista. otra: de quién es, si ya lo lleva otra persona
 export const ponCargo = async (sql, a, k) => {

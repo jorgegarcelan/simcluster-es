@@ -24,11 +24,11 @@ const personas = n => n === 1 ? 'una persona' : `${num(n)} personas`
 export const enX = (texto, ruta = '/panel') => 'https://x.com/intent/post?' + new URLSearchParams({ text: `${texto}\n\n${WEB}${ruta}` })
 
 // ---------- El recuento
-// gente: quien sale en el mapa, por orden de llegada, con t, cuándo llegó. embajadas: las abiertas. avisos: cuántos hay abiertos en GitHub
-export function cuentas({ gente, embajadas = [], concursos, ideas, avisos }, ahora = Date.now()) {
+// gente: quien sale en el mapa, por orden de llegada, con t, cuándo llegó. embajadas: las abiertas. estrenos: las provincias estrenadas, que pueden haberse quedado sin nadie. avisos: cuántos hay abiertos en GitHub
+export function cuentas({ gente, embajadas = [], estrenos = [], concursos, ideas, avisos }, ahora = Date.now()) {
   const por = Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p), va = concursos?.find(c => c.abierto), cuantos = f => gente.filter(f).length
   return {
-    gente, n: gente.length, por, embajadas, ideas, avisos, ahora, conX: cuantos(g => g.j), sinCargo: cuantos(g => !g.k), sinSitio: cuantos(g => !g.p), fuera: cuantos(g => g.p === FUERA), sinPais: cuantos(g => g.p === FUERA && !g.e),
+    gente, n: gente.length, por, embajadas, estrenos, estrenadas: new Set(estrenos.map(e => e.p)), ideas, avisos, ahora, conX: cuantos(g => g.j), sinCargo: cuantos(g => !g.k), sinSitio: cuantos(g => !g.p), fuera: cuantos(g => g.p === FUERA), sinPais: cuantos(g => g.p === FUERA && !g.e),
     vacias: IDS.filter(p => !por.has(p)),
     ...va && { concurso: { ...concurso(va.id, concursos), candidaturas: va.candidaturas, votos: va.candidaturas.reduce((s, x) => s + x.votos, 0), quedan: Math.max(0, Math.ceil((new Date(concurso(va.id, concursos).hasta) - ahora) / DIA)) } },
   }
@@ -85,8 +85,8 @@ export const puesto = (p, por) => 1 + [...por.values()].filter(l => l.length > (
 export const cuentaDerbi = d => d.suyos > d.n ? `${nombre(d.rival)} va por delante, por ${personas(d.suyos - d.n)}.` : d.suyos < d.n ? `${nombre(d.rival)} viene detrás, a ${personas(d.n - d.suyos)}.` : `${nombre(d.rival)} tiene la misma gente. Hace falta una persona para desempatar.`
 // Lo que se cuenta en X de una provincia donde vive alguien. d: su derbi. suya: si quien lo cuenta vive en ella
 export const cuentaProvincia = (p, d, suya) => enX(d ? `${nombre(p)} contra ${nombre(d.rival)}: ${num(d.n)} a ${num(d.suyos)}. ${suya ? d.suyos >= d.n ? 'Hace falta gente.' : 'No os confiéis.' : 'Esto se arregla empadronándose.'}` : `En ${nombre(p)} (${largo(p)}) ya hay gente. En el resto del país, no.`, rutaDe(p))
-// Quién estrenó la última provincia, de las que tienen gente: { p, g }
-export const estreno = c => { const p = [...c.por.keys()].at(-1); return p && { p, g: c.por.get(p)[0] } } // groupBy las deja por orden de llegada de su primera persona
+// Quién estrenó la última provincia: { p, g }, o nada si no se sabe. Las que ya tenían gente cuando se empezó a apuntar no llevan fecha
+export const estreno = ({ estrenos, gente }) => { const u = estrenos.findLast(e => e.t), g = u?.a && gente.find(x => misma(x.a, u.a)); return g ? { p: u.p, g } : null }
 
 // ---------- Lo que se hace entre todos
 export const hito = n => HITOS.find(h => h > n) ?? n + 1
@@ -103,12 +103,12 @@ export function tareas(g, c, mias = false) {
   const { n, ideas, vacias, concurso: v } = c, l = v?.candidaturas ?? [], va = v && primera(v, l), otras = l.filter(x => !x.mia), sinSellar = Math.max(1, n - c.conX), sinCargo = Math.max(1, c.sinCargo), ajena = ideas?.find(i => !i.mia && !i.firmada)
   const vacia = vacias.length > 0 && cerca(g?.p, vacias, g?.a), menos = x => [num(x), num(x - 1)], mas = x => [num(x), num(x + 1)], pon = (si, id, icono, titulo, dice, cual, [antes, luego], verbo, ruta) => si ? [{ id, icono, titulo, dice, cifra: cual, antes, luego, verbo, ruta }] : []
   const comoVa = va ? `Va primera «${va.texto}», con ${va.votos === 1 ? 'un voto' : `${num(va.votos)} votos`}.` : 'Nadie ha votado todavía.'
-  const repoblar = vacia ? pon(true, 'repoblar', 'sitio', `Repoblar ${nombre(vacia)}`, `${GEO[g?.p] ? 'Es la que tienes más cerca de las que están vacías.' : 'No vive nadie.'} Basta con que llegue una persona de ${largo(vacia)}.`, 'Suelo vacío', menos(vacias.length), 'Buscar a alguien', buscaGente(vacia))
+  const repoblar = vacia ? pon(true, 'repoblar', 'sitio', `Repoblar ${nombre(vacia)}`, `${GEO[g?.p] ? 'Es la que tienes más cerca de las que están vacías.' : 'No vive nadie.'} Basta con que llegue una persona de ${largo(vacia)}.`, 'Suelo vacío', menos(vacias.length), 'Buscar a alguien', buscaGente(vacia, c.estrenadas.has(vacia)))
     : pon(true, 'traer', 'gente', 'Traer a alguien', `Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}.`, 'Población', mas(n), 'Decírselo en X', traeGente(n))
   if (!g) return [
     ...pon(true, 'entrar', 'gente', 'Entrar en el país', 'Tus tuits deciden tu cargo. Si ya estás en la lista, al entrar sellas tu DNIA.', 'Población', mas(n), 'Entrar con X', '/api/x'),
     ...pon(l.length, 'mirar', 'voto', `Elegir ${v && enFrase(v)}`, comoVa, 'Votos', mas(v?.votos), 'Ver las candidaturas', `/concursos/${v?.id}`),
-    ...vacia ? pon(true, 'estrenar', 'sitio', 'Estrenar provincia', 'La estrena la primera persona que llega. Puede que la tuya siga libre.', 'Suelo vacío', menos(vacias.length), 'Ver cuáles', '#repoblacion') : [],
+    ...vacias.some(p => !c.estrenadas.has(p)) ? pon(true, 'estrenar', 'sitio', 'Estrenar provincia', 'La estrena la primera persona que llega. Puede que la tuya siga libre.', 'Suelo vacío', menos(vacias.length), 'Ver cuáles', '#repoblacion') : [],
   ]
   const cuenta = g.m !== false // quien no sale en el mapa no entra en las cifras, y no las puede mover
   return [
@@ -132,7 +132,8 @@ export const ganas = (g, { concurso: v }) => [
   ['ideas', 'Propones ideas y firmas las de otras personas'],
   ['movil', 'Tienes tu DNIA en el móvil y en el ordenador'],
 ].filter(Boolean)
-export const buscaGente = p => enX(`En ${nombre(p)} (${largo(p)}) no vive nadie todavía. Si eres de allí, la estrenas tú.`, rutaDe(p))
+// ya: si está estrenada y se ha quedado sin nadie
+export const buscaGente = (p, ya) => enX(`En ${nombre(p)} (${largo(p)}) no vive nadie ${ya ? 'ahora mismo. Si eres de allí, la repueblas tú.' : 'todavía. Si eres de allí, la estrenas tú.'}`, rutaDe(p))
 export const avisaSinSellar = a => enX(`@${a}, tu DNIA de la República del Simcluster está sin sellar. Se sella entrando con X, y ya firmas la Constitución.`)
 export const traeGente = n => enX(`En la República del Simcluster ya somos ${num(n)}. Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}, y una puedes ser tú.`)
 

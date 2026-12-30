@@ -9,12 +9,13 @@ import { Silueta } from '../mapa/Silueta.jsx'
 import panel from '../panel/panel.module.css'
 import css from './provincias.module.css'
 
+const frase = l => new Intl.ListFormat('es').format(l)
 export const personas = n => n === 1 ? 'una persona' : `${num(n)} personas`
 
-// Las 52, primero donde más gente vive. hay: cuánta en cada una
-export function Provincias({ hay }) {
+// Las 52, primero donde más gente vive. hay: cuánta en cada una. estrenadas: las que ya ha estrenado alguien, que pueden haberse quedado vacías
+export function Provincias({ hay, estrenadas }) {
   const g = useYo(); useEffect(() => { refresca() }, [])
-  const l = enOrden(hay), con = l.filter(x => x.n), sin = l.filter(x => !x.n)
+  const l = enOrden(hay), con = l.filter(x => x.n), ya = new Set(estrenadas), solas = l.filter(x => !x.n && ya.has(x.p)), sin = l.filter(x => !x.n && !ya.has(x.p))
   const lista = l => <ol className={css.cartas}>{l.map(({ p, n, puesto }) => (
     <li key={p}><Link href={rutaDe(p)} prefetch={false} className={`${n ? '' : css.vacia} ${g?.p === p ? css.mia : ''}`}>
       <Silueta p={p} className={css.silueta} />
@@ -24,8 +25,12 @@ export function Provincias({ hay }) {
   ))}</ol>
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Provincias</h1><p>{con.length ? sin.length ? `${con.length} con gente y ${sin.length} por estrenar` : 'Hay gente en las 52' : 'Las 52 están por estrenar'}</p></div>
+      <div className={panel.cabeza}><h1>Provincias</h1><p>{con.length === 52 ? 'Hay gente en las 52' : sin.length === 52 ? 'Las 52 están por estrenar' : frase([`${con.length} con gente`, solas.length && `${solas.length} sin nadie ahora`, sin.length && `${sin.length} por estrenar`].filter(Boolean))}</p></div>
       {con.length > 0 && lista(con)}
+      {solas.length > 0 && <>
+        <div className={panel.rotulo}><h2>Sin nadie ahora</h2><p>Se estrenaron y se han quedado vacías.</p></div>
+        {lista(solas)}
+      </>}
       {sin.length > 0 && <>
         <div className={panel.rotulo}><h2>Por estrenar</h2><p>Cada una la estrena la primera persona que llega.</p></div>
         {lista(sin)}

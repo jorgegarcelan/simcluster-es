@@ -1,4 +1,4 @@
-// Lo que enseñan /provincias y la página de cada una. Se calcula con la gente del mapa y no se guarda nada
+// Lo que enseñan /provincias y la página de cada una. Se calcula con la gente del mapa: lo único que se guarda es quién estrenó cada una
 import { GEO } from './geo.js'
 import { cuentaDerbi, curva, derbi, FUNDACION, IDS, porCerca, puesto } from './panel.js'
 import { PROVINCIAS } from './provincias.js'
@@ -16,16 +16,16 @@ export function provincia(p, gente, hay, ahora) {
 }
 
 // Cuándo ha llegado quien vive en ella ahora: la primera persona, las que hacen un número redondo y la última: [{ t, g, que, n }]
-// Es la fecha en que se apuntaron, porque de cuándo se mudó cada cual no se guarda nada. Por eso no se dice quién la estrenó
+// Es la fecha en que se apuntaron, porque de cuándo se mudó cada cual no se guarda nada. Quién la estrenó va aparte
 const REDONDOS = [5, 10, 25, 50, 100, 250, 500, 1000]
 export function historia(gente) {
   const n = gente.length, hechos = [...n ? [[1, 'primera']] : [], ...REDONDOS.filter(r => r <= n).map(r => [r, 'redondo']), ...n > 1 && !REDONDOS.includes(n) ? [[n, 'ultima']] : []]
   return hechos.map(([i, que]) => ({ t: gente[i - 1].t ?? new Date(FUNDACION).toISOString(), g: gente[i - 1], que, n: i }))
 }
 
-// La imagen que enseña X. Lleva lo mismo que se ve en ella, para que no se quede con la vieja cuando cambia
-export const cartel = (p, n, d) => `/provincias/${p}/cartel.png?v=${n}${d ? `-${d.rival}-${d.suyos}` : ''}`
-export const enCartel = (n, d) => d ? cuentaDerbi(d) : n ? 'En el resto del país no vive nadie todavía.' : 'Quien llegue primero la estrena.'
+// La imagen que enseña X. Lleva lo mismo que se ve en ella, para que no se quede con la vieja cuando cambia. ya: si está estrenada, que puede haberse quedado sin nadie
+export const cartel = (p, n, d, ya) => `/provincias/${p}/cartel.png?v=${n}${d ? `-${d.rival}-${d.suyos}` : ''}${!n && ya ? '-estrenada' : ''}`
+export const enCartel = (n, d, ya) => d ? cuentaDerbi(d) : n ? 'En el resto del país no vive nadie todavía.' : ya ? 'Ahora no vive nadie.' : 'Quien llegue primero la estrena.'
 
 // La caja en la que cabe el dibujo de una provincia: { x, y, w, h }. Los trazos de geo.js solo llevan M y L, que dicen el punto, l, que dice cuánto se mueve, y z
 const cajas = new Map()

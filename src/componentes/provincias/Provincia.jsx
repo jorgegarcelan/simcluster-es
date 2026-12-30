@@ -1,5 +1,6 @@
 'use client'
 import { useEffect } from 'react'
+import { enLargo } from '../../lib/comun/embajadas.js'
 import { aQuien, avisaSinSellar, buscaGente, cuentaDerbi, cuentaProvincia, num } from '../../lib/comun/panel.js'
 import { cartel, provincia } from '../../lib/comun/provincia.js'
 import { PROVINCIAS, rutaDe } from '../../lib/comun/provincias.js'
@@ -17,8 +18,8 @@ const CABEN = 8 // en una columna, contando los sitios libres. Con más gente, e
 const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' })
 const HECHOS = { primera: () => 'llega a la República antes que nadie de aquí.', redondo: n => `hace que ya sean ${num(n)}.${n === 5 ? ' Se plantean poner un bar.' : ''}`, ultima: () => 'es la última persona en llegar.' }
 
-// La página de una provincia. gente: quien vive en ella. hay: cuánta gente vive en cada una. total: la del país
-export function Provincia({ p, gente, hay, total, ahora }) {
+// La página de una provincia. gente: quien vive en ella. hay: cuánta gente vive en cada una. total: la del país. estreno: si está estrenada, { t: cuándo, g: quién }, con lo que se sepa
+export function Provincia({ p, gente, hay, total, estreno, ahora }) {
   const g = useYo(), soy = x => mismaArroba(x.a, g?.a); useEffect(() => { refresca() }, [])
   const [largo, nombre, frase] = PROVINCIAS[p], { n, puesto, derbi: d, dias, hoy, historia, vecinas, vacias } = provincia(p, gente, hay, ahora), mia = g?.p === p
   const sinCargo = gente.filter(x => !x.k).length, sinSellar = gente.filter(x => !x.j), avisa = g && aQuien({ ...g, p }, sinSellar)
@@ -32,14 +33,15 @@ export function Provincia({ p, gente, hay, total, ahora }) {
         <div>
           <h1 id="nombre" style={{ '--mide': Math.max(...nombre.split(' ').map(mide)) }}>{nombre}</h1>
           <p className={css.real}>{largo !== nombre && `${largo}. `}{frase}</p>
+          {estreno?.t && <p className={css.estreno}>{!estreno.g ? 'Se estrenó' : soy(estreno.g) ? 'La estrenaste tú' : <>La estrenó <Va a={estreno.g.ver}>@{estreno.g.a}</Va></>} el {enLargo(estreno.t)}.</p>}
           {n ? <dl>
             <div><dt>{n === 1 ? 'Persona' : 'Personas'}</dt><dd>{num(n)}</dd></div>
             <div><dt>Puesto</dt><dd>{puesto}.º</dd></div>
             {hoy > 0 && <div><dt>Hoy</dt><dd>+{num(hoy)}</dd></div>}
-          </dl> : <><h2>Se busca a la primera persona</h2><p>Quien llegue primero estrena la provincia.</p></>}
+          </dl> : estreno ? <><h2>Se busca a alguien</h2><p>Ahora no vive nadie.</p></> : <><h2>Se busca a la primera persona</h2><p>Quien llegue primero estrena la provincia.</p></>}
           <p className={css.haceres}>
             {g === null && muda}
-            <Va a={n ? cuentaProvincia(p, d, mia) : buscaGente(p)} className={`boton ${g === null ? 'hueco' : ''}`}>{!n ? `Buscar a alguien de ${largo}` : mia ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
+            <Va a={n ? cuentaProvincia(p, d, mia) : buscaGente(p, !!estreno)} className={`boton ${g === null ? 'hueco' : ''}`}>{!n ? `Buscar a alguien de ${largo}` : mia ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
             {g && muda}
           </p>
         </div>

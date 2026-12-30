@@ -47,7 +47,7 @@ export function MapaDelPais({ g, c }) {
 
 // Cómo va una provincia y con quién se pica. busco: la arroba que se ha buscado, que va la primera
 function Provincia({ p, c, suya, busco }) {
-  const gente = c.por.get(p) ?? [], n = gente.length, d = derbi(p, c.por), l = busco ? gente.toSorted((x, y) => (y.a === busco) - (x.a === busco)) : gente, sin = f => gente.filter(f).length, mas = d && Math.max(d.n, d.suyos)
+  const gente = c.por.get(p) ?? [], n = gente.length, d = derbi(p, c.por), ya = c.estrenadas.has(p), l = busco ? gente.toSorted((x, y) => (y.a === busco) - (x.a === busco)) : gente, sin = f => gente.filter(f).length, mas = d && Math.max(d.n, d.suyos)
   return (
     <Tarjeta id="provincia" icono="sitio" titulo={nombre(p)} dice={suya && 'La tuya'} className={css.provincia}>
       <p>{largo(p) !== nombre(p) && `${largo(p)}. `}{SITIOS[p][2]}</p>
@@ -63,9 +63,9 @@ function Provincia({ p, c, suya, busco }) {
           <p>{cuentaDerbi(d)}</p>
           {[[p, d.n], [d.rival, d.suyos]].map(([id, cuantos]) => <div key={id}><span>{nombre(id)}</span><Barrita v={cuantos / mas} className={id === p ? css.esta : ''} /><b>{num(cuantos)}</b></div>)}
         </div>}
-      </> : <p className={css.solo}>No vive nadie todavía. La estrena quien llegue primero.</p>}
+      </> : <p className={css.solo}>{ya ? 'Ahora no vive nadie.' : 'No vive nadie todavía. La estrena quien llegue primero.'}</p>}
       <div className={css.pie}>
-        <Va a={n ? cuentaProvincia(p, d, suya) : buscaGente(p)} className="boton">{!n ? 'Buscarle gente en X' : suya ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
+        <Va a={n ? cuentaProvincia(p, d, suya) : buscaGente(p, ya)} className="boton">{!n ? 'Buscarle gente en X' : suya ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
         <Va a={rutaDe(p)} className={css.haz}>Ver la provincia<Icono de="va" /></Va>
       </div>
     </Tarjeta>
