@@ -52,7 +52,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | Volver a publicar una idea o una enmienda que haya retirado el equipo | No | No | Sí |
 | Retirar una candidatura de un concurso ya cerrado | No | No | Sí |
 | Cambiar hasta cuándo se vota en un concurso, cerrarlo, volver a abrirlo y apuntar qué ha ganado | No | No | Sí |
-| Cambiar el cargo de otra persona por otro que salga de sus tuits, cambiar su provincia o su país, sacarla del mapa y cerrar sus sesiones | No | Sí | Sí |
+| Cambiar el cargo de otra persona por otro que salga de sus tuits, buscárselos si no tiene cargo, cambiar su provincia o su país, sacarla del mapa y cerrar sus sesiones | No | Sí | Sí |
 | Ponerle un cargo escrito a mano | No | No | Sí |
 | Quitar a otra persona de la lista y vetar su cuenta de X | No | Hasta 10 personas en 24 horas | Sí |
 | Ver las cuentas vetadas y levantar un veto | No | Sí, menos los que pone el superadmin | Sí |
@@ -64,7 +64,8 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 
 - El superadmin es el DNIA número 1, y no hay otro. Desde la web no se puede quitar ni dar ese rol.
 - Solo se toca a quien tiene menos rol, y lo suyo: un admin no puede con otro admin ni con el superadmin, y quien modera, tampoco con otra persona que modera. Nadie se cambia el rol.
-- La ficha enseña al equipo, también de quien no sale en el mapa, el cargo, la provincia, el país si lo ha dicho, el enlace a su pasaporte, cuándo se apuntó, si ha entrado con X y en cuántos navegadores tiene la sesión abierta. A los admins, también las otras propuestas de cargo. No enseña el número de su cuenta de X.
+- La ficha enseña al equipo, también de quien no sale en el mapa, el cargo, la provincia, el país si lo ha dicho, el enlace a su pasaporte, cuándo se apuntó, si ha entrado con X y en cuántos navegadores tiene la sesión abierta. De quien no tiene cargo, también si ya se han buscado sus tuits. A los admins, también las otras propuestas de cargo. No enseña el número de su cuenta de X.
+- Los admins pueden buscar los tuits públicos de quien no tiene cargo, aunque no haya entrado con X. Se buscan y se tratan igual que cuando lo pide cada cual, y tampoco se guardan.
 - El equipo puede sacar a alguien del mapa, pero no ponerlo: eso solo lo hace cada cual desde su perfil.
 - Quitar a alguien borra lo mismo que si se quitara, y puede volver a entrar. Vetar borra lo mismo y, además, esa cuenta de X no puede volver a entrar, aunque cambie de arroba. De las cuentas vetadas, los admins ven un enlace a su perfil de X, que lleva su número. Si se levanta el veto, la cuenta puede entrar otra vez, con otro DNIA, y lo borrado no vuelve. La base de datos tampoco deja entrar a una cuenta vetada, aunque la web fallara al mirarlo.
 - De quien no ha entrado nunca con X no sabemos cuál es su cuenta, así que se veta su arroba, que es lo que ven los admins. El veto pasa a la primera cuenta que intente entrar con ella. Si esa persona cambia antes de arroba, podrá entrar, y si la arroba la coge otra, le tocará a ella hasta que se levante.

@@ -133,6 +133,7 @@ export const busca = (a, clave) => base.lee(async sql => {
   const [{ abierta }] = await sql`select abierta from republica.estado`; if (!abierta) throw cerrada(); return null
 })
 export const turno = ip => gasta('cargos', ip)
+export const turnoBuscaDelEquipo = ip => gasta('busca', ip) // el mismo tope, pero sin mirar si ya se habían buscado
 export const turnoBusca = (a, clave, ip) => toca(a, clave, async (sql, g, sal) => { if (!vista(g).busca || !await cabe(sql, sal, 'busca', ip)) return { igual: true, bien: false }; await sql`update republica.personas set buscada = true where id = ${id(a)}`; return { bien: true } }) // una vez por persona, salga o no
 
 // Pone cargos detrás de los que ya tuviera. Los que son de otra persona no entran: no los deja pasar la base, ni aunque se pidan a la vez. Devuelve los que han entrado

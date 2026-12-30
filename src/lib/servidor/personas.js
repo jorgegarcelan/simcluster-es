@@ -7,19 +7,20 @@ import { asunto, cargosDe, tuitDe } from './cargo.js'
 import { concursos } from './concursos.js'
 import { carne, esNumero, sobre } from './equipo.js'
 import { ideas } from './ideas.js'
-import { domicilio, persona, ponCargo, rango, releva, rolDe, seVa, toca, todas, turno, ver, vive } from './lista.js'
+import { domicilio, persona, ponCargo, rango, releva, rolDe, seVa, toca, todas, turno, turnoBuscaDelEquipo, ver, vive } from './lista.js'
 import { id } from './participa.js'
 import { apunta } from './registro.js'
+import { tuitsDe } from './tuits.js'
 
 // ---------- Verlas. No salen ni el número de su cuenta de X, ni los resúmenes de sus claves, ni a quién ha votado
 const resumen = g => ({ ...carne(g), t: g.t, p: vive(g), e: g.e, m: !g.x, j: !!g.j }) // m: sale en el mapa; j: ha entrado con X
 // De la última en llegar a la primera, que son las que faltan por mirar
 export const personas = async () => (await todas()).map(resumen).reverse()
-// Una, con lo que ha hecho. n: su número, como viene en la dirección. toca: si quien mira manda sobre ella. otras: las otras propuestas de cargo que tiene, para quien se lo puede cambiar
+// Una, con lo que ha hecho. n: su número, como viene en la dirección. toca: si quien mira manda sobre ella. otras: las otras propuestas de cargo que tiene, para quien se lo puede cambiar. buscados: si no tiene cargo, si ya se han buscado sus tuits
 export async function una(yo, n) {
   const [f] = /^\d{1,9}$/.test(n) ? await base.lee(sql => sql`select * from republica.gente where numero = ${+n}`) : []; if (!f) return { persona: null }
   const g = persona(f), suyas = (await concursos(yo.a, yo.rol)).flatMap(c => c.candidaturas.filter(x => x.a === g.a).map(x => ({ ...x, concurso: c.id, abierto: c.abierto })))
-  return { persona: { ...resumen(g), porque: g.k?.[1], sesiones: g.s?.length ?? 0, toca: manda(yo.rol, rango(g)), ...(puede(yo.rol, 'cambiar') && { otras: g.o ?? [] }) }, ideas: await ideas(yo.a, yo.rol, g.a), candidaturas: suyas }
+  return { persona: { ...resumen(g), porque: g.k?.[1], ...(!g.k && { buscados: !!g.b }), sesiones: g.s?.length ?? 0, toca: manda(yo.rol, rango(g)), ...(puede(yo.rol, 'cambiar') && { otras: g.o ?? [] }) }, ideas: await ideas(yo.a, yo.rol, g.a), candidaturas: suyas }
 }
 
 // ---------- Cambiarles algo. Lo de antes y lo de ahora va como texto del registro, para que se borre si esa persona se va
@@ -32,7 +33,8 @@ export const eligeCargo = (a, clave, n, propuesta) => sobre(a, clave, 'cambiar',
   await sql`delete from republica.cargos where persona = ${id(otra.a)} and orden = ${antes.orden}`; await sql`update republica.cargos set orden = ${antes.orden} where persona = ${id(otra.a)} and orden = ${nueva.orden}`
   await apuntaCargo(sql, yo, n, antes, nueva.cargo); return {}
 })
-// Leer el tuit y pedir los cargos tarda y cuesta dinero, así que se mira antes si puede, y otra vez al guardarlo. Mientras tanto no se bloquea a nadie
+// Leer los tuits y pedir los cargos tarda y cuesta dinero, así que se mira antes si puede, y otra vez al guardarlo. Mientras tanto no se bloquea a nadie
+// De un tuit suyo, por su enlace
 export async function cargoDeTuit(a, clave, n, enlace, ip) {
   const de = await sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => ({ igual: true, a: otra.a })); if (!de.a) return de
   const t = await tuitDe(enlace, de.a); if (t.error) return { mal: t.error }
@@ -41,6 +43,18 @@ export async function cargoDeTuit(a, clave, n, enlace, ip) {
   return sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => {
     const [antes] = await lleva(sql, otra.a), [k] = await releva(sql, otra.a, antes?.cargo, propuestas); if (!k) return { igual: true, mal: 'De ese tuit no ha salido ningún cargo que esté libre. Prueba con otro.' }
     await apuntaCargo(sql, yo, n, antes, k[0]); return {}
+  })
+}
+// De los que se encuentren, como cuando los busca ella, pero las veces que haga falta y solo si no tiene cargo. Si no sale ninguno, quedan por buscados
+const sinCargo = async (sql, a) => !(await lleva(sql, a)).length, TIENE = { igual: true, mal: 'Ya tiene cargo.' }
+export async function buscaCargo(a, clave, n, ip) {
+  const de = await sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => await sinCargo(sql, otra.a) ? { igual: true, a: otra.a } : TIENE); if (!de.a) return de
+  if (!(await turnoBuscaDelEquipo(ip)).bien) return { tope: true }
+  const l = await tuitsDe(de.a), propuestas = l ? await cargosDe(l) : []
+  return sobre(a, clave, 'cambiar', n, async (sql, yo, otra) => {
+    if (!await sinCargo(sql, otra.a)) return TIENE
+    const [k] = await releva(sql, otra.a, null, propuestas); if (k) { await apuntaCargo(sql, yo, n, null, k[0]); return {} }
+    await sql`update republica.personas set buscada = true where numero = ${n}`; return { mal: l ? 'Hay tuits suyos, pero no ha salido ningún cargo que esté libre. Prueba otra vez o pega un tuit suyo.' : 'No hemos encontrado tuits suyos. Pega el enlace de uno.' }
   })
 }
 // A mano, solo el superadmin. Pasa las mismas reglas que los demás, y tampoco se repite
