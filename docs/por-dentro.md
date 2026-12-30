@@ -46,6 +46,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Las tareas dependen de lo que le falta a cada persona, y llevan la cifra que mueven, antes y después. Para avisar a alguien se ofrece a una sola persona, que sale de la arroba de quien mira: así no le escribe todo el mundo a la misma.
 - A quien está en la lista y no ha entrado con X, lo primero que le dice es eso, con lo que gana, en `ganas`. Ahí solo va lo que hoy es verdad: si cambia lo que se puede hacer sin entrar, hay que cambiarlo.
 - Del concurso sale el recuento, y nunca quién ha votado.
+- Quien ya tiene el DNIA sellado, con cargo y provincia, entra por aquí: si abre `/`, un guion en línea lo lleva al panel, y la bandera de la barra también. Al volver de X sí pasa por la portada, que es donde se sella. A los demás la portada les pide lo que falta, de una en una y con un solo botón amarillo: la provincia, el cargo y, si solo queda eso, entrar con X. Está en `src/componentes/comun/alPanel.js`.
 
 **La hoja de ruta**, en `/hoja-de-ruta`, sale de `src/lib/comun/etapas.js`: las que llevan `ahora` están abiertas. La tabla y la insignia del README se cambian a la vez, y una prueba avisa si no coinciden. Las ideas se guardan con el `id` de su etapa, así que se pueden reordenar sin tocar la base.
 

@@ -9,6 +9,7 @@ import { pinta } from './pinta.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), { GET } = await import('../src/app/api/panel/route.js'), { GET: fundadores } = await import('../src/app/api/fundadores/route.js')
 const { aQuien, boletin, cerca, cuentaDerbi, cuentaIndicador, cuentas, curva, derbi, estreno, FUNDACION, hito, indicadores, inflacion, num, ganas, numero, pct, tareas } = await import('../src/lib/comun/panel.js'), { PROVINCIAS } = await import('../src/lib/comun/provincias.js'), { GEO } = await import('../src/lib/comun/geo.js')
+const { SALTA, alPanel } = await import('../src/componentes/comun/alPanel.js'), { Dentro } = await import('../src/componentes/portada/Dentro.jsx')
 const { TeToca } = await import('../src/componentes/panel/TeToca.jsx'), { Cifras } = await import('../src/componentes/panel/Cifras.jsx'), { Agenda } = await import('../src/componentes/panel/Agenda.jsx'), { Actualidad } = await import('../src/componentes/panel/Actualidad.jsx'), { Poder } = await import('../src/componentes/panel/Poder.jsx')
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.github = { commits: [], issues: [] } })
 
@@ -162,4 +163,16 @@ test('el panel dice cómo va el voto, pero no quién ha votado', () => {
 test('con el país vacío o sin parte de los datos, sigue saliendo entero', () => {
   for (const c of [cuentas({ gente: [] }, HOY), cuenta([]), cuenta([], { ideas: undefined }), cuenta(carnet([ANA]), { concursos: undefined })]) for (const g of [null, ANA]) assert.doesNotMatch(Object.values(todo(g, c, false)).join(''), /\bNaN\b|undefined|Infinity|null/)
   assert.match(pinta(Poder, { g: null, c: cuenta([]) }), /class="lapiz">Vacante/, 'lo que no hay sale a lápiz')
+})
+
+test('quien tiene el DNIA completo entra por el panel, y a los demás no se les cambia la página', () => {
+  const abre = (g, { pathname = '/', hash = '', search = '' } = {}, lista = JSON.stringify(g)) => { let va = null; new Function('location', 'localStorage', SALTA)({ pathname, hash, search, replace: a => { va = a } }, { lista }); return va }
+  const ana = { a: 'ana', j: true, k: ['Notario/a', 'x'], sitio: false }, faltan = [{ ...ana, j: false }, { ...ana, k: undefined }, { ...ana, sitio: true }]
+  assert.equal(abre(ana), '/panel'); for (const g of faltan) { assert.equal(abre(g), null); assert.equal(alPanel(g), false) }
+  for (const l of [{ hash: '#x=bien' }, { search: '?x=1' }, { pathname: '/mapa' }, { pathname: '/panel' }]) assert.equal(abre(ana, l), null)
+  for (const roto of [undefined, '', 'null', '{', '{"ya":true}']) assert.equal(abre(null, {}, roto), null)
+  const portada = g => pinta(Dentro, { lista: { r: { ...g, n: 1 }, avisos: {} } }); assert.match(portada(ana), /href="\/panel"/); assert.doesNotMatch(portada(ana), /Te falta|\/api\/x/)
+  const amarillos = g => [...portada(g).matchAll(/class="boton"[^>]*>([^<]+)/g)].map(m => m[1]), [sinX, sinCargo, sinSitio] = faltan
+  assert.deepEqual(amarillos(ana), ['Contarlo en X']); assert.deepEqual(amarillos(sinX), ['Entrar con X']); assert.match(portada(sinX), /href="\/panel"/); assert.match(portada(sinX), /firmas la Constitución/); assert.doesNotMatch(portada({ ...sinX, m: false }), /Constitución/)
+  for (const g of [sinCargo, sinSitio]) assert.doesNotMatch(portada(g), /href="\/panel"/); assert.deepEqual(amarillos({ ...sinX, k: undefined, busca: true }), ['Dame un cargo'], 'el cargo va antes'); assert.deepEqual(amarillos({ ...sinX, sitio: true }), ['Seguir'], 'y la provincia, antes que el cargo')
 })
