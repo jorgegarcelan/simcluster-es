@@ -36,6 +36,7 @@ export function Actualidad({ g, c, concursos, firma }) {
             <div><p>{ver ? <Va a={ver}>@{a}</Va> : <b>@{a}</b>} {dice}</p><p><time dateTime={x.t}>{cuando(x.t, c.ahora)}</time>{!(soy && x.que === 'alta') && <Va a={va(a)}>{verbo}</Va>}</p></div>
           </li>
         ) })}</ol> : <p>Hoy no ha pasado nada. Se puede arreglar.</p>}
+        <div className={css.pie}><Va a="/boletin" className={css.haz}>Leer el número de hoy<Icono de="va" /></Va></div>
       </Tarjeta>
       {c.ideas && <PorFirmar g={g} ideas={c.ideas} firma={firma} />}
       {c.concurso && <Concurso v={c.concurso} />}
