@@ -1,5 +1,6 @@
 // La lista llena de gente inventada, para `npm run dev`. Al parar, se borra
 import { randomBytes } from 'node:crypto'
+import { CONCURSOS } from '../src/lib/comun/concursos.js'
 import { FUERA } from '../src/lib/comun/embajadas.js'
 import { PROVINCIAS } from '../src/lib/comun/provincias.js'
 import { put } from './almacen.mjs'
@@ -51,6 +52,7 @@ const IDEAS = [ // [etapa, texto, cuántas firmas]. O, en vez de la etapa, { art
 ]
 const PRESENTADAS = { // [texto, por qué, cuántos votos, qué diseños lleva]
   moneda: [['El token', 'Cinco aves que se pueden ver desde la ventana mientras compila.', 9, 'aves'], ['El duro', 'Porque lo es.', 6, 'duros'], ['La perra chica', 'Ya existió, y era de un país con menos presupuesto.', 4, 'perras'], ['El commit', 'Porque cuesta hacerlo y luego nadie lo lee.', 1]],
+  dnia: [['Carné de biblioteca', 'Es el único carné que da cosas gratis.', 6, 'biblioteca'], ['Turno de noche', 'Casi todo se ha desplegado a esas horas.', 4, 'noche'], ['En blanco, que ya se rellenará', '', 1, 'blanco']],
 }
 // Sus imágenes, en el almacén, como las deja src/lib/servidor/imagenes.js
 const guarda = cual => Promise.all((DISENOS[cual]?.() ?? []).map(async cv => { const n = `${randomBytes(12).toString('hex')}-${cv.width}x${cv.height}`; await put(`disenos/${n}`, await cv.encode('jpeg', 86), { contentType: 'image/jpeg' }); return n }))
@@ -67,7 +69,8 @@ if (!(await todas()).length) {
   await cambia(async sql => { for (let i = 0; i < 14; i++) for (const por of Object.keys(MOTIVOS).slice(0, 7)) { const n = Math.floor(Math.random() * 4); if (n) await sql`insert into republica.citaciones (dia, motivo, citas, entran) values (current_date - ${i}::int, ${por}, ${n}, ${+(n > 2)})` } })
   // Directamente en las tablas, para que haya algo que ver también cuando el concurso se haya cerrado
   await cambia(async sql => {
-    for (const [concurso, l] of Object.entries(PRESENTADAS)) {
+    const sinEmpezar = CONCURSOS.filter(c => c.desde && !c.aplazado && new Date(c.desde) > new Date()).map(c => c.id) // ahí todavía no se ha podido presentar nadie
+    for (const [concurso, l] of Object.entries(PRESENTADAS).filter(([id]) => !sinEmpezar.includes(id))) {
       const votan = dentro.toSorted(() => Math.random() - .5)
       for (const [i, [texto, porque, votos, disenos]] of l.entries()) {
         const id = randomBytes(6).toString('hex'), [de] = dentro[i + 8]; await sql`insert into republica.candidaturas (id, concurso, de, texto, porque, imagenes) values (${id}, ${concurso}, ${de}, ${texto}, nullif(${porque}, ''), ${JSON.stringify(await guarda(disenos))}::jsonb)`

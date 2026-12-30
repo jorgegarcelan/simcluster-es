@@ -1,4 +1,4 @@
-// Saca el PNG de cada plantilla de los concursos y el ejemplo de los billetes. Las plantillas se dibujan en su SVG, en public/plantillas; el ejemplo lo dibuja el taller. Al cambiar una cosa o la otra hay que volver a pasarlo. Se usa con «npm run plantillas»
+// Saca el PNG de cada plantilla de los concursos y los ejemplos. Las plantillas se dibujan en su SVG, en public/plantillas; el ejemplo de los billetes lo dibuja el taller, y el del DNIA es el que hay ahora, con alguien inventado. Al cambiar una cosa o la otra hay que volver a pasarlo. Se usa con «npm run plantillas»
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
@@ -16,3 +16,9 @@ const { billete, reverso, serie } = await import('../src/lib/comun/dinero.js'), 
 for (const [f, cara] of [['serie-anverso.webp', billete], ['serie-reverso.webp', reverso]]) {
   const cv = await serie(cara, { ...sortea(12), leyenda: 'Plus ultrathink' }, { nombre: 'La muestra', a: 'ana' }); writeFileSync(new URL(f, AQUI), await cv.encode('webp', 80)); console.log(f, `${cv.width} × ${cv.height}`)
 }
+
+// El número 0 no lo tiene nadie: la lista empieza en el 1
+letra('special-gothic-latin-600-normal', 'Special Gothic'); letra('nothing-you-could-do-latin-400-normal', 'Nothing You Could Do')
+const { dnia, tampon } = await import('../src/lib/comun/dnia.js'), carne = createCanvas(1600, 1000)
+dnia(carne, { arroba: 'ana', numero: 0, cargo: 'Notaria de Cafés Pendientes', provincia: '28' }); tampon(carne.getContext('2d'), Date.UTC(2026, 11, 28), 1, true)
+writeFileSync(new URL('dnia-de-ahora.webp', AQUI), await carne.encode('webp', 85)); console.log('dnia-de-ahora.webp', '1600 × 1000')

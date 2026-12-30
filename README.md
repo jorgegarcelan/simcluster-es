@@ -52,7 +52,7 @@ El país se abre por etapas, en este orden.
 | Etapa | Qué pasa |
 | --- | --- |
 | **1. Proceso constituyente** (ahora) | La gente entra, saca su [DNIA](https://republicadelsimcluster.tech) y sale en el [mapa](https://republicadelsimcluster.tech/mapa). |
-| **2. Concursos** (ahora) | La gente propone y vota [la moneda y los billetes](https://republicadelsimcluster.tech/concursos/moneda): cómo se llaman y cómo son. Después, el lema, la televisión pública y los periódicos. |
+| **2. Concursos** (ahora) | La gente propone y vota [lo que le falta al país](https://republicadelsimcluster.tech/concursos): el diseño del DNIA, y la moneda y los billetes. El siguiente también se pide allí. |
 | **3. Población simulada** | Llegan vecinos inventados, que opinan de lo que se decide. |
 | **4. Elecciones y Gobierno** | Se eligen diputados y, después, presidencia y ministerios. |
 | **5. Empresas públicas y bolsa** | Se decide quién las lleva y arranca el índice. |

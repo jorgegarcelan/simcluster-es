@@ -1,6 +1,6 @@
 // Las candidaturas de cada concurso y los votos. Verlas puede cualquiera; presentarse y votar, quien ha entrado con X. Qué concursos hay está en src/lib/comun/concursos.js; cuándo se cierran y qué ha ganado, si se ha cambiado desde /administracion, en la base
 import { randomBytes } from 'node:crypto'
-import { abre, concurso, CONCURSOS, enOrden, loQuePide, pegaEn, PORQUE, queEspera, sePresenta } from '../comun/concursos.js'
+import { abre, concurso, CONCURSOS, enOrden, loQuePide, pegaEn, PORQUE, queEspera, queFalta, sePresenta } from '../comun/concursos.js'
 import { puede } from '../comun/equipo.js'
 import * as base from './base.js'
 import { borra, guarda, tira } from './imagenes.js'
@@ -38,6 +38,7 @@ export async function presenta(a, clave, { concurso: cual, texto, porque, imagen
   const cerrado = noAdmite(c); if (cerrado) return cerrado
   const mal = pegaEn(c, t) ?? (p && pega(p, PORQUE)); if (mal) return { mal }
   if (!Array.isArray(suyas) || suyas.length > (c.imagenes ?? 0)) return { mal: c.imagenes ? `Caben ${c.imagenes} imágenes como mucho.` : 'Este concurso no lleva imágenes.' }
+  const falta = queFalta(c, suyas.length); if (falta) return { mal: `Falta por poner ${falta}.` }
   const no = await conX(a, clave, async (sql, sal) => (await yaEsta(sql, c, a)).length ? { mal: YA } : await cabe(sql, sal, 'candidaturas', ip) ? null : { igual: true, tope: true }); if (no) return no
   if (!await textoVale(p ? `${t}\n${p}` : t)) return { mal: 'El texto no se puede publicar: no pasa la revisión. Prueba a decirlo de otra manera.' }
   const { imagenes, mal: ninguna } = await guarda(suyas); if (ninguna) return { mal: ninguna }

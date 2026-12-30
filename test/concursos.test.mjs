@@ -10,7 +10,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js'), rutaDisenos = await import('../src/app/api/disenos/[nombre]/route.js')
-const { abre, cambiaDibujos, cierra, concurso, CONCURSOS, conOtroNombre, enOrden, pegaEn, plazo, PORQUE, primera, queEspera, sePresenta } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1); delete moneda.desde; delete moneda.aplazado // aquí solo están el de la moneda, sin aplazar, y los inventados
+const { abre, cambiaDibujos, cierra, concurso, CONCURSOS, conOtroNombre, enOrden, pegaEn, pideElVoto, plazo, PORQUE, primera, queEspera, sePresenta } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1); delete moneda.desde; delete moneda.aplazado // aquí solo están el de la moneda, sin aplazar, y los inventados
 const otro = { id: 'otro', titulo: 'Otro', que: '', gana: '', pide: 'Otra cosa', largo: { min: 3, max: 80 } }; CONCURSOS.push(otro) // para ver que cada uno va por su lado, y que no todos llevan imágenes
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) { c.hasta = new Date(Date.now() + 864e5).toISOString(); delete c.desde; delete c.aplazado } })
@@ -81,6 +81,12 @@ test('solo entran imágenes, las justas, y si se pueden enseñar', async () => {
   pega.revisa = () => null; assert.ok((await manda([buena])).c >= 500, 'si no se puede revisar, no se publica'); assert.deepEqual([await guardadas(), await va()], [[], []])
   pega.revisa = () => { vistas++; return true }; vistas = 0; assert.equal((await manda([buena])).c, 200); assert.equal((await manda([buena])).c, 400); assert.equal(vistas, 1, 'a quien ya se ha presentado no se le revisa nada'); assert.equal((await guardadas()).length, 1)
   assert.equal((await (await dentro('berto'))('POST', { concurso: 'moneda', texto: 'EL DURO', imagenes: [buena] })).c, 400); assert.equal((await guardadas()).length, 1, 'las de quien llega tarde se borran')
+})
+
+test('donde hacen falta las dos caras no entra quien pone menos, y se le dice cuál falta', async t => {
+  moneda.caras = ['anverso', 'reverso']; t.after(() => { delete moneda.caras }); const ana = await dentro('ana'), buena = await foto(), con = imagenes => ana('POST', { concurso: 'moneda', texto: 'El duro', imagenes })
+  for (const [l, falta] of [[undefined, 'el anverso y el reverso'], [[], 'el anverso y el reverso'], [[buena], 'el reverso']]) { const r = await con(l); assert.deepEqual([r.c, r.dice], [400, `Falta por poner ${falta}.`]) }
+  assert.deepEqual([await guardadas(), await va()], [[], []]); assert.equal((await con([buena, buena])).c, 200); assert.equal((await guardadas()).length, 2)
 })
 
 test('el nombre y el porqué también se revisan, y si no pasan no se guarda nada', async () => {
@@ -165,9 +171,15 @@ test('los que esperan van detrás de los que se votan y delante de los cerrados,
   assert.deepEqual([{}, { espera: true }, { espera: true, aplazado: true }, { aplazado: true }].map(sePresenta), [true, false, true, true]); assert.equal(concurso('moneda', [{ id: 'moneda', hasta: moneda.hasta, espera: true }]).espera, true)
 })
 
+test('el tuit para pedir el voto lleva la fecha y el enlace, y no menciona a nadie', () => {
+  for (const c of DE_VERDAD) for (const espera of c.desde ? [undefined, true] : [undefined]) {
+    const t = new URL(pideElVoto({ ...c, espera }, { texto: 'La mía' })).searchParams.get('text'); assert.doesNotMatch(t, /@|undefined/, c.id); assert.ok(t.includes('«La mía»') && t.endsWith(`: https://republicadelsimcluster.tech/concursos/${c.id}`), t); assert.match(t, espera ? /Se vota desde el / : /Se vota hasta el /)
+  }
+})
+
 test('los concursos están bien puestos', () => {
   for (const c of DE_VERDAD) if (c.gano) assert.ok(!pegaEn(c, c.gano) && new Date(c.hasta) < new Date(), 'gano se apunta al cerrarse')
-  for (const c of DE_VERDAD) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80 && (c.imagenes ?? 0) <= 12); assert.match(c.hasta, /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/); if (c.desde) { assert.match(c.desde, /^\d{4}-\d\d-\d\dT00:00:00\+0[12]:00$/); assert.ok(new Date(c.desde) < new Date(c.hasta)) } else assert.ok(!c.aplazado, 'hay que decir cuándo vuelve') }
+  for (const c of DE_VERDAD) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80 && (c.imagenes ?? 0) <= 12 && (c.caras?.length ?? 0) <= (c.imagenes ?? 0)); assert.match(c.hasta, /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/); if (c.desde) { assert.match(c.desde, /^\d{4}-\d\d-\d\dT00:00:00\+0[12]:00$/); assert.ok(new Date(c.desde) < new Date(c.hasta)) } else assert.ok(!c.aplazado, 'hay que decir cuándo vuelve') }
   assert.equal(DE_VERDAD[0].id, 'moneda'); assert.equal(new Set(DE_VERDAD.map(c => c.id)).size, DE_VERDAD.length); assert.equal(cierra({ hasta: '2027-01-10T23:59:59+01:00' }), 'domingo 10 de enero')
 })
 
@@ -186,6 +198,7 @@ test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son c
     }
     for (const { id, mide } of c.ejemplo ?? []) { const f = await loadImage(lee(`plantillas/${id}.webp`)); assert.deepEqual([f.width, f.height], mide, id); assert.ok(t.includes(`/plantillas/${id}.webp`)) }
   }
+  const dnia = DE_VERDAD.find(c => c.id === 'dnia'); assert.match(encargo(dnia), /Las imágenes: el anverso y el reverso, en ese orden\. 3 como mucho/); assert.ok(reglas(dnia).some(r => r.startsWith('Hay que poner el anverso y el reverso, en ese orden. Caben 3 imágenes.'))); assert.doesNotMatch(encargo(dnia), /o ninguna|Si quiero, haz también el reverso/); assert.match(encargo(moneda), /hasta 6 imágenes, o ninguna/)
   assert.doesNotMatch(encargo({ ...otro, encargo: ['Que rime.'] }), /im[aá]gen|plantilla|undefined/i, 'uno sin imágenes no habla de ellas')
   assert.match(encargo(moneda), /ya tengo un nombre o una idea/); assert.match(encargo({ ...otro, encargo: [] }), /ya tengo un texto o una idea/)
   assert.match(encargo(moneda), /hecho en el taller/); assert.doesNotMatch(encargo({ ...moneda, id: 'cartel' }), /taller de la web/, 'el taller solo dibuja dinero')
@@ -218,6 +231,7 @@ test('el formulario solo pide imágenes si el concurso las lleva, y solo ofrece 
   assert.doesNotMatch(deOtro, /im[aá]gen|diseño|taller|plantilla|nombre|undefined|NaN|fieldset|type="file"/i); assert.match(deOtro, /El texto, hasta 80 caracteres\. Una IA/)
   assert.match(deCartel, /hasta 6 imágenes.+type="file".+¿No tienes ninguna\? <a href="#plantillas">Baja una plantilla<\/a><\/p>/); assert.doesNotMatch(deCartel, /taller|nombre/i)
   assert.match(sinPlantillas, /type="file"/); assert.doesNotMatch(sinPlantillas, /¿No tienes ninguna/, 'sin taller ni plantillas no hay nada que ofrecer')
+  assert.match(pinta(Presentarse, { c: { ...cartel, caras: ['anverso', 'reverso'] } }), /\(anverso y reverso, hasta 6 imágenes\).+type="file".+Pon el anverso y el reverso<\/label>/); assert.match(deCartel, /Elige imágenes o suéltalas aquí/)
   assert.match(deMoneda, /type="file".+Dibújalas en el taller<\/button> o <a href="#plantillas">baja una plantilla<\/a>.+El nombre, hasta 24 caracteres\. Las imágenes tienen que ser tuyas\. Una IA/)
 })
 

@@ -116,7 +116,7 @@ test('los artículos: cada uno con su id, su texto y su sitio', async () => {
   const { ARTICULOS, NUEVO, TITULOS, aQueVa, seEnmienda } = await import('../src/lib/comun/constitucion.js'), ids = ARTICULOS.map(x => x.id)
   assert.equal(new Set([...ids, NUEVO]).size, ids.length + 1); for (const id of [...ids, NUEVO]) assert.match(id, /^[a-z]{1,20}$/, 'lo exige la base de datos'); assert.deepEqual(ARTICULOS.map(x => x.n), ids.map((_, i) => i + 1)); assert.equal(new Set(TITULOS.map(t => t.id)).size, TITULOS.length)
   const textos = await readFile(new URL('../src/componentes/constitucion/articulos.jsx', import.meta.url), 'utf8'); for (const id of ids) assert.match(textos, new RegExp(`^  ${id}: \\{`, 'm'), `${id} no tiene texto`)
-  assert.deepEqual(ids.filter(id => !seEnmienda(id)), ['bandera', 'moneda', 'intocable']); assert.deepEqual(['capital', NUEVO, 'yanoesta'].map(aQueVa), ['Enmienda al artículo 4, de la capital', 'Enmienda para añadir un artículo', 'Enmienda a la Constitución'])
+  assert.deepEqual(ids.filter(id => !seEnmienda(id)), ['bandera', 'diseno', 'moneda', 'intocable']); assert.deepEqual(['capital', NUEVO, 'yanoesta'].map(aQueVa), ['Enmienda al artículo 4, de la capital', 'Enmienda para añadir un artículo', 'Enmienda a la Constitución'])
 })
 
 test('las etapas dicen lo mismo en la web y en el README', async () => {

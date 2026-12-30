@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <title>Plantilla del anverso del DNIA de la República del Simcluster</title>
+  <desc>Dibuja en el grupo «dnia», y cambia el papel y el marco si quieres. Lo azul son guías: borra entero el grupo «guias» antes de guardar.</desc>
+  <g id="papel"><rect width="1600" height="1000" fill="#fff"/></g>
+  <g id="marco"><rect x="3" y="3" width="1594" height="994" rx="54" fill="none" stroke="#17141f" stroke-width="6"/></g>
+  <g id="dnia"></g>
+  <g id="guias">
+   <g fill="none" stroke="#1b2f6e" stroke-width="3" stroke-dasharray="12 10">
+    <rect x="64" y="36" width="174" height="116"/>
+    <rect x="64" y="238" width="348" height="451"/>
+    <path d="M456 340H1536M460 472H980M1020 472H1536M460 588H1536M460 640H1536M460 768H1040M64 188H1536M64 822H1536"/>
+    <rect x="1076" y="648" width="380" height="124" transform="rotate(-7 1266 712)"/>
+   </g>
+   <g fill="#1b2f6e">
+    <g font-family='"Special Gothic Expanded One", "Arial Black", sans-serif'>
+     <text x="272" y="110" font-size="44">República del Simcluster</text>
+     <text x="1536" y="122" font-size="80" text-anchor="end">DNIA</text>
+     <text x="238" y="460" font-size="48" text-anchor="middle">Foto</text>
+     <text x="456" y="320" font-size="72">@arroba_larga_15</text>
+     <text x="800" y="884" font-size="40" text-anchor="middle">Lo que quieras</text>
+    </g>
+    <g font-family='"Special Gothic", Arial, sans-serif' font-size="30">
+     <text x="151" y="104" font-size="26" text-anchor="middle">Bandera</text>
+     <text x="238" y="502" font-size="26" text-anchor="middle">348 × 451 px</text>
+     <text x="238" y="744" font-size="28" text-anchor="middle">Firma</text>
+     <text x="460" y="410">Número de DNIA</text><text x="460" y="456" font-size="40">000000000T</text>
+     <text x="1020" y="410">Válido hasta</text><text x="1020" y="456" font-size="40">Que se caiga producción</text>
+     <text x="460" y="526">Cargo</text><text x="460" y="572" font-size="40">Una línea, si es corto,</text><text x="460" y="626" font-size="40">o dos, si es largo</text>
+     <text x="460" y="706">Provincia o embajada</text><text x="460" y="752" font-size="40">La que le toque</text>
+     <text x="1266" y="722" font-size="28" text-anchor="middle" transform="rotate(-7 1266 712)">Aquí cae el sello</text>
+     <text x="800" y="926" font-size="28" text-anchor="middle">Ahora van dos líneas como las de un pasaporte.</text>
+     <text x="800" y="962" font-size="24" text-anchor="middle">Lo azul son guías: que no salga en tu diseño.</text>
+    </g>
+   </g>
+  </g>
+</svg>

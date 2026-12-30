@@ -1,4 +1,4 @@
-// Los diseños de moneda y billetes que presenta la gente inventada. Se dibujan al arrancar, para no tener imágenes en el repositorio
+// Los diseños de moneda, de billetes y de DNIA que presenta la gente inventada. Se dibujan al arrancar, para no tener imágenes en el repositorio
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, Path2D } from '@napi-rs/canvas'
 
@@ -76,7 +76,28 @@ function perra(fondo, pelo, collar, vale, pie) {
   letra(x, vale, 500, 1200, 220, CREMA, { al: 'center' }); letra(x, pie, 500, 1274, 44, CREMA, { al: 'center', f: 'Texto' }); letra(x, 'República del Simcluster', 500, 170, 44, CREMA, { al: 'center', f: 'Texto' }); return cv
 }
 
+// Un DNIA con los datos de alguien que no existe. adorna: lo que lleva debajo
+function carne([fondo, tinta, fuerte], adorna) {
+  const cv = createCanvas(1600, 1000), x = cv.getContext('2d'); x.fillStyle = fondo; x.fillRect(0, 0, 1600, 1000); adorna(x)
+  letra(x, 'República del Simcluster', 90, 150, 62, tinta); letra(x, 'DNIA', 1510, 170, 110, fuerte, { al: 'right' })
+  x.fillStyle = fuerte; x.fillRect(90, 250, 360, 460); bola(x, fondo, 270, 420, 88); pinta(x, fondo, 'M120 710C120 580 200 540 270 540C340 540 420 580 420 710Z')
+  letra(x, '@ana', 520, 350, 110, tinta); for (const [i, [que, dato]] of [['Número', '000000000T'], ['Cargo', 'Notaria de Cafés Pendientes'], ['Provincia', 'RAMdrid'], ['Válido hasta', 'Que se caiga producción']].entries()) { letra(x, que, 520, 440 + i * 108, 30, fuerte, { f: 'Texto' }); letra(x, dato, 520, 488 + i * 108, 48, tinta, { f: 'Texto' }) }
+  return cv
+}
+
+// El reverso, que cada cual llena como quiere
+function dorso([fondo, tinta, fuerte], titulo, dibuja) {
+  const cv = createCanvas(1600, 1000), x = cv.getContext('2d'); x.fillStyle = fondo; x.fillRect(0, 0, 1600, 1000); dibuja(x); letra(x, titulo, 90, 170, 84, fuerte); letra(x, 'República del Simcluster', 90, 930, 44, tinta, { f: 'Texto' })
+  return cv
+}
+const BIBLIOTECA = ['#f0e2c0', '#3b2412', '#a3341f'], NOCHE = ['#14122b', '#f4f1ff', '#8fe3c4'], BLANCO = ['#ffffff', '#1c1a22', '#8a8794'], estrellas = x => { for (let i = 0; i < 90; i++) bola(x, '#4b467c', (i * 617) % 1600, (i * 389) % 1000, 3 + i % 4) }
+
 export const DISENOS = {
+  biblioteca: () => [carne(BIBLIOTECA, x => { for (let i = 0; i < 9; i++) raya(x, '#d8c597', 4, `M0 ${220 + i * 90}H1600`); letra(x, 'Devolver antes de que se caiga producción', 90, 930, 44, '#a3341f', { f: 'Texto' }) }),
+    dorso(BIBLIOTECA, 'Préstamos', x => { for (const [i, t] of ['Un botijo', 'El manual de git', 'Un servidor en Teruel', 'La paciencia'].entries()) { raya(x, '#d8c597', 4, `M90 ${372 + i * 130}H1510`); letra(x, t, 90, 346 + i * 130, 56, '#3b2412', { f: 'Texto' }); letra(x, 'sin devolver', 1510, 346 + i * 130, 48, '#a3341f', { al: 'right', f: 'Texto' }) } })],
+  noche: () => [carne(NOCHE, x => { estrellas(x); bola(x, '#f7d774', 1370, 420, 90); bola(x, '#14122b', 1330, 396, 84) }),
+    dorso(NOCHE, 'Si lees esto, duerme', x => { estrellas(x); bola(x, '#f7d774', 800, 540, 260); bola(x, '#14122b', 690, 480, 240) })],
+  blanco: () => [carne(BLANCO, () => {}), dorso(BLANCO, 'Notas', x => { for (let i = 0; i < 6; i++) raya(x, '#d5d3da', 4, `M90 ${300 + i * 100}H1510`) })],
   aves: () => [['gorrion', '5', ['#e6e4dc', '#c6c2b4', '#4d4a45']], ['abubilla', '10', ['#f7e3d3', '#f0bfa0', '#9c2f1d']], ['martin', '20', ['#dcecef', '#a9d2dc', '#0f4d74']], ['flamenco', '50', ['#fbeadb', '#f7c98f', '#b1530d']], ['ciguena', '100', ['#dfeedd', '#a5d2ac', '#14603c']]].map(([ave, vale, tintas]) => billete(ave, vale, tintas, 'tokens')),
   duros: () => [agujereada('#0f4d74', ['#e6b94a', '#6b4508'], cara), agujereada('#0f4d74', ['#e6b94a', '#6b4508'], cruz)],
   perras: () => [perra('#8c3b1f', '#d98b52', '#14603c', '5', 'Perra chica'), perra('#1f3f7a', '#c9c4b8', '#b81c2c', '10', 'Perra gorda'), perra('#14603c', '#3a2a22', '#f0c13c', '25', 'Perra cara')],
