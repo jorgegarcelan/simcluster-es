@@ -62,7 +62,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
 
-**Las imágenes que enseña X.** Además de cada persona, cada provincia y cada embajada, tienen la suya el panel, el mapa, la Constitución, los concursos y los fundadores. Las demás páginas llevan la general, `public/og.png`. Se dibujan en `tarjeta.js`, y ninguna de las cinco lleva a nadie.
+**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada y cada citación, tienen la suya el panel, el mapa, la Constitución, los concursos y los fundadores. Las demás páginas llevan la general, `public/og.png`. Se dibujan en `tarjeta.js`, y ninguna de las cinco lleva a nadie.
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
 - Si la base falla o tarda más de cuatro segundos, salen sin cifras. De eso se encarga `siLlega`, en `cabeza.js`.
