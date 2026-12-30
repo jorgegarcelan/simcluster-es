@@ -6,7 +6,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { sql, vacia } from './base.mjs'
 import './pinta.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), T = await import('../src/lib/servidor/tarjeta.js'), { siLlega } = await import('../src/lib/servidor/cabeza.js'), { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js')
+const L = await import('../src/lib/servidor/lista.js'), T = await import('../src/lib/servidor/tarjeta.js'), { siLlega } = await import('../src/lib/servidor/cabeza.js'), { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'); CONCURSOS.splice(1) // solo el de la moneda, para que no dependa de cuáles haya abiertos ese día
 const PAGINAS = { panel: 'poblacion', mapa: 'censo', concursos: 'papeleta', constitucion: 'tapa', fundadores: 'album' }, l = {}
 for (const [p, i] of Object.entries(PAGINAS)) l[p] = { pagina: await import(`../src/app/${p}/page.jsx`), ...await import(`../src/app/${p}/${i}.png/route.js`) }
 beforeEach(async () => { almacen.vacia(); await vacia() })
@@ -35,6 +35,13 @@ test('la de los concursos lleva la fecha que se ha puesto en /administracion, y 
   const pon = hasta => sql`insert into republica.concursos (id, hasta) values ('moneda', ${hasta}::timestamptz) on conflict (id) do update set hasta = excluded.hasta`, falta = new Date(Date.now() + 9 * 864e5).toISOString()
   await pon(falta); assert.equal(await url('concursos'), `/concursos/papeleta.png?v=moneda-${falta.slice(0, 10)}`); const abierta = await mide(await l.concursos.GET())
   await pon('2026-12-28T12:00:00Z'); assert.equal(await url('concursos'), '/concursos/papeleta.png?v=ninguno'); assert.doesNotMatch((await cabeza('concursos')).openGraph.images[0].alt, /moneda/); assert.ok(!abierta.equals(await mide(await l.concursos.GET())))
+})
+
+test('con varios abiertos sale el que se cierra antes, y el enlace a uno lleva su propia papeleta', async t => {
+  const [moneda] = CONCURSOS, { hasta } = moneda, pronto = { ...moneda, id: 'pronto', titulo: 'El himno del país', hasta: new Date(Date.now() + 864e5).toISOString() }; moneda.hasta = new Date(Date.now() + 9 * 864e5).toISOString(); CONCURSOS.push(pronto); t.after(() => { CONCURSOS.pop(); moneda.hasta = hasta })
+  assert.match(await url('concursos'), /\?v=pronto-/); const { generateMetadata } = await import('../src/app/concursos/[concurso]/page.jsx'), de = async concurso => (await generateMetadata({ params: Promise.resolve({ concurso }) })).openGraph.images[0], saca = async u => mide(await l.concursos.GET(new Request(`https://ejemplo.test${u}`)))
+  const a = await de('moneda'), b = await de('pronto'); assert.match(a.url, /^\/concursos\/papeleta\.png\?de=moneda&v=[\d-]+$/); assert.match(b.alt, /vota .+ hasta el/); const [suya, otra, lista] = [await saca(a.url), await saca(b.url), await mide(await l.concursos.GET())]; assert.ok(!suya.equals(otra)); assert.ok(otra.equals(lista))
+  assert.ok(lista.equals(await saca('/concursos/papeleta.png?de=inventado'))); pronto.hasta = '2026-01-01T00:00:00Z'; assert.equal((await de('pronto')).url, '/og.png', 'cerrado ya no pide el voto'); assert.ok(suya.equals(await saca('/concursos/papeleta.png?de=pronto')))
 })
 
 test('si la base falla o tarda, sale una imagen sin cifras y se guarda poco', async t => {

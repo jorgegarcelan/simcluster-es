@@ -384,6 +384,7 @@ test('con la web vacía el inicio y el estado también salen', async () => {
 
 // ---------- Llevar los concursos
 const CONCURSO = 'administracion/concursos', { CONCURSOS, primera, concurso } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS, DEL_CODIGO = moneda.hasta
+CONCURSOS.splice(1) // solo el de la moneda, para que no dependa de cuáles haya abiertos ese día
 const enMadrid = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'medium' }), dentroDe = dias => enMadrid.format(Date.now() + dias * 864e5).slice(0, 10)
 const lleva = async (quien, datos, mas) => { const r = await quien('PUT', CONCURSO, { id: 'moneda', ...datos }, mas); return [r.c, r.dice ?? r.error] }, como = async () => (await pide(null, 'GET', 'concursos')).concursos[0], enLaBase = async () => (await sql`select id, gano from republica.concursos`).map(c => ({ ...c }))
 // Ana presenta «El duro», y Berto, «El token», que lleva un voto más

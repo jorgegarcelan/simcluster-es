@@ -1,7 +1,7 @@
 // Lo primero que ve quien lleva la web: cuánto hay, cuánto ha llegado cada día y lo último que ha pasado. De los votos solo sale cuántos hay
 import { puede } from '../comun/equipo.js'
 import * as base from './base.js'
-import { abierto, fechas } from './concursos.js'
+import { abierto, elAbierto, fechas } from './concursos.js'
 import { estaCerrada } from './lista.js'
 import { registro } from './registro.js'
 
@@ -32,7 +32,7 @@ const camino = () => base.lee(async sql => (await sql`select count(*)::int as ha
 // Lo que ha hecho el equipo solo sale a quien puede ver el registro
 export async function inicio(yo) {
   const [suyas, van, gente, { hechos }, parados, l] = await Promise.all([porDias(), camino(), novedades(), puede(yo.rol, 'registro') ? registro() : { hechos: [] }, estaCerrada(), fechas()])
-  return { ...suyas, camino: van, ultimo: [...hechos.map(({ texto, ...h }) => h), ...gente].sort((x, y) => x.t < y.t ? 1 : -1).slice(0, ULTIMAS), parados, vota: l.find(abierto)?.hasta }
+  return { ...suyas, camino: van, ultimo: [...hechos.map(({ texto, ...h }) => h), ...gente].sort((x, y) => x.t < y.t ? 1 : -1).slice(0, ULTIMAS), parados, vota: elAbierto(l)?.hasta }
 }
 
 // Lo que espera a quien mira, en cualquier sección. llega: cuándo ha llegado lo que hay que mirar en cada una, de lo más nuevo a lo más viejo, sin lo suyo y de hace un mes como mucho; hasta dónde ha mirado solo lo sabe su navegador. acaban: los concursos a los que les quedan tres días o menos. Lo demás es lo que hay que hacer, y solo sale a quien lo puede hacer

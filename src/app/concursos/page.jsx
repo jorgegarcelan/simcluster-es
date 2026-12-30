@@ -1,7 +1,7 @@
 import { Concursos } from '../../componentes/concursos/Concursos.jsx'
 import { cierra, enFrase } from '../../lib/comun/concursos.js'
 import { cabeza, siLlega } from '../../lib/servidor/cabeza.js'
-import { elAbierto, fechas } from '../../lib/servidor/concursos.js'
+import { abierto, elAbierto, fechas } from '../../lib/servidor/concursos.js'
 
 export const revalidate = 300 // qué concurso está abierto y hasta cuándo, que sale en la imagen de X
 
@@ -17,4 +17,4 @@ export async function generateMetadata() {
   })
 }
 
-export default function PaginaDeConcursos() { return <Concursos /> }
+export default async function PaginaDeConcursos() { return <Concursos l={(await siLlega(fechas))?.map(c => ({ id: c.id, hasta: c.hasta, abierto: abierto(c) }))} /> }

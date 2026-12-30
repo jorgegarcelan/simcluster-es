@@ -2,6 +2,7 @@
 import { limpia, llano, pega } from './textoDeIdea.js'
 
 // id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner; sin ella, el concurso es de solo texto. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
+// El primero tiene que ser el de la moneda. En la web no salen en este orden, sino en el de enOrden
 export const CONCURSOS = [
   { id: 'moneda', titulo: 'La moneda y los billetes', que: 'El país no tiene dinero. Falta decidir cómo se llama y cómo son sus monedas y sus billetes.', gana: 'La propuesta que gane será el dinero de la República.', pide: 'Nombre de la moneda', largo: { min: 3, max: 24 }, imagenes: 6, hasta: '2027-01-17T23:59:59+01:00',
     explica: 'Por qué, y cuánto vale en euros',
@@ -32,6 +33,8 @@ export const PORQUE = { min: 0, max: 140 } // la explicación, que se puede deja
 export const concurso = (id, l) => { const c = CONCURSOS.find(c => c.id === id), de = c && l?.find(x => x.id === id); return de ? { ...c, hasta: de.hasta ?? c.hasta, gano: de.gano } : c }
 // La que ha ganado, o la que va ganando. l: las candidaturas, que vienen por votos. Si ya está apuntada, sin el recuento; y si quien la presentó se ha ido, solo queda el texto
 export const primera = (c, l = []) => { if (!c.gano) return l[0]?.votos ? l[0] : null; const { votos, ...x } = l.find(x => x.texto === c.gano) ?? {}; return { ...x, texto: c.gano } }
+// Los que se pueden votar van delante, y de esos, primero el que se cierra antes. Los cerrados, del último al primero. l: con hasta y, si se sabe, abierto
+export const enOrden = l => l.toSorted((x, y) => (x.abierto === false) - (y.abierto === false) || (new Date(x.hasta) - new Date(y.hasta)) * (x.abierto === false ? -1 : 1))
 const dia = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
 export const cierra = c => dia.format(new Date(c.hasta)).replace(',', '') // «domingo 17 de enero»
 export const enFrase = c => c.titulo[0].toLowerCase() + c.titulo.slice(1) // «la moneda y los billetes»

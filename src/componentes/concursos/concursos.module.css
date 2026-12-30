@@ -142,6 +142,7 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
   .bandos{padding-inline:8px}
   .dentro{grid-template:"titulo" "dibujo" "convoca"/minmax(0,1fr)}
   .dentro:has(>.avisos){grid-template:"avisos" "titulo" "dibujo" "convoca"/minmax(0,1fr)}
+  .convoca:has(+.lacre) .plazo p{padding-right:calc(max(84px,18cqw) + var(--sep-1))}
   .dibujo canvas{width:min(72%,260px)}
   .siguiente,.uno{grid-template-columns:minmax(0,1fr)}
   .pedidos{margin-inline:calc(8px - var(--lado))}

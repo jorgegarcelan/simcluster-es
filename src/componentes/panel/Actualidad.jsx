@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { enFrase, primera } from '../../lib/comun/concursos.js'
+import { esDinero, enFrase, primera } from '../../lib/comun/concursos.js'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { embajada, pais, ruta, sitio } from '../../lib/comun/embajadas.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
@@ -68,7 +68,7 @@ function PorFirmar({ g, ideas, firma }) {
 function Concurso({ v }) {
   const l = v.candidaturas, va = primera(v, l), segunda = va && l[1], falta = segunda && va.votos - segunda.votos, voto = l.some(x => x.votada)
   return (
-    <Tarjeta id="concurso" icono="moneda" titulo={v.titulo} className={css.concurso}>
+    <Tarjeta id="concurso" icono={esDinero(v) ? 'moneda' : 'voto'} titulo={v.titulo} className={css.concurso}>
       {va?.imagenes && <Va a={`/concursos/${v.id}`} aria-label={`Ver «${va.texto}», que va primera`} className={css.dibujo}><Dinero x={va} aria-hidden="true" /></Va>}
       {l.length ? <ol>{l.slice(0, 3).map(x => <li key={x.id}><b>{x.texto}</b><span>{votos(x.votos)}</span><Barrita v={va ? x.votos / va.votos : 0} /></li>)}</ol> : <p>No se ha presentado nadie. Hoy ganaría cualquiera.</p>}
       <p className={css.plazo}><b>{num(v.quedan)}</b> {v.quedan === 1 ? 'día' : 'días'} para que se cierre. {segunda && (falta ? `A «${segunda.texto}» le ${falta === 1 ? 'falta un voto' : `faltan ${num(falta)} votos`} para empatar.` : 'Van empatadas las dos primeras.')}</p>

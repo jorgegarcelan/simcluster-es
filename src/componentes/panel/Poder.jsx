@@ -1,4 +1,4 @@
-import { primera } from '../../lib/comun/concursos.js'
+import { cierra, esDinero } from '../../lib/comun/concursos.js'
 import { EMBAJADAS } from '../../lib/comun/embajadas.js'
 import { AVISOS, buscaGente, cerca, num } from '../../lib/comun/panel.js'
 import { largo, nombre } from '../mapa/provinciasDelMapa.js'
@@ -12,7 +12,7 @@ const plazas = (g, { vacias, estrenadas, embajadas, ideas, avisos, concurso: v }
   return [
     vacia && ['sitio', `${estrenadas.has(vacia) ? 'Habitante' : 'Primera persona'} de ${nombre(vacia)}`, `Requisito: vivir en ${largo(vacia)}. También vale conocer a alguien.`, 'Buscarla', buscaGente(vacia, estrenadas.has(vacia))],
     ['bandera', 'Al frente de una embajada', `Quedan ${num(libres)} países libres. El puesto es de quien llega primero.`, 'Ver cuáles', '/embajadas'],
-    v && ['moneda', 'Casa de la moneda', v.candidaturas.length ? `Hay ${v.candidaturas.length === 1 ? 'una propuesta' : `${num(v.candidaturas.length)} propuestas`}. No hace falta saber de economía, y se nota.` : 'No se ha presentado nadie. Hoy ganaría cualquiera.', 'Presentarse', `/concursos/${v.id}`],
+    v && [esDinero(v) ? 'moneda' : 'voto', esDinero(v) ? 'Casa de la moneda' : v.titulo, v.candidaturas.length ? `Hay ${v.candidaturas.length === 1 ? 'una propuesta' : `${num(v.candidaturas.length)} propuestas`}. ${esDinero(v) ? 'No hace falta saber de economía, y se nota.' : `La plaza se cubre el ${cierra(v)}.`}` : 'No se ha presentado nadie. Hoy ganaría cualquiera.', 'Presentarse', `/concursos/${v.id}`],
     ideas && ['ideas', ideas.length ? `Autoría de la idea número ${num(ideas.length + 1)}` : 'Autoría de la primera idea', sinFirma ? `Las hay que esperan su primera firma: ${num(sinFirma)}. La tuya puede correr otra suerte.` : ideas.length ? 'Las anteriores ya tienen firmas. Hay nivel.' : 'No hay nada propuesto, así que no hay con qué compararla.', 'Proponerla', '/ideas'],
     avisos > 0 && ['codigo', 'Obra pública', `${avisos === 1 ? 'Hay un aviso abierto' : `Hay ${num(avisos)} avisos abiertos`} en GitHub. Se cobra en agradecimiento.`, 'Verlos', AVISOS],
   ].filter(Boolean)
@@ -20,7 +20,7 @@ const plazas = (g, { vacias, estrenadas, embajadas, ideas, avisos, concurso: v }
 
 // Los puestos libres y quién manda. Lo que no está decidido, como el Gobierno, sale vacante y a lápiz
 export function Poder({ g, c }) {
-  const va = c.concurso && primera(c.concurso, c.concurso.candidaturas), abiertas = c.embajadas.length
+  const va = c.moneda, abiertas = c.embajadas.length
   const mandan = [['gobierno', 'Presidencia'], ['gente', 'Congreso'], ['paro', 'Ministerios'], ['bandera', 'Embajadas', abiertas > 0 && (abiertas === 1 ? 'Una abierta' : `${num(abiertas)} abiertas`)], ['firma', 'Constitución', c.conX > 0 && (c.conX === 1 ? 'Una firma' : `${num(c.conX)} firmas`)], ['moneda', 'Moneda', va && `«${va.texto}», en funciones`]]
   return (
     <div className={css.dos}>
