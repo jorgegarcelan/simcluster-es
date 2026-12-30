@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
-import { cierra, concurso, primera } from '../../lib/comun/concursos.js'
+import { abre, cierra, concurso, enOrden, primera, sePresenta } from '../../lib/comun/concursos.js'
 import { puede } from '../../lib/comun/equipo.js'
 import { votos } from '../comun/participa.js'
 import { Galeria } from '../concursos/Galeria.jsx'
@@ -22,7 +22,7 @@ export function Concursos({ yo, ahora, nuevo }) {
     <Filtros busca={busca} pon={ponBusca}><Tramos nombre="Orden" opciones={[['votos', 'Más votadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} /></Filtros>
     {aviso}
     {!r || falla ? <section className={`hoja ${css.papel}`} aria-label="Candidaturas"><Estado falla={falla} r={r} pide={pide} /></section>
-      : r.concursos.map(de => <Uno key={de.id} yo={yo} ahora={ahora} de={de} pide={pide} busca={busca} orden={orden} esNueva={x => x.n !== yo.n && nuevo.esNuevo(x)} retira={retira} />)}
+      : enOrden(r.concursos).map(de => <Uno key={de.id} yo={yo} ahora={ahora} de={de} pide={pide} busca={busca} orden={orden} esNueva={x => x.n !== yo.n && nuevo.esNuevo(x)} retira={retira} />)}
   </>
 }
 
@@ -60,14 +60,15 @@ function Plazo({ c, de, va, lleva, ahora, pide }) {
   const cual = va && `«${va.texto}»${va.a ? `, de @${va.a}` : ''}${va.votos ? `, con ${votos(va.votos)}` : ''}`
   const dia = (
     <form onSubmit={alMandar(d => pon('cierre', d, de.abierto ? 'Fecha cambiada.' : 'Está abierto otra vez.'))}>
-      <label htmlFor={`hasta-${c.id}`}>Último día para votar</label><input id={`hasta-${c.id}`} name="hasta" type="date" min={DIA.format(ahora)} defaultValue={de.abierto ? DIA.format(new Date(c.hasta)) : ''} required autoFocus aria-describedby={`nota-${c.id}`} />
+      <label htmlFor={`hasta-${c.id}`}>Último día para votar</label><input id={`hasta-${c.id}`} name="hasta" type="date" min={DIA.format(c.espera ? new Date(c.desde) : ahora)} defaultValue={de.abierto ? DIA.format(new Date(c.hasta)) : ''} required autoFocus aria-describedby={`nota-${c.id}`} />
       <p id={`nota-${c.id}`}>Se cierra a las 23:59, hora peninsular.{!de.abierto && ' Hasta entonces se podrá votar, presentarse y retirar candidaturas otra vez.'}{c.gano && ` «${c.gano}» deja de estar apuntada como ganadora.`}</p>
       <div><button className="boton">{de.abierto ? 'Guardar' : 'Volver a abrirlo'}</button><button className="boton hueco" type="button" onClick={deja}>Cancelar</button></div>
     </form>
   )
   return (
     <fieldset className={css.plazo} aria-disabled={ocupado}>
-      {fila('cierre', 'Cierre', de.abierto ? `El ${cierra(c)}, a las 23:59` : `Se cerró el ${cierra(c)}`, lleva && (de.abierto ? <>{boton('fecha', 'Cambiar la fecha')}{boton('ya', 'Cerrarlo ahora')}</> : boton('fecha', 'Volver a abrirlo')),
+      {c.espera && fila('empieza', c.aplazado ? 'Aplazado' : 'Empieza', <>{`${c.aplazado ? 'Se vuelve a votar' : 'Se vota desde'} el ${abre(c)}`}{c.aplazado && sePresenta(c) && <span>Mientras tanto se puede presentar y retirar lo propio, pero no votar.</span>}</>)}
+      {fila('cierre', 'Cierre', de.abierto ? `El ${cierra(c)}, a las 23:59` : `Se cerró el ${cierra(c)}`, lleva && (de.abierto ? <>{boton('fecha', 'Cambiar la fecha')}{!c.espera && boton('ya', 'Cerrarlo ahora')}</> : boton('fecha', 'Volver a abrirlo')),
         abierto === 'fecha' ? dia : abierto === 'ya' && <Pregunta si="Sí, cerrarlo" haz={() => pon('cierre', { cierra: true }, 'Concurso cerrado.')} no={deja}>
           <b>¿Cerrar ahora el concurso?</b> Nadie más podrá presentarse, votar ni retirar su candidatura, y la web dirá {cual ? `que ha ganado ${cual}` : 'que se cerró sin votos'}. Se puede volver a abrir.
         </Pregunta>)}

@@ -145,6 +145,7 @@ test('con varios concursos abiertos sale el que se cierra antes, y el dinero sig
   const pronto = { id: 'himno', abierto: true, hasta: '2026-12-31T23:59:59+01:00', candidaturas: [candidata('El silencio', 2)] }, c = cuenta(carnet([vive('ana', '28')]), { concursos: [moneda([candidata('El token', 1)]), pronto] })
   assert.deepEqual([c.concurso.id, c.concurso.quedan, c.moneda.texto], ['himno', 2, 'El token']); const { poder, actualidad } = todo(ANA, c); assert.match(poder, /«El token», en funciones/); assert.match(poder, /El himno del país.+Hay una propuesta\. La plaza se cubre el jueves 31 de diciembre\./); assert.doesNotMatch(poder, /Casa de la moneda|economía/); assert.ok(actualidad)
   const luego = cuenta(carnet([vive('ana', '28')]), { concursos: [moneda([candidata('El token', 1)]), { ...pronto, abierto: false }] }); assert.equal(luego.concurso.id, 'moneda'); assert.match(todo(ANA, luego).poder, /Casa de la moneda/)
+  const aplazada = { ...moneda([candidata('El token', 1)]), espera: true }; assert.equal(cuenta(carnet([vive('ana', '28')]), { concursos: [aplazada] }).concurso, undefined, 'el que espera no se puede votar'); assert.equal(cuenta(carnet([vive('ana', '28')]), { concursos: [aplazada, { ...pronto, hasta: '2027-06-30T23:59:59+02:00' }] }).concurso.id, 'himno')
 })
 
 test('cada icono va con su texto, y lo que abre X o GitHub se abre aparte', () => {

@@ -1,10 +1,10 @@
 // Los concursos, en orden. Para abrir uno, añádelo aquí: sus páginas salen solas, y sus bases, con bases.js
 import { limpia, llano, pega } from './textoDeIdea.js'
 
-// id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner; sin ella, el concurso es de solo texto. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
+// id: con lo que se guardan las candidaturas y los votos, y su dirección, así que no se cambia. pide: qué se presenta. largo: cuántos caracteres puede tener. imagenes: cuántas se pueden poner; sin ella, el concurso es de solo texto. desde: cuándo se empieza a votar, si todavía no se puede. aplazado: que ya se votaba y se ha parado hasta esa fecha. hasta: cuándo se cierra, mientras no se cambie desde /administracion. reglas: las que solo tiene ese. pasos: lo que hay que hacer antes de presentarse. encargo: lo que tiene que saber además un agente de IA, si se le encarga. plantillas: las que se pueden bajar, que están en public/plantillas, en SVG y en PNG. Lo que ganó no va aquí: se apunta en /administracion al cerrarse, porque quien se va de la lista se lleva su voto y el recuento cambia
 // El primero tiene que ser el de la moneda. En la web no salen en este orden, sino en el de enOrden
 export const CONCURSOS = [
-  { id: 'moneda', titulo: 'La moneda y los billetes', que: 'El país no tiene dinero. Falta decidir cómo se llama y cómo son sus monedas y sus billetes.', gana: 'La propuesta que gane será el dinero de la República.', pide: 'Nombre de la moneda', largo: { min: 3, max: 24 }, imagenes: 6, hasta: '2027-01-17T23:59:59+01:00',
+  { id: 'moneda', titulo: 'La moneda y los billetes', que: 'El país no tiene dinero. Falta decidir cómo se llama y cómo son sus monedas y sus billetes.', gana: 'La propuesta que gane será el dinero de la República.', pide: 'Nombre de la moneda', largo: { min: 3, max: 24 }, imagenes: 6, desde: '2027-01-18T00:00:00+01:00', aplazado: true, hasta: '2027-02-07T23:59:59+01:00',
     explica: 'Por qué, y cuánto vale en euros',
     reglas: ['Los billetes van en serie: ocho, cada uno de una cantidad distinta. Ponlos juntos en la misma imagen.', 'Cada billete lleva anverso y reverso. En el anverso van el escudo de la República, el nombre de la moneda y cuánto vale. El reverso es libre: pon lo que quieras.', 'Si quieres, di en el porqué cuánto vale tu moneda en euros al empezar. Por ejemplo: «1 muestra = 2 €».'],
     pasos: ['Piensa cómo se llama la moneda y qué dibujo lleva.', 'Diseña la moneda y los ocho billetes, por las dos caras. Puedes usar las plantillas, encargárselo a un agente de IA o dibujarlos en el taller de esta página.', 'Junta los ocho anversos en una imagen y los ocho reversos en otra, como en el ejemplo. El taller ya te los da así.', 'Si usas las plantillas, que no salga en tu diseño lo que va en azul: son guías.'],
@@ -29,14 +29,22 @@ export function pedidos(ideas) {
 }
 export const PORQUE = { min: 0, max: 140 } // la explicación, que se puede dejar vacía
 
-// l: lo que contesta /api/concursos, o lo que hay en la base. De ahí salen la fecha buena y, si está apuntado, gano: el nombre de lo que ganó, tal cual se presentó
-export const concurso = (id, l) => { const c = CONCURSOS.find(c => c.id === id), de = c && l?.find(x => x.id === id); return de ? { ...c, hasta: de.hasta ?? c.hasta, gano: de.gano } : c }
+// l: lo que contesta /api/concursos, o lo que hay en la base. De ahí salen la fecha buena, espera, si todavía no se vota, y, si está apuntado, gano: el nombre de lo que ganó, tal cual se presentó
+// Lo que se cambió en /administracion antes de aplazarlo ya no vale: si no, se cerraría sin haber vuelto
+export const concurso = (id, l) => { const c = CONCURSOS.find(c => c.id === id), de = c && l?.find(x => x.id === id); return !de || c.desde && new Date(de.hasta) < new Date(c.desde) ? c : { ...c, hasta: de.hasta ?? c.hasta, espera: de.espera, gano: de.gano } }
+// Si se puede presentar algo, y retirarlo, mientras no se vota. En los que todavía no han empezado, no
+export const sePresenta = c => !c.espera || !!c.aplazado
 // La que ha ganado, o la que va ganando. l: las candidaturas, que vienen por votos. Si ya está apuntada, sin el recuento; y si quien la presentó se ha ido, solo queda el texto
 export const primera = (c, l = []) => { if (!c.gano) return l[0]?.votos ? l[0] : null; const { votos, ...x } = l.find(x => x.texto === c.gano) ?? {}; return { ...x, texto: c.gano } }
-// Los que se pueden votar van delante, y de esos, primero el que se cierra antes. Los cerrados, del último al primero. l: con hasta y, si se sabe, abierto
-export const enOrden = l => l.toSorted((x, y) => (x.abierto === false) - (y.abierto === false) || (new Date(x.hasta) - new Date(y.hasta)) * (x.abierto === false ? -1 : 1))
+// Los que se pueden votar van delante, y de esos, primero el que se cierra antes. Luego los que esperan, y al final los cerrados, del último al primero. l: con hasta y, si se saben, abierto y espera
+const turno = c => c.abierto === false ? 2 : c.espera ? 1 : 0
+export const enOrden = l => l.toSorted((x, y) => turno(x) - turno(y) || (new Date(x.hasta) - new Date(y.hasta)) * (x.abierto === false ? -1 : 1))
 const dia = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
 export const cierra = c => dia.format(new Date(c.hasta)).replace(',', '') // «domingo 17 de enero»
+export const abre = c => cierra({ hasta: c.desde })
+export const plazo = c => c.espera ? `desde el ${abre(c)}` : `hasta el ${cierra(c)}` // va detrás de «se vota»
+export const cuandoSeVota = c => `${c.aplazado ? 'Se vuelve a votar' : 'Empieza'} el ${abre(c)}.`
+export const queEspera = c => `${c.aplazado ? 'Aplazado. ' : ''}${cuandoSeVota(c)}` // donde no está el tampón, que ya lo dice
 export const enFrase = c => c.titulo[0].toLowerCase() + c.titulo.slice(1) // «la moneda y los billetes»
 // Qué le pasa a lo que se quiere presentar, o nada si vale
 export const pegaEn = (c, texto) => pega(texto, c.largo)

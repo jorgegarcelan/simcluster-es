@@ -1,5 +1,5 @@
 // Las bases de un concurso: los pasos, las reglas y el encargo para un agente de IA. Salen de concursos.js y de los topes que comprueba el servidor, para que no digan una cosa y pase otra
-import { cierra, esDinero, loQuePide, PORQUE } from './concursos.js'
+import { abre, cierra, esDinero, loQuePide, PORQUE } from './concursos.js'
 import { LADO } from './imagenes.js'
 import { WEB } from './web.js'
 
@@ -84,5 +84,5 @@ ${lista(c.ejemplo.map(e => `${e.titulo}: ${WEB}/plantillas/${e.id}.webp`))}
 
 ## Reglas del concurso
 
-${lista([...reglas(c), `Se cierra ${plazo(c)}.`])}
+${lista([...reglas(c), `Se ${c.desde ? `vota desde el ${abre(c)} y se ` : ''}cierra ${plazo(c)}.`])}
 `

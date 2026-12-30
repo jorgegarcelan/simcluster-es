@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { cierra, concurso, enFrase, primera } from '../../lib/comun/concursos.js'
+import { abre, cierra, concurso, enFrase, plazo, primera, queEspera, sePresenta } from '../../lib/comun/concursos.js'
 import { WEB } from '../../lib/comun/web.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
@@ -30,7 +30,7 @@ export function Concurso({ id }) {
   const vota = (x, si) => manda('PUT', { id: x.id, voto: si }, () => cambia(l => l.map(y => { const era = y.votada, es = si && y.id === x.id; return { ...y, votada: es, votos: y.votos + es - !!era } })))
   const retira = x => manda('DELETE', { id: x.id }, () => cambia(l => l.filter(y => y.id !== x.id)))
   useEffect(() => { const e = nueva && document.getElementById(nueva); if (e) { e.focus(); ponNueva(null) } }, [nueva, puestos])
-  const pideVoto = x => 'https://x.com/intent/post?' + new URLSearchParams({ text: `Me presento al concurso de la República del Simcluster para elegir ${enFrase(c)}:\n\n«${x.texto}»\n\nSe vota hasta el ${cierra(c)}: ${WEB}/concursos/${id}` })
+  const pideVoto = x => 'https://x.com/intent/post?' + new URLSearchParams({ text: `Me presento al concurso de la República del Simcluster para elegir ${enFrase(c)}:\n\n«${x.texto}»\n\nSe vota ${plazo(c)}: ${WEB}/concursos/${id}` })
 
   const ganadora = va && <p className={css.tuya}>Ha ganado «{va.texto}»{va.a && `, de @${va.a}`}{va.votos && `, con ${votos(va.votos)}`}.</p>
   const presentada = mia && <p>Te has presentado con «{mia.texto}».</p>, enX = mia && <a className="boton" href={pideVoto(mia)} target="_blank" rel="noopener">Pedir el voto en X</a>
@@ -38,9 +38,10 @@ export function Concurso({ id }) {
     <section className={`hoja ${css.papeleta}`} aria-labelledby="papeleta">
       <div className={css.cabeza}>
         <h2 id="papeleta">{cerrado ? 'Cómo quedó' : 'Papeleta'}</h2>
+        {c.espera && c.aplazado && <p className="tampon">Aplazado</p>}
         {l.length > 1 && <Tramos nombre="Orden" opciones={[['votos', 'Más votadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />}
       </div>
-      <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las candidaturas.' : !todo ? 'Cargando las candidaturas…' : !l.length ? cerrado ? 'No se presentó nadie.' : 'No se ha presentado nadie todavía.' : ''}</p>
+      <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las candidaturas.' : !todo ? 'Cargando las candidaturas…' : !l.length ? cerrado ? 'No se presentó nadie.' : sePresenta(c) ? 'No se ha presentado nadie todavía.' : `Las candidaturas se presentan desde el ${abre(c)}.` : ''}</p>
       {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
       <ul className={css.candidaturas}>{vista.map(x => <Candidatura key={x.id} x={x} c={c} dentro={dentro} cerrado={cerrado} gana={cerrado && x.id === va?.id} vota={vota} retira={retira} />)}</ul>
     </section>
@@ -53,14 +54,15 @@ export function Concurso({ id }) {
         <div className={css.lado}>
           <p><Link href="/concursos">Todos los concursos</Link></p>
           <p className={css.de}>{c.que} {c.gana}</p>
-          <p className={css.fecha}>{!de ? ' ' : cerrado ? `Se cerró el ${cierra(c)}.` : `Se cierra el ${cierra(c)} a las 23:59, hora peninsular.`}</p>
+          <p className={css.fecha}>{!de ? ' ' : cerrado ? `Se cerró el ${cierra(c)}.` : `${c.espera ? `${queEspera(c)} ` : ''}Se cierra el ${cierra(c)} a las 23:59, hora peninsular.`}</p>
           {!cerrado && <p className={css.abajo}><a href="#bases">{c.plantillas ? 'Reglas, plantillas y encargo para tu agente de IA' : 'Reglas y encargo para tu agente de IA'}</a></p>}
+          {c.espera && c.aplazado && <p className={css.abajo}>Las candidaturas y los votos que ya hay siguen contando.{sePresenta(c) && ' Mientras tanto te puedes presentar o retirar la tuya, pero no votar.'}</p>}
           <Avisos l={avisos} />
           {cerrado ? ganadora
             : mia ? <div className={css.tuya}>{presentada}{enX}</div>
-            : g === undefined || dentro && !de ? null
+            : g === undefined || !de && (dentro || !falla) || !sePresenta(c) ? null
             : dentro ? <Presentarse c={c} yo={g} presenta={presenta} />
-            : <div className={css.tuya}><a className="boton" href="/api/x">Entrar con X</a><p role="status">{falta ?? 'Hace falta para presentarse y para votar.'}</p></div>}
+            : <div className={css.tuya}><a className="boton" href="/api/x">Entrar con X</a><p role="status">{falta ?? (c.espera ? 'Hace falta para presentarse.' : 'Hace falta para presentarse y para votar.')}</p></div>}
         </div>
         {papeleta}
       </div>

@@ -26,7 +26,7 @@ export const enX = (texto, ruta = '/panel') => 'https://x.com/intent/post?' + ne
 // ---------- El recuento
 // gente: quien sale en el mapa, por orden de llegada, con t, cuándo llegó. embajadas: las abiertas. estrenos: las provincias estrenadas, que pueden haberse quedado sin nadie. avisos: cuántos hay abiertos en GitHub
 export function cuentas({ gente, embajadas = [], estrenos = [], concursos, ideas, avisos }, ahora = Date.now()) {
-  const por = Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p), va = concursos && enOrden(concursos.filter(c => c.abierto))[0], cuantos = f => gente.filter(f).length
+  const por = Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p), va = concursos && enOrden(concursos.filter(c => c.abierto && !c.espera))[0], cuantos = f => gente.filter(f).length
   return {
     gente, n: gente.length, por, embajadas, estrenos, estrenadas: new Set(estrenos.map(e => e.p)), ideas, avisos, ahora, conX: cuantos(g => g.j), sinCargo: cuantos(g => !g.k), sinSitio: cuantos(g => !g.p), fuera: cuantos(g => g.p === FUERA), sinPais: cuantos(g => g.p === FUERA && !g.e),
     vacias: IDS.filter(p => !por.has(p)), moneda: dinero(concursos),

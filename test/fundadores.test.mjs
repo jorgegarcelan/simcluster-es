@@ -6,7 +6,7 @@ import { vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/concursos.js'), { GET } = await import('../src/app/api/fundadores/route.js'), { IDEA, PRIMERO } = await import('../src/lib/servidor/fundadores.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS
+const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/concursos.js'), { GET } = await import('../src/app/api/fundadores/route.js'), { IDEA, PRIMERO } = await import('../src/lib/servidor/fundadores.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS; delete moneda.desde; delete moneda.aplazado // sin aplazar, para que se pueda votar
 console.error = () => {}
 const dia = n => `2026-12-${n}T10:00:00Z`, deGithub = (login, type = 'User') => ({ login, type, avatar_url: `https://avatars.test/${login}` })
 const cambio = (quien, message, n) => ({ author: quien && deGithub(quien, quien.endsWith('[bot]') ? 'Bot' : 'User'), commit: { message, author: { date: dia(n) } } })
@@ -48,6 +48,7 @@ test('un aviso que cierra quien lo abrió no cuenta, y su texto no sale en la we
 test('quien gana un concurso entra cuando se cierra, con el enlace de su DNIA', async () => {
   const clave = a => createHash('md5').update(a).digest('hex'); for (const a of ['jefa', 'ana', 'berto']) await L.entra(a, null, clave(a))
   const { id } = await C.presenta('ana', clave('ana'), { concurso: 'moneda', texto: 'El duro' }, 'local'); await C.vota('berto', clave('berto'), id, true); assert.deepEqual(await salen(), [], 'mientras se vota, no')
+  Object.assign(moneda, { desde: new Date(Date.now() + 36e5).toISOString(), aplazado: true }); assert.deepEqual(await salen(), [], 'ni mientras está aplazado'); delete moneda.desde; delete moneda.aplazado
   moneda.hasta = new Date(Date.now() - 1000).toISOString(); const [ana, ...nadie] = await otros(); assert.deepEqual([ana.a, ana.hizo, nadie], ['ana', `${moneda.titulo}: «El duro»`, []]); assert.match(ana.url, /^\/u\/ana-/)
   // Puede haber otra persona con ese nombre en GitHub
   pega.github.commits = [cambio('ana', 'Abre el repositorio', 20)]; assert.equal((await salen()).length, 2)

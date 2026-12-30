@@ -10,10 +10,10 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js'), rutaDisenos = await import('../src/app/api/disenos/[nombre]/route.js')
-const { cambiaDibujos, cierra, CONCURSOS, conOtroNombre, enOrden, pegaEn, PORQUE, primera } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1) // aquí solo están el de la moneda y los inventados
+const { abre, cambiaDibujos, cierra, concurso, CONCURSOS, conOtroNombre, enOrden, pegaEn, plazo, PORQUE, primera, queEspera, sePresenta } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1); delete moneda.desde; delete moneda.aplazado // aquí solo están el de la moneda, sin aplazar, y los inventados
 const otro = { id: 'otro', titulo: 'Otro', que: '', gana: '', pide: 'Otra cosa', largo: { min: 3, max: 80 } }; CONCURSOS.push(otro) // para ver que cada uno va por su lado, y que no todos llevan imágenes
 console.error = () => {}
-beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) c.hasta = new Date(Date.now() + 864e5).toISOString() })
+beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) { c.hasta = new Date(Date.now() + 864e5).toISOString(); delete c.desde; delete c.aplazado } })
 
 const clave = a => createHash('md5').update(a).digest('hex')
 // Un navegador donde ha entrado esa persona. Cada uno, desde su conexión
@@ -137,9 +137,37 @@ test('se enseña antes el que se cierra antes, y los cerrados van detrás', asyn
   const h2 = l => [...pinta(Concursos, { l }).matchAll(/<h2>(.+?)<\/h2>/g)].map(m => m[1]).filter(t => /^(Otro|La moneda)/.test(t)); assert.deepEqual(h2([de('moneda', '2026-01-01', false), de('otro', '2027-01-01', true)]), ['Otro', moneda.titulo])
 })
 
+const enDias = n => new Date(Date.now() + n * 864e5).toISOString()
+
+test('mientras está aplazado se presenta y se retira, pero no se vota, y los votos que había siguen', async () => {
+  const ana = await dentro('ana'), berto = await dentro('berto'), carla = await dentro('carla'), duro = await presenta(ana, 'El duro'), token = await presenta(berto, 'El token'); await carla('PUT', { id: duro, voto: true })
+  Object.assign(moneda, { desde: enDias(5), aplazado: true, hasta: enDias(20) }); const c = async () => (await publicos()).concursos[0]; assert.deepEqual([(await c()).abierto, (await c()).espera, (await c()).hasta], [true, true, moneda.hasta]); assert.deepEqual(await va(), [['El duro', 1], ['El token', 0]])
+  for (const d of [{ id: token, voto: true }, { id: duro, voto: false }]) { const r = await carla('PUT', d); assert.deepEqual([r.c, r.dice], [400, queEspera(moneda)]) } assert.match(queEspera(moneda), /^Aplazado\. Se vuelve a votar el /); assert.deepEqual(await va(), [['El duro', 1], ['El token', 0]])
+  assert.ok(await presenta(carla, 'La perra')); assert.equal((await berto('DELETE', { id: token })).c, 200); assert.deepEqual(await va(), [['El duro', 1], ['La perra', 0]]); assert.equal((await publicos()).concursos[1].espera, undefined, 'el otro se sigue votando')
+  moneda.desde = enDias(-1); assert.equal((await c()).espera, undefined); assert.equal((await berto('PUT', { id: duro, voto: true })).c, 200); assert.deepEqual(await va(), [['El duro', 2], ['La perra', 0]], 'al volver cuentan los de antes y los nuevos')
+})
+
+test('en el que todavía no ha empezado no se presenta nadie', async () => {
+  const ana = await dentro('ana'); moneda.desde = enDias(3); moneda.hasta = enDias(9); const r = await ana('POST', { concurso: 'moneda', texto: 'El duro' }); assert.deepEqual([r.c, r.dice], [400, `Empieza el ${abre(moneda)}.`]); assert.deepEqual([(await publicos()).concursos[0].espera, await va()], [true, []])
+  moneda.desde = enDias(-1); assert.ok(await presenta(ana, 'El duro'))
+})
+
+test('lo que se cambió en la administración antes de aplazarlo ya no vale', async () => {
+  moneda.desde = enDias(5); moneda.hasta = enDias(20); const pon = (hasta, gano = null) => sql`insert into republica.concursos (id, hasta, gano) values ('moneda', ${hasta}, ${gano}) on conflict (id) do update set hasta = excluded.hasta, gano = excluded.gano`, sale = async () => { const { abierto, hasta, gano } = (await publicos()).concursos[0]; return [abierto, hasta, gano] }
+  await pon(enDias(2)); assert.deepEqual(await sale(), [true, moneda.hasta, undefined], 'se cerraría sin haber vuelto'); await pon(enDias(-2), 'El duro'); assert.deepEqual(await sale(), [true, moneda.hasta, undefined], 'ni ha ganado nadie')
+  const luego = enDias(30); await pon(luego); assert.deepEqual(await sale(), [true, luego, undefined], 'una fecha de después sí vale')
+})
+
+test('los que esperan van detrás de los que se votan y delante de los cerrados, y lo dicen', async () => {
+  const { elAbierto } = await import('../src/lib/servidor/concursos.js'), de = (id, hasta, mas) => ({ id, hasta, abierto: true, ...mas }); assert.deepEqual(enOrden([de('cerrado', '2026-01-01', { abierto: false }), de('espera', '2027-01-02', { espera: true }), de('lejos', '2027-06-01')]).map(c => c.id), ['lejos', 'espera', 'cerrado'])
+  moneda.desde = enDias(3); moneda.hasta = enDias(4); otro.hasta = enDias(300); assert.equal(elAbierto(CONCURSOS).id, 'otro', 'si se puede votar, aunque se cierre después')
+  const c = { desde: '2027-01-18T00:00:00+01:00', hasta: '2027-02-07T23:59:59+01:00' }; assert.deepEqual([plazo(c), plazo({ ...c, espera: true })], ['hasta el domingo 7 de febrero', 'desde el lunes 18 de enero']); assert.equal(queEspera(c), 'Empieza el lunes 18 de enero.'); assert.equal(queEspera({ ...c, aplazado: true }), 'Aplazado. Se vuelve a votar el lunes 18 de enero.')
+  assert.deepEqual([{}, { espera: true }, { espera: true, aplazado: true }, { aplazado: true }].map(sePresenta), [true, false, true, true]); assert.equal(concurso('moneda', [{ id: 'moneda', hasta: moneda.hasta, espera: true }]).espera, true)
+})
+
 test('los concursos están bien puestos', () => {
   for (const c of DE_VERDAD) if (c.gano) assert.ok(!pegaEn(c, c.gano) && new Date(c.hasta) < new Date(), 'gano se apunta al cerrarse')
-  for (const c of DE_VERDAD) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80 && (c.imagenes ?? 0) <= 12); assert.match(c.hasta, /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/) }
+  for (const c of DE_VERDAD) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80 && (c.imagenes ?? 0) <= 12); assert.match(c.hasta, /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/); if (c.desde) { assert.match(c.desde, /^\d{4}-\d\d-\d\dT00:00:00\+0[12]:00$/); assert.ok(new Date(c.desde) < new Date(c.hasta)) } else assert.ok(!c.aplazado, 'hay que decir cuándo vuelve') }
   assert.equal(DE_VERDAD[0].id, 'moneda'); assert.equal(new Set(DE_VERDAD.map(c => c.id)).size, DE_VERDAD.length); assert.equal(cierra({ hasta: '2027-01-10T23:59:59+01:00' }), 'domingo 10 de enero')
 })
 
@@ -203,6 +231,11 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
     for (const [id, si] of [['moneda', true], ['otro', false], ['cartel', false]]) { assert.equal(obra(id).includes('<canvas'), si, `el perfil, con ${id}`); assert.match(obra(id), /La cosa.+2 votos/) }
     assert.match(obra('cartel', { imagenes: [foto1] }), /<img[^>]+\/api\/disenos\//)
   } finally { CONCURSOS.pop() }
+})
+
+test('en la papeleta de uno aplazado no hay casillas, y la tuya sigue marcada', () => {
+  const c = { ...moneda, espera: true, aplazado: true }, de = mas => pinta(Candidatura, { x: { ...una, ...mas }, c, dentro: true }); assert.doesNotMatch(de(), /<button|Votar|Tu voto/); assert.match(de(), /<b>2<\/b> votos/)
+  assert.match(de({ votada: true }), /<p class="votar puesto">.+Tu voto<\/p>/); assert.doesNotMatch(de({ votada: true }), /<button/); assert.match(de({ mia: true }), /<button.+Retirar/); assert.match(pinta(Candidatura, { x: una, c: { ...c, espera: undefined }, dentro: true }), /<button.+Votar/, 'al volver, sí')
 })
 
 test('un concurso que se pide: quién lo pide, cuántas firmas lleva y qué puede hacer cada cual', () => {

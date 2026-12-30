@@ -8,7 +8,7 @@ import { embajada, enLargo } from '../comun/embajadas.js'
 import { GEO } from '../comun/geo.js'
 import { hito, IDS, num } from '../comun/panel.js'
 import { ARTICULOS } from '../comun/constitucion.js'
-import { cierra, enFrase, esDinero } from '../comun/concursos.js'
+import { abre, cierra, enFrase, esDinero } from '../comun/concursos.js'
 import { calcada, relieve } from '../comun/dinero.js'
 import { MUESTRA } from '../comun/disenos.js'
 import { nivel } from '../../componentes/mapa/provinciasDelMapa.js'
@@ -97,7 +97,7 @@ export async function tapa() {
 export function papeleta(c) {
   const { cv, x, pon } = pagina(), tinta = '#17141f', boli = '#1b2f6e'
   pon('Concursos', 118, { ...GORDA, s: 76 })
-  if (c) { for (const [i, t] of lineas(x, `Vota ${enFrase(c)}`, 560).entries()) pon(t, 250 + i * 66, { s: 58 }); pon('Hasta el', 430, { s: 40 }); pon(`${cierra(c)}.`, 480, { s: 40 }) }
+  if (c) { for (const [i, t] of lineas(x, `Vota ${enFrase(c)}`, 560).entries()) pon(t, 250 + i * 66, { s: 58 }); pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40 }) }
   else for (const [i, t] of ['Lo que le falta', 'al país lo vota', 'su gente.'].entries()) pon(t, 250 + i * 66, { s: 58 })
   papel(x, 884, 312, .05, () => {
     sombra(x, () => { x.fillStyle = '#eed3b3'; x.fillRect(-226, -262, 452, 524) })

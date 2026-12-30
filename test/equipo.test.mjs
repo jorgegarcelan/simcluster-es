@@ -384,7 +384,7 @@ test('con la web vacía el inicio y el estado también salen', async () => {
 
 // ---------- Llevar los concursos
 const CONCURSO = 'administracion/concursos', { CONCURSOS, primera, concurso } = await import('../src/lib/comun/concursos.js'), [moneda] = CONCURSOS, DEL_CODIGO = moneda.hasta
-CONCURSOS.splice(1) // solo el de la moneda, para que no dependa de cuáles haya abiertos ese día
+CONCURSOS.splice(1); delete moneda.desde; delete moneda.aplazado // solo el de la moneda, y sin aplazar, para que no dependa de cuáles haya abiertos ese día
 const enMadrid = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'medium' }), dentroDe = dias => enMadrid.format(Date.now() + dias * 864e5).slice(0, 10)
 const lleva = async (quien, datos, mas) => { const r = await quien('PUT', CONCURSO, { id: 'moneda', ...datos }, mas); return [r.c, r.dice ?? r.error] }, como = async () => (await pide(null, 'GET', 'concursos')).concursos[0], enLaBase = async () => (await sql`select id, gano from republica.concursos`).map(c => ({ ...c }))
 // Ana presenta «El duro», y Berto, «El token», que lleva un voto más
@@ -416,6 +416,14 @@ test('cerrarlo antes de tiempo y volver a abrirlo', async () => {
   assert.equal((await lleva(q.jefa, { cierra: true }))[0], 200, 'otra vez no pasa nada'); await lleva(q.jefa, { gana: token }); assert.equal((await como()).gano, 'El token')
   assert.equal((await lleva(q.jefa, { hasta: dentroDe(2) }))[0], 200); const c = await como(); assert.deepEqual([c.abierto, c.gano], [true, undefined], 'al abrirlo ya no ha ganado nadie'); assert.equal((await q.berto('PUT', 'concursos', { id: duro, voto: true })).c, 200)
   assert.deepEqual((await hechos(q.jefa, '?tipo=concursos')).map(h => h.que), ['reabre-concurso', 'apunta-ganador', 'cierra-concurso'])
+})
+
+test('uno aplazado no se cierra ni se le apunta nada antes de que vuelva, y su fecha tiene que ser de después', async () => {
+  const q = await equipo(), { token } = await conVotos(q); Object.assign(moneda, { desde: `${dentroDe(10)}T00:00:00+01:00`, aplazado: true, hasta: new Date(Date.now() + 30 * 864e5).toISOString() })
+  try {
+    assert.match((await lleva(q.jefa, { hasta: dentroDe(5) }))[1], /^No puede ser antes del /); assert.match((await lleva(q.jefa, { cierra: true }))[1], /Todavía no se vota/); assert.equal((await lleva(q.jefa, { gana: token }))[0], 400); assert.deepEqual(await enLaBase(), [])
+    assert.equal((await lleva(q.jefa, { hasta: dentroDe(20) }))[0], 200); const c = await como(); assert.deepEqual([enMadrid.format(new Date(c.hasta)), c.abierto, c.espera, c.candidaturas[0].votos], [`${dentroDe(20)} 23:59:59`, true, true, 2]); assert.equal((await q.mara('GET', 'administracion/inicio')).vota, undefined, 'en el inicio no sale como abierto')
+  } finally { delete moneda.desde; delete moneda.aplazado }
 })
 
 test('solo se apunta como ganadora la más votada y con el concurso cerrado, y ya no cambia aunque se vaya gente', async () => {
