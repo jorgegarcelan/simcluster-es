@@ -66,8 +66,9 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
 - La de cada concurso sin cerrar es la misma papeleta, con `?de=` y su `id`. Si todavía no se vota, dice desde cuándo.
+- Quien pide el voto comparte `/concursos/dnia/` y el `id` de su candidatura, y X enseña su primera imagen y su nombre. Es la misma página del concurso, abierta por ahí. Va en la dirección y no detrás de una `#`, que X no manda. La imagen no dice de quién es, cuántos votos lleva ni quién la ha votado. Si la candidatura se ha retirado o no existe, sale la papeleta del concurso. Lo hacen `cabezaDelConcurso.js` y `papeletaDe`, en `tarjeta.js`.
 - Si la base falla o tarda más de cuatro segundos, salen sin cifras. De eso se encarga `siLlega`, en `cabeza.js`.
-- La última de cada una se guarda en memoria, con `responde`, para no volver a dibujarla cada vez que alguien la pide.
+- La última de cada una se guarda en memoria, con `responde`, para no volver a dibujarla cada vez que alguien la pide. De las candidaturas, solo las últimas que se han pedido.
 - Las de la Constitución y los fundadores solo cambian con el código, y se dibujan al publicar. Si cambia la tapa de la Constitución hay que volver a guardar `src/lib/servidor/tapa.webp`, que es una captura de la de su página.
 
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.

@@ -95,7 +95,7 @@ export async function tapa() {
 
 // La de los concursos: la papeleta del que está abierto, con la moneda a lápiz si va de dinero. c: ese concurso. Sin él, porque no hay ninguno o no se sabe, no dice de cuál es
 export function papeleta(c) {
-  const { cv, x, pon } = pagina(), tinta = '#17141f', boli = '#1b2f6e'
+  const { cv, x, pon } = pagina(), tinta = '#17141f'
   pon('Concursos', 118, { ...GORDA, s: 76 })
   if (c) { for (const [i, t] of lineas(x, `Vota ${enFrase(c)}`, 560).entries()) pon(t, 250 + i * 66, { s: 58 }); pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40 }) }
   else for (const [i, t] of ['Lo que le falta', 'al país lo vota', 'su gente.'].entries()) pon(t, 250 + i * 66, { s: 58 })
@@ -103,11 +103,30 @@ export function papeleta(c) {
     sombra(x, () => { x.fillStyle = '#eed3b3'; x.fillRect(-226, -262, 452, 524) })
     escudo(x, 84, -164, -206, tinta, '#eed3b3'); texto(x, 'República del Simcluster', -112, -196, { s: 25, max: 310 }); x.fillStyle = tinta; x.fillRect(-196, -156, 392, 3)
     if (c && esDinero(c)) { const m = createCanvas(300, 300); calcada(m, MUESTRA, { h: relieve(MUESTRA, true), cruz: true }); x.drawImage(m, -76, -138) } else { x.lineWidth = 2; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-70, -30 + i * 88); x.lineTo(196, -30 + i * 88); x.stroke() } }
-    x.strokeStyle = tinta; x.lineWidth = 4; x.strokeRect(-192, -30, 88, 88)
-    x.strokeStyle = boli; x.lineWidth = 5; x.lineCap = 'round'; papel(x, -194, -34, 0, () => { x.scale(1.7, 1.7); x.stroke(new Path2D('M7 11C20 21 34 36 51 47M48 5C36 18 21 33 6 53')) })
+    casilla(x, -192, -30, 88)
     texto(x, 'Lo que gana se usa.', 0, 222, { s: 34, a: 'center' })
   })
   return cv.encode('png')
+}
+
+// La de una candidatura, para quien pide el voto: su diseño, en grande, y su casilla ya marcada. b: su primera imagen. Sin ella, la moneda calcada con su nombre o, si no va de dinero, el nombre solo
+export async function papeletaDe(c, { texto: nombre }, b) {
+  const { cv, x, pon } = pagina(), tinta = '#17141f', W = 624, H = 540, img = b && await loadImage(b), moneda = !img && esDinero(c)
+  pon('Vota', 168, { ...GORDA, s: 124, max: 430 }); for (const [i, t] of lineas(x, enFrase(c), 430).entries()) pon(t, 248 + i * 56, { s: 48, max: 430 })
+  pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40, max: 430 })
+  papel(x, 844, 312, .03, () => {
+    sombra(x, () => { x.fillStyle = '#eed3b3'; x.fillRect(-W / 2, -H / 2, W, H) })
+    if (img) { const k = Math.min(576 / img.width, 404 / img.height), w = img.width * k, h = img.height * k; sombra(x, () => x.drawImage(img, -w / 2, -44 - h / 2, w, h)) }
+    if (moneda) { const m = createCanvas(400, 400); calcada(m, MUESTRA, { h: relieve(MUESTRA, true), cruz: true, nombre }); x.drawImage(m, -200, -244) }
+    if (img || moneda) { casilla(x, -288, 178, 68); texto(x, nombre, -196, 230, { ...GORDA, s: 46, c: tinta, max: 484, min: 24 }) }
+    else { casilla(x, -264, -216, 96); for (const [i, t] of lineas(x, nombre, 528, `400 64px ${TITULAR}`).entries()) texto(x, t, -264, 10 + i * 84, { ...GORDA, s: 64, c: tinta, max: 528 }); x.fillStyle = tinta; x.fillRect(-264, 212, 528, 3) }
+  })
+  return cv.encode('png')
+}
+// La casilla de la papeleta, con la equis
+function casilla(x, X, Y, l) {
+  x.strokeStyle = '#17141f'; x.lineWidth = 4; x.strokeRect(X, Y, l, l); x.strokeStyle = '#1b2f6e'; x.lineWidth = 5; x.lineCap = 'round'
+  papel(x, X - 2, Y - 4, 0, () => { x.scale(l / 52, l / 52); x.stroke(new Path2D('M7 11C20 21 34 36 51 47M48 5C36 18 21 33 6 53')) })
 }
 
 // La de los fundadores: tres sellos del álbum y el primer hueco libre
@@ -131,7 +150,7 @@ function sello(x, n, tinta) { // el de Sello.jsx, con una figura en vez del retr
 // Las que llevan un dato que cambia. No se dibuja otra vez la que ya está hecha, aunque alguien la pida sin parar. v: lo que se ve, o nada si no se sabe, y entonces se guarda poco
 const hechas = new Map()
 export async function responde(cual, v, dibuja) {
-  let ya = hechas.get(cual); if (!ya || ya.v !== v) hechas.set(cual, ya = { v, png: await dibuja() })
+  let ya = hechas.get(cual); if (!ya || ya.v !== v) { ya = { v, png: await dibuja() }; hechas.delete(cual); if (hechas.size >= 60) hechas.delete(hechas.keys().next().value); hechas.set(cual, ya) } // hay una por candidatura, y no caben todas las que pueda haber
   const s = v ? 300 : 15; return new Response(ya.png, { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${s}, s-maxage=${s}` } })
 }
 
