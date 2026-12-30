@@ -4,7 +4,7 @@ import { cierra, concurso, enFrase, primera } from './concursos.js'
 import { FUERA } from './embajadas.js'
 import { GEO } from './geo.js'
 import { semilla } from './grabado.js'
-import { PROVINCIAS } from './provincias.js'
+import { PROVINCIAS, rutaDe } from './provincias.js'
 import { WEB } from './web.js'
 
 export const FUNDACION = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no tiene guardada la fecha
@@ -70,8 +70,9 @@ export const cuentaIndicador = ({ nombre: que, vale, unidad = '', broma }) => en
 
 // ---------- Las provincias
 const lejos = (a, b) => Math.hypot(GEO[a].x - GEO[b].x, GEO[a].y - GEO[b].y)
+export const porCerca = (p, l) => l.toSorted((x, y) => lejos(p, x) - lejos(p, y))
 // La que pilla más cerca de p. Quien vive fuera o no ha dicho dónde no tiene ninguna cerca, y le toca siempre la misma, que sale de su arroba. Así no se empeña todo el mundo en repoblar la misma
-export const cerca = (p, l, a = '') => GEO[p] ? l.toSorted((x, y) => lejos(p, x) - lejos(p, y))[0] : l[semilla(a.toLowerCase()) % (l.length || 1)]
+export const cerca = (p, l, a = '') => GEO[p] ? porCerca(p, l)[0] : l[semilla(a.toLowerCase()) % (l.length || 1)]
 // Con quién se pica una provincia: la que tiene justo por encima o, si va la primera, la que le sigue. Si hay varias iguales, la que esté más cerca. { p, n, puesto, rival, suyos }, o nada si no vive nadie en ella o no hay otra
 export function derbi(p, por) {
   const n = por.get(p)?.length, l = [...por].filter(([x]) => x !== p).map(([x, { length }]) => [x, length]); if (!n || !l.length) return null
@@ -80,6 +81,8 @@ export function derbi(p, por) {
 }
 export const puesto = (p, por) => 1 + [...por.values()].filter(l => l.length > (por.get(p)?.length ?? 0)).length
 export const cuentaDerbi = d => d.suyos > d.n ? `${nombre(d.rival)} va por delante, por ${personas(d.suyos - d.n)}.` : d.suyos < d.n ? `${nombre(d.rival)} viene detrás, a ${personas(d.n - d.suyos)}.` : `${nombre(d.rival)} tiene la misma gente. Hace falta una persona para desempatar.`
+// Lo que se cuenta en X de una provincia donde vive alguien. d: su derbi. suya: si quien lo cuenta vive en ella
+export const cuentaProvincia = (p, d, suya) => enX(d ? `${nombre(p)} contra ${nombre(d.rival)}: ${num(d.n)} a ${num(d.suyos)}. ${suya ? d.suyos >= d.n ? 'Hace falta gente.' : 'No os confiéis.' : 'Esto se arregla empadronándose.'}` : `En ${nombre(p)} (${largo(p)}) ya hay gente. En el resto del país, no.`, rutaDe(p))
 // Quién estrenó la última provincia, de las que tienen gente: { p, g }
 export const estreno = c => { const p = [...c.por.keys()].at(-1); return p && { p, g: c.por.get(p)[0] } } // groupBy las deja por orden de llegada de su primera persona
 
@@ -127,7 +130,8 @@ export const ganas = (g, { concurso: v }) => [
   ['ideas', 'Propones ideas y firmas las de otras personas'],
   ['movil', 'Tienes tu DNIA en el móvil y en el ordenador'],
 ].filter(Boolean)
-export const buscaGente = p => enX(`En ${nombre(p)} (${largo(p)}) no vive nadie todavía. Si eres de allí, la estrenas tú.`, `/mapa?p=${p}`)
+export const buscaGente = p => enX(`En ${nombre(p)} (${largo(p)}) no vive nadie todavía. Si eres de allí, la estrenas tú.`, rutaDe(p))
+export const avisaSinSellar = a => enX(`@${a}, tu DNIA de la República del Simcluster está sin sellar. Se sella entrando con X, y ya firmas la Constitución.`)
 export const traeGente = n => enX(`En la República del Simcluster ya somos ${num(n)}. Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}, y una puedes ser tú.`)
 
 // ---------- El Boletín Oficial: lo último que ha pasado y es público. De los votos no dice nada

@@ -54,3 +54,5 @@ export const PROVINCIAS = {
   '52': ['Melilla', 'Mergilla', 'Doce kilómetros cuadrados de modernismo en la rama principal.'],
   '00': ['Vivo fuera de España', 'Localhost', 'Aquí funcionaba.']
 }
+// La página de cada una lleva su código, que no cambia aunque cambie de nombre. La de fuera de España no tiene: son las embajadas
+export const rutaDe = p => `/provincias/${p}`

@@ -1,9 +1,14 @@
-// Las tarjetas que enseña X, en 1200 × 630: el mismo DNIA de la página, dibujado con el mismo código, y la placa de una embajada.
+// Las tarjetas que enseña X, en 1200 × 630: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada y el cartel de una provincia.
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
 import { usaLienzo } from '../comun/grabado.js'
-import { dnia, escudo, tampon, texto, TITULAR } from '../comun/dnia.js'
+import { dnia, escudo, lineas, tampon, texto, TITULAR } from '../comun/dnia.js'
 import { embajada, enLargo } from '../comun/embajadas.js'
+import { GEO } from '../comun/geo.js'
+import { num } from '../comun/panel.js'
+import { caja, enCartel } from '../comun/provincia.js'
+import { PROVINCIAS } from '../comun/provincias.js'
+import { WEB } from '../comun/web.js'
 import { foto } from './foto.js'
 
 globalThis.Path2D ??= Path2D; usaLienzo(() => createCanvas(1, 1)) // lo que dnia.js y grabado.js esperan del navegador
@@ -28,5 +33,21 @@ export function placa({ e, n, t }) {
   pon('Embajada de la República en', dos ? 254 : 296, { s: 38 }); x.font = `400 100px ${TITULAR}`; const s = Math.floor(Math.min(dos ? 92 : 132, ...nombre.map(t => 94000 / x.measureText(t).width)))
   for (const [i, t] of nombre.entries()) pon(t, dos ? 344 + i * 88 : 424, { f: TITULAR, p: 400, s })
   pon(`N.º ${n}, abierta el ${enLargo(t)}`, 516, { s: 34 })
+  return cv.encode('png')
+}
+
+// El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi
+export function cartel(p, n, d) {
+  const cv = createCanvas(1200, 630), x = cv.getContext('2d'), blanco = '#fff', amarillo = '#ffc62e', [largo, nombre] = PROVINCIAS[p], { x: a, y: b, w, h } = caja(p), k = Math.min(430 / w, 430 / h), forma = new Path2D(GEO[p].d)
+  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630)
+  x.save(); x.translate(920 - (a + w / 2) * k, 300 - (b + h / 2) * k); x.scale(k, k); x.fillStyle = x.strokeStyle = amarillo
+  if (n) x.fill(forma); else { x.lineWidth = 5 / k; x.setLineDash([16 / k, 14 / k]); x.stroke(forma) }
+  x.restore()
+  const pon = (t, y, mas) => texto(x, t, 64, y, { c: blanco, max: 590, ...mas })
+  pon(nombre, 128, { f: TITULAR, p: 400, s: 78 }); pon(largo, 176, { p: 400, s: 32 })
+  if (n) { const s = pon(num(n), 408, { f: TITULAR, p: 400, s: 220 }); x.font = `400 ${s}px ${TITULAR}`; texto(x, n === 1 ? 'persona' : 'personas', 64 + x.measureText(num(n)).width + 20, 408, { c: blanco, s: 38 }) }
+  else for (const [i, t] of ['Se busca', 'a la primera', 'persona'].entries()) pon(t, 272 + i * 68, { f: TITULAR, p: 400, s: 62 })
+  for (const [i, t] of lineas(x, enCartel(n, d), 760).entries()) pon(t, 476 + i * 42, { s: 34, p: 600 })
+  pon(new URL(WEB).host, 580, { p: 400, s: 26 })
   return cv.encode('png')
 }

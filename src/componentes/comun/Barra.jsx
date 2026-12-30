@@ -13,7 +13,7 @@ import css from './barra.module.css'
 // Las cinco secciones: [cómo se llama, su icono, sus páginas]. Pulsar una lleva a la primera de las suyas, y las demás salen debajo
 export const SECCIONES = [
   ['Panel', 'estado', [['/panel', 'Panel']]],
-  ['País', 'mapa', [['/mapa', 'Mapa'], ['/embajadas', 'Embajadas']]],
+  ['País', 'mapa', [['/mapa', 'Mapa'], ['/provincias', 'Provincias'], ['/embajadas', 'Embajadas']]],
   ['Participa', 'voto', [['/concursos', 'Concursos'], ['/ideas', 'Ideas']]],
   ['Estado', 'gobierno', [['/constitucion', 'Constitución']]],
   ['Nosotros', 'bandera', [['/que-es', 'Qué es'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/fundadores', 'Fundadores']]],

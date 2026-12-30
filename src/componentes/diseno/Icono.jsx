@@ -1,6 +1,6 @@
 import css from './icono.module.css'
 
-// Los iconos de línea de las herramientas, /administracion y /panel, y de la barra. Todos en una caja de 24 y con el mismo trazo. Van siempre con su texto al lado, que es el que lee un lector de pantalla
+// Los iconos de línea de las herramientas, /administracion, /panel y /provincias, y de la barra. Todos en una caja de 24 y con el mismo trazo. Van siempre con su texto al lado, que es el que lee un lector de pantalla
 const TRAZOS = {
   // Los del menú de /administracion, uno por sección, con el nombre que lleva en la dirección
   '': 'M4 11.5L12 4.5L20 11.5M6 10V19.5H18V10M10 19.5V14.5H14V19.5',

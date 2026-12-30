@@ -2,7 +2,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ruta } from '../../lib/comun/embajadas.js'
 import { GEO } from '../../lib/comun/geo.js'
-import { buscaGente, cuentaDerbi, derbi, enX, num } from '../../lib/comun/panel.js'
+import { buscaGente, cuentaDerbi, cuentaProvincia, derbi, num } from '../../lib/comun/panel.js'
+import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, quieto } from '../comun/sesion.js'
 import { Icono } from '../diseno/Icono.jsx'
@@ -47,7 +48,6 @@ export function MapaDelPais({ g, c }) {
 // Cómo va una provincia y con quién se pica. busco: la arroba que se ha buscado, que va la primera
 function Provincia({ p, c, suya, busco }) {
   const gente = c.por.get(p) ?? [], n = gente.length, d = derbi(p, c.por), l = busco ? gente.toSorted((x, y) => (y.a === busco) - (x.a === busco)) : gente, sin = f => gente.filter(f).length, mas = d && Math.max(d.n, d.suyos)
-  const reto = d && `${nombre(p)} contra ${nombre(d.rival)}: ${num(d.n)} a ${num(d.suyos)}. ${suya ? d.suyos >= d.n ? 'Hace falta gente.' : 'No os confiéis.' : 'Esto se arregla empadronándose.'}`
   return (
     <Tarjeta id="provincia" icono="sitio" titulo={nombre(p)} dice={suya && 'La tuya'} className={css.provincia}>
       <p>{largo(p) !== nombre(p) && `${largo(p)}. `}{SITIOS[p][2]}</p>
@@ -65,8 +65,8 @@ function Provincia({ p, c, suya, busco }) {
         </div>}
       </> : <p className={css.solo}>No vive nadie todavía. La estrena quien llegue primero.</p>}
       <div className={css.pie}>
-        <Va a={!n ? buscaGente(p) : d ? enX(reto, `/mapa?p=${p}`) : enX(`En ${nombre(p)} (${largo(p)}) ya hay gente. En el resto del país, no.`, `/mapa?p=${p}`)} className="boton">{!n ? 'Buscarle gente en X' : suya ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
-        {n > 0 && <Va a={`/mapa?p=${p}`} className={css.haz}>Ver quién vive<Icono de="va" /></Va>}
+        <Va a={n ? cuentaProvincia(p, d, suya) : buscaGente(p)} className="boton">{!n ? 'Buscarle gente en X' : suya ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
+        <Va a={rutaDe(p)} className={css.haz}>Ver la provincia<Icono de="va" /></Va>
       </div>
     </Tarjeta>
   )

@@ -36,6 +36,12 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Cada una tiene su página, `/embajadas/ch`, con el código del país, que no cambia: la placa, quién está al frente, su historia y quién vive allí. La de un país donde aún no hay nadie dice cómo se abre, y si el país no existe sale la página de siempre. En `/embajadas` están todas. Se llega desde el mapa, los pasaportes y «Qué es».
 - Al abrir una, la portada y el perfil dan un botón para contarlo en X. La imagen del enlace es la placa, sin nadie, para que dé igual quién se quite después.
 
+**Las provincias.** En `/provincias` están las 52, primero donde más gente vive, y cada una tiene su página, `/provincias/28`, con el código del INE, que no cambia aunque cambie el nombre. No guardan nada: las cuentas las hace `src/lib/comun/provincia.js` con la gente del mapa.
+
+- De cuándo se mudó cada cual no se guarda nada. Por eso la historia dice cuándo llegó a la República quien vive allí ahora, y no quién estrenó la provincia.
+- La imagen que enseña X, `/provincias/28/cartel.png`, dice cuánta gente vive y con quién se pica, y no lleva a nadie. Su dirección cambia cuando cambia lo que se ve.
+- Localhost no tiene página: son las embajadas.
+
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 
 **El panel del país**, en `/panel`, es el mismo para todo el mundo, y arriba le propone a cada cual lo que puede hacer. Nada de lo que enseña se guarda: las cuentas las hace `src/lib/comun/panel.js` en el navegador.
@@ -140,6 +146,7 @@ Para añadir algo que pueda hacer el equipo:
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | Qué países hay y cómo se llama cada embajada | `src/lib/comun/embajadas.js` |
+| Las páginas de las provincias y lo que se cuenta de ellas en X | `src/componentes/provincias`; las cuentas, en `src/lib/comun/provincia.js` y `src/lib/comun/panel.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
 | Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js` |
