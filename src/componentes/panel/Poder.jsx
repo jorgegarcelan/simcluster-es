@@ -7,10 +7,10 @@ import { Tarjeta, Va } from './piezas.jsx'
 import css from './panel.module.css'
 
 // Los puestos que están libres de verdad: [icono, título, qué hace falta, verbo, ruta]
-const plazas = (g, { vacias, embajadas, ideas, avisos, concurso: v }) => {
+const plazas = (g, { vacias, estrenadas, embajadas, ideas, avisos, concurso: v }) => {
   const vacia = vacias.length > 0 && cerca(g?.p, vacias, g?.a), libres = Object.keys(EMBAJADAS).length - embajadas.length, sinFirma = ideas?.filter(i => !i.firmas && !i.mia).length
   return [
-    vacia && ['sitio', `Primera persona de ${nombre(vacia)}`, `Requisito: vivir en ${largo(vacia)}. También vale conocer a alguien.`, 'Buscarla', buscaGente(vacia)],
+    vacia && ['sitio', `${estrenadas.has(vacia) ? 'Habitante' : 'Primera persona'} de ${nombre(vacia)}`, `Requisito: vivir en ${largo(vacia)}. También vale conocer a alguien.`, 'Buscarla', buscaGente(vacia, estrenadas.has(vacia))],
     ['bandera', 'Al frente de una embajada', `Quedan ${num(libres)} países libres. El puesto es de quien llega primero.`, 'Ver cuáles', '/embajadas'],
     v && ['moneda', 'Casa de la moneda', v.candidaturas.length ? `Hay ${v.candidaturas.length === 1 ? 'una propuesta' : `${num(v.candidaturas.length)} propuestas`}. No hace falta saber de economía, y se nota.` : 'No se ha presentado nadie. Hoy ganaría cualquiera.', 'Presentarse', `/concursos/${v.id}`],
     ideas && ['ideas', ideas.length ? `Autoría de la idea número ${num(ideas.length + 1)}` : 'Autoría de la primera idea', sinFirma ? `Las hay que esperan su primera firma: ${num(sinFirma)}. La tuya puede correr otra suerte.` : ideas.length ? 'Las anteriores ya tienen firmas. Hay nivel.' : 'No hay nada propuesto, así que no hay con qué compararla.', 'Proponerla', '/ideas'],

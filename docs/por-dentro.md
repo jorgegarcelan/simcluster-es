@@ -36,9 +36,14 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Cada una tiene su página, `/embajadas/ch`, con el código del país, que no cambia: la placa, quién está al frente, su historia y quién vive allí. La de un país donde aún no hay nadie dice cómo se abre, y si el país no existe sale la página de siempre. En `/embajadas` están todas. Se llega desde el mapa, los pasaportes y «Qué es».
 - Al abrir una, la portada y el perfil dan un botón para contarlo en X. La imagen del enlace es la placa, sin nadie, para que dé igual quién se quite después.
 
-**Las provincias.** En `/provincias` están las 52, primero donde más gente vive, y cada una tiene su página, `/provincias/28`, con el código del INE, que no cambia aunque cambie el nombre. No guardan nada: las cuentas las hace `src/lib/comun/provincia.js` con la gente del mapa.
+**Las provincias.** En `/provincias` están las 52, primero donde más gente vive, y cada una tiene su página, `/provincias/28`, con el código del INE, que no cambia aunque cambie el nombre. Las cuentas las hace `src/lib/comun/provincia.js` con la gente del mapa. Solo se guarda quién estrenó cada una.
 
-- De cuándo se mudó cada cual no se guarda nada. Por eso la historia dice cuándo llegó a la República quien vive allí ahora, y no quién estrenó la provincia.
+- La estrena la primera persona que llega y sale en el mapa. Se guarda en la tabla `estrenos`, con el día, y su página lo dice aunque luego se mude. Lo apunta la base, con el disparador `mueve_estreno`.
+- Quien se muda antes de un día no la ha estrenado. Si queda una persona, pasa a ser suya. Si quedan varias, no se sabe cuál llegó antes, y se queda sin nombre. Si no queda nadie, vuelve a estar por estrenar.
+- De las que ya tenían gente cuando se empezó a apuntar no se sabe quién las estrenó, y no se dice nada.
+- Una provincia se estrena una vez. Si se queda vacía, no vuelve a «Por estrenar»: sale en «Sin nadie ahora», y su página busca a alguien, no a la primera persona.
+- Si quien la estrenó se quita del mapa o se va de la lista, queda el día, sin nombre.
+- De cuándo se mudó cada cual no se guarda nada. Por eso la historia dice cuándo llegó a la República quien vive allí ahora.
 - La imagen que enseña X, `/provincias/28/cartel.png`, dice cuánta gente vive y con quién se pica, y no lleva a nadie. Su dirección cambia cuando cambia lo que se ve.
 - Localhost no tiene página: son las embajadas.
 

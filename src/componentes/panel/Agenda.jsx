@@ -30,7 +30,7 @@ export function Agenda({ g, c }) {
           <p>{vacias.length ? `${vacias.length === 1 ? 'Queda una provincia' : `Quedan ${vacias.length} provincias`} de 52 sin nadie.` : 'Hay gente en las 52 provincias.'}{ultima && <> La última la estrenó <Va a={ultima.g.ver}>@{ultima.g.a}</Va>: {nombre(ultima.p)}.</>}</p>
           <Casillas llenas={por.size} total={52} tuya={orden.indexOf(por.has(g?.p) ? g.p : '')} />
           {vacia && <details><summary>Ver las vacías</summary><ul>{vacias.map(p => <li key={p}><Va a={rutaDe(p)}>{nombre(p)}</Va></li>)}</ul></details>}
-          <div className={css.pie}>{vacia ? <Va a={buscaGente(vacia)} className="boton hueco">Buscar gente de {nombre(vacia)}</Va> : <Va a="/mapa" className="boton hueco">Ver el mapa</Va>}</div>
+          <div className={css.pie}>{vacia ? <Va a={buscaGente(vacia, c.estrenadas.has(vacia))} className="boton hueco">Buscar gente de {nombre(vacia)}</Va> : <Va a="/mapa" className="boton hueco">Ver el mapa</Va>}</div>
         </Tarjeta>
         <Tarjeta id="empleo" icono="paro" titulo="Pleno empleo">
           <p>{sinCargo.length ? `${num(conCargo)} de ${num(n)} tienen cargo. ${sinCargo.length === 1 ? 'A una persona le falta el suyo' : `A ${num(sinCargo.length)} les falta el suyo`}, y sale de sus tuits.` : n ? 'Todo el mundo tiene cargo. Trabajo, ya es otra cosa.' : 'Todavía no hay a quién dárselo.'}</p>

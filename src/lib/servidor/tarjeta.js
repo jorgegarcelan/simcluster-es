@@ -36,8 +36,8 @@ export function placa({ e, n, t }) {
   return cv.encode('png')
 }
 
-// El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi
-export function cartel(p, n, d) {
+// El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi. ya: si está estrenada, que puede haberse quedado sin nadie
+export function cartel(p, n, d, ya) {
   const cv = createCanvas(1200, 630), x = cv.getContext('2d'), blanco = '#fff', amarillo = '#ffc62e', [largo, nombre] = PROVINCIAS[p], { x: a, y: b, w, h } = caja(p), k = Math.min(430 / w, 430 / h), forma = new Path2D(GEO[p].d)
   x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630)
   x.save(); x.translate(920 - (a + w / 2) * k, 300 - (b + h / 2) * k); x.scale(k, k); x.fillStyle = x.strokeStyle = amarillo
@@ -46,8 +46,8 @@ export function cartel(p, n, d) {
   const pon = (t, y, mas) => texto(x, t, 64, y, { c: blanco, max: 590, ...mas })
   pon(nombre, 128, { f: TITULAR, p: 400, s: 78 }); pon(largo, 176, { p: 400, s: 32 })
   if (n) { const s = pon(num(n), 408, { f: TITULAR, p: 400, s: 220 }); x.font = `400 ${s}px ${TITULAR}`; texto(x, n === 1 ? 'persona' : 'personas', 64 + x.measureText(num(n)).width + 20, 408, { c: blanco, s: 38 }) }
-  else for (const [i, t] of ['Se busca', 'a la primera', 'persona'].entries()) pon(t, 272 + i * 68, { f: TITULAR, p: 400, s: 62 })
-  for (const [i, t] of lineas(x, enCartel(n, d), 760).entries()) pon(t, 476 + i * 42, { s: 34, p: 600 })
+  else for (const [i, t] of (ya ? ['Se busca', 'a alguien'] : ['Se busca', 'a la primera', 'persona']).entries()) pon(t, 272 + i * 68, { f: TITULAR, p: 400, s: 62 })
+  for (const [i, t] of lineas(x, enCartel(n, d, ya), 760).entries()) pon(t, 476 + i * 42, { s: 34, p: 600 })
   pon(new URL(WEB).host, 580, { p: 400, s: 26 })
   return cv.encode('png')
 }

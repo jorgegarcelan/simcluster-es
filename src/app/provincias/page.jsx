@@ -1,7 +1,7 @@
 import { Provincias } from '../../componentes/provincias/Provincias.jsx'
 import { cuantos } from '../../lib/comun/provincia.js'
 import { cabeza } from '../../lib/servidor/cabeza.js'
-import { enOrden } from '../../lib/servidor/lista.js'
+import { enOrden, estrenos } from '../../lib/servidor/lista.js'
 
 export const dynamic = 'force-dynamic'
 export const metadata = cabeza({
@@ -12,4 +12,4 @@ export const metadata = cabeza({
   diceEnX: 'Cuánta gente vive en cada una y cuáles están por estrenar.',
 })
 
-export default async function PaginaDeLasProvincias() { return <Provincias hay={cuantos(await enOrden())} /> }
+export default async function PaginaDeLasProvincias() { const [gente, l] = await Promise.all([enOrden(), estrenos()]); return <Provincias hay={cuantos(gente)} estrenadas={l.map(e => e.p)} /> }

@@ -80,8 +80,16 @@ test('cada provincia se pica con la que tiene por encima o, si va primera, con l
   assert.equal(derbi('15', por), null, 'no vive nadie'); assert.equal(derbi('28', new Map([['28', ['a']]])), null, 'no hay otra')
 })
 
-test('la última provincia estrenada es la última que ha recibido a alguien por primera vez', () => {
-  assert.equal(estreno(cuenta([vive('ana', '28'), vive('berto', '41'), vive('carla', '28')])).g.a, 'berto'); assert.ok(!estreno(cuenta([])))
+test('la última provincia estrenada es la que dice la base, y si no se sabe quién fue no se dice nada', () => {
+  const gente = ['ana', 'Berto'].map(a => vive(a, '28', { ver: `/u/${a}-x?v=1` })), ultima = estrenos => estreno(cuenta(gente, { estrenos })), sinFecha = { p: '28' }, suya = { p: '41', t: dia(29), a: 'Berto' }
+  assert.deepEqual([ultima([sinFecha, suya]).p, ultima([sinFecha, suya]).g.a], ['41', 'Berto'], 'aunque ya no viva allí'); for (const l of [undefined, [sinFecha], [suya, { p: '44', t: dia(30) }], [{ ...suya, a: 'nadie' }]]) assert.equal(ultima(l), null)
+  assert.match(pinta(Agenda, { g: null, c: cuenta(gente, { estrenos: [suya] }) }), /La última la estrenó/); assert.doesNotMatch(pinta(Agenda, { g: null, c: cuenta(gente) }), /estrenó/)
+})
+
+test('a una provincia que se ha quedado sin nadie no se llega para estrenarla', () => {
+  const ana = vive('ana', '28', { m: true }), vacias = Object.keys(GEO).filter(p => p !== '28'), c = cuenta([ana], { estrenos: vacias.map(p => ({ p, t: dia(29) })) }), enX = c => decodeURIComponent(tareas(ana, c).find(x => x.id === 'repoblar').ruta).replaceAll('+', ' ')
+  assert.match(enX(cuenta([ana])), /la estrenas tú/); assert.match(enX(c), /no vive nadie ahora mismo\. Si eres de allí, la repueblas tú/); assert.deepEqual([que(null, cuenta([ana])).includes('estrenar'), que(null, c).includes('estrenar')], [true, false])
+  assert.match(pinta(Poder, { g: ana, c: cuenta([ana]) }), /Primera persona de /); assert.match(pinta(Poder, { g: ana, c }), /Habitante de /)
 })
 
 // ---------- Lo que toca
