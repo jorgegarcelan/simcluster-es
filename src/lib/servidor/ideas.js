@@ -34,6 +34,7 @@ export function propone(a, clave, { texto, etapa: e, articulo = null }, ip) {
   return conX(a, clave, async (sql, sal) => {
     const [{ hoy }] = await sql`select count(*)::int as hoy from republica.ideas where de = ${id(a)} and cuando > now() - interval '1 day'`
     if (hoy >= AL_DIA || !await cabe(sql, sal, 'ideas', ip)) return { igual: true, tope: true }
+    if (!articulo && e === 'concursos' && (await sql`select 1 from republica.ideas where etapa = 'concursos' and lower(texto) = lower(${t}) and de <> ${id(a)}`).length) return { mal: 'Ese ya lo ha pedido otra persona. Puedes firmarlo.' } // con dos iguales se repartirían las firmas
     const [i] = await sql`insert into republica.ideas (id, de, etapa, articulo, texto) values (${randomBytes(6).toString('hex')}, ${id(a)}, ${articulo ? 'constituyente' : etapa(e)}, ${articulo}, ${t}) on conflict (de, texto) do nothing returning id`
     return i ? { id: i.id } : { mal: 'Esa ya la has propuesto.' }
   })

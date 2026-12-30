@@ -7,7 +7,7 @@ import { sql, todo, vacia } from './base.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), I = await import('../src/lib/servidor/ideas.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/ideas/route.js')
-const { ETAPAS } = await import('../src/lib/comun/etapas.js'), { limpia, pega } = await import('../src/lib/comun/textoDeIdea.js'), WEB = 'https://ejemplo.test'
+const K = await import('../src/lib/comun/concursos.js'), { ETAPAS } = await import('../src/lib/comun/etapas.js'), { limpia, pega } = await import('../src/lib/comun/textoDeIdea.js'), WEB = 'https://ejemplo.test'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
@@ -83,6 +83,25 @@ test('las copias llevan las ideas, y las de antes de que las hubiera no se las l
   await C.abre(false); assert.equal((await ana('POST', { texto: TEXTO })).c, 503, 'con la lista cerrada no se propone'); await C.restaura(nombre); assert.deepEqual(C.compara(buena, await C.vuelca(), { conserva: true }), []); const [i] = (await publicas()).ideas; assert.deepEqual([i.id, i.a, i.etapa, i.firmas, i.t], [id, 'Ana', 'poblacion', 1, new Date(buena.ideas[0].t).toISOString()])
   const { ideas, ...vieja } = JSON.parse(almacen.lee(nombre)); vieja.gente = vieja.gente.filter(g => g.a !== 'berto'); await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.restaura('copias/vieja.json'); assert.deepEqual((await publicas()).ideas.map(x => [x.id, x.firmas]), [[id, 0]], 'se queda la de Ana, sin la firma de quien ya no está')
   assert.match(C.revisa({ ...vieja, ideas }).join(), /berto/)
+})
+
+test('pedir un concurso es una idea más, y no se pide dos veces el mismo', async () => {
+  const [ana, berto, carla] = await Promise.all(['ana', 'berto', 'carla'].map(a => dentro(a))), pide = (quien, t) => quien('POST', { texto: K.peticion(t), etapa: 'concursos' })
+  const { c, id } = await pide(ana, 'El himno'); assert.equal(c, 200); assert.equal((await publicas()).ideas[0].texto, 'Un concurso para el himno')
+  assert.deepEqual(await pide(berto, 'el HIMNO'), { c: 400, cache: 'no-store', error: 'mal', dice: 'Ese ya lo ha pedido otra persona. Puedes firmarlo.' }); assert.equal((await pide(ana, 'El himno')).dice, 'Esa ya la has propuesto.')
+  assert.equal((await berto('POST', { texto: K.peticion('El himno'), etapa: 'elecciones' })).c, 200, 'solo se mira entre los concursos'); assert.equal((await pide(berto, 'La mascota')).c, 200); await carla('PUT', { id, firma: true })
+  const { l, libres } = K.pedidos((await publicas()).ideas); assert.deepEqual(l.map(i => [K.loPedido(i.texto), i.firmas]), [['El himno', 1], ['La mascota', 0]]); assert.deepEqual(libres, K.DESPUES)
+  await ana('DELETE', { id }); assert.equal((await pide(carla, 'El himno')).c, 200, 'si quien lo pidió lo retira, lo puede pedir otra persona')
+})
+
+test('cómo se escribe lo que se pide, y qué queda por pedir', () => {
+  for (const [t, queda] of [['El himno', 'Un concurso para el himno'], ['  un concurso para   La mascota ', 'Un concurso para la mascota'], ['IA de guardia', 'Un concurso para IA de guardia'], ['Elche', 'Un concurso para Elche']]) assert.equal(K.peticion(t), queda)
+  assert.equal(K.loPedido('Un concurso para el himno'), 'El himno')
+  for (const mal of ['', 'el', '123', 'x'.repeat(81), 'el himno de @alguien', 'ver malo.com']) assert.ok(pega(K.loQueFalta(mal), K.PIDE), mal)
+  assert.ok([...K.peticion('ñ'.repeat(K.PIDE.max))].length <= 280, 'cabe en la base'); for (const d of K.DESPUES) assert.equal(pega(K.peticion(d)), undefined, d)
+  const de = (id, texto, firmas, t, etapa = 'concursos') => ({ id, texto, firmas, t, etapa }), r = K.pedidos([de('a', K.peticion(K.DESPUES[0]), 1, '2'), de('b', 'Otra cosa que no es', 9, '1', null), de('c', 'Un concurso para el himno', 1, '1'), de('d', 'Un concurso para la mascota', 3, '3'), de('e', 'Que en los billetes salga un pato.', 8, '1')])
+  assert.deepEqual([r.l.map(i => i.id), r.libres], [['d', 'c', 'a'], K.DESPUES.slice(1)])
+  assert.deepEqual([K.peticion('El himno'), 'Que en los billetes salga un pato.'].map(texto => K.esPeticion(de('f', texto, 0, '1'))), [true, false]); assert.equal(K.esPeticion(de('g', K.peticion('El himno'), 0, '1', 'elecciones')), false)
 })
 
 test('una enmienda dice a qué artículo va, y no a todos se les puede poner', async () => {
