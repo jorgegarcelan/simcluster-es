@@ -37,12 +37,12 @@ function Lista({ f, pon, esNueva }) {
     </Filtros>
     <section className={`hoja ${css.papel}`} aria-label="Quién está en la lista">
       {!l.length || falla ? <Estado falla={falla} r={r} pide={pide} nada="No hay nadie así." /> : <>
-        <p role="status">{personas(l.length)}</p>
+        <p role="status" className={css.cuantas}>{personas(l.length)}</p>
         <ul className={`${css.gente} ${css.enteras}`}>{l.slice(0, hasta).map(g => (
           <li key={g.n}>
             <Retrato de={g} width="40" height="50" loading="lazy" />
-            <p><Link href={`/administracion/personas/${g.n}${enDireccion(elegido)}`} prefetch={false}>@{g.a}</Link>{esNueva(g) && <Nueva />}<span>{g.k ?? 'Sin cargo'}</span></p>
-            <p>{domicilio(g.p, g.e) ?? 'Sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
+            <p><Link href={`/administracion/personas/${g.n}${enDireccion(elegido)}`} prefetch={false}>@{g.a}</Link>{esNueva(g) && <Nueva />}{g.k ? <span>{g.k}</span> : <span className="lapiz">Sin cargo</span>}</p>
+            <p>{domicilio(g.p, g.e) ?? <span className="lapiz">Sin provincia</span>}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span className="lapiz">No ha entrado con X</span>}</p>
             <p>{g.rol && <b>{ROLES[g.rol]}</b>}DNIA {g.n}<span>{g.t ? `Desde el ${corto.format(new Date(g.t))}` : 'Desde el primer día'}</span></p>
           </li>
         ))}</ul>

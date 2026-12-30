@@ -26,8 +26,8 @@ export function Ideas({ yo, nuevo }) {
       <Tramos nombre="Orden" opciones={[['nuevas', 'Más nuevas'], ['firmas', 'Más firmadas']]} vale={orden} pon={ponOrden} />
     </Filtros>
     {aviso}
-    <section className={`hoja ${css.papel}`} aria-label="Lo que se ha propuesto">
-      {!l.length || falla ? <Estado falla={falla} r={r} pide={pide} nada={r?.ideas.length ? 'No hay nada así.' : 'Nadie ha propuesto nada todavía.'} /> : <ul className={css.cosas}>{l.map(i => <Idea key={i.id} i={i} nueva={i.n !== yo.n && nuevo.esNuevo(i)} retira={retira} />)}</ul>}
+    <section aria-label="Lo que se ha propuesto">
+      {!l.length || falla ? <div className={`hoja ${css.papel}`}><Estado falla={falla} r={r} pide={pide} nada={r?.ideas.length ? 'No hay nada así.' : 'Nadie ha propuesto nada todavía.'} /></div> : <ul className={css.cosas}>{l.map(i => <Idea key={i.id} i={i} nueva={i.n !== yo.n && nuevo.esNuevo(i)} retira={retira} />)}</ul>}
     </section>
   </>
 }

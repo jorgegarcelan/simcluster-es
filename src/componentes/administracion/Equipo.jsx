@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DA, puede, ROLES } from '../../lib/comun/equipo.js'
 import { fallo, manda, trae } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
-import { Lupa } from './Cosa.jsx'
+import { Lupa, Titulo } from './Cosa.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
@@ -25,7 +25,7 @@ export function Equipo({ yo }) {
     <fieldset aria-disabled={ocupado}>
       {da && <><Busca equipo={r} persona={persona} /><p ref={aviso} tabIndex={-1} role="status" className={css.aviso}>{dice}</p></>}
       <section className={`hoja ${css.papel}`} aria-labelledby="quienes">
-        <h2 id="quienes">Quién lleva la web</h2>
+        <Titulo id="quienes" icono="gente">Quién lleva la web</Titulo>
         {!r || falla ? <Estado falla={falla} r={r} pide={pide} /> : <ul className={css.gente}>{r.equipo.map(persona)}</ul>}
       </section>
     </fieldset>
@@ -42,7 +42,7 @@ function Busca({ equipo, persona }) {
   }, [t, equipo])
   return (
     <section className={`hoja ${css.papel}`} aria-labelledby="dar">
-      <h2 id="dar">Dar un rol</h2>
+      <Titulo id="dar" icono="equipo">Dar un rol</Titulo>
       <p>Quien modera retira ideas, enmiendas y candidaturas. Un admin, además, cambia los datos de las personas y las quita o las veta.</p>
       <Lupa nombre="Arroba o número del DNIA" vale={texto} pon={ponTexto} />
       <p role="status" className={css.dice}>{l === false ? 'No se ha podido buscar. Prueba otra vez.' : l && !l.length ? 'No hay nadie así en la lista.' : ''}</p>
