@@ -1,11 +1,11 @@
 // Las tarjetas que enseña X, en 1200 × 630: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada y el cartel de una provincia.
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
-import { usaLienzo } from '../comun/grabado.js'
+import { grabado, usaLienzo } from '../comun/grabado.js'
 import { dnia, escudo, lineas, tampon, texto, TITULAR } from '../comun/dnia.js'
 import { embajada, enLargo } from '../comun/embajadas.js'
 import { GEO } from '../comun/geo.js'
-import { num } from '../comun/panel.js'
+import { hito, num } from '../comun/panel.js'
 import { caja, enCartel } from '../comun/provincia.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import { WEB } from '../comun/web.js'
@@ -35,6 +35,27 @@ export function placa({ e, n, t }) {
   pon(`N.º ${n}, abierta el ${enLargo(t)}`, 516, { s: 34 })
   return cv.encode('png')
 }
+
+// La del panel: cuánta gente hay y cuánta falta para la cifra redonda que toca. El muro son cien casillas, cada una un 1 % de esa cifra, y la amarilla es la siguiente que se llena. Sin n, porque no se sabe o no hay nadie, no lleva ninguna cifra
+export function poblacion(n) {
+  const cv = createCanvas(1200, 630), x = cv.getContext('2d'), blanco = '#fff', meta = n && hito(n), llenas = n ? Math.floor(100 * n / meta) : 99, faltan = meta - n
+  const pon = (t, y, mas) => texto(x, t, 64, y, { c: blanco, max: 500, ...mas })
+  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630)
+  pon('Estado de la República', 96, { f: TITULAR, p: 400, s: 40 })
+  if (n) { pon(num(n), 352, { f: TITULAR, p: 400, s: 300 }); pon(n === 1 ? 'persona' : 'personas', 414, { s: 52 }); pon(`${faltan === 1 ? 'Falta una' : `Faltan ${num(faltan)}`} para ser ${num(meta)}.`, 500, { s: 46 }) }
+  else for (const [i, t] of ['Faltas', 'tú'].entries()) pon(t, 270 + i * 130, { f: TITULAR, p: 400, s: 140 })
+  pon(new URL(WEB).host, 580, { p: 400, s: 26 })
+  for (let i = 0; i < 100; i++) {
+    const X = 612 + i % 10 * 53, Y = 53 + Math.floor(i / 10) * 53
+    x.save(); x.beginPath(); x.roundRect(X, Y, 47, 47, 6)
+    if (i < llenas) { x.clip(); x.drawImage(figura(i), X, Y) } else if (i === llenas) { x.fillStyle = '#ffc62e'; x.fill() } else { x.lineWidth = 2; x.setLineDash([5, 4]); x.strokeStyle = blanco; x.stroke() }
+    x.restore()
+  }
+  return cv.encode('png')
+}
+// Quince figuras grabadas, que se repiten: no son nadie
+const figuras = []
+const figura = i => figuras[i % 15] ??= grabado(`${i % 15}`, { w: 47, h: 47, fondo: '#fff', paso: 2, escala: 1 })
 
 // El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi. ya: si está estrenada, que puede haberse quedado sin nadie
 export function cartel(p, n, d, ya) {
