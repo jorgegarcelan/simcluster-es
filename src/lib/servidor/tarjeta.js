@@ -1,8 +1,9 @@
-// Las tarjetas que enseña X, en 1200 × 630: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada y el cartel de una provincia.
+// Las tarjetas que enseña X, en 1200 × 630: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada, el cartel de una provincia y una citación.
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
 import { usaLienzo } from '../comun/grabado.js'
-import { dnia, escudo, lineas, tampon, texto, TITULAR } from '../comun/dnia.js'
+import { MOTIVOS, motivo } from '../comun/citaciones.js'
+import { bandera, dnia, escudo, FIRMA, lineas, tampon, texto, TITULAR } from '../comun/dnia.js'
 import { embajada, enLargo } from '../comun/embajadas.js'
 import { GEO } from '../comun/geo.js'
 import { num } from '../comun/panel.js'
@@ -49,5 +50,18 @@ export function cartel(p, n, d, ya) {
   else for (const [i, t] of (ya ? ['Se busca', 'a alguien'] : ['Se busca', 'a la primera', 'persona']).entries()) pon(t, 272 + i * 68, { f: TITULAR, p: 400, s: 62 })
   for (const [i, t] of lineas(x, enCartel(n, d, ya), 760).entries()) pon(t, 476 + i * 42, { s: 34, p: 600 })
   pon(new URL(WEB).host, 580, { p: 400, s: 26 })
+  return cv.encode('png')
+}
+
+// El papel de una citación, como el de su página: lo impreso, en tinta, y lo que rellena una persona, a boli. a: a quién. por: el motivo
+export function citacion(a, por) {
+  const cv = createCanvas(1200, 630), x = cv.getContext('2d'), tinta = '#17141f', boli = '#1b2f6e', pon = (t, X, y, mas) => texto(x, t, X, y, { c: tinta, ...mas })
+  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630); x.save(); x.shadowColor = '#17141f55'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#f1ecd9'; x.fillRect(40, 32, 1120, 566); x.restore()
+  bandera(x, 88, 70, 108, 72); pon('República del Simcluster', 220, 100, { s: 32 }); pon('Registro Civil', 220, 138, { s: 32, p: 400 }); pon('Citación', 1112, 130, { f: TITULAR, p: 400, s: 64, a: 'right' })
+  x.fillStyle = tinta; x.fillRect(88, 166, 1024, 4)
+  pon('Se cita a', 88, 226, { s: 36 }); pon(`@${a}`, 84, 336, { f: TITULAR, p: 400, s: 124, max: 1028 })
+  pon('Motivo', 88, 412, { s: 30 }); const l = lineas(x, MOTIVOS[motivo(por)], 700, `400 54px ${FIRMA}`)
+  for (const [i, t] of l.entries()) pon(t, 88, 472 + i * 62, { f: FIRMA, p: 400, s: 54, c: boli, max: 740 })
+  x.save(); x.translate(980, 500); x.rotate(-.14); x.globalAlpha = .9; x.strokeStyle = boli; x.lineWidth = 7; x.strokeRect(-140, -50, 280, 100); x.lineWidth = 2; x.strokeRect(-129, -39, 258, 78); pon('URGENTE', 0, 17, { f: TITULAR, p: 400, s: 46, c: boli, a: 'center', max: 236 }); x.restore()
   return cv.encode('png')
 }

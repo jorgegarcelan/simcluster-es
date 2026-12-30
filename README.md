@@ -64,6 +64,7 @@ Cómo funcionarán las que faltan está por hablar. En la [hoja de ruta](https:/
 Solo lo último pide programar. Quien gana un concurso, rebautiza una provincia o manda código queda en el álbum de [fundadores](https://republicadelsimcluster.tech/fundadores).
 
 - **Preséntate a un concurso o vota.** [Los que hay abiertos](https://republicadelsimcluster.tech/concursos) tienen fecha de cierre, y lo que gana entra en la Constitución. Cada uno trae sus reglas, plantillas para bajar y un encargo para copiarlo y pegarlo en tu agente de IA.
+- **Cita a quien falta.** Escribes [su arroba](https://republicadelsimcluster.tech/citaciones), eliges el motivo y le mandas en X un papel del Registro Civil.
 - **Da tu idea.** Para una etapa, un concurso o la propia web. Se propone [en la web](https://republicadelsimcluster.tech/ideas), entrando con X, y la gente la firma.
 - **Enmienda la Constitución.** Puedes proponer que cambie un artículo o que haya [uno nuevo](https://republicadelsimcluster.tech/ideas?etapa=enmiendas).
 - **Rebautiza una provincia.** Si el nombre de la tuya es flojo, [propón otro](https://github.com/jorgegarcelan/simcluster-es/issues/new?template=provincia.yml).

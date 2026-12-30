@@ -13,11 +13,7 @@ const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], vue
 const CAMBIOS = 3 // veces que cada persona puede cambiar de cargo pegando otro tuit
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 32)
 
-// Vale también el enlace de su perfil. Se corta porque llega antes de saber de quién es, y con un texto enorme se eterniza
-export const arroba = v => {
-  const a = String(v ?? '').slice(0, 200).trim().replace(/^(https?:\/\/)?((www|mobile)\.)?(x|twitter)\.com\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '')
-  return /^\w{1,15}$/.test(a) ? a : null
-}
+export { arroba } from '../comun/arroba.js'
 
 export const provincia = v => typeof v === 'string' && Object.hasOwn(PROVINCIAS, v) ? v : null
 // El país es de quien vive fuera, y no hace falta decirlo. Devuelve [la provincia, el país o null], o qué es lo que está mal

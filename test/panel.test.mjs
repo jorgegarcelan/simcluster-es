@@ -95,17 +95,17 @@ test('a una provincia que se ha quedado sin nadie no se llega para estrenarla', 
 // ---------- Lo que toca
 test('las tareas dependen de lo que le falta a cada cual', () => {
   const ana = vive('ana', '28', { m: true }), c = cuenta([ana, vive('berto', '41')], { ideas: [idea('i1')], concursos: [moneda([candidata('El token', 1)])] })
-  assert.deepEqual(que(null, c), ['entrar', 'mirar', 'estrenar']); assert.deepEqual(que(ana, c), ['votar', 'firmar', 'proponer', 'repoblar', 'presentarse'])
-  assert.deepEqual(que({ ...ana, j: false, k: undefined, sitio: true, p: undefined }, c, false), ['sellar', 'empadronarse', 'repoblar'], 'sin entrar con X no se vota, y sin provincia todavía no hay cargo')
+  assert.deepEqual(que(null, c), ['entrar', 'mirar', 'estrenar']); assert.deepEqual(que(ana, c), ['votar', 'citar', 'firmar', 'proponer', 'repoblar', 'presentarse'])
+  assert.deepEqual(que({ ...ana, j: false, k: undefined, sitio: true, p: undefined }, c, false), ['sellar', 'empadronarse', 'citar', 'repoblar'], 'sin entrar con X no se vota, y sin provincia todavía no hay cargo')
   assert.equal(que({ ...ana, k: undefined }, c)[0], 'cargo'); assert.equal(que({ ...ana, p: '00' }, c)[0], 'pais'); assert.ok(!que({ ...ana, p: '00', e: 'PT' }, c).includes('pais'))
   assert.deepEqual(que({ ...ana, m: false, k: undefined }, c).slice(0, 2), ['salir', 'votar'], 'quien no sale en el mapa no mueve el paro')
-  assert.deepEqual(que({ ...ana, m: false, j: false }, c, false), ['sellar', 'salir', 'repoblar']); assert.ok(!tareas({ ...ana, m: false, j: false }, c)[0].cifra, 'ni la economía sumergida')
+  assert.deepEqual(que({ ...ana, m: false, j: false }, c, false), ['sellar', 'salir', 'citar', 'repoblar']); assert.ok(!tareas({ ...ana, m: false, j: false }, c)[0].cifra, 'ni la economía sumergida')
 })
 
 test('lo que ya se ha hecho no se vuelve a proponer', () => {
   const ana = vive('ana', '28', { m: true }), hechas = { ideas: [idea('i1', { firmada: true }), idea('i2', { mia: true })], concursos: [moneda([candidata('El token', 1, { votada: true }), candidata('El duro', 0, { mia: true })])] }
-  assert.deepEqual(que(ana, cuenta([ana], hechas)), ['repoblar']); assert.deepEqual(que(ana, cuenta([ana], { ...hechas, concursos: [moneda([candidata('El duro', 0, { mia: true })])] })), ['repoblar'], 'a la propia no se le vota')
-  const llena = Object.keys(GEO).map((p, i) => vive(`demo_${i}`, p)); assert.deepEqual(que({ ...llena[0], m: true }, cuenta(llena, hechas)), ['traer'], 'sin provincias vacías, toca crecer')
+  assert.deepEqual(que(ana, cuenta([ana], hechas)), ['citar', 'repoblar'], 'citar no se acaba nunca'); assert.deepEqual(que(ana, cuenta([ana], { ...hechas, concursos: [moneda([candidata('El duro', 0, { mia: true })])] })), ['citar', 'repoblar'], 'a la propia no se le vota')
+  const llena = Object.keys(GEO).map((p, i) => vive(`demo_${i}`, p)); assert.deepEqual(que({ ...llena[0], m: true }, cuenta(llena, hechas)), ['citar'], 'sin provincias vacías no hay nada que repoblar')
 })
 
 test('cada tarea dice cómo está la cifra y cómo se queda', () => {

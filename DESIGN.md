@@ -54,7 +54,7 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | `--amarillo` | `#ffc62e` | Lo que se pulsa y lo que es tuyo | |
 | `--amarillo-claro` | `#ffd45f` | Lo mismo, al pasar por encima | |
 | `--lapiz` | `#4b4a55` | Lo escrito a lápiz | 7,4:1 sobre `--papel` |
-| `--boli` | `#1b2f6e` | Las firmas, la equis de la papeleta y los sellos de entrada del pasaporte | 10,6:1 sobre `--papel`, 8,7:1 sobre `--papel-voto`, 8,0:1 sobre `--amarillo` |
+| `--boli` | `#1b2f6e` | Las firmas, la equis de la papeleta, los sellos de entrada del pasaporte y, en una citación, el motivo y el tampón | 10,6:1 sobre `--papel`, 8,7:1 sobre `--papel-voto`, 8,0:1 sobre `--amarillo` |
 | `--velo` | `#02190f99` | La sombra que hace la ficha de una provincia al subir sobre el mapa, en el móvil | |
 
 Tres cambian solas según dónde estés, así que son las que más se usan: `--fondo`, `--texto` y `--linea`, que es el color del texto al 28 % y sirve para separar.
@@ -71,7 +71,7 @@ Tres cambian solas según dónde estés, así que son las que más se usan: `--f
 | `--letra-texto` | Special Gothic | Todo lo que no diga otra cosa |
 | `--letra-libro` | Libre Caslon Text | Lo impreso en un documento, y el texto que propone la gente |
 | `--letra-gotica` | Manufacturing Consent | «Nosotros, la gente» y los artículos. Nada más |
-| `--letra-lapiz` | Nothing You Could Do | Lo que aún puede cambiar |
+| `--letra-lapiz` | Nothing You Could Do | Lo que aún puede cambiar y, a boli, el motivo de una citación |
 | `--letra-maquina` | Chivo Mono | Las dos líneas de máquina del pie y del DNIA |
 | `--letra-firma-1` | Pinyon Script | Las firmas. Cada arroba tiene la suya, y de elegirla se encarga `Firma` |
 | `--letra-firma-2` | Mrs Saint Delafield | Las firmas |
@@ -235,6 +235,8 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/concursos/…` | Una papeleta con una casilla por candidatura y sus imágenes al lado. Se vota marcando una equis. Quien no tiene un diseño hecho se lo dibuja en el taller. Debajo, en un documento, las bases: los pasos, las reglas, un ejemplo, las plantillas para bajar y el encargo para un agente de IA, que se copia con un botón y se ve entero |
 | `/fundadores` | Un álbum de sellos: el primero, el de quien empezó el país, y los demás, por orden de llegada. Cada uno lleva el sello, pequeño, y al lado quién es, qué hizo y cuándo. Los huecos que quedan dicen cómo entrar |
 | `/ideas` | Un pliego de firmas por idea, con renglones libres. Las enmiendas también son ideas, y dicen a qué artículo van |
+| `/citaciones` | A un lado, la hoja donde se escribe la arroba y se elige el motivo; al otro, cómo va quedando el papel. Sin arroba, el hueco va a lápiz |
+| `/citaciones/…` | Un impreso del Registro Civil: la bandera, el nombre todo lo grande que quepa, el motivo a boli y el tampón de «Urgente», que pasa a «Compareció» cuando esa persona entra con X. Debajo, una hoja con qué hacer |
 | `/hoja-de-ruta` | Un documento con un hito por etapa, unidos por la trenza de la orla: lleno si ha llegado y hueco si falta. Lo que está por decidir, a lápiz |
 | `/mapa` | El mapa liso, con las fotos de carné en su provincia. Al lado, el censo, que se cambia por la ficha de la provincia que se elige. La de Localhost, que está en el Atlántico, lleva a la gente por embajadas |
 | `/provincias` | Una tarjeta por provincia, con su forma recortada del mapa, primero donde más gente vive. La tuya, en amarillo. Las que se han quedado vacías y las que están por estrenar van detrás, sin rellenar y a rayas |
