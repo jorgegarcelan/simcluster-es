@@ -5,16 +5,18 @@ import { useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas' }
-const SERVICIOS = { base: 'Base de datos', almacen: 'Fotos y copias', x: 'X', ia: 'IA externa' }, COMO = { bien: 'Responde', mal: 'No responde', sinClave: 'Falta su clave', clave: 'No acepta la clave' }
+export const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas' }
+export const SERVICIOS = { base: 'Base de datos', almacen: 'Fotos y copias', x: 'X', ia: 'IA externa' }
+export const COMO = { bien: 'Responde', mal: 'No responde', sinClave: 'Falta su clave', clave: 'No acepta la clave' }
 const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' })
 const cuando = (t, ahora) => { const d = DIA.format(new Date(t)); return `${d === DIA.format(ahora) ? 'Hoy' : `El ${d}`} a ${lasHoras(t)}` }
 const lasHoras = t => { const h = hora(new Date(t)).replace(/^0/, ''); return `${h.startsWith('1:') ? 'la' : 'las'} ${h}` }
-const NO_SE_SABE = 'No se sabe. El almacén no responde.', cuanto = t => `${t.van} de ${t.de}`
+const NO_SE_SABE = 'No se sabe. El almacén no responde.'
+export const cuanto = t => `${t.van} de ${t.de}`
 
-// Lo mismo en tres renglones, para el inicio
-export function Resumen({ ahora }) {
-  const { r, falla, pide } = useTrae('estado'), fuera = useTrae('estado?servicios'), mal = fuera.r?.servicios.filter(s => s.como !== 'bien') ?? [], tope = r && [...r.topes].sort((x, y) => y.van / y.de - x.van / x.de)[0]
+// Lo mismo en tres renglones, para el inicio, que ya lo ha pedido. estado y fuera: como los da useTrae
+export function Resumen({ ahora, estado: { r, falla, pide }, fuera }) {
+  const mal = fuera.r?.servicios.filter(s => s.como !== 'bien') ?? [], tope = r && [...r.topes].sort((x, y) => y.van / y.de - x.van / x.de)[0]
   return (
     <section className={`hoja ${css.papel}`} aria-labelledby="estado">
       <h2 id="estado">Estado</h2>
