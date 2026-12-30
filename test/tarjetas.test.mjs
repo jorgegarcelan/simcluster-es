@@ -6,7 +6,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { sql, vacia } from './base.mjs'
 import './pinta.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), T = await import('../src/lib/servidor/tarjeta.js'), { siLlega } = await import('../src/lib/servidor/cabeza.js'), { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'); CONCURSOS.splice(1) // solo el de la moneda, para que no dependa de cuáles haya abiertos ese día
+const L = await import('../src/lib/servidor/lista.js'), T = await import('../src/lib/servidor/tarjeta.js'), { siLlega } = await import('../src/lib/servidor/cabeza.js'), { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'); CONCURSOS.splice(1); delete CONCURSOS[0].desde; delete CONCURSOS[0].aplazado // solo el de la moneda, y sin aplazar, para que no dependa de cuáles haya abiertos ese día
 const PAGINAS = { panel: 'poblacion', mapa: 'censo', concursos: 'papeleta', constitucion: 'tapa', fundadores: 'album' }, l = {}
 for (const [p, i] of Object.entries(PAGINAS)) l[p] = { pagina: await import(`../src/app/${p}/page.jsx`), ...await import(`../src/app/${p}/${i}.png/route.js`) }
 beforeEach(async () => { almacen.vacia(); await vacia() })
@@ -42,6 +42,13 @@ test('con varios abiertos sale el que se cierra antes, y el enlace a uno lleva s
   assert.match(await url('concursos'), /\?v=pronto-/); const { generateMetadata } = await import('../src/app/concursos/[concurso]/page.jsx'), de = async concurso => (await generateMetadata({ params: Promise.resolve({ concurso }) })).openGraph.images[0], saca = async u => mide(await l.concursos.GET(new Request(`https://ejemplo.test${u}`)))
   const a = await de('moneda'), b = await de('pronto'); assert.match(a.url, /^\/concursos\/papeleta\.png\?de=moneda&v=[\d-]+$/); assert.match(b.alt, /vota .+ hasta el/); const [suya, otra, lista] = [await saca(a.url), await saca(b.url), await mide(await l.concursos.GET())]; assert.ok(!suya.equals(otra)); assert.ok(otra.equals(lista))
   assert.ok(lista.equals(await saca('/concursos/papeleta.png?de=inventado'))); pronto.hasta = '2026-01-01T00:00:00Z'; assert.equal((await de('pronto')).url, '/og.png', 'cerrado ya no pide el voto'); assert.ok(suya.equals(await saca('/concursos/papeleta.png?de=pronto')))
+})
+
+test('mientras uno espera, su papeleta dice desde cuándo se vota, y la de la lista no lo pide', async t => {
+  const [c] = CONCURSOS, { hasta } = c; t.after(() => { c.hasta = hasta; delete c.desde; delete c.aplazado }); const pagina = await import('../src/app/concursos/[concurso]/page.jsx'), de = () => pagina.generateMetadata({ params: Promise.resolve({ concurso: c.id }) }), saca = async url => mide(await l.concursos.GET(new Request(`https://ejemplo.test${url}`)))
+  const dia = n => new Date(Date.now() + n * 864e5).toISOString(); c.hasta = dia(20); const antes = await saca((await de()).openGraph.images[0].url); c.desde = dia(9); c.aplazado = true
+  const m = await de(), [i] = m.openGraph.images; assert.equal(i.url, `/concursos/papeleta.png?de=moneda&v=${c.desde.slice(0, 10)}`); assert.match(i.alt, / desde el /); assert.match(m.description, /Aplazado\. Se vuelve a votar el /); assert.match(m.openGraph.title, /: se vota desde el /); assert.ok(!antes.equals(await saca(i.url)))
+  assert.equal(await url('concursos'), '/concursos/papeleta.png?v=ninguno')
 })
 
 test('si la base falla o tarda, sale una imagen sin cifras y se guarda poco', async t => {

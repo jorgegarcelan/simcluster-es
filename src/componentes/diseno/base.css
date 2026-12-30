@@ -64,6 +64,8 @@ dialog::backdrop{background:var(--velo)}
 .gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}
 .libro{font-family:var(--letra-libro)}
 .lapiz{font-family:var(--letra-lapiz);color:var(--lapiz)}
+/* El tampón, con la tinta de los sellos del pasaporte. Dónde cae lo dice cada página */
+.tampon{padding:12px 16px;border:3px solid;outline:1px solid;outline-offset:-8px;color:var(--boli);mix-blend-mode:multiply;rotate:-6deg;font:400 min(var(--t-titulo-3),4.4cqw)/1.05 var(--letra-titular);letter-spacing:-.02em;text-transform:uppercase}
 
 /* Lo que se escribe a pluma aparece de izquierda a derecha al llegar a la vista. Sin JavaScript, con menos movimiento o impreso, ya está escrito */
 @media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){

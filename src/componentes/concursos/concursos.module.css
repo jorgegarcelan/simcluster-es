@@ -25,6 +25,7 @@ ul.avisos{position:absolute;top:calc(-1*var(--orla) - 4px);right:calc(-1*var(--o
 .nadie{margin-top:var(--sep-2);padding:12px 0;border-block:1px solid var(--linea)}
 .plazo{display:grid;justify-items:start;gap:12px;margin-top:auto;padding-top:var(--sep-3)}
 .plazo p{font-weight:700}
+.plazo :global(.tampon){margin:0 0 var(--sep-1) 4px;font-size:min(var(--t-titulo-3),9cqw)}
 .lacre{position:absolute;right:0;bottom:0;width:max(84px,18cqw);height:auto}
 
 .reglas{padding:var(--sep-5) var(--lado) 0}
@@ -103,7 +104,9 @@ p.tuya{font-size:var(--t-lectura);line-height:1.35;font-weight:700}
 .votar:hover svg{background:var(--amarillo-claro)}
 .votar[aria-pressed=true] svg{background:var(--amarillo)}
 .votar path{fill:none;stroke:var(--boli);stroke-width:4.5;stroke-linecap:round;visibility:hidden}
-.votar[aria-pressed=true] path{visibility:visible}
+.votar[aria-pressed=true] path,.puesto path{visibility:visible}
+.votar.puesto{cursor:auto}
+.votar.puesto svg{background:var(--amarillo)}
 .gano{display:block;width:76px;height:auto}
 .mia h3{display:inline;background:linear-gradient(var(--amarillo) 0 0) no-repeat 0 85%/100% .5em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 

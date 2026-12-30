@@ -14,11 +14,11 @@ export function visados(g, { concursos = [], ideas } = {}, propio = false) {
     ...g.frente ? [{ id: 'embajada', que: 'embajada', e: g.e, suya: abrio.some(([e]) => e === g.e) }] : g.p === FUERA && !g.e ? falta('pais', 'pais', '#sitio') : [], // quien ya estaba en Localhost antes de que se preguntara el país
     ...abrio.filter(([e]) => !g.frente || e !== g.e).map(([e, t]) => ({ id: `abrio-${e}`, que: 'abrio', e, t })), // la que abrió, si ya no está al frente
     ...g.j ? [{ id: 'constitucion', que: 'constitucion' }] : falta('constitucion', 'constitucion', '/api/x'),
-    ...concursos.flatMap(({ id, abierto, candidaturas: l }) => {
+    ...concursos.flatMap(({ id, abierto, espera, candidaturas: l }) => {
       const c = concurso(id, concursos); if (!c) return []
-      const [suya] = suyas(l, g.a), ruta = `/concursos/${id}`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo
-      const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : abierto && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', ruta, de) : []
-      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: suya.texto, votos: suya.votos }] : abierto ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
+      const [suya] = suyas(l, g.a), ruta = `/concursos/${id}`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo, seVota = abierto && !espera
+      const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : seVota && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', ruta, de) : []
+      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: suya.texto, votos: suya.votos }] : seVota ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
     }),
     ...!ideas ? [] : sus.length ? [{ id: 'ideas', que: 'ideas', cuantas: sus.length, firmas: sus.reduce((n, i) => n + i.firmas, 0) }] : falta('ideas', 'ideas', '/ideas'),
     ...!ideas || !propio ? [] : firmadas ? [{ id: 'firmas', que: 'firmas', cuantas: firmadas }] : falta('firmas', 'firmas', '/ideas'),

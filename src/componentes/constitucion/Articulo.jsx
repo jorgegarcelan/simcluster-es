@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { NUEVO } from '../../lib/comun/constitucion.js'
-import { cierra, concurso, primera } from '../../lib/comun/concursos.js'
+import { concurso, plazo, primera, queEspera, sePresenta } from '../../lib/comun/concursos.js'
 import { useVisto } from '../diseno/useVisto.js'
 import { firmas, votos } from '../comun/participa.js'
 import css from './articulo.module.css'
@@ -41,8 +41,8 @@ export function Hueco({ x, todo, falla, titulo }) {
       <Cabecera x={x} titulo={titulo} />
       <p className={css.frase}><span className="libro">{dice}</span> <span className={css.raya}>{gana && <span className={`${va.abierto ? 'lapiz' : 'libro'} pluma ${texto.length > 14 ? css.largo : ''}`}>{texto}</span>}</span></p>
       <div className={css.margen}>
-        <p>{!va ? falla ? 'No se ha podido cargar cómo va.' : ' ' : !va.abierto ? gana ? `Ha ganado${con}.` : 'El concurso se cerró sin votos.' : `${gana ? `Va ganando${con}. ` : va.candidaturas.length ? 'Todavía no hay votos. ' : 'Nadie se ha presentado. '}Se vota hasta el ${cierra(c)}.`}</p>
-        <Link className="boton" href={`/concursos/${id}`}>{va?.abierto === false ? 'Ver cómo quedó' : vota}</Link>
+        <p>{!va ? falla ? 'No se ha podido cargar cómo va.' : ' ' : !va.abierto ? gana ? `Ha ganado${con}.` : 'El concurso se cerró sin votos.' : `${gana ? `Va ganando${con}. ` : va.candidaturas.length ? 'Todavía no hay votos. ' : sePresenta(c) ? 'Nadie se ha presentado. ' : ''}${c.espera ? queEspera(c) : `Se vota ${plazo(c)}.`}`}</p>
+        <Link className="boton" href={`/concursos/${id}`}>{va?.abierto === false ? 'Ver cómo quedó' : c.espera ? 'Ver el concurso' : vota}</Link>
       </div>
     </article>
   )

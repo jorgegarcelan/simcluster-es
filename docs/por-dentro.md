@@ -65,7 +65,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 **Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada y cada citación, tienen la suya el panel, el mapa, la Constitución, los concursos y los fundadores. Las demás páginas llevan la general, `public/og.png`. Se dibujan en `tarjeta.js`, y ninguna de las cinco lleva a nadie.
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
-- La de cada concurso abierto es la misma papeleta, con `?de=` y su `id`.
+- La de cada concurso sin cerrar es la misma papeleta, con `?de=` y su `id`. Si todavía no se vota, dice desde cuándo.
 - Si la base falla o tarda más de cuatro segundos, salen sin cifras. De eso se encarga `siLlega`, en `cabeza.js`.
 - La última de cada una se guarda en memoria, con `responde`, para no volver a dibujarla cada vez que alguien la pide.
 - Las de la Constitución y los fundadores solo cambian con el código, y se dibujan al publicar. Si cambia la tapa de la Constitución hay que volver a guardar `src/lib/servidor/tapa.webp`, que es una captura de la de su página.
@@ -91,6 +91,13 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 **Los fundadores**, en `/fundadores`, son quien empezó el país y, detrás, quienes han dejado algo hecho, por orden de llegada: un cambio en `main`, un nombre de provincia que se ha quedado o un concurso ganado. Los dos primeros salen de GitHub. Antes de todo eso va la idea, el DNI open source de @alvarombt, que está escrita en `src/lib/servidor/fundadores.js`. Para que cuente un nombre, su aviso tiene que llevar la etiqueta `provincias` y cerrarlo como completado alguien que no sea quien lo abrió; al fusionar una PR con `Closes #número` se cierra así. La respuesta vale una hora, porque GitHub deja preguntar sesenta veces por hora.
 
 **Los concursos**, en `/concursos`, salen de `src/lib/comun/concursos.js`: qué se pide, cuántas imágenes caben, qué se hace con lo que gane y hasta cuándo. La fecha se puede cambiar después desde `/administracion`, y entonces manda la de la base. Se presenta y vota quien ha entrado con X: una candidatura y un voto por persona en cada uno, y nadie vota la suya. El voto es secreto: la web solo da el recuento. Gana la más votada y, si empatan, la que se presentó antes. Donde solo cabe uno, como en el panel, sale el que se cierra antes. Al pasar la fecha se cierra solo. Entonces hay que apuntar en `/administracion` lo que ha ganado, porque quien se va de la lista se lleva su voto y el recuento puede cambiar. En la Constitución sale solo, y el dinero cambia solo en toda la web; lo demás se pone a mano.
+
+**Un concurso que espera.** Con `desde` en `concursos.js`, hasta ese día no se vota: sale en la lista con el día en que empieza, detrás de los que se votan. Hay dos casos:
+
+- Todavía no ha empezado. Se ven las bases y las plantillas, y no se presenta nadie.
+- Está aplazado, con `aplazado: true`: ya se votaba y se ha parado. Las candidaturas y los votos se quedan como están, se puede presentar y retirar lo propio, y lleva un tampón. Cuando llega el día se vuelve a votar solo.
+
+Que espere no es que esté cerrado: no ha ganado nadie, y `/api/concursos` contesta `abierto` y `espera`. Lo comprueba el servidor, en `noAdmite` y en `vota`. Qué se puede hacer mientras está aplazado lo dice `sePresenta`, en `concursos.js`. La fecha en que empieza o vuelve solo se cambia en el código, y una fecha de cierre anterior a esa, guardada en la base, no cuenta.
 
 **Pedir un concurso.** Debajo de los abiertos, en `/concursos#siguiente`, se pide el siguiente y se firman los que ha pedido otra gente. Cada petición es una idea de la etapa «concursos» que empieza por «Un concurso para», así que tiene los topes, las firmas y la moderación de las ideas, y también sale en `/ideas`. No se puede pedir dos veces el mismo, para que no se repartan las firmas. Detrás van los que hemos pensado nosotros, `DESPUES`, hasta que alguien los pide. Las firmas orientan: abrir uno es cosa de quien lleva la web. En `/administracion/ideas` hay un filtro para verlas.
 
@@ -131,6 +138,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 **Llevar los concursos** es solo del superadmin: cambiar el último día para votar, cerrar uno en el momento, volver a abrirlo y apuntar qué ha ganado. Está al final de `concursos.js`, en `src/lib/servidor`. Se guarda en la tabla `concursos`, que solo tiene los que se han tocado; de los demás vale la fecha del código. `concurso(id, l)`, en `src/lib/comun/concursos.js`, junta las dos cosas: quien necesite la fecha o el ganador tiene que darle lo que contesta `/api/concursos`.
 
 - Se cierra siempre a las 23:59:59 en la península, y como mucho dentro de un año.
+- Uno que espera no se puede cerrar, y su último día tiene que ser de después de cuando empieza o vuelve.
 - Solo se apunta como ganadora la más votada, que es lo que dicen las bases, y con el concurso cerrado. Volver a abrirlo o retirarla quita lo apuntado.
 - La tarjeta que sale en X al compartir un concurso puede tardar una hora en enseñar la fecha nueva.
 - Si se vuelve a una versión de la web anterior a esto, vale otra vez la fecha del código.
@@ -173,6 +181,7 @@ Para añadir algo que pueda hacer el equipo:
 | Las etapas y lo que falta por decidir | `src/lib/comun/etapas.js`; el dibujo, en `src/componentes/ruta/Ruta.jsx` |
 | Las ideas y las enmiendas | `src/componentes/ideas/Ideas.jsx`, `src/app/api/ideas/route.js` y `src/lib/servidor/ideas.js`; lo que se admite, en `src/lib/comun/textoDeIdea.js` |
 | Abrir un concurso nuevo o cambiar los textos de uno | `src/lib/comun/concursos.js`. La fecha de uno que ya está abierto y lo que ha ganado se cambian en `/administracion/concursos`. Si es nuevo, también su artículo, en los dos ficheros de la Constitución |
+| Aplazar un concurso o decir cuándo empieza | `desde` y `aplazado`, en `src/lib/comun/concursos.js` |
 | Cómo se ven y cómo funcionan los concursos | `src/componentes/concursos/Concurso.jsx` y `Concursos.jsx`, `src/app/api/concursos/route.js` y `src/lib/servidor/concursos.js` |
 | Cómo se pide el siguiente concurso | `src/componentes/concursos/Siguiente.jsx`; los que se ofrecen y cómo se ordenan, en `src/lib/comun/concursos.js` |
 | Las bases de un concurso | Lo que solo tiene ese, en `src/lib/comun/concursos.js`; lo que tienen todos y el encargo para un agente de IA, en `bases.js`; cómo se ven, en `src/componentes/concursos/Bases.jsx` |

@@ -54,13 +54,13 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | `--amarillo` | `#ffc62e` | Lo que se pulsa y lo que es tuyo | |
 | `--amarillo-claro` | `#ffd45f` | Lo mismo, al pasar por encima | |
 | `--lapiz` | `#4b4a55` | Lo escrito a lápiz | 7,4:1 sobre `--papel` |
-| `--boli` | `#1b2f6e` | Las firmas, la equis de la papeleta, los sellos de entrada del pasaporte y, en una citación, el motivo y el tampón | 10,6:1 sobre `--papel`, 8,7:1 sobre `--papel-voto`, 8,0:1 sobre `--amarillo` |
+| `--boli` | `#1b2f6e` | Las firmas, la equis de la papeleta, los sellos de entrada del pasaporte, los tampones y el motivo de una citación | 10,6:1 sobre `--papel`, 8,7:1 sobre `--papel-voto`, 8,0:1 sobre `--amarillo` |
 | `--velo` | `#02190f99` | La sombra que hace la ficha de una provincia al subir sobre el mapa, en el móvil | |
 
 Tres cambian solas según dónde estés, así que son las que más se usan: `--fondo`, `--texto` y `--linea`, que es el color del texto al 28 % y sirve para separar.
 
 - Todo lo que es texto pasa de 4,5:1, y las cifras muy grandes, de 3:1. El rojo no va sobre el verde: no se distinguen.
-- El color nunca es la única señal. Tu voto lleva equis y pone «Tu voto»; un concurso cerrado lleva lacre y pone «Ha ganado».
+- El color nunca es la única señal. Tu voto lleva equis y pone «Tu voto»; un concurso cerrado lleva lacre y pone «Ha ganado», y uno aplazado lleva tampón y dice cuándo vuelve.
 - No hay modo oscuro.
 
 ### 2.2 Letras
@@ -159,6 +159,7 @@ El título de la página no tiene tamaño: `Titular` lo hace tan grande como que
 | **Letra de un documento** | `class="libro"`, `class="gotica"`, `class="lapiz"` | Según lo que dice [§1](#1-principios) de la tinta |
 | **Firma** | `<Firma a="ana" />` | A boli. Sale de la arroba, así que siempre es igual, y encoge si no cabe. Con `tuya`, subrayada en amarillo. Necesita cerca un `container-type:inline-size` |
 | **Lacre** | `<Lacre className={css.lacre} />` | Solo en lo que ya está cerrado. El ancho se lo da la página |
+| **Tampón** | `<p className="tampon">Aplazado</p>` | Una o dos palabras, con la tinta de los sellos, sobre un documento que está en trámite: una citación o un concurso aplazado. Uno por papel. Dónde cae lo dice la página, sin tapar nada que se pulse o se lea |
 | **Sello** | `<Sello a="ana" n={1} />` | Un sello de correos con el retrato grabado. Para quien ha hecho el país, no para decorar. Pequeño, de unos 120 px: al lado va lo que ha hecho |
 | **Placa** | `<Placa e="CH" n={3} t={cuándo} />`, en `src/componentes/embajadas` | La de una embajada: del color de las tapas del pasaporte, con el nombre del país todo lo grande que quepa. Sin `n`, aún no está abierta |
 | **Escudo** | `<Escudo hueco="var(--papel)" />` | El de la bandera, suelto y del color del texto. `hueco` es el color de las líneas de dentro |
@@ -231,8 +232,8 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/panel` | El estado del país, igual para todo el mundo: una herramienta encima de la mesa, con tarjetas de `--papel-claro` sin borde ni sombra. Arriba, en amarillo, lo tuyo: tu DNIA y tres cosas que puedes hacer, cada una con la cifra que mueve, antes y después. A quien está en la lista y no ha entrado con X, el sitio se lo lleva eso: qué gana, el único botón amarillo de esa parte y, debajo, en renglones, lo demás. Debajo, doce indicadores, que cuadran en seis, en cuatro, en tres y en dos columnas; el mapa, que se colorea por lo que se elija, con una provincia al lado; lo que se hace entre todos, con una cara o una casilla por cada cosa; lo último que ha pasado, y los puestos libres. Toda tarjeta acaba en algo que se puede hacer. Lo que tiene fecha lleva una línea, y lo que es parte de un total, una barra, en `--verde` y sin leyenda. Lo que no existe, como el Gobierno, sale vacante y a lápiz: no se inventa ninguna cifra |
 | `/perfil` y `/u/…` | Un pasaporte. En una página, el DNIA; en la otra, un visado por cada cosa que esa persona ha hecho. En el tuyo, lo que te falta va a lápiz y lleva a donde se hace. Debajo, lo que has presentado y los trámites. Si no has entrado, está cerrado |
 | `/constitucion` | Un archivador encuadernado en piel, como un código antiguo, con el título grabado en oro. Llega cerrado, y «Abrir» le da la vuelta a la tapa. Dentro, los títulos en las pestañas y una hoja por artículo, con algo pegado en la de al lado. Lo que se está votando va en papel de papeleta, con un hueco que se rellena a lápiz y, al cerrarse, a tinta. Las enmiendas van grapadas a su artículo, y la última hoja es un artículo en blanco, por si alguien lo propone. Al final se firma por provincias y por embajadas: con más gente hay más hojas. «Leerla seguida» la deja como un documento, que es también lo que sale al imprimirla |
-| `/concursos` | Una convocatoria por concurso, con lo que va ganando y los tres primeros a lápiz. Debajo, una hoja con los que pide la gente, por firmas, y los que nadie ha pedido todavía |
-| `/concursos/…` | Una papeleta con una casilla por candidatura y sus imágenes al lado. Se vota marcando una equis. Quien no tiene un diseño hecho se lo dibuja en el taller. Debajo, en un documento, las bases: los pasos, las reglas, un ejemplo, las plantillas para bajar y el encargo para un agente de IA, que se copia con un botón y se ve entero |
+| `/concursos` | Una convocatoria por concurso, con lo que va ganando y los tres primeros a lápiz. El que está aplazado va detrás de los que se votan, con el tampón y el día en que vuelve. Debajo, una hoja con los que pide la gente, por firmas, y los que nadie ha pedido todavía |
+| `/concursos/…` | Una papeleta con una casilla por candidatura y sus imágenes al lado. Se vota marcando una equis. Si está aplazado no hay casillas, y tu equis se queda puesta. Quien no tiene un diseño hecho se lo dibuja en el taller. Debajo, en un documento, las bases: los pasos, las reglas, un ejemplo, las plantillas para bajar y el encargo para un agente de IA, que se copia con un botón y se ve entero |
 | `/fundadores` | Un álbum de sellos: el primero, el de quien empezó el país, y los demás, por orden de llegada. Cada uno lleva el sello, pequeño, y al lado quién es, qué hizo y cuándo. Los huecos que quedan dicen cómo entrar |
 | `/ideas` | Un pliego de firmas por idea, con renglones libres. Las enmiendas también son ideas, y dicen a qué artículo van |
 | `/citaciones` | A un lado, la hoja donde se escribe la arroba y se elige el motivo; al otro, cómo va quedando el papel. Sin arroba, el hueco va a lápiz |

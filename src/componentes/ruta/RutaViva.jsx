@@ -2,7 +2,7 @@
 // Lo de la hoja de ruta que cambia solo: cuánta gente hay y qué se ha propuesto para cada etapa
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { concurso, CONCURSOS, primera } from '../../lib/comun/concursos.js'
+import { concurso, CONCURSOS, primera, queEspera } from '../../lib/comun/concursos.js'
 import { firmas, trae, votos } from '../comun/participa.js'
 import { RAROS } from '../mapa/provinciasDelMapa.js'
 import { refresca, useYo } from '../comun/sesion.js'
@@ -30,8 +30,8 @@ export function DeConcursos() {
   const [l, ponL] = useState(null)
   useEffect(() => { trae('concursos').then(r => ponL(r.concursos), () => {}) }, [])
   return <ul className={css.concursos}>{CONCURSOS.map(c => {
-    const de = l?.find(x => x.id === c.id), va = primera(concurso(c.id, l), de?.candidaturas)
-    return <li key={c.id}><Link href={`/concursos/${c.id}`}>{c.titulo}</Link>{de && <span>{!va ? de.abierto ? 'Está abierto. Aún no hay votos.' : 'Cerrado, sin votos.' : `${de.abierto ? 'Va ganando' : 'Ha ganado'} «${va.texto}»${va.votos ? `, con ${votos(va.votos)}` : ''}.`}</span>}</li>
+    const de = l?.find(x => x.id === c.id), x = concurso(c.id, l), va = primera(x, de?.candidaturas), como = va && `${de.abierto ? 'Va ganando' : 'Ha ganado'} «${va.texto}»${va.votos ? `, con ${votos(va.votos)}` : ''}.`
+    return <li key={c.id}><Link href={`/concursos/${c.id}`}>{c.titulo}</Link>{de && <span>{x.espera ? `${queEspera(x)} ${como ?? ''}` : como ?? (de.abierto ? 'Está abierto. Aún no hay votos.' : 'Cerrado, sin votos.')}</span>}</li>
   })}</ul>
 }
 

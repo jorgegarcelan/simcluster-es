@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { reglas } from '../../lib/comun/bases.js'
-import { cierra, concurso, CONCURSOS, enOrden, esDinero, primera } from '../../lib/comun/concursos.js'
+import { cierra, concurso, CONCURSOS, cuandoSeVota, enOrden, esDinero, primera, sePresenta } from '../../lib/comun/concursos.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { Dinero } from '../comun/Dinero.jsx'
@@ -31,9 +31,10 @@ export function Concursos({ l }) {
   )
 }
 
-// Una convocatoria: cómo es lo que va primero, si se puede enseñar, qué se pide y hasta cuándo. Al cerrarse lleva el lacre
+// Una convocatoria: cómo es lo que va primero, si se puede enseñar, qué se pide y hasta cuándo. Al cerrarse lleva el lacre, y si se aplaza, el tampón
 function Bando({ c, de, avisos }) {
   const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3)
+  const verbo = cerrado ? 'Ver cómo quedó' : !c.espera ? 'Presentarse o votar' : !sePresenta(c) ? 'Ver las bases' : l.length ? 'Ver las candidaturas' : 'Presentarse'
   return (
     <Documento as="li">
       <div className={css.dentro}>
@@ -41,10 +42,11 @@ function Bando({ c, de, avisos }) {
         {(va?.imagenes || esDinero(c)) && <div className={css.dibujo}>{va?.imagenes ? <Galeria x={va} destacada /> : <Dinero x={va} />}</div>}
         <div className={css.convoca}>
           <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
-          {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}
+          {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : sePresenta(c) && <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}
           <div className={css.plazo}>
-            <p>{de ? `${cerrado ? 'Se cerró el' : 'Se vota hasta el'} ${cierra(c)}.` : ' '}{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
-            <Link className="boton" href={`/concursos/${c.id}`} aria-label={`${cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}: ${c.titulo}`}>{cerrado ? 'Ver cómo quedó' : 'Presentarse o votar'}</Link>
+            {c.espera && c.aplazado && <p className="tampon">Aplazado</p>}
+            <p>{!de ? ' ' : c.espera ? cuandoSeVota(c) : `${cerrado ? 'Se cerró el' : 'Se vota hasta el'} ${cierra(c)}.`}{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
+            <Link className="boton" href={`/concursos/${c.id}`} aria-label={`${verbo}: ${c.titulo}`}>{verbo}</Link>
           </div>
         </div>
         {cerrado && <Lacre className={css.lacre} />}

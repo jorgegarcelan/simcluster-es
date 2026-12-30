@@ -18,7 +18,7 @@ export function Cedula({ a, por, dentro, as: T = 'h2' }) {
           <div><dt>Qué traer</dt><dd>Su cuenta de X</dd></div>
           {!dentro && <div><dt>Plazo</dt><dd>Ayer</dd></div>}
         </dl>
-        <p className={css.sello}>{dentro ? 'Compareció' : 'Urgente'}</p>
+        <p className={`tampon ${css.sello}`}>{dentro ? 'Compareció' : 'Urgente'}</p>
       </div>
       <p className={`libro ${css.norma}`}><Link href={`/constitucion#${id}`}>Artículo {n}</Link>. La nacionalidad se adquiere entrando con X. No se exigirá un mínimo de seguidores.</p>
     </div>

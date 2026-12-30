@@ -7,5 +7,5 @@ export const maxDuration = 30
 export const dynamic = 'force-dynamic'
 export async function GET(req) {
   const l = await siLlega(fechas), de = req && new URL(req.url).searchParams.get('de'), suyo = de && l?.find(c => c.id === de && abierto(c)), c = suyo || elAbierto(l)
-  return responde(suyo ? `concursos-${de}` : 'concursos', l && (c ? c.id + c.hasta : 'ninguno'), () => papeleta(c))
+  return responde(suyo ? `concursos-${de}` : 'concursos', l && (c ? c.id + c.hasta + c.espera : 'ninguno'), () => papeleta(c))
 }
