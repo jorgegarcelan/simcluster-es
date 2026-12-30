@@ -23,7 +23,7 @@ export function Citacion({ a, por, g, esta }) {
           <p>{esta === 'lista' ? 'Ya estás en la lista. Entra con X y sellas tu DNIA.' : 'Entras con X, dices en qué provincia vives y sales con tu DNIA. El cargo lo deciden tus tuits.'} No podemos publicar nada por ti.</p>
         </>}
         <div className={css.acciones}>
-          {!dentro && (!yo || soy) && <a className="boton" href="/api/x">Entrar con X</a>}
+          {!dentro && (!yo || soy) && <a className="boton" href={`/api/x?cita=${por}`}>Entrar con X</a>}
           <Va a="/citaciones" className={`boton ${!dentro && (!yo || soy) ? 'hueco' : ''}`}>Citar a otra persona</Va>
           {dentro && g && <Va a={soy ? '/perfil' : g.ver} className="boton hueco">{soy ? 'Ver tu pasaporte' : 'Ver su pasaporte'}</Va>}
         </div>

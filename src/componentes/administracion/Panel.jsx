@@ -5,6 +5,7 @@ import { ROLES, secciones } from '../../lib/comun/equipo.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { refresca, useYo } from '../comun/sesion.js'
 import { Buscador } from './Buscador.jsx'
+import { Citaciones } from './Citaciones.jsx'
 import { Concursos } from './Concursos.jsx'
 import { Equipo } from './Equipo.jsx'
 import { EstadoWeb } from './EstadoWeb.jsx'
@@ -16,7 +17,7 @@ import { Personas } from './Personas.jsx'
 import { Registro } from './Registro.jsx'
 import css from './panel.module.css'
 
-const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, registro: Registro, estado: EstadoWeb }
+const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, citaciones: Citaciones, registro: Registro, estado: EstadoWeb }
 
 // /administracion: el archivador a la izquierda, con una pestaña por sección, y la sección a la derecha. yo: quien mira, con su rol. n: de quién es la ficha que se ve, si es una. Lo que se puede ver y hacer lo decide el servidor en cada petición
 export function Panel({ yo, seccion, n, ahora }) {

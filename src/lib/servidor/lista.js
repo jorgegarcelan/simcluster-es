@@ -9,7 +9,7 @@ import { asunto } from './cargo.js'
 import { ficheros } from './imagenes.js'
 
 // Al día, desde una misma conexión y entre todo el mundo. Todo esto cuesta dinero: lo que más, buscar tuits; lo que menos, el cargo de un enlace
-const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], vueltas: [30, Infinity], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity] }
+const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], vueltas: [30, Infinity], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity], citas: [50, Infinity] }
 const CAMBIOS = 3 // veces que cada persona puede cambiar de cargo pegando otro tuit
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 32)
 
@@ -74,10 +74,16 @@ const muda = async (sql, antes, a) => {
   await sql`insert into republica.cargos (de, orden, cargo, porque, asunto) select ${id(a)}, * from jsonb_to_recordset(${JSON.stringify(l.filter(c => !c.preparado))}::jsonb) as x (orden int, cargo text, porque text, asunto text)`
   await borra([`foto-${id(antes)}`])
 }
+// De las citaciones solo se cuenta cuántas, por día y por motivo. que: citas o entran
+const suma = (sql, por, que) => sql`insert into republica.citaciones (dia, motivo, citas, entran) values ((now() at time zone 'Europe/Madrid')::date, ${por}, ${+(que === 'citas')}, ${+(que === 'entran')})
+  on conflict (dia, motivo) do update set citas = citaciones.citas + excluded.citas, entran = citaciones.entran + excluded.entran`
+// Alguien ha pulsado «Citar en X». El tope es para que nadie infle la cuenta
+export const citada = (por, ip) => cambia(null, async (sql, _, sal) => { if (!await cabe(sql, sal, 'citas', ip)) return { igual: true, tope: true }; await suma(sql, por, 'citas'); return {} })
 // X ha dicho que la cuenta es suya. Quién es lo dice cuenta, el número que le da X, y no la arroba, que se puede dejar y la puede coger otra persona. Si no estaba en la lista, se apunta; si la había apuntado otra persona, esa persona la pierde.
 // ajena: aquí esa arroba es de otra cuenta, y no se entra. Valen cinco navegadores: de los que hubiera se quedan los cuatro últimos
 // vetada: el equipo ha vetado esa cuenta. Se mira después de esperar a su fila, por si la están vetando ahora mismo. Si el veto iba con la arroba, porque no se sabía cuál era su cuenta, pasa a la cuenta que llega con ella, menos si ya estaba en la lista: entonces es otra persona
-export const entra = (a, ip, clave, cuenta = null) => cambia(a, async (sql, g, sal) => {
+// por: el motivo de la citación, si viene de una. Solo cuenta la primera vez que entra
+export const entra = (a, ip, clave, cuenta = null, por = null) => cambia(a, async (sql, g, sal) => {
   const [suyo] = cuenta && g?.i !== cuenta ? await sql`select arroba from republica.personas where cuenta = ${cuenta} for update` : []
   if (cuenta && !suyo && !g?.i) await sql`update republica.vetos set cuenta = ${cuenta}, arroba = null where arroba = ${id(a)} and not exists (select 1 from republica.vetos where cuenta = ${cuenta})`
   if (cuenta && (await sql`select 1 from republica.vetos where cuenta = ${cuenta}`).length) return { igual: true, vetada: true }
@@ -85,7 +91,9 @@ export const entra = (a, ip, clave, cuenta = null) => cambia(a, async (sql, g, s
     if (g && (g.i || suyo)) return { igual: true, ajena: true }
     if (suyo) { await muda(sql, suyo.arroba, a); g = await suya(sql, a) }
   }
-  if (!g) return ip && !await cabe(sql, sal, 'altas', ip) ? { igual: true, tope: true } : { a, n: await alta(sql, a, clave, true, cuenta) }
+  if (!g && ip && !await cabe(sql, sal, 'altas', ip)) return { igual: true, tope: true }
+  if (por && !g?.j) await suma(sql, por, 'entran')
+  if (!g) return { a, n: await alta(sql, a, clave, true, cuenta) }
   if (g.j && esSuya(g, clave)) { if (g.i || !cuenta) return { igual: true, a: g.a, n: g.n }; await sql`update republica.personas set cuenta = ${cuenta} where id = ${id(a)}`; return { a: g.a, n: g.n } }
   await sql`with p as (update republica.personas set sello = coalesce(sello, 'x'), cuenta = coalesce(cuenta, ${cuenta}::text) where id = ${id(a)} and (sello is null or cuenta is null)),
     v as (delete from republica.sesiones where persona = ${id(a)} and clave in (select clave from republica.sesiones where persona = ${id(a)} order by orden desc offset 4))

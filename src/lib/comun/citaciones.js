@@ -1,4 +1,4 @@
-// Las citaciones: un papel que manda a alguien al Registro Civil a por su DNIA. No se guarda ninguna: a quién se cita y por qué van en la dirección, y quien la publica en X es quien cita
+// Las citaciones: un papel que manda a alguien al Registro Civil a por su DNIA. No se guarda a quién se cita: va en la dirección, con el motivo, y quien la publica en X es quien cita. Solo se cuenta cuántas se hacen, por día y por motivo
 import { enX } from './panel.js'
 
 // Los motivos son estos y no se pueden escribir otros, para que nadie use el papel para meterse con alguien. El id va en los enlaces ya publicados, así que no se cambia. El primero es el que sale si no se elige
@@ -15,7 +15,8 @@ export const MOTIVOS = {
   modelo: 'Opinar de un modelo que no ha probado',
 }
 const [PRIMERO] = Object.keys(MOTIVOS)
-export const motivo = id => Object.hasOwn(MOTIVOS, id ?? '') ? id : PRIMERO
+export const esMotivo = id => typeof id === 'string' && Object.hasOwn(MOTIVOS, id)
+export const motivo = id => esMotivo(id) ? id : PRIMERO
 
 const por = id => motivo(id) === PRIMERO ? '' : `?por=${id}`
 export const rutaDeCita = (a, id) => `/citaciones/${a}${por(id)}`

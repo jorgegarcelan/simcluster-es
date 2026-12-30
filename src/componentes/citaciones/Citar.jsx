@@ -8,6 +8,9 @@ import { Va } from '../panel/piezas.jsx'
 import { Cedula } from './Cedula.jsx'
 import css from './citaciones.module.css'
 
+// Se cuenta que alguien ha citado y con qué motivo, nunca a quién. Si falla da igual: el tuit ya está abierto
+const cuenta = por => { fetch('/api/citaciones', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ por }), keepalive: true }).catch(() => {}) }
+
 // Citar a alguien. gente: la del mapa, para no citar a quien ya está. de: la arroba que viene escrita
 export function Citar({ gente, de }) {
   const yo = useYo(), [texto, ponTexto] = useState(de), [por, ponPor] = useState(motivo()), envia = useRef(null); useEffect(() => { refresca() }, [])
@@ -27,7 +30,7 @@ export function Citar({ gente, de }) {
               : esta === 'lista' ? `@${g.a} está en la lista, pero le falta entrar con X. Cítale igual.` : ''}</p>
           </div>
           <div><label htmlFor="por">Motivo</label><select id="por" value={por} onChange={e => ponPor(e.target.value)}>{Object.entries(MOTIVOS).map(([id, que]) => <option key={id} value={id}>{que}</option>)}</select></div>
-          {vale ? <a className="boton" ref={envia} href={cita(g?.a ?? a, por)} target="_blank" rel="noopener">Citar en X</a> : <button className="boton" type="submit" disabled>Citar en X</button>}
+          {vale ? <a className="boton" ref={envia} href={cita(g?.a ?? a, por)} target="_blank" rel="noopener" onClick={() => cuenta(por)}>Citar en X</a> : <button className="boton" type="submit" disabled>Citar en X</button>}
         </form>
         <Cedula a={g?.a ?? a} por={por} dentro={esta === 'dentro'} />
       </div>
