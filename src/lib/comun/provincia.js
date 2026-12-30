@@ -1,10 +1,13 @@
 // Lo que enseñan /provincias y la página de cada una. Se calcula con la gente del mapa: lo único que se guarda es quién estrenó cada una
 import { GEO } from './geo.js'
+import { semilla } from './grabado.js'
 import { cuentaDerbi, curva, derbi, FUNDACION, IDS, porCerca, puesto } from './panel.js'
 import { PROVINCIAS } from './provincias.js'
 
 // Cuánta gente vive en cada una: { 28: 21, … }. gente: la del mapa. Quien vive fuera o no ha dicho dónde no cuenta
 export const cuantos = gente => Object.fromEntries([...Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p)].map(([p, l]) => [p, l.length]))
+// Cambia cuando cambia cuánta gente vive en alguna: va en la dirección de la imagen del mapa
+export const clave = hay => semilla(JSON.stringify(hay)).toString(36)
 const enMapa = hay => new Map(Object.entries(hay).map(([p, length]) => [p, { length }])) // como lo esperan derbi y puesto
 // Todas, primero donde más gente vive y, al final, las que están por estrenar, por su nombre: [{ p, n, puesto }]
 export const enOrden = hay => IDS.map(p => ({ p, n: hay[p] ?? 0, puesto: puesto(p, enMapa(hay)) })).sort((x, y) => y.n - x.n || PROVINCIAS[x.p][1].localeCompare(PROVINCIAS[y.p][1], 'es', { numeric: true }))

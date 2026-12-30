@@ -6,7 +6,13 @@ import { MOTIVOS, motivo } from '../comun/citaciones.js'
 import { bandera, dnia, escudo, FIRMA, lineas, tampon, texto, TITULAR } from '../comun/dnia.js'
 import { embajada, enLargo } from '../comun/embajadas.js'
 import { GEO } from '../comun/geo.js'
-import { num } from '../comun/panel.js'
+import { hito, IDS, num } from '../comun/panel.js'
+import { ARTICULOS } from '../comun/constitucion.js'
+import { cierra, enFrase, esDinero } from '../comun/concursos.js'
+import { calcada, relieve } from '../comun/dinero.js'
+import { MUESTRA } from '../comun/disenos.js'
+import { nivel } from '../../componentes/mapa/provinciasDelMapa.js'
+import { grabado } from '../comun/grabado.js'
 import { caja, enCartel } from '../comun/provincia.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import { WEB } from '../comun/web.js'
@@ -35,6 +41,98 @@ export function placa({ e, n, t }) {
   for (const [i, t] of nombre.entries()) pon(t, dos ? 344 + i * 88 : 424, { f: TITULAR, p: 400, s })
   pon(`N.º ${n}, abierta el ${enLargo(t)}`, 516, { s: 34 })
   return cv.encode('png')
+}
+
+// ---------- Las de las páginas. A la izquierda, lo que dice; a la derecha, su papel. Ninguna lleva a nadie
+const pagina = () => { const cv = createCanvas(1200, 630), x = cv.getContext('2d'); x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630); texto(x, new URL(WEB).host, 64, 580, { c: '#fff', p: 400, s: 26 }); return { cv, x, pon: (t, y, mas) => texto(x, t, 64, y, { c: '#fff', max: 500, ...mas }) } }
+const GORDA = { f: TITULAR, p: 400 }
+const papel = (x, X, Y, giro, f) => { x.save(); x.translate(X, Y); x.rotate(giro); f(); x.restore() }
+const sombra = (x, f) => { x.save(); x.shadowColor = '#17141f55'; x.shadowBlur = 24; x.shadowOffsetY = 8; f(); x.restore() }
+
+// Quince figuras grabadas, que se repiten: no son nadie
+const figuras = []
+const figura = i => figuras[i % 15] ??= grabado(`${i % 15}`, { w: 47, h: 47, fondo: '#fff', paso: 2, escala: 1 })
+// La del panel: cuánta gente hay y cuánta falta para la cifra redonda que toca. El muro son cien casillas, cada una un 1 % de esa cifra, y la amarilla es la siguiente que se llena. Sin n, porque no se sabe o no hay nadie, no lleva ninguna cifra
+export function poblacion(n) {
+  const { cv, x, pon } = pagina(), meta = n && hito(n), llenas = n ? Math.floor(100 * n / meta) : 99, faltan = meta - n
+  pon('Estado de la República', 96, { ...GORDA, s: 40 })
+  if (n) { pon(num(n), 352, { ...GORDA, s: 300 }); pon(n === 1 ? 'persona' : 'personas', 414, { s: 52 }); pon(`${faltan === 1 ? 'Falta una' : `Faltan ${num(faltan)}`} para ser ${num(meta)}.`, 500, { s: 46 }) }
+  else for (const [i, t] of ['Faltas', 'tú'].entries()) pon(t, 270 + i * 130, { ...GORDA, s: 140 })
+  for (let i = 0; i < 100; i++) {
+    const X = 612 + i % 10 * 53, Y = 53 + Math.floor(i / 10) * 53
+    x.save(); x.beginPath(); x.roundRect(X, Y, 47, 47, 6)
+    if (i < llenas) { x.clip(); x.drawImage(figura(i), X, Y) } else if (i === llenas) { x.fillStyle = '#ffc62e'; x.fill() } else { x.lineWidth = 2; x.setLineDash([5, 4]); x.strokeStyle = '#fff'; x.stroke() }
+    x.restore()
+  }
+  return cv.encode('png')
+}
+
+// La del mapa, con los mismos verdes que en su página. hay: cuánta gente vive en cada una, como lo da cuantos(). Sin nadie, o si no se sabe, va liso y sin cifras
+const TONOS = ['#07402b', '#70ad8b', '#98c1a3', '#c0d4bb', '#f1ecd9'] // el verde de la bandera, cada vez con más papel
+export function censo(hay = {}) {
+  const { cv, x, pon } = pagina(), n = Object.keys(hay).length, vacias = IDS.length - n, k = .82
+  pon('Quién vive', 100, { ...GORDA, s: 44 }); pon('en cada provincia', 150, { ...GORDA, s: 44 })
+  if (n) { pon(num(n), 338, { ...GORDA, s: 170 }); pon(n === 1 ? 'provincia con gente' : 'provincias con gente', 392, { s: 38, max: 380 }); pon(vacias ? `${vacias === 1 ? 'Queda una vacía' : `Quedan ${vacias} vacías`}.` : 'No queda ninguna vacía.', 452, { s: 38, max: 340 }) }
+  else { pon('Son 52.', 300, { s: 46 }); pon('Busca la tuya.', 356, { s: 46 }) }
+  x.translate(364, -22); x.scale(k, k); x.strokeStyle = '#0b5a3c'; x.lineWidth = 1.3; x.lineJoin = 'round'
+  for (const p of IDS) { const d = new Path2D(GEO[p].d); x.fillStyle = TONOS[n ? nivel(hay[p] ?? 0) : 2]; x.fill(d); x.stroke(d) }
+  return cv.encode('png')
+}
+
+// La de la Constitución: el libro, cerrado, como al llegar a su página. La piel la pinta allí la tarjeta gráfica, que aquí no hay, así que tapa.webp es esa misma tapa, guardada
+export async function tapa() {
+  const { cv, x, pon } = pagina(), piel = await loadImage(join(process.cwd(), 'src/lib/servidor/tapa.webp')), n = ARTICULOS.length
+  pon('Constitución', 118, { ...GORDA, s: 76 })
+  pon(num(n), 338, { ...GORDA, s: 200 }); pon('artículos', 396, { s: 52 }); pon(`Hay ${num(ARTICULOS.filter(a => !a.fijo).length)} que se pueden enmendar.`, 476, { s: 38 })
+  papel(x, 872, 304, -.09, () => {
+    sombra(x, () => { x.fillStyle = '#6d1220'; x.beginPath(); x.roundRect(-214, -256, 436, 552, [3, 8, 8, 3]); x.fill() })
+    x.fillStyle = '#6d1220'; for (let i = 0; i < 8; i++) { x.beginPath(); x.roundRect(200, -240 + i * 60, 58, 52, 8); x.fill() }
+    x.fillStyle = '#e2bd63'; x.fillRect(-206, 260, 424, 27)
+    x.beginPath(); x.roundRect(-218, -268, 436, 536, [3, 8, 8, 3]); x.clip(); x.drawImage(piel, -218, -268, 436, 536)
+  })
+  return cv.encode('png')
+}
+
+// La de los concursos: la papeleta del que está abierto, con la moneda a lápiz si va de dinero. c: ese concurso. Sin él, porque no hay ninguno o no se sabe, no dice de cuál es
+export function papeleta(c) {
+  const { cv, x, pon } = pagina(), tinta = '#17141f', boli = '#1b2f6e'
+  pon('Concursos', 118, { ...GORDA, s: 76 })
+  if (c) { for (const [i, t] of lineas(x, `Vota ${enFrase(c)}`, 560).entries()) pon(t, 250 + i * 66, { s: 58 }); pon('Hasta el', 430, { s: 40 }); pon(`${cierra(c)}.`, 480, { s: 40 }) }
+  else for (const [i, t] of ['Lo que le falta', 'al país lo vota', 'su gente.'].entries()) pon(t, 250 + i * 66, { s: 58 })
+  papel(x, 884, 312, .05, () => {
+    sombra(x, () => { x.fillStyle = '#eed3b3'; x.fillRect(-226, -262, 452, 524) })
+    escudo(x, 84, -164, -206, tinta, '#eed3b3'); texto(x, 'República del Simcluster', -112, -196, { s: 25, max: 310 }); x.fillStyle = tinta; x.fillRect(-196, -156, 392, 3)
+    if (c && esDinero(c)) { const m = createCanvas(300, 300); calcada(m, MUESTRA, { h: relieve(MUESTRA, true), cruz: true }); x.drawImage(m, -76, -138) } else { x.lineWidth = 2; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-70, -30 + i * 88); x.lineTo(196, -30 + i * 88); x.stroke() } }
+    x.strokeStyle = tinta; x.lineWidth = 4; x.strokeRect(-192, -30, 88, 88)
+    x.strokeStyle = boli; x.lineWidth = 5; x.lineCap = 'round'; papel(x, -194, -34, 0, () => { x.scale(1.7, 1.7); x.stroke(new Path2D('M7 11C20 21 34 36 51 47M48 5C36 18 21 33 6 53')) })
+    texto(x, 'Lo que gana se usa.', 0, 222, { s: 34, a: 'center' })
+  })
+  return cv.encode('png')
+}
+
+// La de los fundadores: tres sellos del álbum y el primer hueco libre
+export function album() {
+  const { cv, x, pon } = pagina()
+  pon('Fundadores', 118, { ...GORDA, s: 76 })
+  for (const [i, t] of ['Quien ha hecho', 'el país sale en', 'un sello.'].entries()) pon(t, 240 + i * 62, { s: 54 })
+  pon('Quedan huecos en el álbum.', 476, { s: 38 })
+  for (const [i, [X, Y, giro, tinta]] of [[736, 176, -.05, '#0b5a3c'], [1000, 168, .04, '#b81c2c'], [744, 456, .03, '#1b2f6e']].entries()) papel(x, X, Y, giro, () => sello(x, i + 1, tinta))
+  papel(x, 1008, 452, -.03, () => { x.strokeStyle = '#ffc62e'; x.lineWidth = 4; x.setLineDash([12, 9]); x.strokeRect(-98, -124, 196, 248); texto(x, 'tú', 0, 26, { ...GORDA, s: 84, c: '#ffc62e', a: 'center' }) })
+  return cv.encode('png')
+}
+function sello(x, n, tinta) { // el de Sello.jsx, con una figura en vez del retrato y sin firma
+  const w = 208, h = 264, d = 16, s = createCanvas(w, h), y = s.getContext('2d'); y.fillStyle = '#faf7ec'; y.fillRect(0, 0, w, h)
+  y.globalCompositeOperation = 'destination-out'; for (const [largo, punto] of [[w, i => [[i, 0], [i, h]]], [h, i => [[0, i], [w, i]]]]) for (let i = 0; i <= largo; i += largo / Math.round(largo / d)) for (const [a, b] of punto(i)) { y.beginPath(); y.arc(a, b, 5, 0, 7); y.fill() }
+  y.globalCompositeOperation = 'source-over'; y.strokeStyle = tinta; y.lineWidth = 1.5; y.strokeRect(16, 16, w - 32, h - 32); y.beginPath(); y.moveTo(16, 50); y.lineTo(w - 16, 50); y.moveTo(16, h - 54); y.lineTo(w - 16, h - 54); y.stroke()
+  texto(y, 'Simcluster', w / 2, 41, { ...GORDA, s: 22, c: tinta, a: 'center', max: w - 40 }); y.drawImage(grabado(`figura ${n + 1}`, { w: w - 32, h: h - 104, tinta, paso: 3.4, escala: 2 }), 16, 50, w - 32, h - 104); texto(y, `${n}`, 26, h - 24, { ...GORDA, s: 32, c: tinta })
+  sombra(x, () => x.drawImage(s, -w / 2, -h / 2))
+}
+
+// Las que llevan un dato que cambia. No se dibuja otra vez la que ya está hecha, aunque alguien la pida sin parar. v: lo que se ve, o nada si no se sabe, y entonces se guarda poco
+const hechas = new Map()
+export async function responde(cual, v, dibuja) {
+  let ya = hechas.get(cual); if (!ya || ya.v !== v) hechas.set(cual, ya = { v, png: await dibuja() })
+  const s = v ? 300 : 15; return new Response(ya.png, { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${s}, s-maxage=${s}` } })
 }
 
 // El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi. ya: si está estrenada, que puede haberse quedado sin nadie

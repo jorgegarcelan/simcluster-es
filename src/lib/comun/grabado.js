@@ -1,7 +1,7 @@
 // Retratos grabados a línea, como los de los billetes. Con foto, se graba la foto; sin ella, una figura
 export const semilla = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0 }
 let crea = () => document.createElement('canvas'); export const usaLienzo = f => { crea = f } // en el servidor no hay document
-const lienzo = (w, h) => Object.assign(crea(), { width: Math.round(w), height: Math.round(h) })
+export const lienzo = (w, h) => Object.assign(crea(), { width: Math.round(w), height: Math.round(h) })
 
 // Sin foto: una figura con luz de estudio, en grises, apoyada abajo y en el centro. El pelo y la ropa salen de la arroba.
 function figura(a, forma) {
