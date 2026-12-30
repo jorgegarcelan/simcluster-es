@@ -1,5 +1,7 @@
 import { MOTIVOS } from '../../lib/comun/citaciones.js'
+import { Barrita } from '../panel/piezas.jsx'
 import { Actividad } from './Actividad.jsx'
+import { Titulo } from './Cosa.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
@@ -11,12 +13,12 @@ export function Citaciones() {
   const l = r ? Object.entries(MOTIVOS).map(([id, que]) => ({ id, que, ...de(id) })).sort((x, y) => y.citas - x.citas || y.entran - x.entran) : []
   return <>
     <h1>Citaciones</h1>
-    <section className={`hoja ${css.papel}`} aria-labelledby="actividad">{r && !falla ? <Actividad dias={r.dias} cifras={r.cifras} filas={FILAS} /> : <><h2 id="actividad">Actividad</h2><Estado falla={falla} r={r} pide={pide} /></>}</section>
+    <section className={`hoja ${css.papel}`} aria-labelledby="actividad">{r && !falla ? <Actividad dias={r.dias} cifras={r.cifras} filas={FILAS} /> : <><Titulo id="actividad" icono="sube">Actividad</Titulo><Estado falla={falla} r={r} pide={pide} /></>}</section>
     {r && !falla && <section className={`hoja ${css.papel}`} aria-labelledby="motivos">
-      <h2 id="motivos">Desde el principio</h2>
+      <Titulo id="motivos" icono="citaciones">Desde el principio</Titulo>
       <table className={css.tabla}>
         <thead><tr><th scope="col">Motivo</th><th scope="col">Citaciones</th><th scope="col">Han entrado</th></tr></thead>
-        <tbody>{l.map(m => <tr key={m.id}><th scope="row">{m.que}</th><td>{m.citas}</td><td>{m.entran}</td></tr>)}</tbody>
+        <tbody>{l.map(m => <tr key={m.id}><th scope="row">{m.que}</th><td><div><Barrita v={m.citas / Math.max(1, l[0].citas)} /><span>{m.citas}</span></div></td><td>{m.entran}</td></tr>)}</tbody>
         <tfoot><tr><th scope="row">Total</th><td>{r.cifras.citas.total}</td><td>{r.cifras.entran.total}</td></tr></tfoot>
       </table>
       <p>Una citación es cada vez que alguien pulsa «Citar en X». Si después la publica, no se sabe. «Han entrado» son quienes han entrado con X por primera vez con el botón de su papel. No se guarda a quién se cita ni quién cita.</p>

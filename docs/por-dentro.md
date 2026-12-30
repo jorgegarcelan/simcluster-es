@@ -117,7 +117,9 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La cookie.** La de la sesión solo llega a `/api`. Quien tiene un rol lleva además `panel`, igual que esa y solo para `/administracion`, porque la página decide si existe antes de contestar. La pone `/api/lista`. La primera vez que se abre `/administracion` en un navegador aún no está: sale que la página no existe, llega la cookie y se recarga sola.
 
-**Las personas** están en `personas.js`. La ficha de cada una va por su número, `/administracion/personas/7`, que no cambia de manos. Para cambiar un cargo se elige otra de las propuestas que ya tenía esa persona o se pega un tuit suyo, que se lee igual que cuando lo pega ella, con el mismo tope diario por conexión. No le gasta ninguno de sus cambios. A mano solo lo escribe el superadmin: pasa las mismas reglas, tampoco se repite, y en el registro sale que es a mano. Quitar a alguien usa la misma función que cuando se quita ella. Cada admin puede quitar o vetar a diez personas en 24 horas, `QUITAR_AL_DIA`, contando lo que hay en el registro.
+**Las personas** están en `personas.js`. La ficha de cada una va por su número, `/administracion/personas/7`, que no cambia de manos. Para cambiar un cargo se elige otra de las propuestas que ya tenía esa persona o se pega un tuit suyo, que se lee igual que cuando lo pega ella, con el mismo tope diario por conexión. No le gasta ninguno de sus cambios. A quien no tiene cargo se le pueden buscar los tuits con `buscaCargo`, las veces que haga falta y con el tope de `busca`. Si no sale ninguno queda por buscada, y al entrar ya no se le buscan solos. A mano solo lo escribe el superadmin: pasa las mismas reglas, tampoco se repite, y en el registro sale que es a mano. Quitar a alguien usa la misma función que cuando se quita ella. Cada admin puede quitar o vetar a diez personas en 24 horas, `QUITAR_AL_DIA`, contando lo que hay en el registro.
+
+**Quién sale en la lista** según lo que se elige está en `quienes.js`, que usan también el buscador de ⌘K y la ficha. Lo elegido va en la dirección de la lista y en la de cada ficha, así que se vuelve donde se estaba y «Siguiente» pasa por las mismas personas.
 
 **Un veto** es una fila de `vetos` con el número de la cuenta de X. La mira `entra`, en `lista.js`, antes de dejar pasar a nadie. Si no se sabe ese número, lleva la arroba, y `entra` la cambia por el número de la primera cuenta que llega con ella. La base también los hace cumplir, con el disparador `sin_veto` de `personas`: así valen aunque se vuelva a una versión de la web que no los mire.
 
@@ -134,7 +136,11 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **El registro** está en `registro.js`, y solo lo ve el superadmin. `apunta` se llama en la misma transacción que lo que se hace. Lo que se retira guarda su texto en otra tabla, `registro_textos`, que cuelga de quien lo escribió y se borra con esa persona. La base no deja cambiar ni borrar lo apuntado. Lo que se hace con `npm run lista` no queda ahí.
 
-**El inicio** lo da `inicio.js`: cuánto hay y cuánto ha llegado cada uno de los últimos 30 días, en hora de España. No cuenta lo que se ha retirado ni lo de quien se ha ido, porque ya no está. «Lo último» son las altas, las ideas y las candidaturas y, para el superadmin, también lo que hay en el registro.
+**El inicio** lo da `inicio.js`: cuánto hay y cuánto ha llegado cada uno de los últimos 30 días, en hora de España. No cuenta lo que se ha retirado ni lo de quien se ha ido, porque ya no está. «Lo último» son las altas, las ideas y las candidaturas y, para el superadmin, también lo que hay en el registro. «Hasta dónde llega la gente» son cinco cuentas: de quién ha participado no se saca la lista, porque ahí van los votos.
+
+**Lo que hay por hacer** lo da `pendiente`, también en `inicio.js`, y se pide en todas las secciones, porque de ahí salen los números del menú. Lo monta `PorHacer.jsx`, que junta lo que falla, según el estado de la web, con los concursos que se acaban o que no tienen apuntada la ganadora, con quienes no tienen cargo y con lo que ha llegado sin mirar. Hasta dónde ha mirado cada cual se guarda en su navegador, en `mirado`: en otro aparato lleva su propia cuenta, y en uno nuevo se empieza sin nada por mirar. Lo suyo no cuenta.
+
+**Lo que ya se ha visto** de cada sección se queda en la memoria de la pestaña, en `useTrae.jsx`: al volver sale al momento y se cambia cuando llega lo de ahora. Si el servidor contesta que ya no hay rol, se borra.
 
 **El estado** lo da `estado.js`, también solo al superadmin: si los cambios están parados, las copias, los topes del día y si responden los servicios de fuera. Eso último va en otra petición, `?servicios`, porque puede tardar. Se les llama sin gastar: a la IA se le piden sus modelos, y a X, una dirección que sin un código no hace nada. Que respondan no quiere decir que quede saldo.
 
@@ -189,7 +195,7 @@ Para añadir algo que pueda hacer el equipo:
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
 | El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `src/componentes/diseno/Icono.jsx` |
 | Lo que se le puede hacer a una persona, y los vetos | `src/lib/servidor/personas.js`; cómo se ve, en `Personas.jsx` y `Ficha.jsx`, en `src/componentes/administracion` |
-| El inicio y el estado del panel | `src/lib/servidor/inicio.js` y `estado.js`; cómo se ven, en `Inicio.jsx`, `Actividad.jsx` y `EstadoWeb.jsx`, en `src/componentes/administracion` |
+| El inicio, lo que hay por hacer y el estado del panel | `src/lib/servidor/inicio.js` y `estado.js`; cómo se ven, en `Inicio.jsx`, `PorHacer.jsx`, `Actividad.jsx` y `EstadoWeb.jsx`, en `src/componentes/administracion` |
 | El registro | `src/lib/servidor/registro.js`; cómo se lee, en `src/componentes/administracion/Hecho.jsx` |
 | Las tablas | Un fichero nuevo en `db/migraciones`: [cómo](base-de-datos.md#cambiar-las-tablas) |
 | Las copias de seguridad | `src/lib/servidor/copia.js` y `src/app/api/copia` |

@@ -3,9 +3,9 @@ import { dnia, fuentes, tampon } from '../../lib/comun/dnia.js'
 import { quieto } from '../comun/sesion.js'
 import { useFoto } from '../comun/useFoto.js'
 
-// d: lo que pone en el DNIA. Se rellena mientras escribes y, cada vez que sube golpe, se estampa el sello
-export function Dnia({ d, golpe, foco, ref }) {
-  const foto = useFoto(d.numero && d.arroba, d.ver), [letras, ponLetras] = useState(false), ultimo = useRef(golpe)
+// d: lo que pone en el DNIA. Se rellena mientras escribes y, cada vez que sube golpe, se estampa el sello. suelta: lo de useFoto
+export function Dnia({ d, golpe, foco, suelta, ref }) {
+  const foto = useFoto(d.numero && d.arroba, d.ver, suelta), [letras, ponLetras] = useState(false), ultimo = useRef(golpe)
   useEffect(() => { fuentes().then(() => ponLetras(true)) }, [])
 
   useEffect(() => {

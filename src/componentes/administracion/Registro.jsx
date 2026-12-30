@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { trae } from '../comun/participa.js'
 import { Tramos } from '../diseno/Tramos.jsx'
-import { Filtros, useHaz } from './Cosa.jsx'
+import { Filtros, Titulo, useHaz } from './Cosa.jsx'
 import { Hechos, hora } from './Hecho.jsx'
 import { Estado } from './useTrae.jsx'
 import css from './panel.module.css'
@@ -26,13 +26,13 @@ export function Registro() {
       <Tramos nombre="Qué se ve" opciones={TIPOS} vale={tipo} pon={ponTipo} />
     </Filtros>
     {aviso}
-    <section className={`hoja ${css.papel}`} aria-label="Lo que ha pasado">
-      {dias.map(([dia, l]) => <div key={dia} className={css.dia}>
-        <h2>{dia.replace(',', '')}</h2>
+    <section aria-label="Lo que ha pasado">
+      {dias.map(([dia, l]) => <div key={dia} className={`hoja ${css.papel} ${css.dia}`}>
+        <Titulo icono="dia">{dia.replace(',', '')}</Titulo>
         <Hechos l={l} cuando={hora} recupera={recupera} />
       </div>)}
-      {(falla || !dias.length) && <Estado falla={falla} r={r} pide={() => pide()} nada={busca.trim() || tipo ? 'No hay nada así en el registro.' : 'No hay nada apuntado todavía.'} />}
-      {r?.mas && !falla && <button className="boton hueco" type="button" onClick={() => pide(r.hechos.at(-1).id)}>Ver más</button>}
+      {(falla || !dias.length) && <div className={`hoja ${css.papel}`}><Estado falla={falla} r={r} pide={() => pide()} nada={busca.trim() || tipo ? 'No hay nada así en el registro.' : 'No hay nada apuntado todavía.'} /></div>}
+      {r?.mas && !falla && <p className={css.acciones}><button className="boton hueco" type="button" onClick={() => pide(r.hechos.at(-1).id)}>Ver más</button></p>}
     </section>
   </>
 }

@@ -1,46 +1,68 @@
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { concurso } from '../../lib/comun/concursos.js'
 import { domicilio } from '../../lib/comun/embajadas.js'
 import { puede, ROLES } from '../../lib/comun/equipo.js'
-import { Retrato } from '../comun/Retrato.jsx'
+import { FUNDACION } from '../../lib/comun/panel.js'
+import { inclina } from '../comun/inclina.js'
+import { Dnia } from '../portada/Dnia.jsx'
 import { Domicilio } from '../portada/Provincias.jsx'
 import { Candidatura } from './Concursos.jsx'
-import { useHaz, useRetira } from './Cosa.jsx'
+import { Titulo, useHaz, useRetira } from './Cosa.jsx'
 import { cuandoFue, Hechos } from './Hecho.jsx'
 import { Idea } from './Ideas.jsx'
 import { Pregunta } from './Pregunta.jsx'
+import { enDireccion, filtra, QUIENES, vecinas } from './quienes.js'
 import { alMandar, useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
 const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), junta = new Intl.ListFormat('es')
 
+// Volver a la lista tal como estaba y pasar a la anterior o a la siguiente de las que salían, que vienen en la dirección
+function Vuelve({ n, todas }) {
+  const f = Object.fromEntries(useSearchParams()), q = enDireccion(f), l = filtra(todas, f), i = l.findIndex(g => g.n === n), grupo = f.quienes && QUIENES[f.quienes]?.[0]
+  const va = (g, texto) => g && <Link className="boton hueco" href={`/administracion/personas/${g.n}${q}`} prefetch={false}>{texto}<span className="oculto">, @{g.a}</span></Link>, [antes, sigue] = vecinas(l, n)
+  return (
+    <div className={css.vuelve}>
+      <Link href={`/administracion/personas${q}`}>Volver a Personas</Link>
+      {(antes || sigue) && <nav aria-label="Pasar a otra persona"><span>{grupo && `${grupo}: `}{i < 0 ? `${grupo ? 'quedan' : 'Quedan'} ${l.length}` : `${i + 1} de ${l.length}`}</span>{va(antes, 'Anterior')}{va(sigue, 'Siguiente')}</nav>}
+    </div>
+  )
+}
+
+// Su DNIA encima de la mesa, como lo ve todo el mundo. Cambia con lo que se cambia al lado. Aquí se pasa de una persona a otra, así que a quien no tiene foto guardada no se le busca fuera, que gasta cupo
+function Carne({ g }) {
+  const lienzo = useRef(null), d = useMemo(() => ({ arroba: g.a, numero: g.n, fecha: +new Date(g.t ?? FUNDACION), cargo: g.k, provincia: g.p, pais: g.e, sellado: g.j, ver: g.ver }), [g])
+  return <div className={css.carne}><div {...inclina}><span><Dnia ref={lienzo} d={d} golpe={0} suelta={false} /></span></div><p><Link href={g.ver} prefetch={false}>Ver su DNIA</Link><a href={`https://x.com/${g.a}`}>Ver en X</a></p></div>
+}
+
 // Una persona, con todo lo que se sabe de ella y lo que se le puede cambiar. n: el número de su DNIA
 export function Ficha({ yo, n, ahora }) {
-  const suya = useTrae(`personas?n=${n}`), suyos = useTrae(puede(yo.rol, 'registro') && `registro?sobre=${n}`), [ida, ponIda] = useState(''), aviso = useRef(null), { r } = suya, g = r?.persona
-  const pide = () => Promise.all([suya.pide(), suyos.pide()]), [retiraIdea, avisoIdeas] = useRetira('ideas', pide), [retiraCandidatura, avisoCandidaturas] = useRetira('concursos', pide), [recupera, avisoHechos] = useHaz('administracion/ideas', 'PUT', pide)
+  const suya = useTrae(`personas?n=${n}`), suyos = useTrae(puede(yo.rol, 'registro') && `registro?sobre=${n}`), lista = useTrae('personas'), [ida, ponIda] = useState(''), aviso = useRef(null), { r } = suya, g = r?.persona
+  const pide = () => Promise.all([suya.pide(), suyos.pide(), lista.pide()]), [retiraIdea, avisoIdeas] = useRetira('ideas', pide), [retiraCandidatura, avisoCandidaturas] = useRetira('concursos', pide), [recupera, avisoHechos] = useHaz('administracion/ideas', 'PUT', pide)
   useEffect(() => { if (ida) aviso.current.focus() }, [ida])
-  const vuelve = <p className={css.vuelve}><Link href="/administracion/personas">Volver a Personas</Link></p>
+  const vuelve = <Vuelve n={n} todas={lista.r?.personas ?? []} />
   if (ida || !g || suya.falla) return <>{vuelve}<h1>DNIA {n}</h1><section className={`hoja ${css.papel}`} aria-label="Ficha">{ida ? <p ref={aviso} tabIndex={-1} role="status" className={css.ida}>{ida}</p> : <Estado falla={suya.falla} r={r} pide={suya.pide} nada="No hay nadie con ese número. Puede que se haya ido de la lista." />}</section></>
   const { ideas, candidaturas } = r, hechos = suyos.r?.hechos ?? []
   return <>
     {vuelve}
-    <h1>@{g.a}</h1>
-    <Datos key={g.n} g={g} yo={yo} ideas={ideas.length} candidaturas={candidaturas.length} pide={pide} seFue={ponIda} />
+    <div className={css.titulo}><h1>@{g.a}</h1><p>DNIA {g.n}</p></div>
+    <div className={css.ficha}><Carne g={g} /><Datos key={g.n} g={g} yo={yo} ideas={ideas.length} candidaturas={candidaturas.length} pide={pide} seFue={ponIda} /></div>
     {avisoCandidaturas}
     {candidaturas.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="presentado">
-      <h2 id="presentado">Lo que ha presentado</h2>
+      <Titulo id="presentado" icono="concursos">Lo que ha presentado</Titulo>
       <ul className={`${css.cosas} ${css.suyas}`}>{candidaturas.map(x => <Candidatura key={x.id} x={x} abierto={x.abierto} suya tema={concurso(x.concurso).titulo} retira={retiraCandidatura} />)}</ul>
     </section>}
     {avisoIdeas}
     {ideas.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="propuesto">
-      <h2 id="propuesto">Lo que ha propuesto</h2>
+      <Titulo id="propuesto" icono="ideas">Lo que ha propuesto</Titulo>
       <ul className={`${css.cosas} ${css.suyas}`}>{ideas.map(i => <Idea key={i.id} i={i} suya retira={retiraIdea} />)}</ul>
     </section>}
     {avisoHechos}
     {hechos.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="hecho">
-      <h2 id="hecho">Lo que ha hecho el equipo</h2>
+      <Titulo id="hecho" icono="registro">Lo que ha hecho el equipo</Titulo>
       <Hechos l={hechos} cuando={cuandoFue(ahora)} recupera={recupera} />
     </section>}
   </>
@@ -55,11 +77,7 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
   return (
     <section className={`hoja ${css.papel}`} aria-label="Sus datos">
       <fieldset aria-disabled={ocupado}>
-        <div className={css.carne}>
-          <Retrato de={g} width="80" height="100" />
-          <p><b>DNIA {g.n}</b><span><Link href={g.ver} prefetch={false}>Ver su DNIA</Link><a href={`https://x.com/${g.a}`}>Ver en X</a></span></p>
-        </div>
-        {fila('cargo', 'Cargo', <>{g.k ?? 'Sin cargo'}{g.porque && <span>{g.porque}</span>}</>, cambia && <>{boton('cargo', 'Cambiarlo')}{puede(yo.rol, 'escribirCargo') && boton('mano', 'Escribirlo')}</>, abierto === 'cargo' ? <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.', { mientras: 'Leyendo el tuit. Tarda unos segundos.' }))}>
+        {fila('cargo', 'Cargo', g.k ? <>{g.k}{g.porque && <span>{g.porque}</span>}</> : <>Sin cargo<span>{g.buscados ? 'Se han buscado sus tuits y no ha salido ninguno.' : 'Todavía no se han buscado sus tuits.'}</span></>, cambia && <>{g.k ? boton('cargo', 'Cambiarlo') : <><button className="boton hueco" type="button" onClick={() => haz('cargo', { busca: true }, 'Ya tiene cargo.', { mientras: 'Buscando sus tuits. Puede tardar un minuto.' }).then(pide)}>{g.buscados ? 'Buscarlos otra vez' : 'Buscar sus tuits'}</button>{boton('cargo', 'Pegar un tuit')}</>}{puede(yo.rol, 'escribirCargo') && boton('mano', 'Escribirlo')}</>, abierto === 'cargo' ? <form onSubmit={alMandar(d => haz('cargo', d, 'Cargo cambiado.', { mientras: 'Leyendo el tuit. Tarda unos segundos.' }))}>
           {g.otras.length > 0 && <><h4>Otras propuestas de sus tuits</h4><ul className={css.propuestas}>{g.otras.map(([k, porque], i) => (
             <li key={k}><p id={`propuesta-${i}`}>{k}<span>{porque}</span></p><button className="boton hueco" type="button" aria-describedby={`propuesta-${i}`} autoFocus={!i} onClick={() => haz('cargo', { propuesta: k }, 'Cargo cambiado.')}>Ponerle este</button></li>
           ))}</ul></>}
@@ -77,7 +95,7 @@ function Datos({ g, yo, ideas, candidaturas, pide, seFue }) {
         {fila('mapa', 'Mapa', g.m ? 'Sale con su foto y su cargo' : 'No sale', cambia && g.m && boton('mapa', 'Sacar del mapa'), abierto === 'mapa' && <Pregunta si="Sí, sacar" haz={() => haz('mapa', { mapa: false }, 'Ya no sale en el mapa.')} no={cierra}>
           <b>¿Sacar a @{g.a} del mapa?</b> También deja de salir entre quienes firman la Constitución. Para volver a salir tendrá que pedirlo desde su perfil.
         </Pregunta>)}
-        {fila('sesiones', 'Sesión', !g.j ? 'No ha entrado con X' : !g.sesiones ? 'Cerrada' : g.sesiones === 1 ? 'Abierta en un navegador' : `Abierta en ${g.sesiones} navegadores`, cambia && g.sesiones > 0 && boton('sesiones', 'Cerrarla'), abierto === 'sesiones' && <Pregunta si="Sí, cerrarla" haz={() => haz('sesiones', { sesiones: false }, 'Sesión cerrada.')} no={cierra}>
+        {fila('sesiones', 'Sesión', !g.j ? 'No ha entrado con X' : !g.sesiones ? 'Cerrada' : g.sesiones === 1 ? 'Abierta en un navegador' : `Abierta en ${g.sesiones} navegadores`, !g.j ? <Link className="boton hueco" href={`/citaciones?a=${g.a}`}>Citar en X</Link> : cambia && g.sesiones > 0 && boton('sesiones', 'Cerrarla'), abierto === 'sesiones' && <Pregunta si="Sí, cerrarla" haz={() => haz('sesiones', { sesiones: false }, 'Sesión cerrada.')} no={cierra}>
           <b>¿Cerrar la sesión de @{g.a}{g.sesiones > 1 && ` en los ${g.sesiones} navegadores`}?</b> Tendrá que volver a entrar con X.
         </Pregunta>)}
         {(g.rol || puede(yo.rol, 'roles')) && fila('rol', 'Rol', g.rol ? ROLES[g.rol] : 'Ninguno', g.toca && g.cuenta && puede(yo.rol, 'roles') && <Link className="boton hueco" href={`/administracion/equipo?busca=${g.n}`}>Cambiarlo</Link>)}

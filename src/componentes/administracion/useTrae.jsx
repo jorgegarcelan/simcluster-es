@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { trae } from '../comun/participa.js'
 
+// Lo último que ha contestado cada ruta, mientras no se cierre la pestaña. Al volver a una sección se ve eso, y se cambia en cuanto llega lo de ahora. En el servidor está siempre vacío
+const visto = new Map()
+
 // Lo que se lee de /api/administracion. ruta: sin ella no se pide nada. r: lo que contesta, o null mientras llega. Si se pide dos veces, vale la última
 export function useTrae(ruta) {
-  const [r, ponR] = useState(null), [falla, ponFalla] = useState(null), vez = useRef(0)
-  const pide = useCallback(async () => { if (!ruta) return; const n = ++vez.current, vale = () => n === vez.current; ponFalla(null); try { const q = await trae(`administracion/${ruta}`); if (vale()) ponR(q) } catch (e) { if (vale()) ponFalla(e) } }, [ruta])
+  const [r, ponR] = useState(() => visto.get(ruta) ?? null), [falla, ponFalla] = useState(null), vez = useRef(0)
+  const pide = useCallback(async () => {
+    if (!ruta) return; const n = ++vez.current, vale = () => n === vez.current; ponFalla(null); if (visto.has(ruta)) ponR(visto.get(ruta))
+    try { const q = await trae(`administracion/${ruta}`); visto.set(ruta, q); if (vale()) ponR(q) } catch (e) { if (e === 404) visto.clear(); if (vale()) ponFalla(e) } // sin rol no se queda nada
+  }, [ruta])
   useEffect(() => { pide() }, [pide])
   return { r, falla, pide }
 }

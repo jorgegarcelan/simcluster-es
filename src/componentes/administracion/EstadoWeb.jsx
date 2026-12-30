@@ -1,23 +1,28 @@
 import Link from 'next/link'
+import { Icono } from '../diseno/Icono.jsx'
+import { Barrita } from '../panel/piezas.jsx'
+import { Titulo } from './Cosa.jsx'
 import { hora } from './Hecho.jsx'
 import { Pregunta } from './Pregunta.jsx'
 import { useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas' }
-const SERVICIOS = { base: 'Base de datos', almacen: 'Fotos y copias', x: 'X', ia: 'IA externa' }, COMO = { bien: 'Responde', mal: 'No responde', sinClave: 'Falta su clave', clave: 'No acepta la clave' }
+export const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas' }
+export const SERVICIOS = { base: 'Base de datos', almacen: 'Fotos y copias', x: 'X', ia: 'IA externa' }
+export const COMO = { bien: 'Responde', mal: 'No responde', sinClave: 'Falta su clave', clave: 'No acepta la clave' }
 const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' })
 const cuando = (t, ahora) => { const d = DIA.format(new Date(t)); return `${d === DIA.format(ahora) ? 'Hoy' : `El ${d}`} a ${lasHoras(t)}` }
 const lasHoras = t => { const h = hora(new Date(t)).replace(/^0/, ''); return `${h.startsWith('1:') ? 'la' : 'las'} ${h}` }
-const NO_SE_SABE = 'No se sabe. El almacén no responde.', cuanto = t => `${t.van} de ${t.de}`
+const NO_SE_SABE = 'No se sabe. El almacén no responde.'
+export const cuanto = t => `${t.van} de ${t.de}`
 
-// Lo mismo en tres renglones, para el inicio
-export function Resumen({ ahora }) {
-  const { r, falla, pide } = useTrae('estado'), fuera = useTrae('estado?servicios'), mal = fuera.r?.servicios.filter(s => s.como !== 'bien') ?? [], tope = r && [...r.topes].sort((x, y) => y.van / y.de - x.van / x.de)[0]
+// Lo mismo en tres renglones, para el inicio, que ya lo ha pedido. estado y fuera: como los da useTrae
+export function Resumen({ ahora, estado: { r, falla, pide }, fuera }) {
+  const mal = fuera.r?.servicios.filter(s => s.como !== 'bien') ?? [], tope = r && [...r.topes].sort((x, y) => y.van / y.de - x.van / x.de)[0]
   return (
     <section className={`hoja ${css.papel}`} aria-labelledby="estado">
-      <h2 id="estado">Estado</h2>
+      <Titulo id="estado" icono="estado">Estado</Titulo>
       {!r || falla ? <Estado falla={falla} r={r} pide={pide} /> : <dl className={css.resumen}>
         <div><dt>Última copia</dt><dd>{!r.copias ? NO_SE_SABE : r.copias.t ? cuando(r.copias.t, ahora) : 'No hay ninguna'}{r.copias?.falta && r.copias.t && '. Falta la de esta noche'}</dd></div>
         <div><dt>El tope más cerca</dt><dd>{tope.van ? `${TOPES[tope.que]}, ${cuanto(tope)}` : 'Hoy no se ha gastado nada'}</dd></div>
@@ -46,17 +51,17 @@ export function EstadoWeb({ ahora }) {
           <button className="boton hueco" type="button" onClick={() => haz('copia', 'POST', { copia: true }, 'Copia hecha.', { mientras: 'Haciendo la copia…' })}>Hacer una ahora</button>)}
       </fieldset>
     </section>
-    <section className={`hoja ${css.papel}`} aria-labelledby="topes">
-      <h2 id="topes">Topes de hoy</h2>
+    <div className={css.dos}><section className={`hoja ${css.papel}`} aria-labelledby="topes">
+      <Titulo id="topes" icono="sube">Topes de hoy</Titulo>
       <p>Son para toda la web. Vuelven a cero a {lasHoras(aCero)}.</p>
-      <ul className={css.topes}>{topes.map(t => <li key={t.que}><span>{TOPES[t.que]}</span><span aria-hidden="true"><i style={{ width: `${Math.min(1, t.van / t.de) * 100}%` }} /></span><b>{cuanto(t)}{t.van >= t.de && ', lleno'}</b></li>)}</ul>
+      <ul className={css.topes}>{topes.map(t => <li key={t.que}><span>{TOPES[t.que]}</span><Barrita v={Math.min(1, t.van / t.de)} /><b>{cuanto(t)}{t.van >= t.de && ', lleno'}</b></li>)}</ul>
     </section>
     <section className={`hoja ${css.papel}`} aria-labelledby="servicios">
-      <h2 id="servicios">Servicios de fuera</h2>
+      <Titulo id="servicios" icono="codigo">Servicios de fuera</Titulo>
       {!fuera.r || fuera.falla ? <Estado falla={fuera.falla} r={fuera.r} pide={fuera.pide} /> : <>
-        <dl className={css.resumen}>{fuera.r.servicios.map(s => <div key={s.id}><dt>{SERVICIOS[s.id]}</dt><dd>{COMO[s.como]}</dd></div>)}</dl>
+        <dl className={css.resumen}>{fuera.r.servicios.map(s => <div key={s.id}><dt>{SERVICIOS[s.id]}</dt><dd data-como={s.como}><Icono de={s.como === 'bien' ? 'hecho' : 'aviso'} />{COMO[s.como]}</dd></div>)}</dl>
         <button className="enlace" type="button" onClick={fuera.pide}>Comprobar otra vez</button>
       </>}
-    </section>
+    </section></div>
   </>
 }
