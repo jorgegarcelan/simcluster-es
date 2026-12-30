@@ -1,9 +1,8 @@
 // Lo que enseñan /provincias y la página de cada una. Se calcula con la gente del mapa y no se guarda nada
 import { GEO } from './geo.js'
-import { cuentaDerbi, curva, derbi, FUNDACION, porCerca, puesto } from './panel.js'
+import { cuentaDerbi, curva, derbi, FUNDACION, IDS, porCerca, puesto } from './panel.js'
 import { PROVINCIAS } from './provincias.js'
 
-export const IDS = Object.keys(GEO)
 // Cuánta gente vive en cada una: { 28: 21, … }. gente: la del mapa. Quien vive fuera o no ha dicho dónde no cuenta
 export const cuantos = gente => Object.fromEntries([...Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p)].map(([p, l]) => [p, l.length]))
 const enMapa = hay => new Map(Object.entries(hay).map(([p, length]) => [p, { length }])) // como lo esperan derbi y puesto

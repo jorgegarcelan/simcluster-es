@@ -10,7 +10,8 @@ import { WEB } from './web.js'
 export const FUNDACION = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no tiene guardada la fecha
 export const AVISOS = 'https://github.com/jorgegarcelan/simcluster-es/issues'
 const DIA = 864e5, CURVA = 30, HITOS = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]
-const IDS = Object.keys(GEO), nombre = p => PROVINCIAS[p][1], largo = p => PROVINCIAS[p][0], misma = (x, y) => x?.toLowerCase() === y?.toLowerCase()
+export const IDS = Object.keys(GEO)
+const nombre = p => PROVINCIAS[p][1], largo = p => PROVINCIAS[p][0], misma = (x, y) => x?.toLowerCase() === y?.toLowerCase()
 const cifra = new Intl.NumberFormat('es', { maximumFractionDigits: 1 }), enMadrid = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }) // en sueco, la fecha es AAAA-MM-DD
 export const num = n => cifra.format(n)
 export const diaDe = t => enMadrid.format(new Date(t ?? FUNDACION)) // el día de aquí, como AAAA-MM-DD

@@ -15,7 +15,7 @@ export const SECCIONES = [
   ['Panel', 'estado', [['/panel', 'Panel']]],
   ['País', 'mapa', [['/mapa', 'Mapa'], ['/provincias', 'Provincias'], ['/embajadas', 'Embajadas'], ['/gente', 'Gente']]],
   ['Participa', 'voto', [['/concursos', 'Concursos'], ['/ideas', 'Ideas']]],
-  ['Estado', 'gobierno', [['/constitucion', 'Constitución']]],
+  ['Estado', 'gobierno', [['/constitucion', 'Constitución'], ['/boletin', 'Boletín Oficial']]],
   ['Nosotros', 'bandera', [['/que-es', 'Qué es'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/fundadores', 'Fundadores']]],
 ]
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined

@@ -6,7 +6,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { vacia } from './base.mjs'
 import { pinta } from './pinta.mjs'
 
-const L = await import('../src/lib/servidor/lista.js'), { caja, cartel, cuantos, enCartel, enOrden, historia, IDS, provincia } = await import('../src/lib/comun/provincia.js'), { PROVINCIAS, rutaDe } = await import('../src/lib/comun/provincias.js')
+const L = await import('../src/lib/servidor/lista.js'), { caja, cartel, cuantos, enCartel, enOrden, historia, provincia } = await import('../src/lib/comun/provincia.js'), { IDS } = await import('../src/lib/comun/panel.js'), { PROVINCIAS, rutaDe } = await import('../src/lib/comun/provincias.js')
 const { Provincia } = await import('../src/componentes/provincias/Provincia.jsx'), { Provincias } = await import('../src/componentes/provincias/Provincias.jsx'), pagina = await import('../src/app/provincias/[p]/page.jsx'), { GET: dibuja } = await import('../src/app/provincias/[p]/cartel.png/route.js')
 beforeEach(async () => { almacen.vacia(); await vacia() })
 

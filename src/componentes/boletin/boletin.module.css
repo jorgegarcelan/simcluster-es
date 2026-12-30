@@ -1,0 +1,31 @@
+/* Un número del Boletín, y al lado, lo tuyo y los demás números */
+.dos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:start}
+.dos aside{display:flex;flex-direction:column;gap:12px}
+.numero{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;gap:var(--sep-2);padding:var(--sep-3);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+.numero header{display:flex;flex-wrap:wrap;align-items:center;gap:8px var(--sep-2);padding-bottom:var(--sep-1);border-bottom:3px double currentColor}
+.numero header b{font:400 var(--t-entrada)/1 var(--letra-titular);letter-spacing:-.02em}
+.numero header p:last-child{margin-left:auto}
+.numero h2{margin-bottom:8px;font-size:var(--t-entrada);line-height:1.1}
+.numero li{padding:12px 0;border-top:1px solid var(--linea)}
+.numero li p{line-height:1.45;overflow-wrap:anywhere}
+.numero .tuya{margin:0 -12px;padding:12px;border-radius:var(--radio);background:var(--amarillo)}
+.numero .tuya+li{border-top-color:transparent}
+.numero section>:global(.libro){margin-top:8px;font-size:var(--t-lectura);font-style:italic}
+.numero summary{display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.numero .cita{text-decoration:none}
+.numero .cita:hover{text-decoration:underline}
+.nada{font-size:var(--t-lectura)}
+.cierre{padding-top:var(--sep-1);border-top:3px double currentColor;font-weight:700}
+.pasa{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.pasa>:only-child[rel=next]{margin-left:auto}
+.tuyo{--fondo:var(--amarillo)}
+.tuyo :global(.boton){background:var(--tinta);color:var(--blanco)}
+.numeros a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin:0 -12px;padding:0 12px;border-radius:var(--radio);text-decoration:none}
+.numeros a:hover{background:var(--blanco)}
+.numeros [aria-current]{background:var(--verde);color:var(--blanco)}
+
+@media(max-width:860px){
+  .dos{grid-template-columns:minmax(0,1fr)}
+  .numero{padding:var(--sep-2)}
+  .numero header p:last-child{flex:1 0 100%;margin-left:0}
+}
