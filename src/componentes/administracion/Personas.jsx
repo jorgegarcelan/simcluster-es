@@ -8,12 +8,12 @@ import { Tramos } from '../diseno/Tramos.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
 import { Confirma, Filtros, Nueva, useHaz } from './Cosa.jsx'
 import { Quien } from './Hecho.jsx'
-import { enDireccion, filtra, QUIENES } from './quienes.js'
+import { enDireccion, enProvincia, filtra, QUIENES } from './quienes.js'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
 const CUANTAS = 50 // las que se pintan de una vez
-const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
+const madrid = mas => new Intl.DateTimeFormat('es', { day: 'numeric', timeZone: 'Europe/Madrid', ...mas }), dia = madrid({ month: 'long', year: 'numeric' }), corto = madrid({ month: 'short' })
 const personas = n => n === 1 ? '1 persona' : `${n} personas`
 
 // Quién está en la lista y qué cuentas están vetadas. Lo que se ha elegido va en la dirección, para que siga igual al ir atrás desde una ficha
@@ -28,11 +28,11 @@ export function Personas({ yo, nuevo }) {
 }
 
 function Lista({ f, pon, esNueva }) {
-  const { r, falla, pide } = useTrae('personas'), [hasta, ponHasta] = useState(CUANTAS), l = filtra(r?.personas ?? [], f)
+  const { r, falla, pide } = useTrae('personas'), [hasta, ponHasta] = useState(CUANTAS), todas = r?.personas ?? [], l = filtra(todas, f), aqui = enProvincia(todas, f.provincia), { que, ...elegido } = f
   useEffect(() => ponHasta(CUANTAS), [f])
   return <>
     <Filtros nombre="Arroba, número, cargo o provincia" busca={f.busca} pon={pon('busca')}>
-      <select aria-label="Quiénes" value={f.quienes} onChange={e => pon('quienes')(e.target.value)}>{Object.entries(QUIENES).map(([id, [texto]]) => <option key={id} value={id}>{texto}</option>)}</select>
+      <select aria-label="Quiénes" value={f.quienes} onChange={e => pon('quienes')(e.target.value)}>{Object.entries(QUIENES).map(([id, [texto, son]]) => <option key={id} value={id}>{texto}{r && ` (${aqui.filter(son).length})`}</option>)}</select>
       <Provincias aria-label="Provincia" nada="Todas las provincias" autoComplete="off" required={false} value={f.provincia} onChange={e => pon('provincia')(e.target.value)} />
     </Filtros>
     <section className={`hoja ${css.papel}`} aria-label="Quién está en la lista">
@@ -41,9 +41,9 @@ function Lista({ f, pon, esNueva }) {
         <ul className={`${css.gente} ${css.enteras}`}>{l.slice(0, hasta).map(g => (
           <li key={g.n}>
             <Retrato de={g} width="40" height="50" loading="lazy" />
-            <p><Link href={`/administracion/personas/${g.n}`} prefetch={false}>@{g.a}</Link>{esNueva(g) && <Nueva />}<span>{g.k ?? 'Sin cargo'}</span></p>
+            <p><Link href={`/administracion/personas/${g.n}${enDireccion(elegido)}`} prefetch={false}>@{g.a}</Link>{esNueva(g) && <Nueva />}<span>{g.k ?? 'Sin cargo'}</span></p>
             <p>{domicilio(g.p, g.e) ?? 'Sin provincia'}{!g.m && <span>No sale en el mapa</span>}{!g.j && <span>No ha entrado con X</span>}</p>
-            <p>{g.rol && <b>{ROLES[g.rol]}</b>}DNIA {g.n}</p>
+            <p>{g.rol && <b>{ROLES[g.rol]}</b>}DNIA {g.n}<span>{g.t ? `Desde el ${corto.format(new Date(g.t))}` : 'Desde el primer día'}</span></p>
           </li>
         ))}</ul>
         {l.length > hasta && <button className="boton hueco" type="button" onClick={() => ponHasta(hasta + CUANTAS)}>Ver más</button>}

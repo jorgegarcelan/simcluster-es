@@ -38,10 +38,10 @@ body:has(.panel){padding-bottom:0}
 .buscador{width:min(30em,calc(100vw - 32px));max-width:none;margin:min(16svh,120px) auto auto;padding:0;border:1px solid var(--tinta);border-radius:var(--radio-tarjeta);background:var(--papel-claro);color:var(--tinta);--fondo:var(--papel-claro);--texto:var(--tinta);box-shadow:var(--sombra-documento)}
 .buscador>div{padding:8px}
 .menu .buscador ul{max-height:min(420px,50svh);margin-top:8px;overflow-y:auto;overscroll-behavior:contain}
-.buscador li{display:flex;align-items:center;gap:12px;min-height:var(--toque);padding:4px 16px;border-radius:var(--radio);overflow-wrap:anywhere;cursor:pointer}
+.buscador li{display:flex;align-items:center;gap:12px;min-height:var(--toque);padding:4px 16px;border-radius:var(--radio);cursor:pointer}
 .buscador li:hover{background:var(--encima)}
 .buscador li[aria-selected=true]{background:var(--amarillo)}
-.buscador li span{margin-left:auto;font-size:var(--t-nota);line-height:1.2;text-align:right}
+.buscador li span{margin-left:auto;overflow-wrap:anywhere;font-size:var(--t-nota);line-height:1.2;text-align:right}
 .buscador li img{display:block;flex:none;width:32px;height:40px;object-fit:cover;border-radius:calc(var(--radio) - 8px);background:var(--blanco)}
 .nada{padding:12px 16px 4px}
 .buscador input:focus-visible{outline:none;border-color:currentColor}
@@ -173,7 +173,10 @@ p+.topes{margin-top:16px}
 .sinFoto:first-child>li:first-child{padding-top:0;border-top:0}
 
 /* La ficha de una persona: un renglón por dato, con lo que se puede cambiar al final */
-.vuelve{margin-bottom:12px}
+.vuelve{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:var(--toque);margin-bottom:12px}
+.vuelve nav{display:flex;align-items:center;gap:8px}
+.vuelve span{margin-right:8px;font-size:var(--t-nota)}
+.vuelve a>span{margin:0}
 .carne{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 20px;align-items:center;padding-bottom:20px}
 .carne img{display:block;width:80px;height:100px;object-fit:cover;border-radius:var(--radio);background:var(--blanco)}
 .carne b{display:block;font:400 var(--t-titulo-3)/1.1 var(--letra-titular)}
@@ -251,7 +254,7 @@ p+.cosas{margin-top:16px}
   .menu li [aria-current]::before,.menu li [aria-current]::after{content:none}
   .quien{margin-right:0}
   .cuerpo{box-shadow:none;padding:var(--sep-3) 12px var(--sep-5)}
-  .cuerpo>:is(h1,p,.titulo,.acciones){margin-inline:4px}
+  .cuerpo>:is(h1,p,.titulo,.acciones,.vuelve){margin-inline:4px}
   .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cifras li{padding:12px 16px}
   .topes li{grid-template-columns:minmax(0,1fr) auto}
@@ -262,9 +265,8 @@ p+.cosas{margin-top:16px}
   .gente:not(.sinFoto) li{row-gap:0;align-items:start}
   .gente:not(.sinFoto) div{margin-top:8px}
   .gente li>img{grid-row:1/span 3}
-  .gente.enteras{grid-template-columns:40px minmax(0,1fr) auto}
-  .enteras li>img+p{grid-column:2/-1}
-  .gente.enteras p:last-child{grid-column:3}
+  .enteras p:last-child{text-align:left}
+  .enteras p:last-child span{display:inline;margin-left:8px}
   .enteras p:last-child b,.gente p+p b{display:inline;margin-right:4px;font-size:inherit}
   .sinFoto{grid-template-columns:minmax(0,1fr)}
   .gente :is(div,fieldset){justify-content:start}

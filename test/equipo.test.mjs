@@ -189,6 +189,25 @@ test('el cargo que cambia el equipo sale de un tuit de esa persona', async () =>
   assert.equal((await cambia(tuit('ana', 'hoy dice Cafés, Gatos'))).c, 200); assert.deepEqual(await suyo(), ['Gatos'], 'el que llevaba no vuelve a salir'); assert.deepEqual((await hechos(q.jefa, '?tipo=personas')).map(h => h.texto.split('\n').map(de)), [['Cafés', 'Gatos'], ['Antes: sin cargo', 'Cafés']]); assert.equal((await q.ana('GET', 'lista')).quedan, 3, 'a ella le siguen quedando sus tres cambios')
 })
 
+test('buscar los tuits de quien no tiene cargo: desde admin, las veces que haga falta y con el tope de siempre', async t => {
+  t.after(() => { pega.suyos = () => [] }); const suyos = {}; pega.suyos = a => suyos[a] ?? []; Object.assign(pega.veces, { busca: 0, cargo: 0 })
+  const q = await equipo(), n = await numero('ana'), busca = (quien, de = n, ip = '1.1.1.1') => q[quien]('PUT', PERSONAS, { n: de, busca: true }, { 'x-real-ip': ip }), suya = async (quien = 'ada', a = 'ana') => (await ficha(q[quien], a)).persona, cargos = async () => (await hechos(q.jefa, '?tipo=personas')).map(h => [h.quien.a, h.que, h.texto])
+  for (const [quien, a] of [['mara', 'ana'], ['ada', 'adan'], ['ada', 'ada'], ['jefa', 'jefa']]) assert.equal((await busca(quien, await numero(a))).c, 403); assert.equal((await busca('ada', 99)).c, 404); assert.equal((await q.ada('PUT', PERSONAS, { n, busca: 'sí' })).c, 400); assert.equal(pega.veces.busca, 0, 'a quien no puede no se le gasta nada')
+  assert.equal((await suya()).buscados, false); assert.match((await busca('ada')).dice, /No hemos encontrado tuits suyos/); assert.equal((await suya('mara')).buscados, true); assert.equal(pega.veces.cargo, 0, 'sin tuits no se piden cargos'); assert.equal((await q.ana('GET', 'lista')).busca, false, 'y ya no se buscan solos cuando entre')
+  await L.nombra('berto', propuestas('Sillas'), clave('berto')); suyos.ana = [tuit('ana', 'hoy dice Sillas'), tuit('berto', 'hoy dice Lo Ajeno')]; assert.match((await busca('ada')).dice, /ningún cargo que esté libre/); assert.deepEqual(await cargos(), [], 'lo que no cambia nada no se apunta')
+  suyos.ana = [tuit('ana', 'hoy dice Sillas, Bicis, Gatos')]; assert.equal((await busca('ada')).c, 200); const g = await suya(); assert.deepEqual([g.k, g.otras.map(([k]) => k.split(' de ').pop()), 'buscados' in g], [g.k, ['Gatos'], false]); assert.match(g.k, /de Bicis$/); assert.deepEqual(await cargos(), [['ada', 'cambia-cargo', `Antes: sin cargo\nAhora: ${g.k}`]])
+  const van = pega.veces.busca; assert.match((await busca('jefa')).dice, /Ya tiene cargo/); assert.equal(pega.veces.busca, van, 'a quien ya tiene no se le busca')
+  const milo = await numero('milo'), l = []; for (let i = 0; i < 11; i++) l.push((await busca('jefa', milo, '2.2.2.2')).c); assert.deepEqual(l, [...Array(10).fill(400), 429]); assert.equal(pega.veces.busca, van + 10)
+})
+
+test('de una ficha se pasa a la siguiente de las que salían en la lista', async () => {
+  await import('./pinta.mjs'); const { enDireccion, filtra, halla, vecinas } = await import('../src/componentes/administracion/quienes.js'), ns = l => l.map(g => g?.n)
+  const l = [{ n: 9, a: 'lola', p: '00', e: 'PT' }, { n: 7, a: 'pepe', k: 'Notario/a de Cafés', p: '28', m: true, j: true }, { n: 4, a: 'iker', p: '28', j: true }, { n: 1, a: 'marta', k: 'Fiscal de Té', m: true, j: true, rol: 'superadmin' }]
+  for (const [f, son] of [[{}, [9, 7, 4, 1]], [{ quienes: 'sincargo' }, [9, 4]], [{ quienes: 'sincargo', provincia: '28' }, [4]], [{ quienes: 'sinx' }, [9]], [{ quienes: 'sinsitio' }, [1]], [{ quienes: 'equipo' }, [1]], [{ quienes: 'nada' }, [9, 7, 4, 1]], [{ busca: ' @pepe ' }, [7]], [{ busca: 'cafes' }, [7]], [{ busca: 'portugal' }, [9]], [{ busca: 'madrid' }, [7, 4]], [{ busca: '4' }, [4]]]) assert.deepEqual(ns(filtra(l, f)), son, JSON.stringify(f))
+  assert.deepEqual(ns(halla(l, '')), [9, 7, 4, 1]); for (const [n, dos] of [[9, [undefined, 7]], [7, [9, 4]], [1, [4, undefined]]]) assert.deepEqual(ns(vecinas(l, n)), dos); const sin = filtra(l, { quienes: 'sincargo' }); assert.deepEqual(ns(vecinas(sin, 7)), [9, 4], 'la que ya tiene cargo no está, y se sigue por donde se iba')
+  assert.equal(enDireccion({ busca: '', quienes: 'sincargo', provincia: '' }), '?quienes=sincargo'); assert.equal(enDireccion({}), '')
+})
+
 test('un cargo a mano solo lo escribe el superadmin', async () => {
   const q = await equipo(), n = await numero('ana'), cambia = async (quien, d) => (await q[quien]('PUT', PERSONAS, d)).c; for (const quien of ['ada', 'mara']) assert.equal(await cambia(quien, cargo(n)), 403)
   assert.equal(await cambia('jefa', cargo(99)), 404); for (const d of [cargo(n, 'No'), cargo(n, 'Notaria de Cafés', ''), cargo(n, 'x'.repeat(81)), cargo(n, 'Fiscal de https://malo.es'), cargo(n, 'Fiscal de @berto'), cargo(n, ['Fiscal de Té'])]) assert.equal(await cambia('jefa', d), 400, JSON.stringify(d)); assert.equal((await L.todas())[5].k, undefined)
