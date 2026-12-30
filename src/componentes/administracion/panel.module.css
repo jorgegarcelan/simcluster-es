@@ -46,7 +46,6 @@ body:has(.panel){padding-bottom:0}
 
 /* Lo que es igual en todas las secciones. Los botones van más finos que en la web: aquí hay uno por renglón */
 .cuerpo{padding:var(--sep-3) var(--sep-3) var(--sep-5) var(--sep-2)}
-.cuerpo>*{max-width:1360px}
 .cuerpo h1{font-size:var(--t-titulo-2);line-height:1;overflow-wrap:anywhere}
 .cuerpo :global(.boton){min-height:var(--toque);padding:4px 20px}
 .cuerpo :global(.hueco){border-width:1px}
