@@ -28,7 +28,8 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 - Si [el equipo](#quién-puede-ver-y-cambiar-qué) veta tu cuenta de X, su número, el que tenías en la lista, quién la vetó y cuándo. Si no sabíamos el número de la cuenta, tu arroba, hasta que alguien intente entrar con ella. Es lo que impide que esa cuenta vuelva a entrar, y se borra al levantar el veto.
 - Lo que hace el equipo con lo de otras personas, en el [registro](#el-registro).
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
-- De cada visita, para saber cuánta gente entra y desde dónde: la página, la hora, la web de la que vienes, el país, la región y la ciudad, el aparato, el sistema y el navegador. Lo cuenta [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), sin cookies y sin tu arroba. Para no contarte dos veces usa un resumen de la petición, que tira a las 24 horas. De los pasaportes solo se apunta que se ha abierto uno, no de quién.
+- De cada visita, para saber cuánta gente entra y desde dónde: la página, la hora, la web de la que vienes, el país, la región y la ciudad, el aparato, el sistema y el navegador. Lo cuenta [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), sin cookies y sin tu arroba. Para no contarte dos veces usa un resumen de la petición, que tira a las 24 horas. De los pasaportes y de las citaciones solo se apunta que se ha abierto uno, no de quién.
+- De las citaciones, solo cuántas se hacen cada día con cada motivo, y cuánta gente entra con X por primera vez desde una. No se guarda a quién se cita, quién cita ni quién ha entrado así: la arroba va en la dirección del papel. Los motivos son una lista cerrada, para que nadie use el papel para insultar. No llevan foto, los buscadores no las enseñan y solo dicen que alguien ya ha entrado si sale en el mapa.
 - En tu navegador, lo que lleva tu DNIA, los avisos de los concursos que ya has visto y lo que tengas a medio escribir. De ahí no sale.
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a un servicio externo de IA la arroba, la bio y los tuits que son públicos, con la opción de no almacenar la conversación. Ese servicio puede retenerlos hasta 30 días para vigilar abusos. También se le manda lo que presentas a un concurso, el nombre, el porqué y las imágenes, sin decir de quién es, para que diga si hay insultos, odio, sexo o violencia antes de publicarlo.
@@ -55,7 +56,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | Ponerle un cargo escrito a mano | No | No | Sí |
 | Quitar a otra persona de la lista y vetar su cuenta de X | No | Hasta 10 personas en 24 horas | Sí |
 | Ver las cuentas vetadas y levantar un veto | No | Sí, menos los que pone el superadmin | Sí |
-| Ver cuántas personas, ideas, firmas, candidaturas y votos llegan cada día | Sí | Sí | Sí |
+| Ver cuántas personas, ideas, firmas, candidaturas, votos y citaciones llegan cada día | Sí | Sí | Sí |
 | Ver el registro de lo que hace el equipo | No | No | Sí |
 | Ver el estado: los topes del día, cuándo se hizo la última copia y si responden los servicios de fuera | No | No | Sí |
 | Hacer una copia y parar los cambios en toda la web | No | No | Sí |

@@ -1,0 +1,19 @@
+.pagina{padding-bottom:var(--sep-5)}
+
+/* El impreso, y al lado cómo va quedando el papel */
+.citar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--sep-3);align-items:start;padding:var(--sep-2) var(--lado) 0}
+.impreso{display:grid;gap:var(--sep-2);padding:var(--sep-3)}
+.impreso>p{font-size:var(--t-lectura);line-height:1.4}
+.impreso label{display:block;margin-bottom:8px}
+.impreso [role=status]:not(:empty){margin-top:8px;overflow-wrap:anywhere}
+.impreso>:last-child{justify-self:start}
+
+/* La que se recibe: el papel y, debajo, qué hacer con él */
+.una>*{max-width:1080px;margin-inline:max(var(--lado),(100% - 1080px)/2)}
+.una{padding-top:var(--sep-3)}
+.toca{margin-top:var(--sep-3);padding:var(--sep-3)}
+.toca h2{font-size:var(--t-titulo-3);line-height:1.05;overflow-wrap:anywhere}
+.toca p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
+
+@media(max-width:860px){.citar{grid-template-columns:minmax(0,1fr)}.impreso,.toca{padding:var(--sep-2)}}

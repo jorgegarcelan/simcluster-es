@@ -94,7 +94,7 @@ body:has(.panel){padding-bottom:0}
 .papel .titulo+*{margin-top:16px}
 .barras{touch-action:pan-y}
 .barras:focus-visible{outline-offset:8px}
-.barras>div{display:grid;grid-template-columns:6.4em minmax(0,1fr) 3em;gap:0 12px;align-items:center;height:68px;border-top:1px solid var(--borde)}
+.barras>div{display:grid;grid-template-columns:6.4em minmax(0,1fr) 3.5em;gap:0 12px;align-items:center;height:68px;border-top:1px solid var(--borde)}
 .barras>div>span{font-weight:600}
 .barras>div>div{display:flex;align-self:end;height:56px}
 .barras>div>div span{flex:1;display:flex;align-items:end;border-inline:1px solid transparent}
@@ -102,7 +102,7 @@ body:has(.panel){padding-bottom:0}
 .barras>div>div i[style]{border-radius:4px 4px 0 0;background:var(--verde)}
 .barras[data-mira]>div>div span:not([data-aqui]) i{opacity:.35}
 .barras>div>b{font:400 var(--t-lectura)/1 var(--letra-titular);text-align:right;font-variant-numeric:tabular-nums}
-.barras>p{display:flex;justify-content:space-between;gap:12px;padding:8px calc(3em + 12px) 0 calc(6.4em + 12px);border-top:1px solid var(--borde)}
+.barras>p{display:flex;justify-content:space-between;gap:12px;padding:8px calc(3.5em + 12px) 0 calc(6.4em + 12px);border-top:1px solid var(--borde)}
 .barras>p span{font-size:var(--t-nota)}
 .barras>p :is(span,b){line-height:1.4}
 
@@ -116,6 +116,13 @@ p+.topes{margin-top:16px}
 .topes [aria-hidden]{height:8px;border-radius:4px;background:var(--borde);overflow:hidden}
 .topes i{display:block;height:100%;border-radius:4px;background:var(--verde)}
 .topes b{text-align:right}
+.tabla{width:100%;border-collapse:collapse;line-height:1.35}
+.tabla :is(th,td){padding:12px 0;border-top:1px solid var(--borde);font-weight:400;text-align:left}
+.tabla thead :is(th,td){padding-top:0;border-top:0;font-size:var(--t-nota)}
+.tabla :is(th,td):not(:first-child){width:1%;padding-left:16px;text-align:right;white-space:nowrap}
+.tabla td{font:400 var(--t-lectura)/1 var(--letra-titular);font-variant-numeric:tabular-nums}
+.tabla tfoot th{font-weight:700}
+.tabla+p{margin-top:16px;max-width:var(--renglon);font-size:var(--t-nota)}
 
 /* Lo que ha pasado: la hora y la frase */
 .hechos,.gente{list-style:none;margin:0;padding:0}

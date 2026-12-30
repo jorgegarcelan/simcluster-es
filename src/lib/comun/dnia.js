@@ -3,8 +3,8 @@ import { grabado, semilla } from './grabado.js'
 import { FUERA, pais, sitio } from './embajadas.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
-const MONO = '"Chivo Mono", ui-monospace, monospace', FIRMA = '"Nothing You Could Do", cursive'
-export const TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
+const MONO = '"Chivo Mono", ui-monospace, monospace'
+export const FIRMA = '"Nothing You Could Do", cursive', TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
 export const fuentes = () => Promise.all([`40px ${TITULAR}`, `700 30px ${TEXTO}`, `600 30px ${TEXTO}`, `400 30px ${TEXTO}`, `500 30px ${MONO}`, `40px ${FIRMA}`].map(f => document.fonts.load(f, 'aÑ<@')))
 const ESCUDO = {
   llaves: 'M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162',
@@ -21,7 +21,7 @@ export function escudo(x, lado, cx, cy, tinta, fondo) {
   for (const [a, b, r] of ESCUDO.nodos) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() }
   x.restore()
 }
-function bandera(x, X, Y, w, h) {
+export function bandera(x, X, Y, w, h) {
   x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip()
   x.fillStyle = C.rojo; x.fillRect(X, Y, w, h / 2); x.fillStyle = C.hoja; x.fillRect(X, Y + h / 2, w, h / 2)
   x.fillStyle = '#fff'; const g = h * .07, l = h * .2, cx = X + h * .27
@@ -34,8 +34,8 @@ export function texto(x, t, X, Y, { f = TEXTO, p = 700, s = 30, c = C.tinta, max
   if (max && x.measureText(t).width > max) { while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); t += '…' }
   x.fillText(t, X, Y); return s
 }
-export function lineas(x, t, max) { // una si cabe; si no, dos de largo parecido
-  x.font = `600 48px ${TEXTO}`; const l = t.split(' '), ancho = (a, b) => x.measureText(l.slice(a, b).join(' ')).width; if (l.length < 2 || ancho(0) <= max) return [t]
+export function lineas(x, t, max, letra = `600 48px ${TEXTO}`) { // una si cabe; si no, dos de largo parecido
+  x.font = letra; const l = t.split(' '), ancho = (a, b) => x.measureText(l.slice(a, b).join(' ')).width; if (l.length < 2 || ancho(0) <= max) return [t]
   const n = l.map((_, i) => i).slice(1).sort((a, b) => Math.max(ancho(0, a), ancho(a)) - Math.max(ancho(0, b), ancho(b)))[0]
   return [l.slice(0, n).join(' '), l.slice(n).join(' ')]
 }

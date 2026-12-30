@@ -1,4 +1,5 @@
 // Lo que enseña /gente. Se calcula con la gente del mapa, por orden de llegada
+import { arroba } from './arroba.js'
 import { FUERA, pais, sitio } from './embajadas.js'
 import { semilla } from './grabado.js'
 import { diaDe, enX } from './panel.js'
@@ -19,3 +20,5 @@ export const filtra = (gente, { texto = '', cual = 'toda', yo, ahora }) => {
   const arroba = texto.trim().startsWith('@'), q = llano(texto.trim().replace(/^@/, '')), hoy = diaDe(ahora)
   return gente.filter(g => (cual === 'mia' ? g.p === yo?.p : cual === 'hoy' ? diaDe(g.t) === hoy : true) && (!q || dice(g, arroba).includes(q))).reverse()
 }
+// Si se ha buscado una arroba y no sale nadie, a quién se puede citar. l: lo que se ha encontrado
+export const quienFalta = (l, { texto, cual }) => !l.length && cual === 'toda' ? arroba(texto) : null

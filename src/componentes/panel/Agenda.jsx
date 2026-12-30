@@ -1,5 +1,5 @@
 import { GEO } from '../../lib/comun/geo.js'
-import { aQuien, avisaSinSellar, buscaGente, cerca, enX, estreno, hito, num, traeGente } from '../../lib/comun/panel.js'
+import { aQuien, avisaSinSellar, buscaGente, cerca, enX, estreno, hito, num } from '../../lib/comun/panel.js'
 import { enFrase } from '../../lib/comun/concursos.js'
 import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
@@ -23,7 +23,7 @@ export function Agenda({ g, c }) {
       <div className={css.rotulo}><h2 id="agenda">Agenda 2027</h2><p>Lo que solo sale si lo hacemos entre todos.</p></div>
       <div className={css.metas}>
         <Tarjeta id="llegar" icono="gente" titulo={`Llegar a ${num(meta)}`} className={css.cien}>
-          <div className={css.alto}><p>{caben ? 'Esto es el país entero, por orden de llegada.' : 'Estas son las últimas personas en llegar.'} {faltan === 1 ? 'Falta una' : `Faltan ${num(faltan)}`}.</p><Va a={traeGente(n)} className="boton">Traer a alguien</Va></div>
+          <div className={css.alto}><p>{caben ? 'Esto es el país entero, por orden de llegada.' : 'Estas son las últimas personas en llegar.'} {faltan === 1 ? 'Falta una' : `Faltan ${num(faltan)}`}.</p><Va a="/citaciones" className="boton">Citar a alguien</Va></div>
           <div className={css.muro} aria-hidden="true">{muro.map(x => <span key={x.a} title={`@${x.a}`} className={soy(x) ? css.tuya : ''}><Retrato de={x} width="64" height="80" loading="lazy" /></span>)}{Array.from({ length: libres }, (_, i) => <span key={i} className={css.libre}>{n + 1 + i}</span>)}</div>
         </Tarjeta>
         <Tarjeta id="repoblacion" icono="sitio" titulo="Repoblación">

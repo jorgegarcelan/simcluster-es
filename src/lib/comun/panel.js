@@ -103,8 +103,7 @@ export function tareas(g, c, mias = false) {
   const { n, ideas, vacias, concurso: v } = c, l = v?.candidaturas ?? [], va = v && primera(v, l), otras = l.filter(x => !x.mia), sinSellar = Math.max(1, n - c.conX), sinCargo = Math.max(1, c.sinCargo), ajena = ideas?.find(i => !i.mia && !i.firmada)
   const vacia = vacias.length > 0 && cerca(g?.p, vacias, g?.a), menos = x => [num(x), num(x - 1)], mas = x => [num(x), num(x + 1)], pon = (si, id, icono, titulo, dice, cual, [antes, luego], verbo, ruta) => si ? [{ id, icono, titulo, dice, cifra: cual, antes, luego, verbo, ruta }] : []
   const comoVa = va ? `Va primera «${va.texto}», con ${va.votos === 1 ? 'un voto' : `${num(va.votos)} votos`}.` : 'Nadie ha votado todavía.'
-  const repoblar = vacia ? pon(true, 'repoblar', 'sitio', `Repoblar ${nombre(vacia)}`, `${GEO[g?.p] ? 'Es la que tienes más cerca de las que están vacías.' : 'No vive nadie.'} Basta con que llegue una persona de ${largo(vacia)}.`, 'Suelo vacío', menos(vacias.length), 'Buscar a alguien', buscaGente(vacia, c.estrenadas.has(vacia)))
-    : pon(true, 'traer', 'gente', 'Traer a alguien', `Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}.`, 'Población', mas(n), 'Decírselo en X', traeGente(n))
+  const repoblar = !vacia ? [] : pon(true, 'repoblar', 'sitio', `Repoblar ${nombre(vacia)}`, `${GEO[g?.p] ? 'Es la que tienes más cerca de las que están vacías.' : 'No vive nadie.'} Basta con que llegue una persona de ${largo(vacia)}.`, 'Suelo vacío', menos(vacias.length), 'Buscar a alguien', buscaGente(vacia, c.estrenadas.has(vacia)))
   if (!g) return [
     ...pon(true, 'entrar', 'gente', 'Entrar en el país', 'Tus tuits deciden tu cargo. Si ya estás en la lista, al entrar sellas tu DNIA.', 'Población', mas(n), 'Entrar con X', '/api/x'),
     ...pon(l.length, 'mirar', 'voto', `Elegir ${v && enFrase(v)}`, comoVa, 'Votos', mas(v?.votos), 'Ver las candidaturas', `/concursos/${v?.id}`),
@@ -118,6 +117,7 @@ export function tareas(g, c, mias = false) {
     ...pon(cuenta && !g.sitio && !g.k, 'cargo', 'paro', 'Conseguir un cargo', 'Sale de tus tuits, y no lo lleva nadie más.', 'Paro', [pct(sinCargo, n), pct(sinCargo - 1, n)], 'Dame un cargo', '/perfil'),
     ...pon(cuenta && g.p === FUERA && !g.e && !g.sitio, 'pais', 'avion', 'Decir en qué país vives', 'Si su embajada no está abierta, la abres tú.', 'Fuera, sin decir dónde', menos(Math.max(1, c.sinPais)), 'Decirlo', '/perfil#sitio'),
     ...pon(mias && otras.length && !l.some(x => x.votada), 'votar', 'voto', `Votar ${v && enFrase(v)}`, `Se cierra el ${v && cierra(v)}. ${comoVa}`, 'Participación', v ? [v.votos, v.votos + 1].map(x => pct(x, Math.max(c.conX, v.votos + 1))) : [], 'Votar', `/concursos/${v?.id}`),
+    ...pon(true, 'citar', 'gente', 'Citar a alguien', `Eliges el motivo y le llega el papel en X. Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}.`, 'Población', mas(n), 'Citar', '/citaciones'),
     ...pon(mias && ajena, 'firmar', 'firma', 'Firmar una idea', 'Hay una más abajo esperando la tuya.', 'Firmas', mas(ideas?.reduce((s, i) => s + i.firmas, 0)), 'Leerla', '#firma'),
     ...pon(mias && ideas && !ideas.some(i => i.mia), 'proponer', 'ideas', 'Proponer algo', ideas?.length ? `Con una idea más, el PIB crece un ${num(100 / ideas.length)}\u00a0%.` : 'La primera idea del país puede ser tuya.', 'PIB', mas(ideas?.length), 'Proponer', '/ideas'),
     ...repoblar,
@@ -135,7 +135,6 @@ export const ganas = (g, { concurso: v }) => [
 // ya: si está estrenada y se ha quedado sin nadie
 export const buscaGente = (p, ya) => enX(`En ${nombre(p)} (${largo(p)}) no vive nadie ${ya ? 'ahora mismo. Si eres de allí, la repueblas tú.' : 'todavía. Si eres de allí, la estrenas tú.'}`, rutaDe(p))
 export const avisaSinSellar = a => enX(`@${a}, tu DNIA de la República del Simcluster está sin sellar. Se sella entrando con X, y ya firmas la Constitución.`)
-export const traeGente = n => enX(`En la República del Simcluster ya somos ${num(n)}. Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}, y una puedes ser tú.`)
 
 // ---------- El Boletín Oficial: lo último que ha pasado y es público. De los votos no dice nada
 // Cada anuncio: { id, que, t, quien: la persona, y lo que haga falta para contarlo }. Las primeras personas no tienen fecha, así que no salen

@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { pinta } from './pinta.mjs'
 
-const { cargoDelDia, cuentaCargo, filtra } = await import('../src/lib/comun/gente.js'), { Gente } = await import('../src/componentes/gente/Gente.jsx')
+const { cargoDelDia, cuentaCargo, filtra, quienFalta } = await import('../src/lib/comun/gente.js'), { Gente } = await import('../src/componentes/gente/Gente.jsx')
 const HOY = Date.UTC(2026, 11, 30, 12), dia = (n, h = 12) => new Date(Date.UTC(2026, 11, n, h)).toISOString(), vive = (a, p, k, t = dia(28), mas) => ({ a, p, k, t, j: true, ver: `/u/${a}-x?v=1`, ...mas })
 const GENTE = [vive('ana', '28', 'Inspectora de Pestañas', undefined), vive('berto', '41', 'Notario de Capturas'), vive('carla', '00', 'Guarda del Café', dia(29), { e: 'PT' }), vive('dani', '28', null, dia(29)), { a: 'elsa', t: dia(30, 1), k: 'Vigía de Dominios', ver: '/u/elsa-x?v=1' }]
 const halla = (texto, mas) => filtra(GENTE, { texto, ahora: HOY, ...mas }).map(g => g.a)
@@ -12,6 +12,11 @@ test('el buscador encuentra por arroba, cargo y provincia, con cualquiera de sus
   assert.deepEqual(halla(''), ['elsa', 'dani', 'carla', 'berto', 'ana'], 'primero quien acaba de llegar'); assert.deepEqual([halla('@Ana'), halla('@madrid'), halla('portugal'), halla('españa')], [['ana'], [], ['carla'], []])
   assert.deepEqual([halla('pestanas'), halla('madrid'), halla('sevimlla'), halla('SEVILLA'), halla('sin cargo'), halla('zzz')], [['ana'], ['dani', 'ana'], ['berto'], ['berto'], ['dani'], []])
   assert.deepEqual(halla('', { cual: 'mia', yo: { p: '28' } }), ['dani', 'ana']); assert.deepEqual(halla('', { cual: 'hoy' }), ['elsa'], 'cuenta el día de aquí, no el del servidor'); assert.deepEqual(halla('vigia', { cual: 'mia', yo: { p: '28' } }), [])
+})
+
+test('si se busca una arroba y no está, se le puede citar', () => {
+  const falta = (texto, cual = 'toda') => quienFalta(filtra(GENTE, { texto, cual, ahora: HOY }), { texto, cual }); assert.deepEqual([falta('@Fabi_1'), falta('fabi_1'), falta('https://x.com/fabi_1')], ['Fabi_1', 'fabi_1', 'fabi_1'])
+  assert.deepEqual([falta('ana'), falta(''), falta('notario mayor'), falta('ana', 'hoy')], [null, null, null, null], 'que no haya llegado hoy no quiere decir que falte')
 })
 
 test('el cargo del día dura todo el día, aunque llegue gente, y no le toca a quien no tiene', () => {
