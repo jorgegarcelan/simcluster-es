@@ -49,6 +49,14 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **La gente.** En `/gente` está quien sale en el mapa, primero quien acaba de llegar. Se busca por arroba, cargo o provincia en el navegador, con lo que ya ha llegado. El cargo del día sale de la fecha y de quien estaba antes de hoy, así que no cambia porque llegue alguien.
 
+**Las citaciones.** En `/citaciones` se escribe una arroba, se elige un motivo y sale el tuit para mandarle a esa persona su papel, `/citaciones/arroba`. No hace falta haber entrado, y no se guarda a quién se cita: va en la dirección.
+
+- Los motivos están en `src/lib/comun/citaciones.js`. Son los que son para que nadie escriba otra cosa con el nombre de alguien. Su `id` va en los enlaces ya publicados, así que no se cambia.
+- A quien ya ha entrado con X no se le puede citar. Si alguien se ha quitado del mapa no se dice que está, y se le trata como a quien no ha venido.
+- El papel pasa de «Urgente» a «Compareció» cuando esa persona entra con X. La imagen de X, `/citaciones/arroba/papel.png`, no cambia: no mira la lista ni lleva foto.
+- Se llega desde el panel, desde la barra y desde el buscador de `/gente`, cuando no encuentra a nadie con esa arroba.
+- La tabla `citaciones` solo lleva dos cuentas por día y por motivo. `citas` sube al pulsar «Citar en X», con `/api/citaciones`, hasta 50 veces al día por conexión. `entran` sube cuando alguien entra por primera vez con el botón de su papel: el motivo va y vuelve de X en la cookie del viaje. El equipo las ve en `/administracion/citaciones`.
+
 **El Boletín Oficial.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
 
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
@@ -159,6 +167,7 @@ Para añadir algo que pueda hacer el equipo:
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | Qué países hay y cómo se llama cada embajada | `src/lib/comun/embajadas.js` |
 | Las páginas de las provincias y lo que se cuenta de ellas en X | `src/componentes/provincias`; las cuentas, en `src/lib/comun/provincia.js` y `src/lib/comun/panel.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
+| Las citaciones y sus motivos | `src/componentes/citaciones` y `src/lib/comun/citaciones.js`; la imagen de X, en `src/lib/servidor/tarjeta.js`; lo que ve el equipo, en `src/componentes/administracion/Citaciones.jsx` y `src/lib/servidor/citaciones.js` |
 | El Boletín Oficial | `src/componentes/boletin`; qué sale en cada número, en `src/lib/comun/boletin.js`. El resumen del panel va aparte, en `src/lib/comun/panel.js` |
 | La página de la gente y el cargo del día | `src/componentes/gente` y `src/lib/comun/gente.js` |
 | Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |

@@ -14,7 +14,7 @@ import css from './barra.module.css'
 export const SECCIONES = [
   ['Panel', 'estado', [['/panel', 'Panel']]],
   ['País', 'mapa', [['/mapa', 'Mapa'], ['/provincias', 'Provincias'], ['/embajadas', 'Embajadas'], ['/gente', 'Gente']]],
-  ['Participa', 'voto', [['/concursos', 'Concursos'], ['/ideas', 'Ideas']]],
+  ['Participa', 'voto', [['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/citaciones', 'Citaciones']]],
   ['Estado', 'gobierno', [['/constitucion', 'Constitución'], ['/boletin', 'Boletín Oficial']]],
   ['Nosotros', 'bandera', [['/que-es', 'Qué es'], ['/hoja-de-ruta', 'Hoja de ruta'], ['/fundadores', 'Fundadores']]],
 ]

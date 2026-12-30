@@ -1,4 +1,5 @@
-// «Entrar con X»: manda a X a dar el permiso. La vuelta está en vuelve/
+// «Entrar con X»: manda a X a dar el permiso. La vuelta está en vuelve/. Desde una citación lleva ?cita= con el motivo, para contar cuánta gente entra así
+import { esMotivo } from '../../../lib/comun/citaciones.js'
 import { abre, sale, sesion } from '../../../lib/servidor/galletas.js'
 import { busca, estaCerrada } from '../../../lib/servidor/lista.js'
 import { hayClaves, ida } from '../../../lib/servidor/x.js'
@@ -9,5 +10,5 @@ export async function GET(pet) {
   const { a, clave } = sesion(pet), g = a && await busca(a, clave).catch(() => null); if (g?.j) return va('/', abre(g.a, clave, pet))
   if (!hayClaves()) return va('/#x=cerrado')
   if (await estaCerrada().catch(() => false)) return va('/#x=parada') // al volver no podría entrar
-  const { recuerda, url } = ida(pet); return va(url, sale(recuerda, pet))
+  const { recuerda, url } = ida(pet), por = new URL(pet.url).searchParams.get('cita'); return va(url, sale(recuerda, pet, esMotivo(por) ? por : undefined))
 }

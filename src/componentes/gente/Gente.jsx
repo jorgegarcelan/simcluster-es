@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { FUERA, ruta, sitio } from '../../lib/comun/embajadas.js'
-import { cargoDelDia, cuentaCargo, filtra } from '../../lib/comun/gente.js'
+import { cargoDelDia, cuentaCargo, filtra, quienFalta } from '../../lib/comun/gente.js'
 import { num } from '../../lib/comun/panel.js'
 import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
@@ -18,7 +18,7 @@ const personas = n => n === 1 ? 'Una persona' : `${num(n)} personas`
 // Toda la gente del mapa. gente: por orden de llegada
 export function Gente({ gente, ahora }) {
   const g = useYo(), soy = x => mismaArroba(x.a, g?.a), [texto, ponTexto] = useState(''), [cual, ponCual] = useState('toda'), [caben, ponCaben] = useState(CABEN); useEffect(() => { refresca() }, [])
-  const l = filtra(gente, { texto, cual, yo: g, ahora }), dia = cargoDelDia(gente, ahora), cambia = pon => v => { pon(v); ponCaben(CABEN) }
+  const l = filtra(gente, { texto, cual, yo: g, ahora }), dia = cargoDelDia(gente, ahora), cambia = pon => v => { pon(v); ponCaben(CABEN) }, falta = quienFalta(l, { texto, cual })
   const filtros = [['toda', 'Toda'], ...g?.p ? [['mia', g.p === FUERA ? 'De fuera, como tú' : 'De tu provincia']] : [], ['hoy', 'Ha llegado hoy']]
   return (
     <main className={`mesa ${panel.pagina}`}>
@@ -34,6 +34,7 @@ export function Gente({ gente, ahora }) {
           <fieldset className={panel.capas}><legend className="oculto">Qué gente</legend>{filtros.map(([id, dice]) => <label key={id}><input type="radio" name="cual" checked={id === cual} onChange={() => cambia(ponCual)(id)} /><span>{dice}</span></label>)}</fieldset>
         </search>
         <p role="status" className={l.length ? 'oculto' : ''}>{l.length ? personas(l.length) : texto ? 'No sale nadie. Si es un cargo, puede que sea el tuyo.' : cual === 'hoy' ? 'Hoy no ha llegado nadie todavía.' : 'Aquí no vive nadie más.'}</p>
+        {falta && <p><Va a={`/citaciones?a=${falta}`} className="boton hueco">Citar a @{falta}</Va></p>}
         <ul className={css.fichas}>{l.slice(0, caben).map(x => (
           <li key={x.a} className={soy(x) ? css.tuya : ''}>
             <Retrato de={x} width="72" height="90" loading="lazy" />
