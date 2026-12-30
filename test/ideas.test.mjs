@@ -101,6 +101,7 @@ test('cómo se escribe lo que se pide, y qué queda por pedir', () => {
   assert.ok([...K.peticion('ñ'.repeat(K.PIDE.max))].length <= 280, 'cabe en la base'); for (const d of K.DESPUES) assert.equal(pega(K.peticion(d)), undefined, d)
   const de = (id, texto, firmas, t, etapa = 'concursos') => ({ id, texto, firmas, t, etapa }), r = K.pedidos([de('a', K.peticion(K.DESPUES[0]), 1, '2'), de('b', 'Otra cosa que no es', 9, '1', null), de('c', 'Un concurso para el himno', 1, '1'), de('d', 'Un concurso para la mascota', 3, '3'), de('e', 'Que en los billetes salga un pato.', 8, '1')])
   assert.deepEqual([r.l.map(i => i.id), r.libres], [['d', 'c', 'a'], K.DESPUES.slice(1)])
+  assert.deepEqual([K.peticion('El himno'), 'Que en los billetes salga un pato.'].map(texto => K.esPeticion(de('f', texto, 0, '1'))), [true, false]); assert.equal(K.esPeticion(de('g', K.peticion('El himno'), 0, '1', 'elecciones')), false)
 })
 
 test('una enmienda dice a qué artículo va, y no a todos se les puede poner', async () => {

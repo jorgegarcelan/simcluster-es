@@ -18,11 +18,12 @@ const DELANTE = 'Un concurso para '
 export const PIDE = { min: 3, max: 80 } // lo que va detrás
 export const loQueFalta = t => limpia(t).replace(/^un concurso (para|de|sobre) /i, '')
 export const peticion = t => DELANTE + loQueFalta(t).replace(/^(El|La|Los|Las|Un|Una) /, x => x.toLowerCase()) // «Un concurso para el himno»
+export const esPeticion = i => i.etapa === 'concursos' && i.texto.startsWith(DELANTE) // en esa etapa también hay ideas para los que ya están abiertos
 // Lo que se enseña de una en /concursos: «El himno»
 export const loPedido = texto => { const t = texto.slice(DELANTE.length); return t[0].toUpperCase() + t.slice(1) }
-// Los que se piden, que en esa etapa también hay ideas para los que ya están abiertos. Van por firmas y, si empatan, primero lo que se pidió antes, y lo que hemos pensado y no ha pedido nadie. ideas: lo que contesta /api/ideas
+// Los que se piden. Van por firmas y, si empatan, primero lo que se pidió antes, y lo que hemos pensado y no ha pedido nadie. ideas: lo que contesta /api/ideas
 export function pedidos(ideas) {
-  const l = ideas.filter(i => i.etapa === 'concursos' && i.texto.startsWith(DELANTE)).sort((x, y) => y.firmas - x.firmas || (x.t < y.t ? -1 : 1)), hay = new Set(l.map(i => llano(i.texto)))
+  const l = ideas.filter(esPeticion).sort((x, y) => y.firmas - x.firmas || (x.t < y.t ? -1 : 1)), hay = new Set(l.map(i => llano(i.texto)))
   return { l, libres: DESPUES.filter(d => !hay.has(llano(peticion(d)))) }
 }
 export const PORQUE = { min: 0, max: 140 } // la explicación, que se puede dejar vacía

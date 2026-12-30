@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { esPeticion } from '../../lib/comun/concursos.js'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { Tramos } from '../diseno/Tramos.jsx'
@@ -6,7 +7,7 @@ import { Cosa, esta, Filtros, nuevas, useRetira } from './Cosa.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const VER = { '': () => true, ideas: i => !i.articulo, concursos: i => i.etapa === 'concursos', enmiendas: i => !!i.articulo }
+const VER = { '': () => true, ideas: i => !i.articulo, concursos: esPeticion, enmiendas: i => !!i.articulo }
 
 export const Idea = ({ i, retira, ...mas }) => (
   <Cosa x={i} tema={i.articulo ? aQueVa(i.articulo) : ETAPAS.find(e => e.id === i.etapa)?.titulo ?? OTRA} n={i.firmas} apoyos={i.firmas === 1 ? 'firma' : 'firmas'} si={i.firmas ? `Sí, con ${i.firmas === 1 ? 'su firma' : `sus ${i.firmas} firmas`}` : 'Sí, retirarla'} {...mas}
