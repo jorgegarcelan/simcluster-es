@@ -50,8 +50,8 @@
 .numeros a:hover{translate:0 -3px}
 .numeros [aria-current]{background:var(--verde);color:var(--blanco)}
 
-/* Si cabe entero, lo de al lado se queda a la vista mientras se lee */
-@media(min-width:1000.02px) and (min-height:920px){.dos aside{position:sticky;top:calc(var(--barra) + 12px)}}
+/* Lo de al lado se queda a la vista mientras se lee. Si la pantalla es baja, lo que no cabe de la última tarjeta sale al llegar al final */
+@media(min-width:1000.02px) and (min-height:560px){.dos aside{position:sticky;top:calc(var(--barra) + 12px)}}
 @media(max-width:1000px){.dos{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
   .numero{margin:0 calc(8px - var(--lado));padding:20px 16px}

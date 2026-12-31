@@ -14,9 +14,9 @@ import css from './buzon.module.css'
 const corta = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }), dia = t => corta.format(new Date(t)).replace('.', ''), DE_ENTRADA = 5
 const aqui = ruta => ruta.startsWith('/perfil') ? ruta.slice(7) || '#tramites' : ruta // lo que ya está en esta página
 
-// El buzón: amarillo, con su ranura. Encima, la carta que toca abrir, en su sobre y con las que van detrás; al pulsarla se abre. Debajo, todas. g: de quién es
+// El buzón: de chapa amarilla, con las cartas de pie dentro, una detrás de otra, y en el labio, de quién es. Al pulsar una, se abre. g: de quién es
 export function Buzon({ g, falla, pide }) {
-  const { cartas: l, leidas } = useBuzon(), [abierta, ponAbierta] = useState(null), [todas, ponTodas] = useState(false), quedan = l ? sinAbrir(l, leidas) : [], arriba = quedan[0] ?? l?.[0]
+  const { cartas: l, leidas } = useBuzon(), [abierta, ponAbierta] = useState(null), [todas, ponTodas] = useState(false), quedan = l ? sinAbrir(l, leidas) : [], hay = l?.slice(0, todas ? undefined : DE_ENTRADA) ?? []
   const lee = c => { ponAbierta({ ...c, mas: cuantoMas(c, leidas[c.id]) }); abre([c]) }
   return (
     <section className={css.buzon} aria-labelledby="buzon">
@@ -24,40 +24,32 @@ export function Buzon({ g, falla, pide }) {
         <Escudo className={css.escudo} hueco="var(--amarillo)" />
         <h2 id="buzon">Buzón</h2>
         <p role="status">{falla && !l ? 'No se ha podido recoger el correo' : !l ? 'Recogiendo el correo…' : !quedan.length ? 'Está todo abierto' : quedan.length === 1 ? 'Una carta sin abrir' : `${num(quedan.length)} cartas sin abrir`}</p>
-        <div className={css.boca} aria-hidden="true" />
-        {arriba && <button type="button" className={`${css.monton} ${quedan.length ? '' : css.abierta}`} tabIndex={-1} aria-hidden="true" onClick={() => lee(arriba)}>
-          {quedan.slice(1, 3).map(c => <i key={c.id} />)}
-          <Sobre de={arriba.de} a={`@${g.a}`} donde={g.p ? sitio(g.p, g.e) : 'Donde esté'} sello={arriba.pendiente && 'Urgente'} className={css.sobre}><div className={css.asoma}><b>{arriba.asunto}</b></div></Sobre>
-        </button>}
       </div>
-      {l && <ul>{l.slice(0, todas ? undefined : DE_ENTRADA).map(c => {
-        const nueva = leidas[c.id] !== c.v
-        return <li key={c.id}><button type="button" className={nueva ? css.nueva : ''} onClick={() => lee(c)}>
-          <Sobrecito abierto={!nueva} urge={c.pendiente} />
-          <span><span>{c.de}</span><b>{c.asunto}</b>{nueva && <span className="oculto">, sin abrir</span>}</span>
-          {c.pendiente ? <em>Pendiente</em> : c.t && <time dateTime={c.t}>{dia(c.t)}</time>}
-        </button></li>
-      })}</ul>}
-      <div className={css.pie}>
-        {falla && !l && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
-        {l?.length > DE_ENTRADA && <button className="enlace" type="button" aria-expanded={todas} onClick={() => ponTodas(!todas)}>{todas ? 'Ver menos' : `Ver las ${l.length} cartas`}</button>}
-        {quedan.length > 1 && <button className="enlace" type="button" onClick={() => abre(quedan)}>Dar todas por abiertas</button>}
+      <div className={css.hueco}>
+        <ul>{hay.map((c, i) => {
+          const nueva = leidas[c.id] !== c.v
+          return <li key={c.id} style={{ '--detras': Math.min(hay.length - 1 - i, 4) }}><button type="button" className={nueva ? css.nueva : ''} onClick={() => lee(c)}>
+            <img src="/bandera.svg" width="60" height="40" alt="" />
+            <span><span>{c.de}</span><b>{c.asunto}</b>{nueva && <span className="oculto">, sin abrir</span>}</span>
+            {c.pendiente ? <em>Pendiente</em> : c.t && <time dateTime={c.t}><Matasellos /><span>{dia(c.t)}</span></time>}
+          </button></li>
+        })}</ul>
+      </div>
+      <div className={css.labio}>
+        <p className={css.placa} aria-hidden="true"><b>@{g.a}</b>{g.p && <><br />{sitio(g.p, g.e)}</>}</p>
+        <div>
+          {falla && !l && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
+          {l?.length > DE_ENTRADA && <button className="enlace" type="button" aria-expanded={todas} onClick={() => ponTodas(!todas)}>{todas ? 'Ver menos' : `Ver las ${l.length}`}</button>}
+          {quedan.length > 1 && <button className="enlace" type="button" onClick={() => abre(quedan)}>Dar todas por abiertas</button>}
+        </div>
       </div>
       {abierta && <Carta c={abierta} g={g} otra={quedan[0]} lee={lee} cierra={() => ponAbierta(null)} />}
     </section>
   )
 }
 
-// El mismo sobre, en pequeño: con su ventanilla y, si urge, su tampón. Abierto, se le ve la solapa por dentro
-const Sobrecito = ({ abierto, urge }) => (
-  <svg className={css.sobrecito} viewBox={abierto ? '0 2 56 42' : '0 14 56 31'} aria-hidden="true">
-    {abierto && <path className={css.solapa} d="M3 17L9 4H47L53 17Z" />}
-    <path d="M3 17H53V41Q53 42 52 42H4Q3 42 3 41Z" />
-    <path className={css.quita} d="M7 21H15V24H7Z" /><path className={css.pone} d="M7 24H15V27H7Z" />
-    <rect className={css.ventanilla} x="7" y="30" width="24" height="8" rx="2" /><path className={css.letra} d="M10 33H22M10 35.5H18" />
-    {urge && <path className={css.urge} d="M37 22L49 20.5L49.6 26L37.6 27.5Z" />}
-  </svg>
-)
+// El matasellos: el aro, que rodea la fecha, y las ondas que cruzan el sobre
+const Matasellos = () => <svg viewBox="0 0 96 48" aria-hidden="true"><circle cx="72" cy="24" r="22.5" /><circle cx="72" cy="24" r="19.5" /><path d="M2 14q6 -5 12 0t12 0t12 0t10 -2M2 21q6 -5 12 0t12 0t12 0t9 -1M2 28q6 -5 12 0t12 0t12 0t9 -1M2 35q6 -5 12 0t12 0t12 0t11 0" /></svg>
 
 // Una carta abierta, que sale de su sobre: papel con membrete, el asunto, lo que cuenta y el tampón de salida. otra: la siguiente que queda sin abrir
 function Carta({ c, g, otra, lee, cierra }) {
