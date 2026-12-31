@@ -27,7 +27,7 @@ const DESDE = [1, 3, 6, 12]
 export const nivel = n => DESDE.filter(d => n >= d).length
 
 // Los nombres que van en el mar, con una raya si están lejos, y los que hay que mover un poco para que quepan
-const MAR = { '48': [604, 80, true], '20': [672, 100, true], '01': [724, 128, true], '51': [520, 690, true], '52': [664, 728, true], '38': [150, 640], '35': [238, 624], '07': [905, 440], '36': [258, 262], '12': [812, 352], '43': [836, 322], '03': [778, 494] }
+const MAR = { '48': [604, 80, true], '20': [672, 100, true], '01': [724, 128, true], '51': [488, 670], '52': [628, 714], '38': [150, 640], '35': [238, 624], '07': [905, 440], '36': [258, 262], '12': [812, 352], '43': [836, 322], '03': [778, 494] }
 const AJUSTE = { '26': [0, 2], '39': [-2, -4], '11': [-5, -6], '08': [2, 0], '28': [0, 6], '33': [0, 2], '14': [0, -4], '29': [6, 0], '40': [-2, 5], '34': [-1, -8], '46': [-5, 0], '25': [-3, 0], '17': [-2, 0] }
 const FICHA = { [FUERA]: [105, 318], [FALTA]: [105, 214] }
 export const enElMar = id => !!MAR[id]
@@ -48,7 +48,7 @@ export function losQueCaben(por, elegida, tuya, conFotos = false) {
   const puestos = []
   for (const id of orden) {
     const lineas = (SITIOS[id][3] ?? nombre(id)).split('|'), [dx, dy] = mueve(id), w = Math.max(...lineas.map(ancha)), h = LETRA * lineas.length; if (!fijas.has(id) && w > caja(id).w * (conFotos ? 1.1 : 1.4)) continue
-    const { x, y, w: vw, h: vh } = ESTRECHA, mar = [...ISLAS, '07'].includes(id), [mx, my] = mar ? MAR[id] : [GEO[id].x, GEO[id].y], cx = Math.max(x + w / 2 + 6, Math.min(x + vw - w / 2 - 6, mx + dx)) // las islas llevan su nombre en el mar
+    const { x, y, w: vw, h: vh } = ESTRECHA, ciudad = ['51', '52'].includes(id), mar = [...ISLAS, '07'].includes(id) || ciudad, [mx, my] = ciudad ? [caja(id).x + caja(id).w + w / 2 + 4, MAR[id][1]] : mar ? MAR[id] : [GEO[id].x, GEO[id].y], cx = Math.max(x + w / 2 + 6, Math.min(x + vw - w / 2 - 6, mx + dx)) // las islas llevan su nombre en el mar, y Ceuta y Melilla, al lado: encima las taparía
     for (const sube of PRUEBA) {
       const c = { id, x: cx - w / 2, y: my + dy + sube - h / 2, w, h, mar }; if (c.y < y || c.y + h > y + vh) continue
       if (puestos.some(p => c.x < p.x + p.w + ax && p.x < c.x + c.w + ax && c.y < p.y + p.h + ay && p.y < c.y + c.h + ay)) continue

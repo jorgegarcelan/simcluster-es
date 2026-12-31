@@ -114,5 +114,5 @@ npm run check    # las pruebas y la compilación, como en cada PR
 El código es [MIT](LICENSE).
 
 - La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
-- Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas).
+- Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas). Los de Ceuta y Melilla son elaboración propia con datos extraídos del sitio web del INE, [www.ine.es](https://www.ine.es): su [seccionado de 2023](https://www.ine.es/prodyser/cartografia/seccionado_2023.zip) (CC BY 4.0). En el mapa van más grandes que a su escala, para que se vean.
 - Las tipografías llevan la [SIL Open Font License](src/lib/servidor/fuentes/OFL.txt), también [Buril](src/lib/comun/letras/OFL.txt), la de los titulares, que es nuestra y sale de Special Gothic Expanded One.

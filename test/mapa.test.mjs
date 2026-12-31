@@ -6,11 +6,20 @@ import { COLUMNAS, RENGLONES, reparte } from '../src/componentes/constitucion/re
 import { halla } from '../src/componentes/mapa/halla.js'
 import { DIBUJOS, ESTRECHA, losQueCaben, mueve, nivel, nombre, rotulo, SITIOS, VISTA } from '../src/componentes/mapa/provinciasDelMapa.js'
 import { GEO } from '../src/lib/comun/geo.js'
+import { caja } from '../src/lib/comun/provincia.js'
 
 test('cada provincia tiene su dibujo y su nombre', () => {
   assert.equal(Object.keys(GEO).length, 52); assert.deepEqual(Object.keys(DIBUJOS).sort(), Object.keys(SITIOS).sort())
   for (const p in SITIOS) { const { x, lineas } = rotulo(p); assert.ok(x > 0 && lineas.every(l => l.texto && l.y > 0), p) }
   assert.deepEqual([0, 1, 2, 3, 5, 6, 11, 12, 5000].map(nivel), [0, 1, 1, 2, 2, 3, 3, 4, 4], 'cuanta más gente, más clara, hasta un tope')
+})
+
+test('Ceuta y Melilla llevan su forma, y no un círculo, a un tamaño que se vea', () => {
+  for (const [p, apaisada] of [['51', true], ['52', false]]) {
+    const { w, h } = caja(p), puntos = [...GEO[p].d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [+x, +y]), n = puntos.length
+    assert.equal(w > h, apaisada, p); assert.ok(Math.max(w, h) > 20 && Math.max(w, h) < 24, p)
+    const area = Math.abs(puntos.reduce((s, [x, y], i) => s + x * puntos[(i + 1) % n][1] - puntos[(i + 1) % n][0] * y, 0) / 2); assert.ok(area / (w * h) < .6, `${p} llena su caja como un círculo`)
+  }
 })
 
 test('se busca por el nombre de siempre, por el de la República y por la arroba, con tildes o sin ellas', () => {
