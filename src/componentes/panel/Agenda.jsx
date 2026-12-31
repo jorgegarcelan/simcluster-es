@@ -50,7 +50,7 @@ export function Agenda({ g, c }) {
           <p>{v.votos === 1 ? 'Ha votado una persona' : `Han votado ${num(v.votos)}`} de {num(Math.max(c.conX, v.votos))}. El recuento es público; quién vota a quién, no.</p>
           <Casillas llenas={v.votos} total={Math.max(c.conX, v.votos)} />
           <div className={css.pie}>{voto ? <Va a={enX(`Ya he votado ${enFrase(v)} de la República del Simcluster. Somos ${num(v.votos)}, y el país no se decide solo.`, `/concursos/${v.id}`)} className="boton hueco">Pedir que voten</Va>
-            : <Va a={`/concursos/${v.id}`} className="boton hueco">{g?.j ? 'Votar' : 'Ver qué se vota'}</Va>}</div>
+            : <Va a={`/concursos/${v.id}#papeleta`} className="boton hueco">{g?.j ? 'Votar' : 'Ver qué se vota'}</Va>}</div>
         </Tarjeta>}
       </div>
     </section>

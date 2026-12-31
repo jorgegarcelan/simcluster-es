@@ -16,9 +16,9 @@ export function visados(g, { concursos = [], ideas } = {}, propio = false) {
     ...g.j ? [{ id: 'constitucion', que: 'constitucion' }] : falta('constitucion', 'constitucion', '/api/x'),
     ...concursos.flatMap(({ id, abierto, espera, candidaturas: l }) => {
       const c = concurso(id, concursos); if (!c) return []
-      const [suya] = suyas(l, g.a), ruta = `/concursos/${id}`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo, seVota = abierto && !espera
-      const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : seVota && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', ruta, de) : []
-      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: suya.texto, votos: suya.votos }] : seVota ? falta(`candidatura-${id}`, 'candidatura', ruta, de) : [], ...voto]
+      const [suya] = suyas(l, g.a), ruta = `/concursos/${id}#`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo, seVota = abierto && !espera
+      const voto = !propio ? [] : l.some(x => x.votada) ? [{ id: `voto-${id}`, que: 'voto', de }] : seVota && l.some(x => x !== suya) ? falta(`voto-${id}`, 'voto', `${ruta}papeleta`, de) : []
+      return [...suya ? [{ id: `candidatura-${id}`, que: gana ? 'gana' : 'candidatura', de, dice: suya.texto, votos: suya.votos }] : seVota ? falta(`candidatura-${id}`, 'candidatura', `${ruta}presentarse`, de) : [], ...voto]
     }),
     ...!ideas ? [] : sus.length ? [{ id: 'ideas', que: 'ideas', cuantas: sus.length, firmas: sus.reduce((n, i) => n + i.firmas, 0) }] : falta('ideas', 'ideas', '/ideas'),
     ...!ideas || !propio ? [] : firmadas ? [{ id: 'firmas', que: 'firmas', cuantas: firmadas }] : falta('firmas', 'firmas', '/ideas'),

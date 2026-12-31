@@ -106,7 +106,7 @@ export function tareas(g, c, mias = false) {
   const repoblar = !vacia ? [] : pon(true, 'repoblar', 'sitio', `Repoblar ${nombre(vacia)}`, `${GEO[g?.p] ? 'Es la que tienes más cerca de las que están vacías.' : 'No vive nadie.'} Basta con que llegue una persona de ${largo(vacia)}.`, 'Suelo vacío', menos(vacias.length), 'Buscar a alguien', buscaGente(vacia, c.estrenadas.has(vacia)))
   if (!g) return [
     ...pon(true, 'entrar', 'gente', 'Entrar en el país', 'Tus tuits deciden tu cargo. Si ya estás en la lista, al entrar sellas tu DNIA.', 'Población', mas(n), 'Entrar con X', '/api/x'),
-    ...pon(l.length, 'mirar', 'voto', `Elegir ${v && enFrase(v)}`, comoVa, 'Votos', mas(v?.votos), 'Ver las candidaturas', `/concursos/${v?.id}`),
+    ...pon(l.length, 'mirar', 'voto', `Elegir ${v && enFrase(v)}`, comoVa, 'Votos', mas(v?.votos), 'Ver las candidaturas', `/concursos/${v?.id}#papeleta`),
     ...vacias.some(p => !c.estrenadas.has(p)) ? pon(true, 'estrenar', 'sitio', 'Estrenar provincia', 'La estrena la primera persona que llega. Puede que la tuya siga libre.', 'Suelo vacío', menos(vacias.length), 'Ver cuáles', '#repoblacion') : [],
   ]
   const cuenta = g.m !== false // quien no sale en el mapa no entra en las cifras, y no las puede mover
@@ -116,12 +116,12 @@ export function tareas(g, c, mias = false) {
     ...pon(g.sitio, 'empadronarse', 'sitio', 'Empadronarte', 'Falta que digas en qué provincia vives.', 'Sin empadronar', menos(Math.max(1, c.sinSitio)), 'Decirlo', '/perfil#sitio'),
     ...pon(cuenta && !g.sitio && !g.k, 'cargo', 'paro', 'Conseguir un cargo', 'Sale de tus tuits, y no lo lleva nadie más.', 'Paro', [pct(sinCargo, n), pct(sinCargo - 1, n)], 'Dame un cargo', '/perfil'),
     ...pon(cuenta && g.p === FUERA && !g.e && !g.sitio, 'pais', 'avion', 'Decir en qué país vives', 'Si su embajada no está abierta, la abres tú.', 'Fuera, sin decir dónde', menos(Math.max(1, c.sinPais)), 'Decirlo', '/perfil#sitio'),
-    ...pon(mias && otras.length && !l.some(x => x.votada), 'votar', 'voto', `Votar ${v && enFrase(v)}`, `Se cierra el ${v && cierra(v)}. ${comoVa}`, 'Participación', v ? [v.votos, v.votos + 1].map(x => pct(x, Math.max(c.conX, v.votos + 1))) : [], 'Votar', `/concursos/${v?.id}`),
+    ...pon(mias && otras.length && !l.some(x => x.votada), 'votar', 'voto', `Votar ${v && enFrase(v)}`, `Se cierra el ${v && cierra(v)}. ${comoVa}`, 'Participación', v ? [v.votos, v.votos + 1].map(x => pct(x, Math.max(c.conX, v.votos + 1))) : [], 'Votar', `/concursos/${v?.id}#papeleta`),
     ...pon(true, 'citar', 'gente', 'Citar a alguien', `Eliges el motivo y le llega el papel en X. Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}.`, 'Población', mas(n), 'Citar', '/citaciones'),
     ...pon(mias && ajena, 'firmar', 'firma', 'Firmar una idea', 'Hay una más abajo esperando la tuya.', 'Firmas', mas(ideas?.reduce((s, i) => s + i.firmas, 0)), 'Leerla', '#firma'),
     ...pon(mias && ideas && !ideas.some(i => i.mia), 'proponer', 'ideas', 'Proponer algo', ideas?.length ? `Con una idea más, el PIB crece un ${num(100 / ideas.length)}\u00a0%.` : 'La primera idea del país puede ser tuya.', 'PIB', mas(ideas?.length), 'Proponer', '/ideas'),
     ...repoblar,
-    ...pon(mias && v && !l.some(x => x.mia), 'presentarse', v && esDinero(v) ? 'moneda' : 'voto', 'Presentar tu propuesta', `Para ${v && enFrase(v)}. Hay hasta el ${v && cierra(v)}.`, 'Candidaturas', mas(l.length), 'Presentarla', `/concursos/${v?.id}`),
+    ...pon(mias && v && !l.some(x => x.mia), 'presentarse', v && esDinero(v) ? 'moneda' : 'voto', 'Presentar tu propuesta', `Para ${v && enFrase(v)}. Hay hasta el ${v && cierra(v)}.`, 'Candidaturas', mas(l.length), 'Presentarla', `/concursos/${v?.id}#presentarse`),
   ]
 }
 // Qué gana al entrar con X quien ya está en la lista: [icono, qué]. Solo lo que hoy es verdad: quien no sale en el mapa no firma la Constitución, y sin un concurso abierto no hay qué votar

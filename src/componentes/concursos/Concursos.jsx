@@ -28,9 +28,13 @@ export function Concursos({ l }) {
 }
 
 // El cartel de una convocatoria: en la vitrina, cómo es lo que va primero o lo que se va a cambiar; debajo, qué se pide, cómo va y cuánto falta. Al cerrarse lleva el lacre, y si se aplaza, el tampón
-function Cartel({ c, de, avisos }) {
+export function Cartel({ c, de, avisos }) {
   const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3), dias = de && !cerrado && quedan(c.espera ? c.desde : c.hasta)
-  const verbo = cerrado ? 'Ver cómo quedó' : !c.espera ? 'Presentarse o votar' : !sePresenta(c) ? 'Ver las bases' : l.length ? 'Ver las candidaturas' : 'Presentarse'
+  // Votar y presentarse son dos botones, y cada uno lleva a su sitio. Mientras no se sabe cómo va, salen los dos
+  const mia = l.some(x => x.mia), otras = !de || l.some(x => !x.mia), papeleta = dice => [dice, '#papeleta'], presentarse = ['Presentarse', '#presentarse']
+  const botones = cerrado ? [['Ver cómo quedó', '']]
+    : c.espera ? [!sePresenta(c) ? ['Ver las bases', '#bases'] : l.length ? papeleta('Ver las candidaturas') : presentarse]
+    : [(otras || mia) && papeleta(otras && !l.some(x => x.votada) ? 'Votar' : 'Ver cómo va'), !mia && presentarse].filter(Boolean)
   return (
     <li className={css.cartel}><div>
       <div className={css.vitrina}>
@@ -46,7 +50,7 @@ function Cartel({ c, de, avisos }) {
         <div className={css.plazo}>
           {dias > 0 && <b aria-hidden="true">{dias}</b>}
           <p>{dias > 0 && <><span className="oculto">Faltan {dias} </span>{dias === 1 ? 'día' : 'días'}. </>}{!de ? ' ' : c.espera ? cuandoSeVota(c) : `${cerrado ? 'Se cerró el' : 'Se vota hasta el'} ${cierra(c)}.`}{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
-          <Link className="boton" href={`/concursos/${c.id}`} aria-label={`${verbo}: ${c.titulo}`}>{verbo}</Link>
+          <div className={css.botones}>{botones.map(([dice, donde], n) => <Link key={dice} className={n ? 'boton hueco' : 'boton'} href={`/concursos/${c.id}${donde}`} aria-label={`${dice}: ${c.titulo}`}>{dice}</Link>)}</div>
         </div>
         {cerrado && <Lacre className={css.lacre} />}
       </div>

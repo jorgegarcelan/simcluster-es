@@ -30,6 +30,7 @@
 .plazo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:auto;padding-top:var(--sep-1);border-top:1px solid var(--linea)}
 .plazo>b{font:400 var(--t-titulo-1)/1 var(--letra-titular);letter-spacing:-.03em}
 .plazo p{flex:1 1 11em;font-weight:700;line-height:1.35}
+.botones{display:flex;flex-wrap:wrap;gap:8px}
 /* El lacre cae a caballo entre la vitrina y el papel */
 .lacre{position:absolute;top:0;right:var(--sep-2);translate:0 -76%;width:84px;height:auto}
 /* El que se queda solo en su fila ocupa todo el ancho, con la vitrina al lado */
@@ -64,10 +65,16 @@
 .dice:empty{display:none}
 
 /* Un concurso: a la izquierda, de qué va y tu candidatura; a la derecha, la papeleta, que es el único papel de la página */
-.uno{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,9fr);gap:12px;align-items:start}
-.lado{position:sticky;top:24px;display:grid;gap:12px}
+.uno{display:grid;grid-template:auto 1fr/minmax(320px,4fr) minmax(0,9fr);gap:12px;align-items:start}
+.uno>.papeleta{grid-area:1/2/span 2}
+/* Ocupa toda su celda, para que lo que va fijo dentro no suba por encima de la tarjeta de arriba */
+.lado{grid-area:2/1;align-self:stretch;display:flex;flex-direction:column}
+.lado>div{position:sticky;top:24px;display:grid;gap:12px}
+.lado:has(>:empty){display:none}
+/* Al lado del formulario no hace falta un botón que lleve a él */
+@media(min-width:861px){.baja{display:none}}
 /* El formulario no cabe entero en un portátil: fijo por arriba, el botón no se vería hasta el final de la lista */
-@media(max-height:1280px){.lado:has(form){top:auto;bottom:24px;align-self:end}}
+@media(max-height:1080px){.lado>div:has(form){top:auto;bottom:24px;margin-top:auto}}
 .abajo a{display:inline-flex;align-items:center;min-height:var(--toque);margin:-12px 0}
 .ganadora{font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
 .lado .tuya{--fondo:var(--amarillo);overflow-wrap:anywhere}
@@ -75,6 +82,8 @@
 .tuya :global(.boton){align-self:flex-start;background:var(--tinta);color:var(--blanco)}
 
 .presentarse{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;gap:8px;padding:var(--sep-2);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+:is(.presentarse,.tuya,.papeleta){scroll-margin:16px}
+:is(.presentarse,.tuya,.papeleta):focus{outline:none}
 .presentarse :is(label,legend) span{font-weight:400}
 .presentarse>button{margin-top:8px}
 .presentarse p{font-size:var(--t-nota)}
@@ -153,15 +162,17 @@
 
 @media(max-width:1000px){.carteles{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
-  .uno{grid-template-columns:minmax(0,1fr)}
-  .plazo :global(.boton){flex:1 0 100%}
+  .uno{grid-template:none/minmax(0,1fr)}
+  .uno>.papeleta,.lado{grid-area:auto}
+  .plazo .botones{flex:1 0 100%}
+  .botones>*{flex:1 1 auto;padding-inline:16px}
   /* En renglones: el icono, qué es y el botón */
   .pedidos li{flex-basis:100%}
   .pedidos li:has(>svg){display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:16px}
   .pedidos fieldset{margin:0}
   .pedidos li:not(.libre)>fieldset,.pedidos li>.dice{grid-column:2/-1}
   .pedidos h3+p{margin-top:4px;font-size:var(--t-nota)}
-  .lado{position:static}
+  .lado>div{position:static}
   .papeleta{margin:var(--sep-1) calc(8px - var(--lado))}
   .candidatura{grid-template-columns:64px minmax(0,1fr) auto;gap:0 12px}
   .votar,.gano{width:64px}

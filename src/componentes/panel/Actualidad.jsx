@@ -72,7 +72,7 @@ function Concurso({ v }) {
       {va?.imagenes && <Va a={`/concursos/${v.id}`} aria-label={`Ver «${va.texto}», que va primera`} className={css.dibujo}><Dinero x={va} aria-hidden="true" /></Va>}
       {l.length ? <ol>{l.slice(0, 3).map(x => <li key={x.id}><b>{x.texto}</b><span>{votos(x.votos)}</span><Barrita v={va ? x.votos / va.votos : 0} /></li>)}</ol> : <p>No se ha presentado nadie. Hoy ganaría cualquiera.</p>}
       <p className={css.plazo}><b>{num(v.quedan)}</b> {v.quedan === 1 ? 'día' : 'días'} para que se cierre. {segunda && (falta ? `A «${segunda.texto}» le ${falta === 1 ? 'falta un voto' : `faltan ${num(falta)} votos`} para empatar.` : 'Van empatadas las dos primeras.')}</p>
-      <div className={css.pie}><Va a={`/concursos/${v.id}`} className="boton" aria-label={!l.length || voto ? undefined : `Votar ${enFrase(v)}`}>{!l.length ? 'Presentarse' : voto ? 'Ver cómo va' : 'Votar'}</Va></div>
+      <div className={css.pie}><Va a={`/concursos/${v.id}${l.length ? '#papeleta' : '#presentarse'}`} className="boton" aria-label={!l.length || voto ? undefined : `Votar ${enFrase(v)}`}>{!l.length ? 'Presentarse' : voto ? 'Ver cómo va' : 'Votar'}</Va></div>
     </Tarjeta>
   )
 }

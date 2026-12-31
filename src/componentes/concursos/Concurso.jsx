@@ -12,7 +12,7 @@ import { Candidatura } from './Candidatura.jsx'
 import { Presentarse } from './Presentarse.jsx'
 import css from './concursos.module.css'
 
-// Un concurso: a la izquierda, qué se pide y tu candidatura; a la derecha, la papeleta con todas. Debajo, mientras está abierto, sus bases
+// Un concurso: a la izquierda, qué se pide y tu candidatura; a la derecha, la papeleta con todas. En el móvil la papeleta va antes que el formulario, porque vota mucha más gente de la que se presenta. Debajo, mientras está abierto, sus bases
 // mira: la candidatura por la que se abre, si se llega por el enlace de quien pide el voto
 export function Concurso({ id, mira }) {
   const { g, dentro, todo, ponTodo, falla, pide, manda, falta } = useParticipa('concursos'), c = concurso(id, todo?.concursos), [orden, ponOrden] = useState('votos'), [nueva, ponNueva] = useState(mira)
@@ -29,13 +29,15 @@ export function Concurso({ id, mira }) {
   const presenta = datos => manda('POST', { concurso: id, ...datos }, async r => { ponOrden('nuevas'); await pide(); ponNueva(r.id) })
   const vota = (x, si) => manda('PUT', { id: x.id, voto: si }, () => cambia(l => l.map(y => { const era = y.votada, es = si && y.id === x.id; return { ...y, votada: es, votos: y.votos + es - !!era } })))
   const retira = x => manda('DELETE', { id: x.id }, () => cambia(l => l.filter(y => y.id !== x.id)))
-  useEffect(() => { const e = nueva && document.getElementById(nueva); if (e) { e.focus(); ponNueva(null) } }, [nueva, puestos])
+  // A donde lleva el enlace se va cuando ya está todo puesto: antes, el formulario no existe y la papeleta se mueve al llegar las candidaturas
+  useEffect(() => { const a = location.hash.slice(1); if (a === 'papeleta' || a === 'presentarse') ponNueva(a) }, [])
+  useEffect(() => { const e = nueva && todo && puestos.length === l.length && document.getElementById(nueva); if (e) { e.focus({ preventScroll: true }); e.scrollIntoView(); ponNueva(null) } }, [nueva, puestos, todo, g])
 
   const enX = mia && <a className="boton" href={pideElVoto(c, mia)} target="_blank" rel="noopener">Pedir el voto en X</a>
   const papeleta = (
-    <section className={`hoja ${css.papeleta}`} aria-labelledby="papeleta">
+    <section key="papeleta" id="papeleta" tabIndex={-1} className={`hoja ${css.papeleta}`} aria-labelledby="casillas">
       <div className={css.cabeza}>
-        <h2 id="papeleta">{cerrado ? 'Cómo quedó' : 'Papeleta'}</h2>
+        <h2 id="casillas">{cerrado ? 'Cómo quedó' : 'Papeleta'}</h2>
         {c.espera && c.aplazado && <p className="tampon">Aplazado</p>}
         {l.length > 1 && <Tramos nombre="Orden" opciones={[['votos', 'Más votadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} />}
       </div>
@@ -46,30 +48,33 @@ export function Concurso({ id, mira }) {
     </section>
   )
 
+  const lado = (
+    <div key="lado" className={css.lado}><div>
+      <Avisos l={avisos} />
+      {cerrado ? null
+        : mia ? <section className={`${panel.tarjeta} ${css.tuya}`} aria-label="Tu candidatura"><p>Te has presentado con «{mia.texto}».</p>{enX}</section>
+        : g === undefined || !de && (dentro || !falla) || !sePresenta(c) ? null
+        : dentro ? <Presentarse c={c} yo={g} presenta={presenta} />
+        : <section id="presentarse" tabIndex={-1} className={`${panel.tarjeta} ${css.tuya}`} aria-label="Entrar"><p role="status">{falta ?? (c.espera ? 'Para presentarte hace falta entrar con X.' : 'Para presentarte y para votar hace falta entrar con X.')}</p><a className="boton" href="/api/x">Entrar con X</a></section>}
+    </div></div>
+  )
+
   return (
     <main className={`mesa ${panel.pagina}`}>
       <div className={panel.cabeza}><h1>{c.titulo}</h1><p><Link href="/concursos">Todos los concursos</Link></p></div>
       <div className={css.uno}>
-        <div className={css.lado}>
-          <section className={panel.tarjeta} aria-label="De qué va">
-            <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
-            {c.fuente && <p className={css.abajo}><a href={c.fuente.url}>{c.fuente.dice}</a></p>}
-            {cerrado && va && <p className={css.ganadora}>Ha ganado «{va.texto}»{va.a && `, de @${va.a}`}{va.votos && `, con ${votos(va.votos)}`}.</p>}
-            <div className={css.plazo}>
-              {dias > 0 && <b aria-hidden="true">{dias}</b>}
-              <p>{dias > 0 && <><span className="oculto">Faltan {dias} </span>{dias === 1 ? 'día' : 'días'}. </>}{!de ? ' ' : cerrado ? `Se cerró el ${cierra(c)}.` : `${c.espera ? `${cuandoSeVota(c)} ` : ''}Se cierra el ${cierra(c)} a las 23:59, hora peninsular.`}</p>
-            </div>
-            {c.espera && c.aplazado && <p>Las candidaturas y los votos que ya hay siguen contando.{sePresenta(c) && ' Mientras tanto te puedes presentar o retirar la tuya, pero no votar.'}</p>}
-            {!cerrado && <div className={panel.pie}><a className="boton hueco" href="#bases">{c.plantillas ? 'Reglas y plantillas' : 'Leer las reglas'}</a></div>}
-          </section>
-          <Avisos l={avisos} />
-          {cerrado ? null
-            : mia ? <section className={`${panel.tarjeta} ${css.tuya}`} aria-label="Tu candidatura"><p>Te has presentado con «{mia.texto}».</p>{enX}</section>
-            : g === undefined || !de && (dentro || !falla) || !sePresenta(c) ? null
-            : dentro ? <Presentarse c={c} yo={g} presenta={presenta} />
-            : <section className={`${panel.tarjeta} ${css.tuya}`} aria-label="Entrar"><p role="status">{falta ?? (c.espera ? 'Para presentarte hace falta entrar con X.' : 'Para presentarte y para votar hace falta entrar con X.')}</p><a className="boton" href="/api/x">Entrar con X</a></section>}
-        </div>
-        {papeleta}
+        <section className={panel.tarjeta} aria-label="De qué va">
+          <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
+          {c.fuente && <p className={css.abajo}><a href={c.fuente.url}>{c.fuente.dice}</a></p>}
+          {cerrado && va && <p className={css.ganadora}>Ha ganado «{va.texto}»{va.a && `, de @${va.a}`}{va.votos && `, con ${votos(va.votos)}`}.</p>}
+          <div className={css.plazo}>
+            {dias > 0 && <b aria-hidden="true">{dias}</b>}
+            <p>{dias > 0 && <><span className="oculto">Faltan {dias} </span>{dias === 1 ? 'día' : 'días'}. </>}{!de ? ' ' : cerrado ? `Se cerró el ${cierra(c)}.` : `${c.espera ? `${cuandoSeVota(c)} ` : ''}Se cierra el ${cierra(c)} a las 23:59, hora peninsular.`}</p>
+          </div>
+          {c.espera && c.aplazado && <p>Las candidaturas y los votos que ya hay siguen contando.{sePresenta(c) && ' Mientras tanto te puedes presentar o retirar la tuya, pero no votar.'}</p>}
+          {!cerrado && <div className={css.botones}>{de && !mia && sePresenta(c) && <a className={`boton hueco ${css.baja}`} href="#presentarse">Presentarse</a>}<a className="boton hueco" href="#bases">{c.plantillas ? 'Reglas y plantillas' : 'Leer las reglas'}</a></div>}
+        </section>
+        {mia ? [lado, papeleta] : [papeleta, lado]}
       </div>
       {!cerrado && <Bases c={c} />}
     </main>

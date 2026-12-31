@@ -42,7 +42,7 @@ export function Hueco({ x, todo, falla, titulo }) {
       <p className={css.frase}><span className="libro">{dice}</span> <span className={css.raya}>{gana && <span className={`${va.abierto ? 'lapiz' : 'libro'} pluma ${texto.length > 14 ? css.largo : ''}`}>{texto}</span>}</span></p>
       <div className={css.margen}>
         <p>{!va ? falla ? 'No se ha podido cargar cómo va.' : ' ' : !va.abierto ? gana ? `Ha ganado${con}.` : 'El concurso se cerró sin votos.' : `${gana ? `Va ganando${con}. ` : va.candidaturas.length ? 'Todavía no hay votos. ' : sePresenta(c) ? 'Nadie se ha presentado. ' : ''}${c.espera ? queEspera(c) : `Se vota ${plazo(c)}.`}`}</p>
-        <Link className="boton" href={`/concursos/${id}`}>{va?.abierto === false ? 'Ver cómo quedó' : c.espera ? 'Ver el concurso' : vota}</Link>
+        <Link className="boton" href={`/concursos/${id}${va?.abierto === false || c.espera ? '' : '#papeleta'}`}>{va?.abierto === false ? 'Ver cómo quedó' : c.espera ? 'Ver el concurso' : vota}</Link>
       </div>
     </article>
   )
