@@ -67,4 +67,7 @@ void main() {
   sale = vec4(mix(rojo, pan, met), 1.);
 }`
 
-export const chapa = nombre => ({ hierros: hierros(reparte(nombre)), letras: ['--letra-titular'], pinta: ESMALTE, base: '--rojo-oscuro' })
+const deEsmalte = h => ({ hierros: h, letras: ['--letra-titular', '--letra-lisa'], pinta: ESMALTE, base: '--rojo-oscuro' })
+export const chapa = nombre => deEsmalte(hierros(reparte(nombre)))
+// La misma, en pequeño y sin escudo, para el menú: solo el nombre, en una línea y a lo que quepa, y los tornillos
+export const chapita = nombre => deEsmalte((x, alto) => { x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; const c = Math.min(150, 760 / mide(nombre)); x.font = `${c}px ${letra('--letra-lisa')}`; x.letterSpacing = `${-.02 * c}px`; x.fillText(nombre, 500, alto / 2 + c * .05) })

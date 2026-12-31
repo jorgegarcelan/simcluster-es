@@ -101,15 +101,6 @@
 .principales li:nth-child(-n+2){flex-grow:1.6}
 .principales li:nth-child(-n+2):is(:hover,:focus-within){flex-grow:1.95}
 
-.pieza{grid-column:span 3;padding:var(--sep-3)}
-.pieza>div{display:grid;place-items:center;height:172px;margin-bottom:var(--sep-1);container-type:inline-size}
-.pieza>h3+p{margin-top:4px}
-.lacre{width:124px}
-.pieza .firma{display:grid;place-items:center;width:100%;font-size:calc(2*var(--t-titulo-1))}
-.pieza :global(.tampon){font-size:min(var(--t-titulo-3),11cqw)}
-.pieza .sello{display:flex;justify-content:center;align-items:center}
-.sello>div{flex:none;width:112px}
-.sello>time{flex:none;margin:24px 0 0 -20px}
 .documento{--orla:var(--orla-fina);margin:0 var(--lado) var(--sep-5)}
 .otras li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:4px var(--sep-3);align-items:center;padding:12px 0}
 .otras li+li{border-top:1px solid var(--filo)}
@@ -132,7 +123,6 @@
   .escudos{grid-template-columns:repeat(3,minmax(0,1fr))}
   .escudos li:nth-child(4){border-left:0}
   .escudos li:nth-child(n+4){border-top:1px solid var(--filo)}
-  .pieza{grid-column:span 6}
 }
 @media(max-width:860px){
   .portico{position:relative;order:1;height:148px;mask:none}
@@ -158,6 +148,4 @@
   .textos>div{grid-column:1/-1}
   .textos h3{min-height:0}
 }
-/* En media columna no caben los dos */
-@media(max-width:620px){.sello>time{display:none}}
 @media (prefers-reduced-motion:reduce){.tira li{transition:none}}

@@ -1,13 +1,10 @@
-import Link from 'next/link'
 import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
 import { Escudo } from '../diseno/Escudo.jsx'
-import { Firma } from '../diseno/Firma.jsx'
-import { Lacre } from '../diseno/Lacre.jsx'
-import { Matasellos, Sello } from '../diseno/Sello.jsx'
 import { Parte } from '../panel/piezas.jsx'
 import { Abecedario } from './Abecedario.jsx'
 import { Familia, Pesos } from './Familia.jsx'
+import { Papeles } from './Papeles.jsx'
 import { Portico } from './Portico.jsx'
 import { Proceso } from './Proceso.jsx'
 import { Tela, Tintas } from './Tintas.jsx'
@@ -90,10 +87,7 @@ export function Marca() {
       </Parte>
 
       <Parte id="papeles" titulo="Los papeles" dice="Cómo está escrito algo dice cómo está de decidido." clase={css.piezas}>
-        <div className={css.pieza}><div><Lacre className={css.lacre} /></div><h3>Lacre</h3><p>En lo que ya está cerrado.</p></div>
-        <div className={css.pieza}><div><p className="tampon">Aplazado</p></div><h3>Tampón</h3><p>En lo que está en trámite.</p></div>
-        <div className={css.pieza}><div><p className={css.firma}><Firma a="ana" /></p></div><h3>Firma</h3><p>A boli. Sale de la arroba y siempre es igual.</p></div>
-        <div className={css.pieza}><div className={css.sello}><Sello a="ana" n={1} /><Matasellos t="2026-12-20T12:00:00Z" a="ana" /></div><h3>Sello</h3><p>Para quien ha hecho el país. <Link href="/fundadores">Ver el álbum</Link></p></div>
+        <Papeles />
       </Parte>
       <Documento className={css.documento}>
         <h3>Las demás letras</h3>

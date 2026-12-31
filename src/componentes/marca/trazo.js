@@ -40,7 +40,7 @@ export function eje(d) {
 // La raya, abierta hasta donde ha llegado el buril: engorda por el camino y acaba en punta. En las astas, la punta es la de un obelisco
 export function raya({ tot, en }, hasta, ancho, recta) {
   const punta = Math.min(recta ? 95 : 230, tot * .45), A = [], B = []; if (hasta < 4) return ''
-  const M = [...new Set([0, punta, tot - punta, ...Array.from({ length: 41 }, (_, i) => hasta * i / 40), hasta])].filter(s => s <= hasta).sort((a, b) => a - b)
+  const M = [...new Set([0, punta, tot - punta, ...Array.from({ length: 121 }, (_, i) => hasta * i / 120), hasta])].filter(s => s <= hasta).sort((a, b) => a - b)
   for (const s of M) {
     const q = Math.min(1, s / punta, (tot - s) / punta), g = ancho / 2 * (recta ? q : Math.sin(q * Math.PI / 2)) * Math.min(1, (hasta - s) / 24 + (hasta === tot ? 1 : 0)) + .7
     const u = uni(sub(en(Math.min(tot, s + 4)), en(Math.max(0, s - 4)))), p = en(s); A.push(mas(p, [-u[1], u[0]], g)); B.unshift(mas(p, [u[1], -u[0]], g))

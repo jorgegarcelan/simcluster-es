@@ -1,0 +1,18 @@
+/* La cera: el rojo del lacre, más claro donde le da la luz y más oscuro donde no */
+.clara{stop-color:color-mix(in srgb,var(--rojo) 80%,var(--papel-voto))}
+.media{stop-color:color-mix(in srgb,var(--rojo) 90%,var(--papel-voto))}
+.cera{stop-color:var(--rojo)}
+.oscura{stop-color:var(--rojo-oscuro)}
+.brilla{stop-color:var(--papel-claro);stop-opacity:.62}
+.apaga{stop-color:var(--papel-claro);stop-opacity:0}
+.negra{stop-color:var(--sepia);stop-opacity:.6}
+.nada{stop-color:var(--sepia);stop-opacity:0}
+.borroso{filter:blur(2px)}
+.reflejo{stroke:var(--papel-claro);stroke-width:4px;stroke-linecap:round;opacity:.5;filter:blur(.8px)}
+.perlas{fill:none;stroke-width:3.4px;stroke-linecap:round;stroke-dasharray:0 7.854}
+.perlas circle{stroke:color-mix(in srgb,var(--rojo-oscuro) 70%,var(--sepia))}
+.perlas circle+circle{stroke:color-mix(in srgb,var(--rojo) 52%,var(--papel-voto))}
+/* El escudo en relieve: su sombra, su canto y, encima, la cera */
+.hundido{color:color-mix(in srgb,var(--rojo-oscuro) 62%,var(--sepia))}
+.filo{color:var(--papel-claro)}
+.escudo{color:color-mix(in srgb,var(--rojo) 34%,var(--papel-voto))}
