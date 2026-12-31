@@ -108,8 +108,9 @@
 .disenos p{margin-top:8px}
 .disenos p :is(a,button){margin-block:calc((1.45em - var(--toque))/2)}
 
-/* La papeleta es como la del Senado: una sola hoja de color, con una casilla por candidatura, y se marca con una equis */
-.papeleta{--fondo:var(--papel-voto);padding:var(--sep-2)}
+/* La papeleta es como la del Senado: una sola hoja de color, con una casilla por candidatura, y se marca con una equis. El color va con .uno delante para que gane siempre al de .hoja, que al compilar se carga después */
+.papeleta{padding:var(--sep-2)}
+.uno .papeleta{--fondo:var(--papel-voto)}
 .papeleta:has(.primera){align-self:stretch}
 .cabeza{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-bottom:var(--sep-1);border-bottom:var(--trazo) solid var(--tinta)}
 .cabeza h2{font-size:var(--t-titulo-3);line-height:1}
