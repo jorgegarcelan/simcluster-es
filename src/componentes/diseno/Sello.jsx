@@ -12,8 +12,9 @@ const carga = src => new Promise((bien, mal) => { const i = new Image(); i.cross
 export function Sello({ a, n, foto }) {
   const hueco = useRef(null), tinta = TINTAS[(n - 1) % TINTAS.length]
   useEffect(() => {
+    // Se graba casi al tamaño en que se ve: al encoger uno grande, las líneas se emborronan
     let vale = true
-    const pinta = foto => { const cv = grabado(a, { w: 216, h: 240, tinta: color(tinta), paso: 3.6, foto }); hueco.current.replaceChildren(cv) }
+    const pinta = foto => { const cv = grabado(a, { w: 108, h: 120, tinta: color(tinta), paso: 2.4, escala: devicePixelRatio > 1 ? 2 : 1, foto }); hueco.current.replaceChildren(cv) }
     if (foto) carga(foto).then(i => { if (vale) pinta(i) }).catch(() => { if (vale) pinta() }); else pinta()
     return () => { vale = false }
   }, [a, foto, tinta])

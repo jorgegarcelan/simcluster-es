@@ -18,8 +18,8 @@
 .entra p{font-size:var(--t-lectura)}
 .entra :global(.boton){grid-area:1/2/3/3;background:var(--tinta);color:var(--blanco)}
 
-.proponer{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px var(--sep-2)}
-.proponer img{width:64px;height:80px;border-radius:var(--radio)}
+.proponer{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px var(--sep-2)}
+.proponer img{width:52px;height:65px;border-radius:var(--radio)}
 .proponer label{display:block;margin-bottom:8px;font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em}
 .proponer textarea{display:block;font-size:var(--t-lectura);line-height:1.4;font-family:var(--letra-libro)}
 .envia{grid-column:2;display:flex;align-items:center;gap:12px}
@@ -28,22 +28,22 @@
 .proponer>p{grid-column:2;font-size:var(--t-nota)}
 
 /* Cada idea es un pliego: quién la pide, qué pide y un renglón con las últimas firmas y sitio para la siguiente. La tuya, en amarillo */
-.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
-.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
 .idea:focus{outline:none}
 .mia{--fondo:var(--amarillo)}
 .autor{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:var(--t-nota)}
-.autor>:first-child{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:50px;text-decoration:none}
-.autor img{width:40px;height:50px;border-radius:8px}
+.autor>:first-child{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 8px;align-items:center;min-height:44px;text-decoration:none}
+.autor img{width:32px;height:40px;border-radius:8px}
 .autor b,.autor span span{display:block;line-height:1.3;overflow-wrap:anywhere}
 .autor b{font-size:var(--t-texto)}
 .autor a:hover b{text-decoration:underline;text-underline-offset:3px}
 .autor time{flex:none;padding-top:4px}
 .texto{font-size:var(--t-lectura);line-height:1.42;overflow-wrap:anywhere}
 .tema{margin-top:auto;font-size:var(--t-nota)}
-.tema a{display:inline-flex;align-items:center;min-height:var(--toque);margin:-12px 0}
+.tema a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2)}
 .renglones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
-.renglones li{container-type:inline-size;display:flex;align-items:end;height:44px;padding:0 4px 4px;border-bottom:1px solid var(--texto);font-size:var(--t-firma)}
+.renglones li{container-type:inline-size;display:flex;align-items:end;height:36px;padding:0 4px 4px;border-bottom:1px solid var(--texto);font-size:var(--t-firma)}
 .renglones .mas{font:var(--t-nota)/1.3 var(--letra-texto)}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--boton)}
 .pie p{display:flex;align-items:baseline;gap:8px;white-space:nowrap}

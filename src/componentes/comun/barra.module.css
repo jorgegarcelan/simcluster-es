@@ -1,32 +1,32 @@
 /* El archivador es verde oscuro, y cada sección, una carpeta con su pestaña. La actual tiene el color de la mesa y se une a ella, y sus páginas van encima de la mesa */
 .cabecera{position:relative;z-index:5}
-.barra{display:flex;align-items:end;gap:0 var(--sep-3);padding:12px var(--lado) 0;background:var(--verde-oscuro);color:var(--blanco);--texto:var(--blanco)}
+.barra{display:flex;align-items:end;gap:0 var(--sep-3);padding:8px var(--lado) 0;background:var(--verde-oscuro);color:var(--blanco);--texto:var(--blanco)}
 .barra a{display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:none}
-.casa{gap:12px;margin:0 auto 12px 0;font-weight:700;line-height:1.1}
-.casa img{display:block;width:60px;height:40px;outline:var(--trazo) solid var(--blanco)}
+.casa{gap:12px;margin:0 auto 8px 0;font-weight:700;line-height:1.1}
+.casa img{display:block;width:48px;height:32px;outline:var(--trazo) solid var(--blanco)}
 .casa>span>span{white-space:nowrap}
 .casa:hover>span{text-decoration:underline;text-underline-offset:3px}
 
 .secciones{display:flex}
-.secciones a,.yo{position:relative;flex:none;gap:8px;padding:0 20px 4px;border-radius:var(--radio) var(--radio) 0 0;font-weight:600;white-space:nowrap}
+.secciones a,.yo{position:relative;flex:none;gap:8px;padding:0 16px 4px;border-radius:var(--radio) var(--radio) 0 0;font-weight:600;white-space:nowrap}
 .secciones a:hover,.yo:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .barra [aria-current]{background:var(--verde);text-decoration:none}
 .barra [aria-current]::before,.barra [aria-current]::after{content:"";position:absolute;bottom:0;width:var(--radio);height:var(--radio);background:var(--verde);-webkit-mask:radial-gradient(circle at 0 0,transparent 71%,var(--tinta) 72%) 0 0/100% 100%;mask:radial-gradient(circle at 0 0,transparent 71%,var(--tinta) 72%) 0 0/100% 100%}
 .barra [aria-current]::before{right:100%}
 .barra [aria-current]::after{left:100%;scale:-1 1}
-.cabecera b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font-size:var(--t-nota);line-height:1}
+.cabecera b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font-size:var(--t-nota);line-height:1}
 
 .paginas{display:flex;gap:8px;padding:var(--sep-1) var(--lado) 0;overflow-x:auto;scrollbar-width:none}
-.paginas a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:var(--toque);padding:0 20px;border:1px solid currentColor;border-radius:var(--radio-boton);text-decoration:none}
+.paginas a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:var(--toque);padding:0 16px;border:1px solid currentColor;border-radius:var(--radio-boton);text-decoration:none}
 .paginas a:hover{background:var(--verde-oscuro)}
 .paginas [aria-current]{border-color:var(--blanco);background:var(--blanco);color:var(--tinta);font-weight:700}
 .paginas a:focus-visible{outline-offset:-4px}
 .paginas [aria-current]:focus-visible{outline-color:var(--tinta)}
 
-.barra .yo{min-height:52px;padding:4px 16px 8px;font-weight:700}
+.barra .yo{min-height:44px;padding:4px 12px 8px;font-weight:700}
 .yo>span{overflow:hidden;text-overflow:ellipsis}
-.yo img{display:block;flex:none;width:32px;height:40px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--amarillo)}
-.barra .entra{min-height:var(--toque);margin-bottom:12px;padding:8px 20px;white-space:nowrap}
+.yo img{display:block;flex:none;width:26px;height:32px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--amarillo)}
+.barra .entra{min-height:var(--toque);margin-bottom:8px;padding:4px 16px;white-space:nowrap}
 
 /* Con una arroba larga no cabría: queda la foto, y la arroba la dice la etiqueta */
 @media(max-width:1180px){.secciones svg{display:none}.secciones a{padding-inline:16px}}
@@ -34,8 +34,6 @@
 /* En el móvil, las secciones van abajo y no se mueven de ahí. Lo que mide esa barra es --abajo, para que lo que esté pegado abajo se ponga encima */
 @media(max-width:860px){
   .barra{align-items:center;gap:0 16px;padding-top:8px}
-  .casa{margin-bottom:8px}
-  .casa img{width:54px;height:36px}
   .secciones{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;height:var(--abajo);padding:4px;background:var(--verde-oscuro)}
   .barra .secciones a{display:grid;justify-items:center;align-content:center;gap:0;padding:0;border-radius:var(--radio);font-size:var(--t-nota);line-height:1.2}
   .secciones svg{display:block}

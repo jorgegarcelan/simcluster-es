@@ -1,5 +1,5 @@
 /* La tapa asoma por los lados. En el ordenador se abre como un libro, y en el móvil, hacia arriba, como los pasaportes de verdad */
-.pasaporte{--canto:10px;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));perspective:2800px;max-width:940px;margin:0 auto}
+.pasaporte{--canto:10px;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));perspective:2800px;max-width:760px;margin:0 auto}
 .abierto{max-width:none}
 .izquierda,.derecha{grid-row:1;display:grid;background:var(--rojo-oscuro);box-shadow:var(--sombra-documento)}
 .izquierda{grid-column:1;position:relative;z-index:1;padding:var(--canto) 0 var(--canto) var(--canto);border-radius:20px 0 0 20px;transform-style:preserve-3d;transform-origin:100% 50%}
@@ -14,10 +14,10 @@
 .perforado{position:absolute;left:50%;bottom:24px;translate:-50%;height:28px;fill:color-mix(in srgb,var(--texto) 62%,transparent)}
 .izquierda .perforado{scale:-1 1}
 
-.tapa{position:absolute;inset:0;container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;gap:20px;padding:12cqw 24px 9cqw;border-radius:4px 20px 20px 4px;background:var(--rojo-oscuro);color:var(--papel);transform:rotateY(180deg);backface-visibility:hidden;font:400 min(30px,7cqw)/1.05 var(--letra-titular);text-align:center}
+.tapa{position:absolute;inset:0;container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;gap:20px;padding:12% 24px 9%;border-radius:4px 20px 20px 4px;background:var(--rojo-oscuro);color:var(--papel);transform:rotateY(180deg);backface-visibility:hidden;font:400 min(26px,7cqw)/1.05 var(--letra-titular);text-align:center}
 .tapa>svg{align-self:center;width:52cqw}
-.tapa p:nth-of-type(2){font-size:min(44px,10cqw)}
-.tapa>svg:last-child{width:44px;fill:none;stroke:currentColor;stroke-width:3.6}
+.tapa p:nth-of-type(2){font-size:min(34px,10cqw)}
+.tapa>svg:last-child{width:36px;fill:none;stroke:currentColor;stroke-width:3.6}
 
 /* Cerrado, la tapa cae sobre la mitad derecha, y a la izquierda se lee cómo se saca */
 .solicita{grid-column:1;grid-row:1;align-self:center;padding:var(--sep-2) var(--sep-4) var(--sep-2) 0}

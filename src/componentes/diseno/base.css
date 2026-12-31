@@ -2,6 +2,8 @@
 *{box-sizing:border-box;min-width:0}
 /* En el móvil, las secciones de la barra van pegadas abajo, y la página acaba por encima */
 @media screen and (max-width:860px){:root{--abajo:64px}body{padding-bottom:var(--abajo)}html{scroll-padding-bottom:var(--abajo)}}
+/* Con el dedo hace falta más sitio que con el ratón. Y en un campo, letra de 16 px: con menos, el iPhone amplía la página al escribir */
+@media (max-width:860px),(pointer:coarse){:root{--toque:44px;--boton:44px;--radio-boton:22px}:is(input,select,textarea){font-size:max(16px,var(--t-texto))}}
 body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--papel);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
 h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
 h3{margin:0}
@@ -10,7 +12,7 @@ fieldset{margin:0;padding:0;border:0}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 label{font-weight:700}
-input,select,textarea{width:100%;min-height:var(--boton);padding:8px 16px;border:1px solid var(--tinta);border-radius:var(--radio);background:var(--blanco);color:var(--tinta);font:var(--t-texto)/1.35 var(--letra-texto)}
+input,select,textarea{width:100%;min-height:var(--boton);padding:4px 12px;border:1px solid var(--tinta);border-radius:var(--radio);background:var(--blanco);color:var(--tinta);font:var(--t-texto)/1.35 var(--letra-texto)}
 /* El desplegable es el del navegador, así que con el teclado y en el móvil va como siempre. La flecha son dos triángulos, y la lista abierta se pinta donde se deja: en Firefox sale la del sistema */
 select{appearance:none;padding-right:40px;background:linear-gradient(45deg,transparent 50%,var(--tinta) 50%) calc(100% - 20px) calc(50% + 1px)/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--tinta) 50%) calc(100% - 14px) calc(50% + 1px)/6px 6px no-repeat,var(--blanco);text-overflow:ellipsis;cursor:pointer}
 @supports (appearance:base-select){
@@ -36,7 +38,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:var(--trazo) s
 :focus-visible{outline:3px solid var(--texto);outline-offset:2px}
 
 /* El amarillo es para lo principal de cada bloque. Lo que lo acompaña va hueco: class="boton hueco" */
-.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--boton);padding:8px 24px;border:0;border-radius:var(--radio-boton);background:var(--amarillo);color:var(--tinta);font:700 var(--t-texto)/1.1 var(--letra-texto);text-decoration:none;cursor:pointer}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--boton);padding:4px 20px;border:0;border-radius:var(--radio-boton);background:var(--amarillo);color:var(--tinta);font:700 var(--t-texto)/1.1 var(--letra-texto);text-decoration:none;cursor:pointer}
 .boton:hover{background:var(--amarillo-claro)}
 .hueco{border:var(--trazo) solid currentColor;background:none;color:inherit}
 .hueco:hover{border-color:var(--texto);background:var(--texto);color:var(--fondo)}
@@ -44,7 +46,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:var(--trazo) s
 .redondo{display:grid;place-items:center;flex:none;width:var(--boton);height:var(--boton);padding:0;border:var(--trazo) solid currentColor;border-radius:50%;background:none;color:inherit;cursor:pointer}
 .redondo:hover:not(:disabled){border-color:var(--texto);background:var(--texto);color:var(--fondo)}
 .redondo:disabled{opacity:.35;cursor:default}
-.redondo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.redondo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* Un botón que parece un enlace, para lo que se hace poco */
 .enlace{min-height:var(--toque);padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer}
 .enlace:hover{text-decoration-thickness:2px}
@@ -65,7 +67,7 @@ dialog::backdrop{background:var(--velo)}
 .libro{font-family:var(--letra-libro)}
 .lapiz{font-family:var(--letra-lapiz);color:var(--lapiz)}
 /* El tampón, con la tinta de los sellos del pasaporte. Dónde cae lo dice cada página */
-.tampon{padding:12px 16px;border:3px solid;outline:1px solid;outline-offset:-8px;color:var(--boli);mix-blend-mode:multiply;rotate:-6deg;font:400 min(var(--t-titulo-3),4.4cqw)/1.05 var(--letra-titular);letter-spacing:-.02em;text-transform:uppercase}
+.tampon{padding:12px 16px;border:2px solid;outline:1px solid;outline-offset:-8px;color:var(--boli);mix-blend-mode:multiply;rotate:-6deg;font:400 min(var(--t-titulo-3),4.4cqw)/1.05 var(--letra-titular);letter-spacing:-.02em;text-transform:uppercase}
 
 /* Lo que se escribe a pluma aparece de izquierda a derecha al llegar a la vista. Sin JavaScript, con menos movimiento o impreso, ya está escrito */
 @media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){

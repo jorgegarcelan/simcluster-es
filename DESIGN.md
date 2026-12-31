@@ -83,14 +83,14 @@ Se cargan en [`letras.js`](src/componentes/diseno/letras.js). No juntes `font:` 
 
 | Variable | Valor | A 375 px | A 1440 px | Para qué |
 | --- | --- | --- | --- | --- |
-| `--t-nota` | `14px` | 14 | 14 | La letra pequeña. Es lo mínimo |
-| `--t-texto` | `16px` | 16 | 16 | Botones, campos y datos |
-| `--t-lectura` | `clamp(17px,1.2vw,18px)` | 17 | 17 | Los párrafos |
-| `--t-entrada` | `clamp(18px,1.4vw,22px)` | 18 | 20 | La entradilla de una página |
-| `--t-titulo-3` | `clamp(20px,1.7vw,26px)` | 20 | 24 | Los apartados |
-| `--t-titulo-2` | `clamp(24px,2.3vw,36px)` | 24 | 33 | El título de un papel y las cifras |
-| `--t-titulo-1` | `clamp(30px,3.2vw,50px)` | 30 | 46 | Las secciones |
-| `--t-firma` | `clamp(24px,1.9vw,28px)` | 24 | 27 | Las firmas |
+| `--t-nota` | `13px` | 13 | 13 | La letra pequeña. Es lo mínimo |
+| `--t-texto` | `15px` | 15 | 15 | Botones, campos y datos |
+| `--t-lectura` | `16px` | 16 | 16 | Los párrafos |
+| `--t-entrada` | `clamp(17px,1.25vw,19px)` | 17 | 18 | La entradilla de una página |
+| `--t-titulo-3` | `clamp(18px,1.4vw,21px)` | 18 | 20 | Los apartados |
+| `--t-titulo-2` | `clamp(21px,1.8vw,28px)` | 21 | 26 | El título de un papel y las cifras |
+| `--t-titulo-1` | `clamp(26px,2.5vw,38px)` | 26 | 36 | Las secciones |
+| `--t-firma` | `clamp(22px,1.7vw,25px)` | 22 | 24 | Las firmas |
 
 El título de la página va en `--t-titulo-1`, con su frase a la derecha, o en un `Titular`, que lleva el mismo tamaño y se encoge si no cabe. Lo que llena su caja, como las letras de un sello, se mide en `cqw`. En px solo va el texto de un SVG.
 
@@ -98,26 +98,28 @@ El título de la página va en `--t-titulo-1`, con su frase a la derecha, o en u
 
 | Variable | Valor | A 375 px | A 1440 px | Para qué |
 | --- | --- | --- | --- | --- |
-| `--sep-1` | `clamp(12px,1vw,16px)` | 12 | 14 | Entre cosas de una misma lista |
-| `--sep-2` | `clamp(16px,1.4vw,22px)` | 16 | 20 | El margen de dentro de una hoja |
-| `--sep-3` | `clamp(20px,2vw,32px)` | 20 | 29 | Entre columnas |
-| `--sep-4` | `clamp(28px,2.8vw,44px)` | 28 | 40 | Entre bloques |
-| `--sep-5` | `clamp(40px,4.2vw,64px)` | 40 | 60 | Entre secciones |
-| `--margen` | `clamp(4px,1.4vw,24px)` | 5 | 20 | El de dentro de un documento. Ya lo pone `Documento` |
+| `--sep-1` | `clamp(12px,.9vw,14px)` | 12 | 13 | Entre cosas de una misma lista |
+| `--sep-2` | `clamp(14px,1.2vw,18px)` | 14 | 17 | El margen de dentro de una hoja |
+| `--sep-3` | `clamp(18px,1.7vw,26px)` | 18 | 24 | Entre columnas |
+| `--sep-4` | `clamp(24px,2.3vw,36px)` | 24 | 33 | Entre bloques |
+| `--sep-5` | `clamp(32px,3.4vw,52px)` | 32 | 49 | Entre secciones |
+| `--margen` | `clamp(4px,1.2vw,20px)` | 5 | 17 | El de dentro de un documento. Ya lo pone `Documento` |
 
 | Variable | Valor | Para qué |
 | --- | --- | --- |
-| `--lado` | `max(clamp(16px,2.8vw,44px),calc((100vw - 1280px)/2))` | Los lados de la página. El contenido no pasa de 1280 px, para que en una pantalla grande no crezca todo |
+| `--tope` | `1120px` | Lo más ancho que llega a ser el contenido de una página |
+| `--tope-papel` | `880px` | Lo mismo, si la página es de un solo papel: el pasaporte, una embajada o una citación |
+| `--lado` | `max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope))/2))` | Los lados de la página. El contenido no pasa de `--tope`, para que en una pantalla grande no crezca todo |
 | `--renglon` | `36em` | El ancho máximo de un párrafo |
-| `--toque` | `44px` | El alto mínimo de lo que se pulsa |
-| `--boton` | `44px` | El alto de un botón y de un campo |
-| `--trazo` | `2px` | Los bordes que se tienen que ver |
-| `--radio` | `12px` | Las esquinas de un campo, de una lista abierta y de una pestaña |
-| `--radio-boton` | `22px` | Las de un botón y las de una opción: la mitad de su alto |
-| `--radio-tarjeta` | `16px` | Las de una tarjeta de las herramientas: `/administracion`, `/panel`, `/provincias`, `/gente`, `/boletin`, `/concursos`, `/ideas` y `/citaciones`. En las demás páginas no se usa |
+| `--toque` | `36px` | El alto mínimo de lo que se pulsa con el ratón. En el móvil y donde se toca con el dedo vale 44 px, y no se baja de ahí |
+| `--boton` | `36px` | El alto de un botón y de un campo. Con el dedo, 44 px |
+| `--trazo` | `1.5px` | Los bordes que se tienen que ver |
+| `--radio` | `10px` | Las esquinas de un campo, de una lista abierta y de una pestaña |
+| `--radio-boton` | `18px` | Las de un botón y las de una opción: la mitad de su alto, así que con el dedo son 22 px |
+| `--radio-tarjeta` | `14px` | Las de una tarjeta de las herramientas: `/administracion`, `/panel`, `/provincias`, `/gente`, `/boletin`, `/concursos`, `/ideas` y `/citaciones`. En las demás páginas no se usa |
 | `--abajo` | `0px` | Lo que ocupan las secciones de la barra, que en el móvil van pegadas abajo: ahí vale 64 px. Lo que se pegue al borde de abajo de la pantalla lleva `bottom:var(--abajo)`, para que no lo tapen |
-| `--orla` | `round(clamp(34px,4.6vw,68px),1px)` | El ancho de la orla de un documento |
-| `--orla-fina` | `round(clamp(28px,3vw,44px),1px)` | El de una orla cuando hay varias juntas |
+| `--orla` | `round(clamp(30px,3.8vw,56px),1px)` | El ancho de la orla de un documento |
+| `--orla-fina` | `round(clamp(24px,2.5vw,36px),1px)` | El de una orla cuando hay varias juntas |
 
 - Dentro de una pieza, los huecos pequeños van en múltiplos de 4 px.
 - Lo que se pulsa va redondeado, y el papel, recto. Lo que va dentro de una lista abierta lleva `calc(var(--radio) - 4px)`, para que su curva vaya a la par de la de fuera.
@@ -245,7 +247,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/gente` | El cargo del día, con su foto en grande, y debajo una ficha por persona, primero quien acaba de llegar. La tuya, en amarillo. Se busca por arroba, cargo o provincia |
 | `/boletin` | Un número del Boletín Oficial, como un diario oficial: un papel recto con la bandera y el título en la cabecera, el número y la fecha entre filetes, y los apartados con números romanos, a dos columnas y en `--letra-libro`. Lo tuyo va en amarillo. Al lado, en tarjetas, si sales en él y los demás números |
 | `/embajadas` | Las placas de todas, por su número, y debajo de cada una, quién está al frente. Al final, un hueco a rayas para la siguiente |
-| `/embajadas/…` | La placa de la puerta, a todo el ancho. Debajo, un documento con el embajador o la embajadora, que firma, y su historia, y al lado, una hoja con quién vive allí. Si no hay nadie, «Vacante», a lápiz. Si aún no está abierta, la placa es de papel y va a lápiz |
+| `/embajadas/…` | La placa de la puerta. Debajo, un documento con el embajador o la embajadora, que firma, y su historia, y al lado, una hoja con quién vive allí. Si no hay nadie, «Vacante», a lápiz. Si aún no está abierta, la placa es de papel y va a lápiz |
 | `/que-es` | Un documento con el DNIA encima |
 | `/administracion` | Una herramienta encima de la mesa, como `/panel`. Ocupa todo el ancho de la pantalla, también en las grandes. El menú es una tarjeta de `--verde-oscuro` a la izquierda, con un icono por sección, y la actual va en `--blanco`, como abajo en el móvil. Al lado, tarjetas de `--papel-claro` sin borde ni sombra: una por idea y por candidatura, con quién la ha hecho arriba y lo que se puede hacer al pie, y en las demás, un renglón por persona o por cosa hecha. Lo que a alguien le falta va a lápiz. Los botones llevan el borde de 1 px y claro, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva su DNIA encima de la mesa y, al lado, un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. El inicio empieza por lo que hay por hacer, en `--amarillo` mientras quede algo, y después van las cifras, cada una con su línea. Lo que ha llegado y no se ha mirado lleva su número en `--amarillo` en el menú, como los avisos en la barra de la web, y «Nueva» en su renglón. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las cuatro secciones que más se usan van abajo, como las de la web, y «Más» abre el menú entero encima |
 | La que no existe o se rompe | Solo la mesa: qué ha pasado, a todo el ancho, y un botón para seguir. Es `<Perdido titulo="…">`, de [`Perdido.jsx`](src/componentes/comun/Perdido.jsx) |

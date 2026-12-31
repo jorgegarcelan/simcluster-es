@@ -10,8 +10,8 @@
 .ficha .nadie{margin-top:16px;font-weight:700}
 
 .gente{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
-.gente a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 12px;align-items:center;min-height:60px;text-decoration:none}
-.gente img{display:block;width:48px;height:60px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--verde)}
+.gente a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:52px;text-decoration:none}
+.gente img{display:block;width:40px;height:50px;object-fit:cover;background:var(--blanco);border:var(--trazo) solid var(--verde)}
 .gente b,.gente span span{display:block;overflow-wrap:anywhere;line-height:1.3}
 .gente span span{font-size:var(--t-nota)}
 .gente a:hover b{text-decoration:underline;text-underline-offset:3px}

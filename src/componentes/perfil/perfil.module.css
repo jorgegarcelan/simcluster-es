@@ -1,5 +1,5 @@
-.pagina{padding-bottom:var(--sep-5)}
-.cuerpo{position:relative;max-width:calc(1280px + 2*var(--lado));margin:0 auto;padding:var(--sep-1) var(--lado) 0}
+.pagina{--lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope-papel))/2));padding-bottom:var(--sep-5)}
+.cuerpo{position:relative;max-width:calc(var(--tope-papel) + 2*var(--lado));margin:0 auto;padding:var(--sep-1) var(--lado) 0}
 /* Las notas asoman por encima del pasaporte, sin taparlo */
 .cuerpo ul.avisos{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:end;margin-bottom:-4px}
 
@@ -14,7 +14,7 @@
 .cuerpo dl div{display:grid}
 .cuerpo dt{font-size:var(--t-nota)}
 .cuerpo dd{margin:0;font-size:var(--t-lectura);font-weight:700}
-.cuerpo dd a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:-8px}
+.cuerpo dd a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2)}
 .firma{container-type:inline-size;margin-top:4px;padding-bottom:4px;border-bottom:1px solid var(--linea);font-size:var(--t-titulo-1)}
 .acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .dicho{margin-top:8px}
@@ -29,22 +29,22 @@ ul+.solicita{margin-top:32px}
 .falla{margin-top:16px;font-weight:700}
 
 /* Lo que ha presentado: cada cosa como es */
-.obra{max-width:calc(1280px + 2*var(--lado));margin:0 auto;padding:var(--sep-5) var(--lado) 0}
+.obra{max-width:calc(var(--tope-papel) + 2*var(--lado));margin:0 auto;padding:var(--sep-5) var(--lado) 0}
 .obra h2,.tramites h2{font-size:var(--t-titulo-2);line-height:1}
 .obra ul{list-style:none;margin:var(--sep-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sep-4) var(--sep-3);align-items:end}
 .obra a{display:grid;gap:16px;text-decoration:none}
 .obra a:hover b{text-decoration:underline}
 .obra span b{display:block;font-size:var(--t-lectura)}
-.dinero{flex:0 1 auto;max-width:480px}
-.dinero img{width:auto;max-width:100%;max-height:260px;box-shadow:var(--sombra-hoja)}
-.nombre{flex:0 1 232px}
-.nombre canvas{width:176px}
-.idea{flex:1 1 280px;max-width:440px}
+.dinero{flex:0 1 auto;max-width:360px}
+.dinero img{width:auto;max-width:100%;max-height:190px;box-shadow:var(--sombra-hoja)}
+.nombre{flex:0 1 180px}
+.nombre canvas{width:136px}
+.idea{flex:1 1 260px;max-width:360px}
 .idea a{padding:var(--sep-2);gap:20px}
 .idea span{font-size:var(--t-lectura);line-height:1.4}
 
 /* Los trámites */
-.tramites{max-width:1280px;margin:var(--sep-5) auto 0;padding:var(--sep-3)}
+.tramites{max-width:var(--tope-papel);margin:var(--sep-5) auto 0;padding:var(--sep-3)}
 .tramites h2{margin-bottom:var(--sep-2)}
 .tramite{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
 .tramite h3{font-size:var(--t-texto)}

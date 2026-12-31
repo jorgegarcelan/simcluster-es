@@ -5,8 +5,8 @@
 .pasos{grid-column:span 4}
 .reglas{grid-column:span 8}
 .pasos ol{counter-reset:paso}
-.pasos li{counter-increment:paso;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--linea);line-height:1.4}
-.pasos li::before{content:counter(paso);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--verde);color:var(--blanco);font:400 var(--t-texto)/1 var(--letra-titular)}
+.pasos li{counter-increment:paso;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--linea);line-height:1.4}
+.pasos li::before{content:counter(paso);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--verde);color:var(--blanco);font:400 var(--t-texto)/1 var(--letra-titular)}
 .reglas ul{columns:2 18em;column-gap:var(--sep-3)}
 .reglas li{padding:12px 0;border-top:1px solid var(--linea);line-height:1.4;break-inside:avoid}
 .ejemplo{grid-column:span 4}
@@ -14,7 +14,7 @@
 .ejemplo:has(li+li){grid-column:1/-1}
 .ejemplo:has(li+li)+.bajables{grid-column:1/-1}
 
-.plantillas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--sep-2);align-items:end;margin-top:auto;padding-top:var(--sep-1)}
+.plantillas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:var(--sep-2);align-items:end;margin-top:auto;padding-top:var(--sep-1)}
 .ejemplo .plantillas{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .plantillas img{width:100%;height:auto;border-radius:8px;background:none;box-shadow:0 0 0 1px var(--linea)}
 .plantillas .cuadrada{aspect-ratio:16/10;padding:12px;object-fit:contain}
@@ -27,7 +27,7 @@
 .agente :global(.boton){margin-top:16px}
 .dice{margin-top:12px;font-weight:700}
 .dice:empty{display:none}
-.agente pre{margin:0;max-height:300px;overflow:auto;padding:var(--sep-2);border-radius:var(--radio);background:var(--blanco);border:1px solid var(--linea);font:500 var(--t-nota)/1.5 var(--letra-maquina);white-space:pre-wrap;overflow-wrap:anywhere}
+.agente pre{margin:0;max-height:240px;overflow:auto;padding:var(--sep-2);border-radius:var(--radio);background:var(--blanco);border:1px solid var(--linea);font:500 var(--t-nota)/1.5 var(--letra-maquina);white-space:pre-wrap;overflow-wrap:anywhere}
 
 @media(max-width:1000px){
   .bases>*{grid-column:1/-1}

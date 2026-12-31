@@ -1,5 +1,5 @@
 /* El taller se abre encima del formulario: la moneda y el billete, grandes, y debajo de cada uno lo que se puede cambiar */
-.caja{width:min(100%,1280px);max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0}
+.caja{width:min(100%,var(--tope));max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0}
 .caja[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .cabeza{display:flex;align-items:center;justify-content:space-between;padding:12px var(--sep-3)}
 .cabeza h2{font-size:var(--t-titulo-3);line-height:1.05}
@@ -31,7 +31,7 @@
 @media(min-width:861px){
   .taller{grid-template-columns:minmax(0,5fr) minmax(0,9fr);gap:var(--sep-3) var(--sep-4)}
   .pieza{grid-template-rows:auto 1fr;gap:var(--sep-3)}
-  .vista{--alto:clamp(200px,32vh,340px);height:var(--alto)}
+  .vista{--alto:clamp(180px,27vh,240px);height:var(--alto)}
   .vista .moneda{width:auto;height:100%;max-width:none}
   .vista .billete{width:min(100%,var(--alto)*16/7)}
   .guias{grid-template-columns:repeat(3,minmax(0,1fr))}

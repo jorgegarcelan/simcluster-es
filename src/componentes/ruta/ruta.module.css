@@ -1,5 +1,5 @@
 /* Una sola hoja de papel. Las etapas de ahora van arriba, a lo ancho, y las que faltan, debajo y en papel de borrador */
-.etapas{--hito:clamp(64px,5.4vw,80px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:clip;background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-documento)}
+.etapas{--hito:clamp(56px,4.4vw,64px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:clip;background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-documento)}
 .etapas>li{--fondo:var(--papel-claro);--texto:var(--tinta);--dentro:var(--sep-3);container-type:inline-size;position:relative;grid-column:span 2;display:flex;flex-direction:column;gap:12px;padding:var(--dentro);background:var(--fondo);scroll-margin:16px}
 .etapas>:is(.ahora,.hecha){grid-column:span 3}
 .etapas>li+li{border-left:1px solid var(--linea)}
@@ -38,8 +38,8 @@
 /* Lo que está sin decidir va a lápiz, con su casilla por marcar */
 .decidir h3{font-size:var(--t-texto);line-height:1.3}
 .decidir ul{margin-top:8px;font-size:var(--t-lectura);line-height:1.4}
-.decidir li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding:4px 0}
-.decidir li::before{content:"";width:18px;height:18px;margin-top:4px;border:var(--trazo) dashed var(--lapiz)}
+.decidir li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;padding:4px 0}
+.decidir li::before{content:"";width:16px;height:16px;margin-top:4px;border:var(--trazo) dashed var(--lapiz)}
 
 .gente{margin-top:auto}
 .gente figure{margin:0;padding-top:16px;border-top:1px solid var(--linea)}

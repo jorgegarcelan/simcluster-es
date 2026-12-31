@@ -1,9 +1,9 @@
 /* Un número del Boletín, y al lado, lo tuyo y los demás números. El número es un papel, como los de las demás páginas: recto, con su cabecera de diario y a dos columnas */
-.dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(300px,2fr);gap:var(--sep-2);align-items:start}
+.dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(260px,2fr);gap:var(--sep-2);align-items:start}
 .dos aside{display:flex;flex-direction:column;gap:12px}
 .numero{--fondo:var(--papel-claro);--texto:var(--tinta);container-type:inline-size;display:grid;gap:var(--sep-3);padding:var(--sep-3);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
 .numero header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px var(--sep-2);align-items:center}
-.numero header img{width:auto;height:clamp(48px,7cqw,64px);background:none}
+.numero header img{width:auto;height:clamp(40px,6cqw,48px);background:none}
 .numero h1{font-size:min(var(--t-titulo-1),9.6cqw);line-height:.95;white-space:nowrap}
 .numero header .fecha{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-2);padding:12px 0;border:solid currentColor;border-width:1px 0 var(--trazo)}
 .numero header :global(.libro){margin-top:4px;font-size:var(--t-lectura);line-height:1.2}
@@ -11,7 +11,8 @@
 .numero h2{margin-bottom:12px;font-size:var(--t-titulo-3);line-height:1.05}
 .numero li{padding:12px 0;border-top:1px solid var(--linea);break-inside:avoid}
 .numero li p{font-family:var(--letra-libro);font-size:var(--t-texto);line-height:1.45;overflow-wrap:anywhere}
-.numero .conFoto{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}
+.numero .conFoto{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center}
+.numero .conFoto img{width:32px;height:40px}
 .numero .tuya{background:linear-gradient(var(--amarillo),var(--amarillo));box-shadow:-8px 0 var(--amarillo),8px 0 var(--amarillo)}
 .numero section>:global(.libro){margin-top:8px;font-size:var(--t-lectura);font-style:italic}
 .numero summary{display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
