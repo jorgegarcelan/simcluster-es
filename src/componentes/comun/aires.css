@@ -1,0 +1,47 @@
+/* PRUEBA: dos maneras de llevar la estética de Rox. data-aire="dia": cabecera de cine y cuerpo claro. data-aire="noche": todo oscuro */
+.escena{display:none}
+:root:is([data-aire=dia],[data-aire=noche]){
+  .escena{display:block;position:absolute;inset:0 0 auto;z-index:-1;height:264px;overflow:hidden;background:var(--noche)}
+  .escena img{display:block;width:100%;height:100%;object-fit:cover;object-position:100% 60%}
+  .escena::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--noche),transparent 58%)}
+  body:has(>main.mesa){position:relative}
+  main.mesa>p:nth-child(2){--texto:var(--blanco)}
+  body>main.mesa{padding-top:76px}
+  main.mesa>:first-child{--texto:var(--blanco);color:var(--blanco)}
+  main.mesa>[class*=cabeza]{justify-content:flex-start}
+  main .boton{border-radius:12px}
+  body>footer{background:var(--noche)}
+  /* Lo tuyo: cristal oscuro, y el amarillo solo en el botón */
+  main.mesa [class*=_toca]{--fondo:color-mix(in srgb,var(--verde) 46%,var(--noche));--texto:var(--blanco);border:1px solid color-mix(in srgb,var(--blanco) 14%,transparent)}
+  main.mesa [class*=__toca]>ul>li{--texto:var(--tinta);color:var(--tinta)}
+  /* La portada: el nombre, por delante de la bandera */
+  main:not(.mesa)>section:first-child{--texto:var(--blanco);--fondo:var(--noche);margin-top:-78px;padding-top:94px;background:var(--noche);color:var(--blanco)}
+  main:not(.mesa)>section:first-child::before{display:none}
+  main:not(.mesa)>section:first-child h1{z-index:2}
+  main:not(.mesa)>section:first-child [class*=bandera]{top:calc(94px + 2.6cqw)}
+  main:not(.mesa)>.mesa::before{background:linear-gradient(color-mix(in srgb,var(--noche) 40%,transparent),color-mix(in srgb,var(--noche) 92%,transparent) 520px),url(/menu/ancha-estado.webp) 100% 0/auto 560px no-repeat,var(--noche)}
+}
+:root[data-aire=dia]{
+  --claro:#fbf9f3;--papel-claro:var(--blanco);--papel:#f7f4ea;
+  body{background:var(--claro)}
+  body:has(>main.mesa){background:var(--claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M0 70H140M70 0V140' stroke='%2317141f' stroke-opacity='.07'/%3E%3Cpath d='M66 70H74M70 66V74' stroke='%230b5a3c' stroke-opacity='.7'/%3E%3C/svg%3E") 50% 0}
+  main.mesa{--fondo:var(--claro);--texto:var(--tinta);color:var(--tinta)}
+  main.mesa :is([class*=_tarjeta],[class*=_cartel]>div,[class*=_hueco],.hoja):not([class*=_toca] *){box-shadow:0 0 0 1px color-mix(in srgb,var(--tinta) 14%,transparent)}
+  main.mesa [data-como=falta]>a{border-color:var(--tinta-suave);color:var(--tinta)}
+  main.mesa [data-como=falta]::before{border-color:var(--tinta-suave)}
+  main.mesa [data-como=vale]::before{box-shadow:0 0 0 1px var(--tinta-suave)}
+  body>[class*=signos]{display:none!important}
+  /* El mapa, en su tarjeta oscura: los nombres van en el mar, y en claro no se leerían */
+  main.mesa :is([class*=mapa-module],[class*=panel-module])[class*=__marco]{--fondo:var(--noche);--texto:var(--blanco);border-radius:var(--radio-tarjeta);background:var(--noche);color:var(--blanco)}
+  body:has(main>[class*=que-es-module]) .escena{height:424px}
+  body:has(main [class*=placa]) .escena{height:380px}
+}
+:root[data-aire=noche]{
+  body:has(>main.mesa){background:var(--noche) url(../diseno/signos.svg) 50% 0}
+  main.mesa{--fondo:var(--noche)}
+  .escena{height:380px;mask:linear-gradient(#000 48%,transparent)}
+  .escena img{height:400px;margin-top:-82px;object-position:100% 50%}
+  main:not(.mesa)>section:last-child{background:var(--papel)}
+}
+@media(max-width:1000px){:root:is([data-aire=dia],[data-aire=noche]){main:not(.mesa)>section:first-child [class*=bandera]{top:auto}}}
+@media(max-width:860px){:root:is([data-aire=dia],[data-aire=noche]){.escena{height:220px}.escena img{height:100%;margin-top:0;object-position:84% 50%}.escena::after{background:linear-gradient(to top,color-mix(in srgb,var(--noche) 80%,transparent),transparent 60%)}body>main.mesa{padding-top:72px}main:not(.mesa)>section:first-child{margin-top:-70px;padding-top:82px}}}

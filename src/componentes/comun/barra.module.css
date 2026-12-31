@@ -1,56 +1,48 @@
-/* Un renglón, sin franja: va encima del fondo de la página. La sección en la que estás se despliega ahí mismo, en una cápsula oscura con sus páginas, y la página abierta va en blanco */
-.cabecera{position:relative;z-index:5;--texto:var(--blanco);color:var(--texto)}
-.papel{--texto:var(--tinta)}
-.cabecera a{position:relative;display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:none;white-space:nowrap}
-.cabecera b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font:700 var(--t-nota)/1 var(--letra-texto)}
-.barra{display:grid;grid-template:68px/minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:0 var(--sep-2);margin:0 var(--lado) 8px}
+/* Una pieza de cristal oscuro que flota sobre la página, con cada sección y su objeto. El menú cuelga de ella, del mismo cristal */
+.cabecera{--cristal:color-mix(in srgb,var(--noche) 80%,transparent);--filo:color-mix(in srgb,var(--blanco) 14%,transparent);--texto:var(--blanco);position:relative;z-index:5;padding:12px var(--lado);color:var(--texto)}
+.barra{display:grid;grid-template:52px/minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:0 var(--sep-2);padding:0 8px 0 12px;border:1px solid var(--filo);border-radius:18px;background:var(--cristal);backdrop-filter:blur(18px) saturate(1.3);box-shadow:var(--sombra-hoja)}
+.cabecera a,.cabecera button{position:relative;display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:none;white-space:nowrap}
+.cabecera .seccion b,.cabecera .menu b[aria-hidden]{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font:700 var(--t-nota)/1 var(--letra-texto)}
 .casa{gap:12px;justify-self:start}
-.casa img{display:block;width:48px;height:32px;border-radius:4px}
+.casa img{display:block;width:42px;height:28px;border-radius:4px}
 .nombre{font:400 var(--t-nota)/1.15 var(--letra-titular);letter-spacing:-.015em}
 .nombre>span{display:block}
 
-.secciones,.secciones nav{display:flex;align-items:center}
-.secciones i{display:none}
-/* Se ven de 36 px de alto y se pueden tocar en 44: el borde no se ve, y deja el aire dentro de la cápsula */
-.secciones a,.paginas a{flex:none;gap:8px;height:44px;padding:0 8px;border:4px solid transparent;border-radius:22px;background-clip:padding-box;font-weight:500}
-.secciones a:hover,.paginas a:hover{background-color:color-mix(in srgb,var(--texto) 12%,transparent)}
-.abierta,.paginas{border-radius:22px;background:var(--verde-oscuro)}
-.abierta{display:flex}
-.abierta>a{color:color-mix(in srgb,var(--texto) 76%,transparent)}
-.abierta>a b{display:none} /* el número ya va en su página, al lado */
-.secciones>[aria-current],.abierta nav [aria-current],.paginas [aria-current]{background-color:var(--blanco);color:var(--tinta);font-weight:600}
-.paginas{display:none;width:fit-content;max-width:calc(100% - 2*var(--lado));margin:0 auto 8px;overflow-x:auto;scrollbar-width:none}
-.paginas a:focus-visible{outline-offset:-4px}
-.paginas [aria-current]:focus-visible{outline-color:var(--tinta);outline-offset:-8px} /* dentro de lo blanco, que es donde se ve */
+.secciones{display:flex;align-items:center;gap:4px}
+.seccion{gap:8px;padding:0 12px 0 8px;border:0;border-radius:12px;background:none;color:color-mix(in srgb,var(--texto) 82%,transparent);font:500 var(--t-texto)/1 var(--letra-texto);cursor:pointer;transition:background-color .15s,color .15s}
+.seccion:is([aria-current],[data-aqui]){background-color:color-mix(in srgb,var(--texto) 9%,transparent);color:var(--texto)}
+.seccion:hover,.seccion:has(+:popover-open){background-color:color-mix(in srgb,var(--texto) 18%,transparent);color:var(--texto)}
 
 .yo,.entra{grid-column:3;justify-self:end}
-.yo{gap:12px;max-width:100%;font-weight:600}
+.yo{gap:12px;max-width:100%;padding-right:8px;font-weight:600}
 .yo>span{overflow:hidden;text-overflow:ellipsis}
 .yo:hover>span,.yo[aria-current]>span{text-decoration:underline;text-underline-offset:4px}
 .yo img{display:block;flex:none;width:28px;height:35px;object-fit:cover;border-radius:6px;background:var(--blanco)}
+.cabecera .entra{min-height:36px;border-radius:12px;background:var(--blanco);font-size:var(--t-nota)}
+.cabecera .entra:hover{background:var(--amarillo)}
 
-/* Donde no cabe todo en el renglón, las páginas bajan al siguiente */
-@media(max-width:1199px){
-  .barra{margin-bottom:0}
-  .paginas{display:flex}
-  .secciones nav{display:none}
-  .abierta>a{color:inherit;font-weight:600}
-  .abierta>a b{display:grid}
-}
-/* En el móvil, las secciones van abajo y no se mueven de ahí. Lo que ocupa esa barra, con su aire, es --abajo, para que lo que esté pegado abajo no quede debajo */
+.menu{position:absolute;inset:74px auto auto 50%;translate:-50%;width:min(940px,100vw - 2*var(--lado));margin:0;padding:12px;border:1px solid var(--filo);border-radius:22px;background:color-mix(in srgb,var(--noche) 88%,transparent);backdrop-filter:blur(28px) saturate(1.4);box-shadow:0 30px 80px -20px var(--velo);color:var(--texto)}
+.menu:popover-open{display:grid;grid-template-columns:264px minmax(0,1fr);gap:12px;min-height:340px;animation:cae .22s var(--curva-vuelta)}
+@keyframes cae{from{opacity:0;transform:translateY(-6px)}}
+/* Entre la barra y el menú, para que el ratón no se caiga por el hueco */
+.menu::before{content:"";position:absolute;inset:-12px 0 auto;height:12px}
+
+@media(max-width:1060px){.barra{grid-template-columns:auto minmax(0,1fr) auto}.nombre{display:none}}
+/* En el móvil, las secciones van abajo y no se mueven de ahí, y el menú sale encima de ellas. Lo que ocupa esa barra, con su aire, es --abajo */
 @media(max-width:860px){
-  .barra{grid-template:60px/auto minmax(0,1fr)}
+  .cabecera{padding-block:8px}
+  .barra{grid-template:52px/auto minmax(0,1fr);backdrop-filter:none}
+  .nombre{display:block}
   .yo,.entra{grid-column:2}
-  .secciones{--texto:var(--blanco);position:fixed;inset:auto 8px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--abajo) - 8px);border-radius:28px;background:var(--verde-oscuro);color:var(--texto);box-shadow:var(--sombra-documento)}
-  .abierta{display:contents}
-  .secciones a{display:grid;justify-items:center;align-content:center;gap:4px;height:100%;padding:0;border-radius:28px;color:color-mix(in srgb,var(--texto) 76%,transparent);font-size:var(--t-nota);line-height:1}
-  .secciones a[aria-current]{background-color:color-mix(in srgb,var(--texto) 14%,transparent);color:var(--texto);font-weight:600}
-  .secciones i{display:block}
-  .secciones svg{display:block;width:21px;height:21px;stroke-width:1.75}
-  .secciones a b{position:absolute;top:0;left:calc(50% + 4px)}
-  .paginas{margin-inline:var(--lado)}
-  .cabecera .entra{font-size:var(--t-nota)}
-  .cabecera .entra:not(:global(.hueco)){margin-right:-4px;border:4px solid transparent;background-clip:padding-box} /* se ve más bajo de lo que se puede tocar */
+  .secciones{position:fixed;inset:auto 8px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;height:calc(var(--abajo) - 8px);padding:4px;border:1px solid var(--filo);border-radius:20px;background:color-mix(in srgb,var(--noche) 92%,transparent);backdrop-filter:blur(18px);box-shadow:var(--sombra-documento)}
+  .cabecera .seccion{display:grid;justify-items:center;align-content:center;gap:4px;width:100%;height:100%;min-height:44px;padding:0;border-radius:16px;font-size:var(--t-nota)}
+  .seccion svg{width:23px;height:23px}
+  .cabecera .seccion b{position:absolute;top:0;left:calc(50% + 6px)}
+  .menu{position:fixed;inset:auto 8px calc(var(--abajo) + 8px);translate:none;width:auto;max-height:calc(100dvh - var(--abajo) - 24px);overflow-y:auto;padding:8px}
+  .menu:popover-open{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;animation-name:sube}
+  .menu::before{display:none}
 }
+@keyframes sube{from{opacity:0;transform:translateY(12px)}}
 @media(max-width:350px){.nombre{display:none}}
-@media print{.secciones,.paginas{display:none}}
+@media (prefers-reduced-motion:reduce){.menu:popover-open{animation:none}.seccion{transition:none}}
+@media print{.secciones{display:none}}
