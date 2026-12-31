@@ -7,7 +7,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), E = await import('../src/lib/servidor/equipo.js'), { DA, manda, puede, QUITAR_AL_DIA, ROLES, secciones } = await import('../src/lib/comun/equipo.js'), { panel } = await import('../src/lib/servidor/galletas.js')
-const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/personas', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'administracion/inicio', 'administracion/pendiente', 'administracion/estado', 'administracion/citaciones', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
+const RUTAS = Object.fromEntries(await Promise.all(['administracion/equipo', 'administracion/personas', 'administracion/registro', 'administracion/concursos', 'administracion/ideas', 'administracion/inicio', 'administracion/pendiente', 'administracion/estado', 'administracion/citaciones', 'administracion/postales', 'ideas', 'concursos', 'lista'].map(async r => [r, await import(`../src/app/api/${r}/route.js`)]))), WEB = 'https://ejemplo.test', TEXTO = 'Que los ministerios publiquen un changelog.'
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
@@ -38,7 +38,7 @@ test('de más a menos: superadmin, admin y moderador', () => {
 
 test('a quien no tiene rol le contestan como si no existiera, también con una sesión de pega o desde otra web', async () => {
   const q = await equipo(), antes = await todo(), { clave: aMano } = await L.apunta('carla'); await L.quita('carla', null)
-  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'], ['GET', 'administracion/inicio'], ['GET', 'administracion/pendiente'], ['GET', 'administracion/citaciones'], ['GET', 'administracion/estado'], ['GET', 'administracion/estado?servicios'], ['PUT', 'administracion/estado', { parados: true }], ['POST', 'administracion/estado', { copia: true }], ['PUT', 'administracion/concursos', { id: 'moneda', cierra: true }], ['PUT', 'administracion/ideas', { retirada: 'aaaaaaaaaaaa' }],
+  for (const cookie of [null, `sesion=ana.${clave('ana')}`, `sesion=ada.${clave('otra')}`, `sesion=nadie.${clave('nadie')}`, `sesion=carla.${aMano}`]) for (const [metodo, ruta, datos] of [['GET', 'administracion/equipo'], ['GET', 'administracion/equipo?busca=a'], ['GET', 'administracion/registro'], ['GET', 'administracion/concursos'], ['GET', 'administracion/ideas'], ['GET', 'administracion/personas'], ['GET', 'administracion/personas?n=1'], ['GET', 'administracion/personas?vetos'], ['GET', 'administracion/inicio'], ['GET', 'administracion/pendiente'], ['GET', 'administracion/citaciones'], ['GET', 'administracion/postales'], ['GET', 'administracion/estado'], ['GET', 'administracion/estado?servicios'], ['PUT', 'administracion/estado', { parados: true }], ['POST', 'administracion/estado', { copia: true }], ['PUT', 'administracion/concursos', { id: 'moneda', cierra: true }], ['PUT', 'administracion/ideas', { retirada: 'aaaaaaaaaaaa' }],
     ['PUT', 'administracion/equipo', { n: await numero('ana'), rol: 'admin' }], ['PUT', 'administracion/personas', { n: await numero('berto'), mapa: false }], ['PUT', 'administracion/personas', { n: 9, veto: false }], ['DELETE', 'administracion/personas', { n: await numero('berto'), veta: true }]])
     for (const mas of [{}, { origin: 'http://malo' }]) { const r = await pide(cookie, metodo, ruta, datos, mas); assert.deepEqual([r.c, r.vacia], [404, true], `${metodo} ${ruta} ${cookie}`) }
   assert.deepEqual((await L.todas()).map(g => g.r ?? null), [null, 'admin', 'admin', 'moderador', 'moderador', null, null]); assert.equal(JSON.parse(antes).length, JSON.parse(await todo()).length)
@@ -297,7 +297,7 @@ test('los vetos de una arroba también van en las copias, y no se deshacen si ya
 const ESTADO = 'administracion/estado', suma = l => l.reduce((s, x) => s + x, 0)
 
 test('«La web», con el registro y el estado, es solo del superadmin, y también hacer una copia y parar los cambios', async () => {
-  const q = await equipo(), rutas = rol => secciones(rol).flatMap(([, l]) => l.map(([ruta]) => ruta)); assert.deepEqual(['moderador', 'admin'].map(rutas), Array(2).fill(['', 'personas', 'equipo', 'concursos', 'ideas', 'citaciones'])); assert.deepEqual(rutas('superadmin').slice(-2), ['registro', 'estado']); assert.deepEqual(secciones(undefined), []); assert.ok(!secciones('admin').some(([grupo]) => grupo === 'La web'), 'ni el nombre del grupo')
+  const q = await equipo(), rutas = rol => secciones(rol).flatMap(([, l]) => l.map(([ruta]) => ruta)); assert.deepEqual(['moderador', 'admin'].map(rutas), Array(2).fill(['', 'personas', 'equipo', 'concursos', 'ideas', 'citaciones', 'postales'])); assert.deepEqual(rutas('superadmin').slice(-2), ['registro', 'estado']); assert.deepEqual(secciones(undefined), []); assert.ok(!secciones('admin').some(([grupo]) => grupo === 'La web'), 'ni el nombre del grupo')
   for (const de of ['', '?servicios']) assert.deepEqual(await Promise.all(['mara', 'ada', 'jefa'].map(async a => (await q[a]('GET', ESTADO + de)).c)), [403, 403, 200], de)
   for (const a of ['mara', 'ada']) for (const [metodo, datos] of [['PUT', { parados: true }], ['PUT', { parados: false }], ['POST', { copia: true }]]) assert.equal((await q[a](metodo, ESTADO, datos)).c, 403, `${a} ${metodo}`)
   assert.equal(await L.estaCerrada(), false); assert.deepEqual(await C.copias(), []); assert.equal((await q.jefa('PUT', ESTADO, { parados: true }, { origin: 'http://malo' })).c, 403); for (const parados of [undefined, 1, 'true', null]) assert.equal((await q.jefa('PUT', ESTADO, { parados })).c, 400)
@@ -328,7 +328,7 @@ test('la copia al momento no tapa la de esa noche, vale también con los cambios
 })
 
 test('los topes del día dicen cuánto se ha gastado, y nada de quién', async () => {
-  const q = await equipo(); await idea(q.ana); await idea(q.berto, 'Otra cosa distinta.'); const r = await q.jefa('GET', ESTADO); assert.deepEqual(r.topes.map(t => t.que), ['busca', 'cargos', 'entradas', 'ideas', 'candidaturas']); assert.deepEqual(r.topes.find(t => t.que === 'ideas'), { que: 'ideas', van: 2, de: 300 })
+  const q = await equipo(); await idea(q.ana); await idea(q.berto, 'Otra cosa distinta.'); const r = await q.jefa('GET', ESTADO); assert.deepEqual(r.topes.map(t => t.que), ['busca', 'cargos', 'entradas', 'ideas', 'candidaturas', 'postales']); assert.deepEqual(r.topes.find(t => t.que === 'ideas'), { que: 'ideas', van: 2, de: 300 })
   assert.ok(!/conexion|sal"/.test(JSON.stringify(r)))
 })
 
@@ -344,7 +344,7 @@ test('el inicio cuenta lo de cada día y de los votos solo dice cuántos hay', a
   const q = await equipo(), id = await idea(q.ana), vieja = await idea(q.berto, 'Otra cosa distinta.'); await q.berto('PUT', 'ideas', { id, firma: true }); await q.mara('PUT', 'ideas', { id, firma: true })
   await sql`insert into republica.candidaturas (id, concurso, de, texto) values ('aaaaaaaaaaaa', 'moneda', 'ana', 'El duro')`; for (const de of ['berto', 'milo']) await sql`insert into republica.votos (concurso, candidatura, de) values ('moneda', 'aaaaaaaaaaaa', ${de})`
   await sql`update republica.ideas set cuando = now() - interval '3 days' where id = ${vieja}`; await sql`update republica.personas set alta = null where id = 'jefa'`; await sql`update republica.personas set alta = now() - interval '60 days' where id = 'ada'`
-  const r = await q.mara('GET', 'administracion/inicio'), c = r.cifras; assert.equal(r.dias.length, 30); assert.equal(r.dias.at(-1), new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }).format(new Date())); assert.deepEqual(Object.entries(c).map(([que, { total, dias }]) => [que, total, dias.length, suma(dias)]), [['altas', 7, 30, 5], ['ideas', 2, 30, 2], ['firmas', 2, 30, 2], ['candidaturas', 1, 30, 1], ['votos', 2, 30, 2], ['citas', 0, 30, 0], ['entran', 0, 30, 0]])
+  const r = await q.mara('GET', 'administracion/inicio'), c = r.cifras; assert.equal(r.dias.length, 30); assert.equal(r.dias.at(-1), new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }).format(new Date())); assert.deepEqual(Object.entries(c).map(([que, { total, dias }]) => [que, total, dias.length, suma(dias)]), [['altas', 7, 30, 5], ['ideas', 2, 30, 2], ['firmas', 2, 30, 2], ['candidaturas', 1, 30, 1], ['votos', 2, 30, 2], ['citas', 0, 30, 0], ['entran', 0, 30, 0], ['postales', 0, 30, 0]])
   assert.equal(suma(c.ideas.dias.slice(-2)), 1); assert.deepEqual([r.parados, r.ultimo.length], [false, 8]); assert.ok(!r.ultimo.some(h => /vot/.test(h.que))); assert.ok(!/clave|cuenta/.test(JSON.stringify(r)))
   assert.ok(r.ultimo.every((h, i) => !i || h.t <= r.ultimo[i - 1].t), 'de lo más nuevo a lo más viejo'); assert.ok(r.ultimo.some(h => h.que === 'se-presenta' && h.detalle.con === 'El duro' && h.quien.a === 'ana'))
   await q.mara('DELETE', 'ideas', { id }); for (const a of ['mara', 'ada']) assert.ok((await q[a]('GET', 'administracion/inicio')).ultimo.every(h => ['se-apunta', 'propone', 'se-presenta'].includes(h.que)), 'lo del equipo, solo a quien ve el registro')
@@ -378,8 +378,14 @@ test('todo el equipo ve cuántas citaciones se hacen, con qué motivo y cuánta 
   assert.deepEqual((await q.mara('GET', 'administracion/inicio')).cifras.citas.dias.slice(-3), [3, 0, 4])
 })
 
+test('todo el equipo ve cuántas postales hay y con qué mensaje, y nada de quién escribe a quién', async () => {
+  const q = await equipo(), pon = (n, de, para, m, dias) => sql`insert into republica.postales (id, de, para, provincia, mensaje, cuando, dia) values (${String(n).repeat(24)}, ${de}, ${para}, '28', ${m}, now() - ${dias} * interval '1 day', ((now() - ${dias} * interval '1 day') at time zone 'Europe/Madrid')::date)`
+  await pon(1, 'ana', 'berto', 'bar', 0); await pon(2, 'berto', 'ana', 'bar', 0); await pon(3, 'ana', 'berto', 'wifi', 40)
+  for (const a of ['mara', 'ada', 'jefa']) { const r = await q[a]('GET', 'administracion/postales'); assert.deepEqual(Object.keys(r).sort(), ['c', 'cifras', 'dias', 'galletas', 'mensajes', 'vacia']); assert.deepEqual(r.mensajes.sort((x, y) => y.n - x.n), [{ id: 'bar', n: 2 }, { id: 'wifi', n: 1 }]); assert.deepEqual([r.cifras.postales.total, suma(r.cifras.postales.dias)], [3, 2]); assert.doesNotMatch(JSON.stringify(r), /ana|berto|111/) }
+})
+
 test('con la web vacía el inicio y el estado también salen', async () => {
-  const jefa = await dentro('jefa'), r = await jefa('GET', 'administracion/inicio'); assert.deepEqual(Object.values(r.cifras).map(c => c.total), [1, 0, 0, 0, 0, 0, 0]); assert.deepEqual(r.ultimo.map(h => h.que), ['se-apunta']); const e = await jefa('GET', ESTADO); assert.deepEqual(e.copias, { cuantas: 0, falta: true }); assert.equal(e.parados, null)
+  const jefa = await dentro('jefa'), r = await jefa('GET', 'administracion/inicio'); assert.deepEqual(Object.values(r.cifras).map(c => c.total), [1, 0, 0, 0, 0, 0, 0, 0]); assert.deepEqual(r.ultimo.map(h => h.que), ['se-apunta']); const e = await jefa('GET', ESTADO); assert.deepEqual(e.copias, { cuantas: 0, falta: true }); assert.equal(e.parados, null)
 })
 
 // ---------- Llevar los concursos

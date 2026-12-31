@@ -57,12 +57,21 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Se llega desde el panel, desde la barra y desde el buscador de `/gente`, cuando no encuentra a nadie con esa arroba.
 - La tabla `citaciones` solo lleva dos cuentas por día y por motivo. `citas` sube al pulsar «Citar en X», con `/api/citaciones`, hasta 50 veces al día por conexión. `entran` sube cuando alguien entra por primera vez con el botón de su papel: el motivo va y vuelve de X en la cookie del viaje. El equipo las ve en `/administracion/citaciones`.
 
+**Las postales.** En `/postales` se escribe a quién y se elige qué decirle. Sale de donde vive quien la manda y llega al buzón de la otra persona. Cada una tiene su página, `/postales/` y su `id`, para publicarla en X o romperla.
+
+- La manda quien ha entrado con X y ha dicho dónde vive, y se le puede mandar a quien sale en el mapa. A quien aún no ha entrado con X le espera en el buzón. Una al día a cada persona, y diez al día en total. Las reglas están en `src/lib/servidor/postales.js`.
+- Los mensajes están en `src/lib/comun/postales.js`. Son los que son por lo mismo que los motivos de las citaciones, y su `id` se guarda con cada postal, así que no se cambia. Tienen que caber en el dibujo, y lo mira `test/postales.test.mjs`.
+- A quien no está en la lista y a quien se ha quitado del mapa se les trata igual, para no decir quién está.
+- La página de una la abre cualquiera que tenga el enlace: por eso el `id` es largo y al azar, no sale en los buscadores, no se cuenta en las visitas ni se escribe en el pie.
+- El sello lleva el escudo y no una cara: las caras en los sellos son de los fundadores.
+- El equipo ve cuántas hay y con qué mensaje en `/administracion/postales`. Quién escribe a quién, no.
+
 **El Boletín Oficial del Simcluster, o BOS.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
 
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
 
-**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada y cada citación, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
+**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada, cada citación y cada postal, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar, la de las postales y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
 - La de cada concurso sin cerrar es la misma papeleta, con `?de=` y su `id`. Si todavía no se vota, dice desde cuándo.
@@ -115,7 +124,7 @@ Que espere no es que esté cerrado: no ha ganado nadie, y `/api/concursos` conte
 
 **El retrato para X**, en `/perfil#retrato`, son dos imágenes para ponerse en X: la foto con el aro de la República, grabada o tal cual, y una cabecera con el cargo y dónde vives. Las dibuja el navegador y no se guardan ni se mandan a ningún sitio. Las sube cada cual: la web no puede cambiar nada en X.
 
-**El buzón**, en `/perfil`, reúne lo que te ha pasado y lo que te toca: tu alta y tu nombramiento, quien llega a tu provincia, las firmas de tus ideas, cómo va tu candidatura o que te falta votar. Las cartas no se guardan en ningún sitio: las escribe el navegador con lo que ya contestan `/api/panel`, `/api/ideas` y `/api/concursos`, así que quien estaba de antes encuentra también las suyas. De un voto solo se dice el recuento. Cuáles has abierto se apunta en tu navegador, y las que quedan son el número que sale encima de tu foto en la barra.
+**El buzón**, en `/perfil`, reúne lo que te ha pasado y lo que te toca: tu alta y tu nombramiento, quien llega a tu provincia, las firmas de tus ideas, cómo va tu candidatura o que te falta votar. Las cartas, menos las postales, no se guardan en ningún sitio: las escribe el navegador con lo que ya contestan `/api/panel`, `/api/ideas` y `/api/concursos`, así que quien estaba de antes encuentra también las suyas. De un voto solo se dice el recuento. Cuáles has abierto se apunta en tu navegador, y las que quedan son el número que sale encima de tu foto en la barra.
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
@@ -208,6 +217,7 @@ Para añadir algo que pueda hacer el equipo:
 | Qué países hay y cómo se llama cada embajada | `src/lib/comun/embajadas.js` |
 | Las páginas de las provincias y lo que se cuenta de ellas en X | `src/componentes/provincias`; las cuentas, en `src/lib/comun/provincia.js` y `src/lib/comun/panel.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | Las citaciones y sus motivos | `src/componentes/citaciones` y `src/lib/comun/citaciones.js`; la imagen de X, en `src/lib/servidor/tarjeta.js`; lo que ve el equipo, en `src/componentes/administracion/Citaciones.jsx` y `src/lib/servidor/citaciones.js` |
+| Las postales y sus mensajes | Las páginas, en `src/componentes/postales`; los mensajes, en `src/lib/comun/postales.js`; el dibujo, en `src/lib/comun/postal.js`; quién puede mandar una y a quién, en `src/lib/servidor/postales.js`; lo que ve el equipo, en `src/componentes/administracion/Postales.jsx` |
 | El Boletín Oficial | `src/componentes/boletin`; qué sale en cada número, en `src/lib/comun/boletin.js`. El resumen del panel va aparte, en `src/lib/comun/panel.js` |
 | La página de la gente y el cargo del día | `src/componentes/gente` y `src/lib/comun/gente.js` |
 | Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; el latón y el esmalte de la placa, en `chapa.js`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |

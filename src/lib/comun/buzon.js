@@ -1,8 +1,9 @@
-// El buzón de cada persona: lo que le ha pasado en el país, en cartas. No se guarda ninguna: salen de lo que contestan /api/panel, /api/concursos e /api/ideas, y cada navegador recuerda cuáles ha abierto
+// El buzón de cada persona: lo que le ha pasado en el país, en cartas. No se guarda ninguna: salen de lo que contestan /api/panel, /api/concursos, /api/ideas y /api/postales, y cada navegador recuerda cuáles ha abierto
 // De los votos solo se dice cuántos hay. Quién vota a quién no lo sabe ni el buzón
 import { cierra, concurso, enFrase, primera } from './concursos.js'
-import { embajada, FUERA, ruta } from './embajadas.js'
+import { embajada, FUERA, ruta, sitio } from './embajadas.js'
 import { cuentaDerbi, derbi, diaDe, FUNDACION, num, numero, puesto, tareas } from './panel.js'
+import { escribeA, MENSAJES } from './postales.js'
 import { PROVINCIAS, rutaDe } from './provincias.js'
 import { suyas, visados } from './visados.js'
 
@@ -13,9 +14,9 @@ const nombre = p => PROVINCIAS[p][1], personas = n => n === 1 ? 'una persona' : 
 // Lo que está pendiente sale de las tareas del panel: quién lo manda y, si hace falta, otro asunto
 const MANDA = { sellar: ['Registro Civil', 'sello', 'Tu DNIA está sin sellar'], salir: ['Padrón Municipal', 'mapa', 'No sales en el mapa'], empadronarse: ['Padrón Municipal', 'sitio', 'Falta tu provincia'], cargo: ['Oficina de Empleo', 'paro', 'Sigues sin cargo'], pais: ['Cuerpo Diplomático', 'avion', 'Falta decir en qué país vives'], votar: ['Junta Electoral', 'voto', 'Te falta votar'] }
 
-// g: quién eres, como lo dice /api/lista. c: lo que da cuentas(), con concursos e ideas pedidos con ?mias. concursos: los que contesta /api/concursos
-// Cada carta: { id, v, de, icono, asunto, t, dice, cita, gente, haz, pendiente }. v cambia cuando cambia lo que cuenta, y entonces vuelve a estar sin abrir. t: cuándo pasó, si se sabe. dice: sus párrafos. haz: [qué se puede hacer, dónde]. pendiente: te pide algo, y sigue ahí hasta que lo haces
-export function cartas(g, c, concursos = [], ahora = Date.now()) {
+// g: quién eres, como lo dice /api/lista. c: lo que da cuentas(), con concursos e ideas pedidos con ?mias. concursos: los que contesta /api/concursos. postales: las que te han mandado, que sí se guardan
+// Cada carta: { id, v, de, icono, asunto, t, dice, cita, gente, haz, pendiente }. v cambia cuando cambia lo que cuenta, y entonces vuelve a estar sin abrir. t: cuándo pasó, si se sabe. dice: sus párrafos. haz: [qué se puede hacer, dónde]. pendiente: te pide algo, y sigue ahí hasta que lo haces. postal: es una postal, y va sin sobre
+export function cartas(g, c, concursos = [], ahora = Date.now(), postales = []) {
   const alta = g.t ?? new Date(FUNDACION).toISOString(), desde = l => l.filter(x => x.t && x.t > alta), yo = x => misma(x.a, g.a), carta = (id, de, icono, asunto, resto) => ({ id, v: 1, de, icono, asunto, ...resto })
   const toca = tareas(g, c, true).filter(x => MANDA[x.id]).map(x => {
     const [de, icono, asunto] = MANDA[x.id], v = x.id === 'votar' && c.concurso
@@ -50,7 +51,8 @@ export function cartas(g, c, concursos = [], ahora = Date.now()) {
     g.k && carta('cargo', 'Registro Civil', 'paro', 'Tu nombramiento', { v: g.k[0], t: alta, dice: [`Se te nombra ${g.k[0]}. ${g.k[1]}.`, 'El cargo no tiene sueldo ni horario, y no lo lleva nadie más.'], haz: ['Ver los trámites', '#tramites'] }),
     carta('alta', 'Registro Civil', 'personas', 'Ya constas', { t: alta, dice: [`Te corresponde el DNIA número ${num(g.n)}. Vale hasta que se caiga producción.`, `Tu alta sale en el Boletín Oficial, BOS núm. ${num(numero(new Date(alta)))}.`], haz: ['Leer el BOS', `/boletin/${numero(new Date(alta))}`] }),
   ].filter(Boolean)
-  const conFecha = [...cerrados, ...llegan, ...abre, ...estrena, ...hitos].sort((x, y) => (y.t ?? '') < (x.t ?? '') ? -1 : 1)
+  const correo = postales.map(x => carta(`postal:${x.id}`, `Postal de ${sitio(x.p, x.e)}`, 'postales', `Te escribe @${x.de.a}`, { t: x.t, postal: x, dice: [MENSAJES[x.m]], haz: ['Contestar', escribeA(x.de.a)] }))
+  const conFecha = [...correo, ...cerrados, ...llegan, ...abre, ...estrena, ...hitos].sort((x, y) => (y.t ?? '') < (x.t ?? '') ? -1 : 1)
   return [...toca, ...porVotos, ...porFirmas, ...conFecha, ...nuevas]
 }
 

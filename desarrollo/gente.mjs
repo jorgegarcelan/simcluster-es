@@ -32,7 +32,7 @@ Request.prototype.json = async function () { const d = await lee.call(this); apu
 pega.tuit = id => { const a = autores.get(id); return a && [a, 'Otro viernes, otro despliegue.'] }
 pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
-const { MOTIVOS } = await import('../src/lib/comun/citaciones.js'), { apunta, entra, nombra, situa, todas } = await import('../src/lib/servidor/lista.js'), { firma, propone } = await import('../src/lib/servidor/ideas.js'), { cambia } = await import('../src/lib/servidor/base.js')
+const { MOTIVOS } = await import('../src/lib/comun/citaciones.js'), { MENSAJES } = await import('../src/lib/comun/postales.js'), { apunta, entra, nombra, situa, todas, vive } = await import('../src/lib/servidor/lista.js'), { firma, propone } = await import('../src/lib/servidor/ideas.js'), { cambia } = await import('../src/lib/servidor/base.js')
 const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)], PAISES = ['PT', 'PT', 'PT', 'MX', 'GB', 'DE', null]
 const IDEAS = [ // [etapa, texto, cuántas firmas]. O, en vez de la etapa, { articulo }: una enmienda a ese artículo
   [{ articulo: 'capital' }, 'La capital será localhost, pero en verano se trasladará a 0.0.0.0 para que la vea todo el mundo.', 12],
@@ -67,6 +67,9 @@ if (!(await todas()).length) {
   }
   // Las citaciones de las dos últimas semanas. Hay motivos que no usa nadie
   await cambia(async sql => { for (let i = 0; i < 14; i++) for (const por of Object.keys(MOTIVOS).slice(0, 7)) { const n = Math.floor(Math.random() * 4); if (n) await sql`insert into republica.citaciones (dia, motivo, citas, entran) values (current_date - ${i}::int, ${por}, ${n}, ${+(n > 2)})` } })
+  // Postales de las dos últimas semanas, entre quienes salen en el mapa
+  const viven = (await todas()).filter(g => vive(g) && !g.x)
+  await cambia(async sql => { for (let i = 0; i < 60; i++) { const de = uno(viven), para = uno(viven), dias = Math.floor(Math.random() * 14); if (de.j && de !== para) await sql`insert into republica.postales (id, de, para, provincia, pais, mensaje, cuando, dia) values (${randomBytes(12).toString('hex')}, ${de.a}, ${para.a}, ${vive(de)}, ${de.e ?? null}::text, ${uno(Object.keys(MENSAJES))}, now() - ${dias}::int * interval '1 day', ((now() - ${dias}::int * interval '1 day') at time zone 'Europe/Madrid')::date) on conflict do nothing` } })
   // Directamente en las tablas, para que haya algo que ver también cuando el concurso se haya cerrado
   await cambia(async sql => {
     const sinEmpezar = CONCURSOS.filter(c => c.desde && !c.aplazado && new Date(c.desde) > new Date()).map(c => c.id) // ahí todavía no se ha podido presentar nadie

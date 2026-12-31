@@ -14,12 +14,13 @@ import { Icono } from '../diseno/Icono.jsx'
 import { Ideas } from './Ideas.jsx'
 import { Inicio } from './Inicio.jsx'
 import { Personas } from './Personas.jsx'
+import { Postales } from './Postales.jsx'
 import { Registro } from './Registro.jsx'
 import { useNuevo } from './useNuevo.js'
 import { useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, citaciones: Citaciones, registro: Registro, estado: EstadoWeb }
+const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, citaciones: Citaciones, postales: Postales, registro: Registro, estado: EstadoWeb }
 
 // Las que están siempre a mano en el móvil, con un nombre que quepa. Las demás salen en «Más»
 const A_MANO = [['', 'Inicio'], ['personas', 'Personas'], ['concursos', 'Concursos'], ['ideas', 'Ideas']]

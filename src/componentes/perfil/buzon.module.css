@@ -36,7 +36,8 @@
 
 /* El labio, por delante de las cartas, con la placa de quién vive aquí */
 .labio{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px var(--sep-2);min-height:72px;padding:12px var(--sep-3);background:var(--chapa);box-shadow:0 -1px 0 var(--amarillo-claro),0 -2px 0 var(--canto),0 -8px 16px -4px color-mix(in srgb,var(--noche) 70%,transparent)}
-.labio>div{display:flex;flex-wrap:wrap;gap:0 var(--sep-2)}
+.labio>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sep-2)}
+.labio a{display:flex;align-items:center}
 .placa{max-width:100%;padding:8px 12px;border-radius:4px;background:linear-gradient(118deg,color-mix(in srgb,var(--blanco) 60%,transparent) 30%,transparent 31%),var(--papel);box-shadow:0 0 0 1px var(--canto),inset 0 1px 3px color-mix(in srgb,var(--sepia) 50%,transparent);font:var(--t-nota)/1.3 var(--letra-maquina);overflow-wrap:anywhere}
 
 /* La carta abierta, encima de todo, con el sobre del que sale */
@@ -59,12 +60,17 @@
 .cierre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-top:auto;padding-top:var(--sep-3)}
 .tampon{margin-left:auto;padding:8px 16px;border:2px solid currentColor;border-radius:4px;color:var(--boli);font:700 var(--t-nota)/1.3 var(--letra-maquina);text-align:center;rotate:-5deg;filter:url(#tinta-1)}
 .tampon b{display:block;font-size:var(--t-lectura)}
+/* Una postal va sin sobre, con sus dos caras */
+.postal{padding:12px 4px 0}
+.postal:focus{outline:none}
+.contesta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.contesta :global(.hueco){--fondo:var(--blanco);border-color:transparent;background:var(--blanco);color:var(--tinta)}
 .mandos{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 0 4px}
 .mandos button{--fondo:var(--blanco);border-color:transparent;background:var(--blanco);color:var(--tinta)}
 .mandos svg{width:16px;height:16px;margin-left:8px;stroke-width:2.4}
 
 @media (prefers-reduced-motion:no-preference){
-  .salida>:nth-child(2){animation:sale .6s var(--curva-vuelta)}
+  .salida>:nth-child(2),.postal{animation:sale .6s var(--curva-vuelta)}
 }
 @keyframes sale{0%{translate:0 180px}}
 @media (prefers-reduced-motion:reduce){.hueco button{transition:none}}

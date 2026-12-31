@@ -1,4 +1,4 @@
-// La lista: la única puerta a las tablas de Postgres, junto con ideas.js y concursos.js, que pasan por aquí para cambiar algo. Qué guarda cada una está en db/migraciones
+// La lista: la única puerta a las tablas de Postgres, junto con ideas.js, concursos.js y postales.js, que pasan por aquí para cambiar algo. Qué guarda cada una está en db/migraciones
 import { createHash, randomBytes } from 'node:crypto'
 import { del } from '@vercel/blob'
 import { SUPERADMIN } from '../comun/equipo.js'
@@ -9,7 +9,7 @@ import { asunto } from './cargo.js'
 import { ficheros } from './imagenes.js'
 
 // Al día, desde una misma conexión y entre todo el mundo. Todo esto cuesta dinero: lo que más, buscar tuits; lo que menos, el cargo de un enlace
-const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], vueltas: [30, Infinity], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity], citas: [50, Infinity] }
+const TOPES = { altas: [20, Infinity], busca: [10, 100], cargos: [20, 1000], vueltas: [30, Infinity], entradas: [30, 1000], ideas: [10, 300], firmas: [300, Infinity], candidaturas: [20, 500], votos: [300, Infinity], citas: [50, Infinity], postales: [10, 1000] }
 const CAMBIOS = 3 // veces que cada persona puede cambiar de cargo pegando otro tuit
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 32)
 

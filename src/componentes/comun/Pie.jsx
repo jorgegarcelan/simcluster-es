@@ -18,7 +18,7 @@ const CALLADAS = [null, 'u', 'administracion', '/_not-found']
 const caja = (w, h) => { const lado = Math.min(40, Math.max(16, w * .024)); return { x: lado, base: h * .84, ancho: w - 2 * lado } }
 
 export function Pie() {
-  const ruta = usePathname(), pagina = CALLADAS.includes(useSelectedLayoutSegment()) ? 'republica del simcluster' : ruta.slice(1)
+  const ruta = usePathname(), pagina = CALLADAS.includes(useSelectedLayoutSegment()) ? 'republica del simcluster' : ruta.slice(1).replace(/^postales\/.+/, 'postales') // lo que sigue es la llave de la postal
   return (
     <footer className={`noche ${css.pie}`}>
       <div className={css.arriba}>

@@ -30,6 +30,8 @@ export function lineas(x, t, max, letra = `600 48px ${TEXTO}`) { // una si cabe;
   const n = l.map((_, i) => i).slice(1).sort((a, b) => Math.max(ancho(0, a), ancho(a)) - Math.max(ancho(0, b), ancho(b)))[0]
   return [l.slice(0, n).join(' '), l.slice(n).join(' ')]
 }
+// En los renglones que hagan falta
+export const renglones = (x, t, max, letra) => { x.font = letra; return t.split(' ').reduce((l, p) => { const con = `${l.at(-1)} ${p}`; return x.measureText(con).width <= max ? [...l.slice(0, -1), con] : [...l, p] }, ['']).map(t => t.trim()).filter(Boolean) }
 function roseta(x, cx, cy, R, k, d, color, ancho = 1) {
   x.strokeStyle = color; x.lineWidth = ancho; x.beginPath()
   for (let i = 0; i <= 2400; i++) { const t = i / 2400 * Math.PI * 2 * 7, r = R * (.72 + d * Math.cos(k * t / 7)); x[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(t), cy + r * Math.sin(t)) }

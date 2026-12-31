@@ -9,7 +9,7 @@ const AHORA = +new Date(concurso('moneda').hasta) - 9 * 864e5, hace = d => new D
 const alguien = (a, d, mas) => ({ a: `demo_${a}`, ver: `/u/demo_${a}`, k: 'Notario/a', j: true, t: hace(d), ...mas }), ana = { a: 'demo_ana', n: 2, t: hace(20), p: '28', k: ['Notario/a de Cables', 'Por los cables'], m: true, j: true, abrio: [] }
 const GENTE = [alguien('leo', 30, { p: '28' }), alguien('ana', 20, { p: '28' }), alguien('eva', 10, { p: '28' }), alguien('iker', 10, { p: '28' }), alguien('sol', 3, { p: '08' }), alguien('teo', 1, { p: '28' })]
 const candidatura = (a, texto, votos, mas) => ({ id: `id-${a}`, a: `demo_${a}`, ver: '/u/x', texto, votos, t: hace(5), ...mas }), idea = (a, firmas, mas) => ({ id: `i-${a}`, a: `demo_${a}`, ver: '/u/x', etapa: 'concursos', texto: `Idea de ${a}`, t: hace(4), firmas, ultimas: ['demo_leo'], ...mas })
-const mira = (g = ana, { concursos = [], ideas = [], gente = GENTE, estrenos = [] } = {}) => cartas(g, cuentas({ gente, estrenos, concursos, ideas }, AHORA), concursos, AHORA), ids = (...x) => mira(...x).map(c => c.id)
+const mira = (g = ana, { concursos = [], ideas = [], gente = GENTE, estrenos = [], postales = [] } = {}) => cartas(g, cuentas({ gente, estrenos, concursos, ideas }, AHORA), concursos, AHORA, postales), ids = (...x) => mira(...x).map(c => c.id)
 const moneda = (candidaturas, mas) => [{ id: 'moneda', abierto: true, candidaturas, ...mas }]
 
 test('quien acaba de llegar tiene su alta y su nombramiento, y a quien ya estaba no le falta nada', () => {
@@ -49,4 +49,9 @@ test('tus cifras cuentan lo tuyo y dicen dónde se mueve cada una', () => {
   const concursos = moneda([candidatura('ana', 'El token', 4, { mia: true })]), ideas = [idea('ana', 2), idea('leo', 9)], l = tuyas(ana, cuentas({ gente: GENTE, concursos, ideas }, AHORA), concursos), de = id => l.find(x => x.id === id)
   assert.deepEqual([de('numero').vale, de('firmas').vale, de('votos').vale, de('provincia').vale], ['2', '2', '4', '1.ª']); assert.equal(de('numero').nota, 'Después han llegado 4 personas'); assert.ok(de('visados').parte > 0 && de('visados').parte <= 1)
   for (const g of [{ ...ana, p: null, sitio: true }, { ...ana, p: '00' }, { ...ana, p: '00', e: 'PT' }, { a: 'demo_nadie', n: 9, abrio: [] }]) for (const x of tuyas(g, cuentas({ gente: GENTE, concursos: [], ideas: [] }, AHORA))) assert.ok(x.vale && x.nota && x.haz.length === 2, x.id)
+})
+
+test('las postales llegan por su fecha, con lo que dicen y con quién contestar', () => {
+  const postales = [{ id: 'a'.repeat(24), de: { a: 'demo_leo', ver: '/u/demo_leo' }, p: '28', m: 'bar', t: hace(1.5) }, { id: 'b'.repeat(24), de: { a: 'demo_uma' }, p: '00', e: 'PT', m: 'wifi', t: hace(12) }], l = mira(ana, { postales }), suyas = l.filter(c => c.postal)
+  assert.deepEqual(suyas.map(c => [c.de, c.asunto, c.haz[1]]), [['Postal de RAMdrid', 'Te escribe @demo_leo', '/postales?a=demo_leo'], ['Postal de Portugal', 'Te escribe @demo_uma', '/postales?a=demo_uma']]); assert.match(suyas[0].dice[0], /enchufes/); assert.ok(l.indexOf(suyas[0]) < l.indexOf(suyas[1])); assert.ok(suyas.every(c => !c.pendiente))
 })

@@ -3,12 +3,14 @@ import { cuantoMas, sinAbrir } from '../../lib/comun/buzon.js'
 import { numeroDnia } from '../../lib/comun/dnia.js'
 import { enLargo, sitio } from '../../lib/comun/embajadas.js'
 import { num } from '../../lib/comun/panel.js'
+import { rutaDePostal } from '../../lib/comun/postales.js'
 import { abre, useBuzon } from '../comun/buzon.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import { Sobre } from '../diseno/Sobre.jsx'
 import { Va } from '../panel/piezas.jsx'
+import { Postal } from '../postales/Postal.jsx'
 import css from './buzon.module.css'
 
 const corta = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }), dia = t => corta.format(new Date(t)).replace('.', ''), DE_ENTRADA = 5
@@ -40,6 +42,7 @@ export function Buzon({ g, falla, pide }) {
         <div>
           {falla && !l && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
           {l?.length > DE_ENTRADA && <button className="enlace" type="button" aria-expanded={todas} onClick={() => ponTodas(!todas)}>{todas ? 'Ver menos' : `Ver las ${l.length}`}</button>}
+          {g.j && <Va a="/postales" className="enlace">Escribir una postal</Va>}
           {quedan.length > 1 && <button className="enlace" type="button" onClick={() => abre(quedan)}>Dar todas por abiertas</button>}
         </div>
       </div>
@@ -56,9 +59,14 @@ function Carta({ c, g, otra, lee, cierra }) {
   const ref = useRef(null), papel = useRef(null)
   useEffect(() => { ref.current.showModal() }, [])
   useEffect(() => { ref.current.scrollTop = 0; papel.current.focus({ preventScroll: true }) }, [c.id])
+  const p = c.postal && { ...c.postal, de: c.postal.de.a, para: g.a, donde: g.p && [g.p, g.e] }
   return (
     <dialog className={css.carta} ref={ref} onClose={cierra} onClick={e => { if (e.target === ref.current) ref.current.close() }} aria-labelledby="asunto">
-      <Sobre abierto key={c.id} de={c.de} a={`@${g.a}`} donde={g.p ? sitio(g.p, g.e) : 'Donde esté'} sello={c.pendiente && 'Urgente'} className={css.salida}>
+      {p ? <article className={css.postal} ref={papel} tabIndex={-1} key={c.id}>
+        <h2 id="asunto" className="oculto">{c.asunto}</h2>
+        <Postal d={p} />
+        <div className={css.contesta}><Va a={c.haz[1]} className="boton">{c.haz[0]}</Va><Va a={rutaDePostal(p.id)} className="boton hueco">Publicarla o romperla</Va></div>
+      </article> : <Sobre abierto key={c.id} de={c.de} a={`@${g.a}`} donde={g.p ? sitio(g.p, g.e) : 'Donde esté'} sello={c.pendiente && 'Urgente'} className={css.salida}>
       <article className={css.papel} ref={papel} tabIndex={-1}>
         <header><Escudo hueco="var(--papel-claro)" /><p><b>República del Simcluster</b>{c.de}</p>{c.t && <time dateTime={c.t}>{enLargo(c.t)}</time>}</header>
         <p className={css.para}>Para @{g.a}, DNIA {numeroDnia(g.n)}</p>
@@ -72,7 +80,7 @@ function Carta({ c, g, otra, lee, cierra }) {
           <p className={css.tampon} aria-hidden="true">Registro de salida<b>{c.t ? dia(c.t) : 'Sin fecha'}</b></p>
         </div>
       </article>
-      </Sobre>
+      </Sobre>}
       <div className={css.mandos}>
         <button className="boton hueco" type="button" onClick={() => ref.current.close()}>Cerrar</button>
         {otra && <button className="boton hueco" type="button" onClick={() => lee(otra)}>Abrir la siguiente<Icono de="va" /></button>}

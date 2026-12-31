@@ -28,8 +28,9 @@ Entra con X y, en [tu perfil](https://republicadelsimcluster.tech/perfil), pulsa
 - Si [el equipo](#quién-puede-ver-y-cambiar-qué) veta tu cuenta de X, su número, el que tenías en la lista, quién la vetó y cuándo. Si no sabíamos el número de la cuenta, tu arroba, hasta que alguien intente entrar con ella. Es lo que impide que esa cuenta vuelva a entrar, y se borra al levantar el veto.
 - Lo que hace el equipo con lo de otras personas, en el [registro](#el-registro).
 - Para los topes diarios, un resumen de la IP con una sal que cambia cada día. La IP no se guarda.
-- De cada visita, para saber cuánta gente entra y desde dónde: la página, la hora, la web de la que vienes, el país, la región y la ciudad, el aparato, el sistema y el navegador. Lo cuenta [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), sin cookies y sin tu arroba. Para no contarte dos veces usa un resumen de la petición, que tira a las 24 horas. De los pasaportes y de las citaciones solo se apunta que se ha abierto uno, no de quién.
+- De cada visita, para saber cuánta gente entra y desde dónde: la página, la hora, la web de la que vienes, el país, la región y la ciudad, el aparato, el sistema y el navegador. Lo cuenta [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy), sin cookies y sin tu arroba. Para no contarte dos veces usa un resumen de la petición, que tira a las 24 horas. De los pasaportes, de las citaciones y de las postales solo se apunta que se ha abierto uno, no de quién.
 - De las citaciones, solo cuántas se hacen cada día con cada motivo, y cuánta gente entra con X por primera vez desde una. No se guarda a quién se cita, quién cita ni quién ha entrado así: la arroba va en la dirección del papel. Los motivos son una lista cerrada, para que nadie use el papel para insultar. No llevan foto, los buscadores no las enseñan y solo dicen que alguien ya ha entrado si sale en el mapa.
+- De las postales, quién la manda, a quién, desde qué provincia o país, el mensaje y cuándo. Quien la recibe la ve en su buzón, si ha entrado con X. Cada una tiene su enlace, con una clave al azar: la ve quien lo tenga, así que publicarla en X es enseñarla. Los buscadores no las guardan. La puede romper quien la mandó o quien la recibió, y se borra para las dos partes. Si una se quita de la lista, se borran las que mandó y las que recibió. Los mensajes son una lista cerrada, para que nadie use el correo para insultar, y solo se escribe a quien sale en el mapa.
 - En tu navegador, lo que lleva tu DNIA, los avisos de los concursos que ya has visto y lo que tengas a medio escribir. En el de quien lleva la web, además, hasta cuándo ha mirado cada sección de `/administracion`. De ahí no sale.
 
 Tus tuits y tu bio no se guardan en la lista. La bio va en una cookie de tu navegador, que caduca en una hora. Para sacar el cargo se le mandan a un servicio externo de IA la arroba, la bio y los tuits que son públicos, con la opción de no almacenar la conversación. Ese servicio puede retenerlos hasta 30 días para vigilar abusos. También se le manda lo que presentas a un concurso, el nombre, el porqué y las imágenes, sin decir de quién es, para que diga si hay insultos, odio, sexo o violencia antes de publicarlo.
@@ -38,7 +39,7 @@ En el mapa se ven la arroba, la foto, la provincia, el país de quien vive fuera
 
 En Fundadores se ven el usuario y la foto públicos de GitHub de quien ha cambiado el código o propuesto un nombre que se ha quedado, y la arroba de quien ha ganado un concurso. También la de quien publicó el DNI del que sale la idea, con su foto mientras salga en el mapa. De GitHub no se guarda nada: se le pregunta cada hora.
 
-Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos, la fecha y el ganador de cada concurso y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. El superadmin puede hacer otra en cualquier momento, que lleva lo mismo. Todas se borran a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
+Cada noche se guarda una copia de la lista en el almacén privado de Vercel, con las ideas, las firmas, los votos, las postales, la fecha y el ganador de cada concurso y las cuentas vetadas, sin los topes diarios y sin las imágenes de los concursos, de las que solo lleva el nombre. El superadmin puede hacer otra en cualquier momento, que lleva lo mismo. Todas se borran a los 14 días, así que quien se quita de la lista desaparece también de las copias en ese plazo.
 
 ## Quién puede ver y cambiar qué
 
@@ -56,7 +57,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 | Ponerle un cargo escrito a mano | No | No | Sí |
 | Quitar a otra persona de la lista y vetar su cuenta de X | No | Hasta 10 personas en 24 horas | Sí |
 | Ver las cuentas vetadas y levantar un veto | No | Sí, menos los que pone el superadmin | Sí |
-| Ver cuántas personas, ideas, firmas, candidaturas, votos y citaciones llegan cada día, y cuánta gente ha puesto su provincia, tiene cargo, ha entrado con X y ha participado | Sí | Sí | Sí |
+| Ver cuántas personas, ideas, firmas, candidaturas, votos, citaciones y postales llegan cada día, y cuánta gente ha puesto su provincia, tiene cargo, ha entrado con X y ha participado | Sí | Sí | Sí |
 | Ver el registro de lo que hace el equipo | No | No | Sí |
 | Ver el estado: los topes del día, cuándo se hizo la última copia y si responden los servicios de fuera | No | No | Sí |
 | Hacer una copia y parar los cambios en toda la web | No | No | Sí |
@@ -72,6 +73,7 @@ Además de cada cual con lo suyo, hay un equipo que lleva la web desde `/adminis
 - El rol va con la persona, no con su arroba. Para tenerlo hay que haber entrado con X, y si alguien deja su arroba, quien se quede con ella no se queda con el rol. Quien se quita de la lista lo pierde.
 - El permiso se comprueba en el servidor en cada página, en cada consulta y en cada cambio. A quien no tiene un rol le contesta como si `/administracion` no existiera.
 - El voto de un concurso es secreto también para el equipo: `/administracion` enseña el recuento de cada candidatura, como la web, y cuántos votos ha habido cada día entre todas. Al contar cuánta gente ha participado entra quien solo ha votado, sin decir quién es ni que ha sido con un voto.
+- De las postales, el equipo ve cuántas hay y con qué mensaje. Quién escribe a quién no lo enseña `/administracion`.
 - El superadmin no elige qué gana un concurso: solo puede apuntar la candidatura más votada, y con el concurso ya cerrado. De la que gana se guarda el nombre, y se queda aunque quien la presentó se quite de la lista.
 - Con los cambios parados se puede mirar todo, pero nadie puede entrar con X ni cambiar nada, tampoco el equipo. Eso incluye quitarse de la lista: hay que esperar a que se reanuden. Cerrar la sesión sí se puede.
 - El estado no enseña claves, ni qué plan tienen los servicios de fuera, ni cuánto se paga. De los topes solo dice cuánto se ha gastado entre todo el mundo, no quién. Las copias no se pueden ver, bajar ni restaurar desde la web.

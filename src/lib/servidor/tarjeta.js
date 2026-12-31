@@ -14,6 +14,8 @@ import { MUESTRA } from '../comun/disenos.js'
 import { nivel } from '../../componentes/mapa/provinciasDelMapa.js'
 import { grabado, plancha } from '../comun/grabado.js'
 import { caja, enCartel } from '../comun/provincia.js'
+import { ALTO, ANCHO, anverso, reverso } from '../comun/postal.js'
+import { MENSAJE } from '../comun/postales.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import { enRelieve } from '../comun/relieve.js'
 import { foto } from './foto.js'
@@ -194,6 +196,13 @@ export async function citacion(a, por) {
     pon('Motivo', 140, 368, { s: 28 }); for (const [i, t] of lineas(x, MOTIVOS[motivo(por)], 640, `400 50px ${FIRMA}`).entries()) pon(t, 140, 424 + i * 56, { f: FIRMA, p: 400, s: 50, c: BOLI, max: 660 })
     papel(x, 938, 424, -.12, () => { x.globalAlpha = .9; x.strokeStyle = BOLI; x.lineWidth = 7; x.strokeRect(-132, -46, 264, 92); x.lineWidth = 2; x.strokeRect(-122, -36, 244, 72); pon('URGENTE', 0, 16, { ...CHICA, s: 43, c: BOLI, a: 'center', max: 222 }) })
   }) })
+  return guarda(cv)
+}
+
+// Una postal, por los dos lados. d: la que da una() en postales.js. Sin ella, la de la página donde se escriben, que no es de nadie
+export async function postal(d = { p: '44', de: 'tú', m: MENSAJE }) {
+  const { cv, x } = await lienzo()
+  for (const [X, Y, giro, k, cara] of [[336, 246, -.05, .68, anverso], [846, 378, .035, .72, reverso]]) papel(x, X, Y, giro, () => { x.scale(k, k); x.translate(-ANCHO / 2, -ALTO / 2); sombra(x, () => { x.fillStyle = '#fff'; x.fillRect(0, 0, ANCHO, ALTO) }); cara(x, d) })
   return guarda(cv)
 }
 

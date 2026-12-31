@@ -9,7 +9,7 @@ import { useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-export const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas' }
+export const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas', postales: 'Postales' }
 export const SERVICIOS = { base: 'Base de datos', almacen: 'Fotos y copias', x: 'X', ia: 'IA externa' }
 export const COMO = { bien: 'Responde', mal: 'No responde', sinClave: 'Falta su clave', clave: 'No acepta la clave' }
 const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' })

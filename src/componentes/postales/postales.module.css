@@ -1,0 +1,21 @@
+/* Los dos lados de una postal. El que se lee va encima, y del otro tapa solo una esquina: si no, no se vería la forma de la provincia */
+.postal{container-type:inline-size;width:100%}
+.postal>div{display:grid}
+.postal canvas{display:block;width:57%;height:auto;filter:var(--sombra-objeto)}
+.postal canvas:first-child{margin-left:1%;rotate:-3deg}
+.postal canvas:last-child{margin:-7% 1% 0 auto;rotate:2deg}
+/* En pequeño no se leería la letra: casi a todo el ancho, y de la otra asoma lo justo */
+@container (max-width:600px){
+  .postal canvas:first-child{width:88%}
+  .postal canvas:last-child{width:98%;margin-top:-1%}
+}
+.sola{padding:var(--sep-1) 0}
+.rota{max-width:460px}
+.enviada:focus{outline:none}
+
+.nuevas{margin-top:12px}
+.nuevas p{font-size:var(--t-nota)}
+.nuevas ul{display:flex;gap:4px;margin-top:4px}
+.nuevas button{display:block;min-width:var(--toque);padding:4px;border:0;border-radius:var(--radio);background:none;cursor:pointer}
+.nuevas button:hover{background:color-mix(in srgb,var(--tinta) 10%,transparent)}
+.nuevas img{width:40px;height:50px;border-radius:4px}

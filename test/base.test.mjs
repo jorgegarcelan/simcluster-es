@@ -63,12 +63,12 @@ test('la base no deja repetir arroba, número ni cargo, se pida como se pida', a
 })
 
 test('todas las tablas tienen RLS y ninguna política', async () => {
-  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 19); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
+  const t = await sql`select c.relname as t, c.relrowsecurity as rls, (select count(*)::int from pg_policy p where p.polrelid = c.oid) as politicas from pg_class c where c.relnamespace = 'republica'::regnamespace and c.relkind = 'r'`; assert.equal(t.length, 20); for (const x of t) assert.deepEqual([x.t, x.rls, x.politicas], [x.t, true, 0])
   const [v] = await sql`select reloptions::text as o from pg_class where oid = 'republica.gente'::regclass`; assert.match(v.o, /security_invoker=true/, 'la vista no se salta el RLS de las tablas')
 })
 
 // La web anterior sigue viva mientras se publica la nueva, y se puede volver a ella. Se quita a la vez que las vistas. Las tablas que han llegado después no las conoce, y no llevan vista
-const DESPUES = ['registro', 'registro_textos', 'vetos', 'concursos', 'firmas_retiradas', 'embajadas', 'embajadores', 'estrenos', 'citaciones']
+const DESPUES = ['registro', 'registro_textos', 'vetos', 'concursos', 'firmas_retiradas', 'embajadas', 'embajadores', 'estrenos', 'citaciones', 'postales']
 test('los nombres de antes siguen valiendo para leer y para escribir', async () => {
   const de = async (esquema, tipos) => (await sql`select relname as n from pg_class where relnamespace = ${esquema}::regnamespace and position(relkind::text in ${tipos}) > 0 order by 1`).map(t => t.n); assert.deepEqual(await de('espera', 'v'), (await de('republica', 'rv')).filter(n => !DESPUES.includes(n))); assert.deepEqual(await de('espera', 'r'), [], 'ahí no hay datos')
   assert.equal((await sql`select 1 from pg_class where relnamespace = 'espera'::regnamespace and reloptions::text !~ 'security_invoker=true'`).length, 0)
@@ -163,6 +163,14 @@ test('las copias llevan quién estrenó cada provincia, y con las de antes no se
   // Una de antes, con alguien en una provincia que aquí no está estrenada: vuelve sin nombre, y las demás se quedan como están
   const vieja = COPIA(); vieja.gente[0].p = '50'; delete vieja.gente[1].p; vieja.gente[1].px = '22'; await almacen.put(nombre, JSON.stringify(vieja)); await C.restaura(nombre); assert.deepEqual((await hay()).find(e => e.p === '50'), { p: '50', t: null, a: null }); assert.deepEqual((await hay()).find(e => e.p === '22'), { p: '22', t: null, a: null }, 'también donde solo hay alguien por su perfil de X'); assert.equal((await hay()).find(e => e.p === '28').a, 'eva')
   await assert.rejects(C.mete({ ...con(), estrenos: [{ p: '28', t: T, a: 'nadie' }] }), e => /La provincia 28 la estrenó @nadie/.test(e.mal[0]))
+})
+
+test('las copias llevan las postales, y con las de antes se quedan las que hay de quien está', async () => {
+  const T = '2026-12-31T23:30:00.000Z', una = { id: 'a'.repeat(24), a: 'leo', b: 'eva', p: '08', e: null, m: 'bar', t: T }, otra = { id: 'b'.repeat(24), a: 'eva', b: 'ana_1', p: '00', e: 'PT', m: 'wifi', t: '2026-12-30T10:00:00.000Z' }, hay = async () => (await C.vuelca()).postales.map(x => ({ ...x, t: new Date(x.t).toISOString() }))
+  await C.abre(false); await C.mete({ ...COPIA(), postales: [una, otra] }); assert.deepEqual(await hay(), [otra, una]); assert.deepEqual((await sql`select dia::text as d from republica.postales order by cuando`).map(x => x.d), ['2026-12-30', '2027-01-01'], 'el día, el de aquí')
+  await C.abre(true); const buena = await C.vuelca(), { nombre } = await C.guarda(); await L.quita('leo', null); assert.deepEqual(await hay(), [otra]); assert.ok(C.compara(buena, await C.vuelca(), { conserva: true }).includes('Cambian las postales.')); await C.abre(false); await C.restaura(nombre); assert.deepEqual(await hay(), [otra, una])
+  const vieja = COPIA(); vieja.gente = vieja.gente.filter(g => g.a !== 'leo'); delete vieja.listos.leo; await almacen.put('copias/vieja.json', JSON.stringify(vieja)); await C.restaura('copias/vieja.json'); assert.deepEqual(await hay(), [otra])
+  await assert.rejects(C.mete({ ...COPIA(), postales: [{ ...una, b: 'nadie' }] }), e => /Una postal es de @leo o para @nadie|@nadie, que no está/.test(e.mal[0]))
 })
 
 test('una copia de antes de las embajadas se restaura igual, y deja a cada cual en Localhost', async () => {
