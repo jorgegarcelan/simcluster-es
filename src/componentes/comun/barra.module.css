@@ -5,7 +5,7 @@
 .cabecera :is(.seccion,.yo) b,.cabecera .menu b[aria-hidden]{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font:700 var(--t-nota)/1 var(--letra-texto)}
 .casa{gap:12px;justify-self:start}
 .casa img{display:block;width:42px;height:28px;border-radius:4px}
-.nombre{font:400 var(--t-nota)/1.15 var(--letra-titular);letter-spacing:-.015em}
+.nombre{font:400 var(--t-nota)/1.15 var(--letra-lisa);letter-spacing:-.015em}
 .nombre>span{display:block}
 
 .secciones{display:flex;align-items:center;gap:4px}

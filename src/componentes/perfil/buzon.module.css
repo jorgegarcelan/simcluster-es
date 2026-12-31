@@ -37,7 +37,7 @@
 .papel:focus{outline:none}
 .papel header{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:16px;border-bottom:var(--trazo) solid var(--tinta);font-size:var(--t-nota);line-height:1.35}
 .papel header svg{width:44px;color:var(--rojo)}
-.papel header b{display:block;font:400 var(--t-texto)/1.2 var(--letra-titular);letter-spacing:-.02em}
+.papel header b{display:block;font:400 var(--t-texto)/1.2 var(--letra-lisa);letter-spacing:-.02em}
 .para{font-size:var(--t-nota)}
 .papel h2{margin-top:auto;font-size:var(--t-titulo-1);line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
 .papel :global(.libro){max-width:var(--renglon);font-size:var(--t-entrada);line-height:1.5;overflow-wrap:anywhere}

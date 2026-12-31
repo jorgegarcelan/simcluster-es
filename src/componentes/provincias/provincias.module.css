@@ -10,9 +10,9 @@
 .cartas a:focus-visible{outline-offset:-4px}
 .cartas a:hover{background:var(--blanco)}
 .cartas .silueta{width:44px;height:52px}
-.cartas b{display:block;font:400 var(--t-lectura)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
+.cartas b{display:block;font:400 var(--t-lectura)/1.1 var(--letra-lisa);letter-spacing:-.02em;overflow-wrap:anywhere}
 .cartas span span{display:block;margin-top:4px;font-size:var(--t-nota);line-height:1.3}
-.cartas em{align-self:start;font:400 var(--t-lectura)/1.1 var(--letra-titular)}
+.cartas em{align-self:start;font:400 var(--t-lectura)/1.1 var(--letra-lisa)}
 .vacias a{grid-template-columns:32px minmax(0,1fr);min-height:60px}
 .vacias .silueta{width:32px;height:36px}
 .cartas a.mia{--texto:var(--tinta);background:var(--amarillo)}
@@ -21,13 +21,13 @@
 
 /* Una: en la cabecera, su nombre y su forma grabada a líneas, como la bandera; en amarillo, si es la tuya */
 .frente{container-type:inline-size;padding:0 var(--lado)}
-.frente h1,.nombre{font-size:min(calc(1.5*var(--t-titulo-1)),100cqw/var(--mide));line-height:.95;letter-spacing:-.03em}
+.frente h1,.nombre{font-family:var(--letra-versal);font-size:min(calc(1.5*var(--t-titulo-1)),100cqw/var(--mide));line-height:.95;letter-spacing:-.03em}
 .frente .real{margin-top:12px;font-size:var(--t-entrada);line-height:1.3}
 .frente .estreno{margin-top:4px}
 .frente dl{display:flex;flex-wrap:wrap;gap:12px var(--sep-4);margin:var(--sep-3) 0 0}
 .frente dt{font-weight:700}
 .frente dd{margin:0;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
-.frente h2{margin:var(--sep-3) 0 4px;font-size:var(--t-titulo-3);line-height:1.1}
+.frente h2{margin:var(--sep-3) 0 4px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.1}
 .haceres{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--sep-3)}
 .forma{position:relative;color:var(--papel)}
 .forma .silueta{width:100%;height:clamp(200px,17vw,270px);fill:url(#rayas);stroke:currentColor;stroke-width:1.5}

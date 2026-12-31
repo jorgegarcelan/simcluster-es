@@ -2,14 +2,14 @@
 .caja{width:min(100%,var(--tope));max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0}
 .caja[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .cabeza{display:flex;align-items:center;justify-content:space-between;padding:12px var(--sep-3)}
-.cabeza h2{font-size:var(--t-titulo-3);line-height:1.05}
+.cabeza h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05}
 .pie{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px var(--sep-3);border-top:1px solid var(--linea)}
 .taller{display:grid;gap:var(--sep-4);align-content:start;padding:var(--sep-1) var(--sep-3) var(--sep-3);overflow-y:auto;overscroll-behavior:contain}
 .pieza{display:grid;gap:var(--sep-1)}
 .vista{display:grid;align-items:center;justify-items:center}
 .moneda{max-width:184px}
 .mandos{display:grid;gap:var(--sep-2);align-content:start}
-.mandos h3{font:400 var(--t-titulo-3)/1.05 var(--letra-titular);letter-spacing:-.02em}
+.mandos h3{font:400 var(--t-titulo-3)/1.05 var(--letra-lisa);letter-spacing:-.02em}
 
 .motivos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:420px}
 .motivos label{padding:8px;border-color:transparent;border-radius:50%;aspect-ratio:1}

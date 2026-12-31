@@ -10,12 +10,12 @@
 .texto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-4) var(--sep-5)}
 .texto section{padding-top:var(--sep-2);border-top:1px solid var(--linea)}
 .texto section:first-child{grid-column:1/-1;padding-top:0;border:0}
-.texto h2{margin-bottom:12px;font-size:var(--t-titulo-3);line-height:1.02}
+.texto h2{margin-bottom:12px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.02}
 .texto section>p,.texto ol{font-size:var(--t-lectura);line-height:1.5}
 .texto section>p+p{margin-top:.7em}
 .texto ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sep-2) var(--sep-5);margin:0;padding:0;list-style:none;counter-reset:paso}
 .texto li{counter-increment:paso;padding-top:12px;border-top:var(--trazo) solid var(--verde)}
-.texto li b{display:block;font:400 var(--t-entrada)/1.2 var(--letra-titular);letter-spacing:-.02em}
+.texto li b{display:block;font:400 var(--t-entrada)/1.2 var(--letra-lisa);letter-spacing:-.02em}
 .texto li b::before{content:counter(paso) ". "}
 
 @media(max-width:860px){

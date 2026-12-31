@@ -5,7 +5,7 @@
 .articulado li{break-inside:avoid;border-top:1px solid var(--linea)}
 .articulado li a{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;min-height:var(--toque);color:var(--texto);font-size:var(--t-texto);line-height:1.2;text-decoration:none}
 .articulado li b,.articulado dl>div::before{background:var(--papel-claro);box-shadow:0 0 0 1px var(--linea)}
-.articulado li b{display:grid;place-items:center;width:24px;height:28px;font:400 var(--t-nota)/1 var(--letra-titular)}
+.articulado li b{display:grid;place-items:center;width:24px;height:28px;font:400 var(--t-nota)/1 var(--letra-lisa)}
 .articulado [data-como=voto] b,.articulado dl>[data-como=voto]::before{background:var(--papel-voto)}
 .articulado [data-como=falta] b,.articulado dl>[data-como=falta]::before{background:none;border:1px dashed var(--tinta-suave);box-shadow:none}
 .articulado [data-como=falta] span{color:var(--tinta-suave)}
@@ -46,7 +46,7 @@
 .indice li{border-top:1px solid var(--linea)}
 .indice a{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;min-height:max(24px,7.4cqw);padding:0 8px 0 4px;color:inherit;font-size:max(15px,4.3cqw);line-height:1.2;text-decoration:none}
 .indice a:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
-.indice a b{font:400 .8em/1 var(--letra-titular)}
+.indice a b{font:400 .8em/1 var(--letra-lisa)}
 .indice em{font-style:normal;font-size:max(13px,3.6cqw)}
 .indice .suelto{margin-top:4.6cqw}
 .voto{background:var(--papel-voto)}

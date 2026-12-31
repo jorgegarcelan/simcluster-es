@@ -2,7 +2,7 @@
 /* En pantallas muy apaisadas encoge, para que la bandera quepa a lo alto */
 .estado{--lado:max(clamp(16px,2.4vw,40px),calc((100vw - 215svh)/2));position:relative;container-type:inline-size;margin-top:calc(-1*var(--barra));padding:calc(var(--barra) + 28px) var(--lado) 0;overflow:clip}
 .lienzo{display:grid;grid-template:auto auto 1fr/25cqw 1fr;min-height:60cqw}
-.estado h1{grid-column:1/-1;position:relative;z-index:2;font-size:calc(100cqw/13.97);line-height:.9;white-space:nowrap;margin-left:-.045em;padding-top:.04em}
+.estado h1{grid-column:1/-1;position:relative;z-index:2;font-family:var(--letra-versal);font-size:calc(100cqw/13.97);line-height:.9;white-space:nowrap;margin-left:-.045em;padding-top:.04em}
 .bandera{position:absolute;z-index:1;left:calc(var(--lado) + 28.5cqw);top:calc(var(--barra) + 28px + 2.6cqw);width:74cqw;height:59cqw;pointer-events:none}
 .bandera canvas,.bandera img{display:block;width:100%;height:100%;object-fit:contain}
 .lista{position:relative;z-index:2;margin-top:2.2cqw}

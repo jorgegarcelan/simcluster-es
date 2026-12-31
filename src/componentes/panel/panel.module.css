@@ -7,7 +7,7 @@
 .falla{font-size:var(--t-lectura)}
 
 .tarjeta{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);scroll-margin:16px}
-.tarjeta>:is(h2,.titulo){display:flex;align-items:center;gap:8px;font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
+.tarjeta>:is(h2,.titulo){display:flex;align-items:center;gap:8px;font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em;overflow-wrap:anywhere}
 .tarjeta>:is(h2,.titulo) small{margin-left:auto;font:400 var(--t-nota)/1 var(--letra-texto);letter-spacing:0;white-space:nowrap}
 .tarjeta>:is(h2,.titulo) svg{width:22px;height:22px}
 .tarjeta p{line-height:1.35}
@@ -41,12 +41,12 @@
 .tareas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:12px}
 .toca>ul>li,.entra{--fondo:var(--papel-claro);--texto:var(--tinta);padding:16px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
 .tareas li{display:flex;flex-direction:column;gap:8px}
-.toca h3{display:flex;align-items:center;gap:12px;font:400 var(--t-lectura)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
+.toca h3{display:flex;align-items:center;gap:12px;font:400 var(--t-lectura)/1.1 var(--letra-lisa);letter-spacing:-.02em;overflow-wrap:anywhere}
 .toca li p,.entra p{line-height:1.35}
 .toca .efecto{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:var(--t-lectura);line-height:1.2;font-variant-numeric:tabular-nums}
 .efecto>span:first-child{width:100%;font-size:var(--t-nota)}
 .antes{color:var(--tinta-suave)}
-.efecto b{font:400 var(--t-titulo-3)/1.1 var(--letra-titular);letter-spacing:-.02em}
+.efecto b{font:400 var(--t-titulo-3)/1.1 var(--letra-lisa);letter-spacing:-.02em}
 .efecto svg{width:16px;height:16px}
 .tareas .efecto{margin-top:auto;padding-top:4px}
 .tareas :global(.boton){align-self:start;margin-top:4px}

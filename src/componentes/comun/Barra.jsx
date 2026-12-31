@@ -19,7 +19,7 @@ export const SECCIONES = [
   ['País', 'mapa', [['/mapa', 'Mapa'], ['/provincias', 'Provincias'], ['/embajadas', 'Embajadas'], ['/gente', 'Gente']]],
   ['Participa', 'firma', [['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/citaciones', 'Citaciones']]],
   ['Estado', 'gobierno', [['/constitucion', 'Constitución'], ['/boletin', 'Boletín Oficial']]],
-  ['Nosotros', 'gente', [['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es'], ['/fundadores', 'Fundadores']]],
+  ['Nosotros', 'gente', [['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es'], ['/fundadores', 'Fundadores'], ['/marca', 'Marca']]],
 ]
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined
 export const seccionDe = ruta => SECCIONES.find(([, , l]) => l.some(([r]) => actual(ruta, r)))

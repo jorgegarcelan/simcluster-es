@@ -18,7 +18,7 @@ for (const [f, cara] of [['serie-anverso.webp', billete], ['serie-reverso.webp',
 }
 
 // El número 0 no lo tiene nadie: la lista empieza en el 1
-letra('special-gothic-latin-600-normal', 'Special Gothic'); letra('nothing-you-could-do-latin-400-normal', 'Nothing You Could Do')
+letra('special-gothic-latin-600-normal', 'Special Gothic'); letra('nothing-you-could-do-latin-400-normal', 'Nothing You Could Do'); letra('../../comun/letras/raya', 'Buril Raya'); letra('../../comun/letras/lisa', 'Buril Lisa')
 const { dnia, tampon } = await import('../src/lib/comun/dnia.js'), carne = createCanvas(1600, 1000)
 dnia(carne, { arroba: 'ana', numero: 0, cargo: 'Notaria de Cafés Pendientes', provincia: '28' }); tampon(carne.getContext('2d'), Date.UTC(2026, 11, 28), 1, true)
 writeFileSync(new URL('dnia-de-ahora.webp', AQUI), await carne.encode('webp', 85)); console.log('dnia-de-ahora.webp', '1600 × 1000')

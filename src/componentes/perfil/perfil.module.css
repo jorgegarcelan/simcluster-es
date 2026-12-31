@@ -8,7 +8,7 @@
 .dnia{perspective:1200px;margin:0 0 var(--sep-3)}
 .dnia>div{transition:transform .25s ease-out}
 .dnia canvas{display:block;width:100%;height:auto;filter:var(--sombra-objeto)}
-.cuerpo h2{font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
+.cuerpo h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
 .cuerpo h2:focus{outline:none}
 .cuerpo h2+p{margin-top:8px;font-size:var(--t-lectura);line-height:1.4}
 .datos{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;margin-top:auto;padding-top:var(--sep-3)}
@@ -46,7 +46,7 @@
 .obra>a{display:flex;flex-direction:column;gap:12px;padding:var(--sep-3);text-decoration:none}
 .obra>a:hover{background:color-mix(in srgb,var(--tinta) 5%,var(--papel-claro))}
 .obra>a:focus-visible{outline-offset:-4px}
-.obra b{font:400 var(--t-titulo-3)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
+.obra b{font:400 var(--t-titulo-3)/1.1 var(--letra-lisa);letter-spacing:-.02em;overflow-wrap:anywhere}
 .obra :global(.libro){font-size:var(--t-entrada);line-height:1.45;overflow-wrap:anywhere}
 .obra img{width:auto;max-width:100%;max-height:120px;border-radius:4px;box-shadow:var(--sombra-hoja)}
 .obra canvas{width:104px}

@@ -4,11 +4,11 @@
 .numero{--fondo:var(--papel-claro);--texto:var(--tinta);container-type:inline-size;display:grid;gap:var(--sep-3);padding:var(--sep-3);border-radius:var(--radio-papel);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
 .numero header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px var(--sep-2);align-items:center}
 .numero header img{width:auto;height:clamp(40px,6cqw,48px);background:none}
-.numero h1{font-size:min(var(--t-titulo-1),9.6cqw);line-height:.95;white-space:nowrap}
+.numero h1{font-family:var(--letra-versal);font-size:min(var(--t-titulo-1),9.6cqw);line-height:.95;white-space:nowrap}
 .numero header .fecha{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-2);padding:12px 0;border:solid currentColor;border-width:1px 0 var(--trazo)}
 .numero header :global(.libro){margin-top:4px;font-size:var(--t-lectura);line-height:1.2}
-.fecha b{font:400 var(--t-entrada)/1 var(--letra-titular);letter-spacing:-.02em}
-.numero h2{margin-bottom:12px;font-size:var(--t-titulo-3);line-height:1.05}
+.fecha b{font:400 var(--t-entrada)/1 var(--letra-lisa);letter-spacing:-.02em}
+.numero h2{margin-bottom:12px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05}
 .numero li{padding:12px 0;border-top:1px solid var(--linea);break-inside:avoid}
 .numero li p{font-family:var(--letra-libro);font-size:var(--t-texto);line-height:1.45;overflow-wrap:anywhere}
 .numero .conFoto{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center}

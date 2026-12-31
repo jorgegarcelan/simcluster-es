@@ -195,6 +195,8 @@ Para añadir algo que pueda hacer el equipo:
 | El taller donde se dibujan la moneda y el billete | `src/componentes/concursos/Taller.jsx`; lo que se puede elegir, en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js` |
 | Qué se cuenta de cada visita | `src/componentes/comun/visitas.js`. Si cambia, cambia también [lo que se guarda](../SECURITY.md#qué-se-guarda) |
 | La página «Qué es» | `src/componentes/que-es/QueEs.jsx` |
+| La página de marca | `src/componentes/marca`. La animación se calcula en `trazo.js`, a partir de los contornos de `trazos.json`; los colores, en `tintas.js`. Si cambian, cambia también [`BRAND.md`](../BRAND.md) |
+| Buril, la letra de los titulares | La negra que lleva toda la web, en `src/lib/comun/letras`; la familia entera, que solo se pide en `/marca`, en `src/componentes/marca/letras`, y lo que se baja, en `public/marca/buril.zip`. Las tres cosas salen del mismo sitio: no cambies una sola |
 | Nombres y chistes de las provincias | `src/lib/comun/provincias.js` |
 | Qué países hay y cómo se llama cada embajada | `src/lib/comun/embajadas.js` |
 | Las páginas de las provincias y lo que se cuenta de ellas en X | `src/componentes/provincias`; las cuentas, en `src/lib/comun/provincia.js` y `src/lib/comun/panel.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |

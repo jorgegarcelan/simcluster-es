@@ -4,8 +4,8 @@ import { FUERA, pais, sitio } from './embajadas.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
 const MONO = '"Chivo Mono", ui-monospace, monospace'
-export const FIRMA = '"Nothing You Could Do", cursive', TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
-export const fuentes = () => Promise.all([`40px ${TITULAR}`, `700 30px ${TEXTO}`, `600 30px ${TEXTO}`, `400 30px ${TEXTO}`, `500 30px ${MONO}`, `40px ${FIRMA}`].map(f => document.fonts.load(f, 'aÑ<@')))
+export const FIRMA = '"Nothing You Could Do", cursive', VERSAL = '"Buril Versal", "Arial Black", sans-serif', TITULAR = '"Buril Raya", "Arial Black", sans-serif', LISA = '"Buril Lisa", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
+export const fuentes = () => Promise.all([`40px ${TITULAR}`, `40px ${LISA}`, `700 30px ${TEXTO}`, `600 30px ${TEXTO}`, `400 30px ${TEXTO}`, `500 30px ${MONO}`, `40px ${FIRMA}`].map(f => document.fonts.load(f, 'aÑ<@')))
 const ESCUDO = {
   llaves: 'M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162',
   campo: 'M66 58H134V108C134 136 116 152 100 160C84 152 66 136 66 108Z',
@@ -59,7 +59,7 @@ export function dnia(cv, d) {
   roseta(x, 1130, 560, 430, 29, .28, '#1a8f5a40', 1.2); roseta(x, 1130, 560, 250, 17, .3, '#cf223238', 1.2); roseta(x, 250, 520, 380, 37, .2, '#1a8f5a33', 1.2)
   // Cabecera: la línea roja del diff
   x.fillStyle = C.rojo; x.fillRect(0, 0, W, 188); bandera(x, 64, 36, 174, 116); x.strokeStyle = '#ffffff'; x.lineWidth = 4; x.strokeRect(64, 36, 174, 116)
-  texto(x, 'República del Simcluster', 272, 92, { f: TITULAR, p: 400, s: 50, c: '#fff' }); texto(x, 'Documento Nacional de Identidad Artificial', 274, 138, { p: 400, s: 32, c: '#fff' }); texto(x, 'DNIA', W - 60, 136, { f: TITULAR, p: 400, s: 112, c: '#fff', a: 'right' })
+  texto(x, 'República del Simcluster', 272, 92, { f: LISA, p: 400, s: 50, c: '#fff' }); texto(x, 'Documento Nacional de Identidad Artificial', 274, 138, { p: 400, s: 32, c: '#fff' }); texto(x, 'DNIA', W - 60, 136, { f: TITULAR, p: 400, s: 112, c: '#fff', a: 'right' })
   x.font = `500 9.2px ${MONO}`; x.fillStyle = C.rojo; x.textAlign = 'left'; x.save(); x.beginPath(); x.rect(64, 200, W - 128, 14); x.clip(); x.fillText('PLUSULTRATHINK'.repeat(24), 64, 211); x.restore()
 
   const fx = 64, fy = 238, fw = 348, fh = 451
@@ -83,5 +83,5 @@ export function dnia(cv, d) {
 // El tampón va aparte para poder estamparlo. e: el tamaño, que baja hasta 1 al caer
 export function tampon(x, fecha, e = 1, sellado = false) {
   x.save(); x.translate(1266, 712); x.rotate(-.12); x.scale(e, e); x.globalAlpha = .88 / e; x.strokeStyle = C.hoja; x.lineWidth = 8; x.strokeRect(-190, -64, 380, 124); x.lineWidth = 2.5; x.strokeRect(-178, -52, 356, 100)
-  texto(x, sellado ? 'SELLADO' : 'EN LISTA', 0, 6, { f: TITULAR, p: 400, s: 46, c: C.hoja, a: 'center' }); texto(x, new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' }).format(fecha).toUpperCase(), 0, 38, { s: 25, c: C.hoja, a: 'center' }); x.restore()
+  texto(x, sellado ? 'SELLADO' : 'EN LISTA', 0, 6, { f: LISA, p: 400, s: 46, c: C.hoja, a: 'center' }); texto(x, new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' }).format(fecha).toUpperCase(), 0, 38, { s: 25, c: C.hoja, a: 'center' }); x.restore()
 }
