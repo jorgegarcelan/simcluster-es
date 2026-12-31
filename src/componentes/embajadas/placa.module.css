@@ -1,4 +1,4 @@
-/* Una chapa atornillada por las cuatro esquinas, del color de las tapas del pasaporte */
+/* Una chapa atornillada por las cuatro esquinas */
 .placa{--fondo:var(--rojo-oscuro);--texto:var(--papel);--tornillo:radial-gradient(circle,var(--papel) 5px,transparent 5.5px);container-type:inline-size;position:relative;display:grid;align-content:center;justify-items:center;padding:36px 28px;border-radius:12px;background:var(--tornillo) 8px 8px/16px 16px no-repeat,var(--tornillo) calc(100% - 8px) 8px/16px 16px no-repeat,var(--tornillo) 8px calc(100% - 8px)/16px 16px no-repeat,var(--tornillo) calc(100% - 8px) calc(100% - 8px)/16px 16px no-repeat,var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento);text-align:center}
 .placa::before{content:"";position:absolute;inset:28px 12px;border:solid currentColor;border-width:0 1px}
 .placa::after{content:"";position:absolute;inset:12px 28px;border:solid currentColor;border-width:1px 0}

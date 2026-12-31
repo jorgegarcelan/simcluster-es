@@ -3,10 +3,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { flushSync } from 'react-dom'
 import { quieto } from '../comun/sesion.js'
 import { Documento } from '../diseno/Documento.jsx'
-import { Aguas, Cuero, Filtros, Lomo, Piel } from './Encuadernado.jsx'
+import { Piel } from '../diseno/Piel.jsx'
+import { Aguas, Cuero, Filtros, Lomo } from './Encuadernado.jsx'
+import { hierros } from './hierros.js'
 import { hojaQueVuela } from './hojaQueVuela.js'
 import css from './carpeta.module.css'
 
+const TAPA = { hierros, letras: ['--letra-gotica', '--letra-libro'], surco: 1 }
 const deDos = () => matchMedia('(min-width:1000px)').matches // si caben las dos páginas. El CSS usa el mismo ancho
 const seToca = e => !!e.target.closest('a,button,input,select,textarea,label')
 const sale = q => 1 - (1 - q) ** 3, va = q => q < .5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2
@@ -114,7 +117,7 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
         {pliegos.map((p, k) => <section key={p.id} id={p.suyo ? undefined : p.id} data-pliego={k} data-papel={p.papel} className={`${css.pliego} ${clase(k)} ${k === escrita ? 'visto' : ''}`} aria-label={p.nombre} inert={!seguida && abierta === false}>{p.alReves ? [cara(p, k, 'izquierda'), cara(p, k, 'derecha')] : [cara(p, k, 'derecha'), cara(p, k, 'izquierda')]}</section>)}
         <div className={css.vuelo} ref={hueco} aria-hidden="true" inert />
         <div className={css.anillas} aria-hidden="true">{[0, 1, 2, 3].map(k => <Anilla key={k} />)}</div>
-        <button className={css.tapa} type="button" onClick={() => pon(true)} tabIndex={-1} aria-hidden="true"><span className={css.fuera}><Piel cerrada={!abierta} /></span><span className={css.dentro}><Cuero /><Aguas /></span></button>
+        <button className={css.tapa} type="button" onClick={() => pon(true)} tabIndex={-1} aria-hidden="true"><span className={css.fuera}><Piel tapa={TAPA} cerrada={!abierta} className={css.cuero} /></span><span className={css.dentro}><Cuero /><Aguas /></span></button>
       </Caja>
       <Filtros />
       {!seguida && <div className={css.alLado} inert={!!abierta}>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button><div onClick={salta}>{atajos}</div></div>}

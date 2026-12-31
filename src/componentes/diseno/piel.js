@@ -1,0 +1,63 @@
+import { color } from './color.js'
+
+// Una tapa de piel con grano y los hierros dorados encima. Primero se dibuja lo que va en oro, en blanco sobre nada, y con ese dibujo se calcula dónde está hundida la piel y cómo le da la luz
+
+export const ANCHO = 1000 // el dibujo mide mil de ancho, y de alto lo que haga falta
+const ESCUDO = ['M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162', 'M68 50V32H79V40H91V26H109V40H121V32H132V50ZM66 58H134V108C134 136 116 152 100 160C84 152 66 136 66 108Z', 'M100 106L100 76M100 106L79 88M100 106L121 88M100 106L84 126M100 106L117 124M79 88L100 76L121 88M84 126L100 143L117 124']
+export const letra = n => getComputedStyle(document.documentElement).getPropertyValue(n) || 'serif'
+export const letras = l => Promise.all(l.map(n => document.fonts.load(`40px ${letra(n)}`, 'aÑ')))
+export const quita = (x, f) => { x.save(); x.globalCompositeOperation = 'destination-out'; f(); x.restore() }
+// El escudo, con el centro en a, b. e: a qué escala, si sin escalar mide 200
+export function doraEscudo(x, a, b, e) {
+  x.save(); x.translate(a - 100 * e, b - 100 * e); x.scale(e, e); x.lineWidth = 7; x.lineCap = 'round'; x.stroke(new Path2D(ESCUDO[0])); x.fill(new Path2D(ESCUDO[1])); quita(x, () => { x.lineWidth = 4.6; x.stroke(new Path2D(ESCUDO[2])) }); x.restore()
+}
+
+// ---------- La luz
+const VERTICE = `#version 300 es
+in vec2 p; out vec2 uv; void main() { uv = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }`
+const PIEL = `#version 300 es
+precision highp float;
+in vec2 uv; uniform sampler2D oro; uniform vec2 mide; uniform vec2 luz; uniform vec3 piel, metal; uniform float surco, fino; out vec4 sale; // mide: lo que ocupa, en px
+vec2 azar(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i).x, azar(i + vec2(1, 0)).x, f.x), mix(azar(i + vec2(0, 1)).x, azar(i + vec2(1, 1)).x, f.x), f.y); }
+// El grano: celdas de tamaño desigual, hinchadas y separadas por surcos
+float grano(vec2 p) {
+  vec2 i = floor(p), f = fract(p); float a = 8., b = 8.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y), d = g + azar(i + g) * .92 - f; float r = dot(d, d); if (r < a) { b = a; a = r; } else if (r < b) b = r; }
+  return smoothstep(.02, .42, sqrt(b) - sqrt(a));
+}
+float dorado(vec2 q) { return texture(oro, q / mide).a; }
+float altura(vec2 q) {
+  float o = smoothstep(.25, .75, textureLod(oro, q / mide, 1.6).a), g = grano(q * fino / 4.1 + 1.6 * ruido(q * fino / 23.)) * .72 + grano(q * fino / 1.9) * .28;
+  float cajo = q.x / mide.x; cajo = surco * exp(-pow((cajo - .058) * 46., 2.)); // el surco por donde dobla
+  float filo = min(min(q.x, mide.x - q.x), min(q.y, mide.y - q.y));
+  return g * .95 * (1. - o * .8) - o * 1.5 + ruido(q / 90.) * 3. - cajo * 5. - 7. * exp(-filo * .34);
+}
+void main() {
+  vec2 q = uv * mide; float e = .8, h = altura(q); vec3 n = normalize(vec3((altura(q - vec2(e, 0.)) - altura(q + vec2(e, 0.))), (altura(q - vec2(0., e)) - altura(q + vec2(0., e))), 2. * e));
+  vec3 l = normalize(vec3(luz * mide - q, mide.x * .62)), v = vec3(0., 0., 1.), m = normalize(l + v); float da = max(0., dot(n, l)), brilla = max(0., dot(n, m));
+  float gasto = ruido(q / 34.) * .6 + ruido(q / 7.) * .4, filo = min(min(q.x, mide.x - q.x), min(q.y, mide.y - q.y));
+  vec3 cuero = piel * (.34 + .95 * da) * mix(.84, 1.12, ruido(q / 60.)); cuero *= mix(.62, 1., smoothstep(-1.6, 1.2, h - ruido(q / 90.) * 3.)); cuero += vec3(1., .86, .76) * (pow(brilla, 26.) * .16 + pow(brilla, 5.) * .035);
+  cuero = mix(cuero, cuero * 1.3 + vec3(.05, .025, .01), smoothstep(9., 0., filo) * smoothstep(.4, .7, gasto)); // los cantos, rozados
+  float o = smoothstep(.3, .62, dorado(q)) * (1. - .55 * smoothstep(.66, .8, gasto)); // al oro le faltan trozos
+  vec3 pan = metal * (.42 + .62 * da) + vec3(1., .93, .74) * (pow(brilla, 60.) * .85 + pow(brilla, 9.) * .3); pan *= mix(.86, 1.08, ruido(q / 3.));
+  sale = vec4(mix(cuero, pan, o), 1.);
+}`
+const partes = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+
+// Pinta una tapa en ese lienzo. hierros(x, alto): lo que va en oro. surco: si dobla por la izquierda, como la de un libro gordo. fino: cuánto más menudo es el grano. Devuelve { luz(x, y), para }: por dónde está la luz, en partes de la tapa. Si el navegador no tiene WebGL2, sale lisa, con lo dorado encima
+export function encuaderna(cv, { hierros, surco = 0, fino = 1 }) {
+  const w = cv.clientWidth, h = cv.clientHeight, e = Math.min(devicePixelRatio || 1, 2), alto = Math.round(ANCHO * h / w), dibujo = document.createElement('canvas'), k = 1.6; dibujo.width = ANCHO * k; dibujo.height = alto * k
+  const x = dibujo.getContext('2d'); x.scale(k, k); hierros(x, alto); cv.width = w * e; cv.height = h * e
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: false }), lisa = () => { const y = cv.getContext('2d'); if (!y) return; x.globalCompositeOperation = 'source-in'; x.fillStyle = color('--oro'); x.fillRect(0, 0, ANCHO, alto); y.fillStyle = color('--piel'); y.fillRect(0, 0, cv.width, cv.height); y.drawImage(dibujo, 0, 0, cv.width, cv.height) }
+  if (!gl) { lisa(); return { luz() {}, para() {} } }
+  const pr = gl.createProgram(); for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, PIEL]]) { const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); gl.attachShader(pr, s) }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('La piel no se puede pintar:', gl.getProgramInfoLog(pr)); return { luz() {}, para() {} } }
+  gl.useProgram(pr); gl.viewport(0, 0, cv.width, cv.height); const u = n => gl.getUniformLocation(pr, n)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0)
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dibujo); gl.generateMipmap(gl.TEXTURE_2D)
+  for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, v)
+  gl.uniform2f(u('mide'), w, h); gl.uniform3fv(u('piel'), partes(color('--piel'))); gl.uniform3fv(u('metal'), partes(color('--oro'))); gl.uniform1f(u('surco'), surco); gl.uniform1f(u('fino'), fino); const donde = u('luz')
+  const luz = (a, b) => { gl.uniform2f(donde, a, b); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+  return { luz, para: () => gl.getExtension('WEBGL_lose_context')?.loseContext() }
+}

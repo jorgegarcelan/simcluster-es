@@ -33,17 +33,13 @@ export function Perfil({ ajena = null }) {
     <div className={css.dnia} {...inclina}><div><Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /></div></div>
     <h2 id="puesto" tabIndex={-1}>{g.k?.[0] ?? 'Sin cargo todavía'}</h2>
     <p className="libro" role={propio ? 'status' : undefined}>{lista.cabeza || (g.k ? `${g.k[1]}.` : '')}</p>
-    {propio && <HasAbierto e={lista.recien} />}
-    <dl>
-      <div><dt>Número</dt><dd>{g.n}</dd></div>
-      {g.p && <div><dt>Vive en</dt><dd><Link href={`/mapa?p=${g.p}`}>{sitio(g.p, g.e)}</Link></dd></div>}
-    </dl>
-    <div className={css.firma}><Firma a={g.a} /></div>
-    {propio && !r.sitio && <fieldset className={css.acciones} disabled={lista.ocupado}>
-      <button className="boton" type="button" onClick={lista.cuenta}>Contarlo en X</button>
-      <button className="boton hueco" type="button" onClick={() => guarda(lienzo.current, `dnia-${r.a}`)}>Guardar el DNIA</button>
-    </fieldset>}
-    {propio && <p role="status" className={css.dicho}>{lista.dicho}</p>}
+    <div className={css.datos}>
+      <dl>
+        <div><dt>Número</dt><dd>{g.n}</dd></div>
+        {g.p && <div><dt>Vive en</dt><dd><Link href={`/mapa?p=${g.p}`}>{sitio(g.p, g.e)}</Link></dd></div>}
+      </dl>
+      <div className={css.firma}><Firma a={g.a} /></div>
+    </div>
   </>
   const solicita = <div className={css.solicita}>
     <h2>{g ? 'Saca el tuyo' : 'Se saca entrando con X'}</h2>
@@ -55,14 +51,21 @@ export function Perfil({ ajena = null }) {
 
   return (
     <main className={`mesa ${css.pagina}`}>
-      <Titular>{g ? `@${g.a}` : 'Tu pasaporte'}</Titular>
+      <div className={css.cabeza}>
+        <Titular>{g ? `@${g.a}` : 'Tu pasaporte'}</Titular>
+        {propio && !r.sitio && <fieldset className={css.acciones} disabled={lista.ocupado}>
+          <button className="boton" type="button" onClick={lista.cuenta}>Contarlo en X</button>
+          <button className="boton hueco" type="button" onClick={() => guarda(lienzo.current, `dnia-${r.a}`)}>Guardar el DNIA</button>
+        </fieldset>}
+      </div>
       <div className={css.cuerpo}>
-        {propio && <Nuevos />}
+        {propio && <><p role="status" className={css.dicho}>{lista.dicho}</p><HasAbierto e={lista.recien} /><Nuevos /></>}
         <Pasaporte abierto={!!g} n={g?.n} solicita={solicita} izquierda={pagina} derecha={g && <>
+          <h2>Visados</h2>
           <Visados l={visados(g, todo, propio)} a={g.a} />
           {falla && <p className={css.falla} role="status">No se ha podido cargar todo lo que {propio ? 'has' : 'ha'} hecho. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-          {!propio && !conocida && solicita}
         </>} />
+        {g && !propio && !conocida && <div className={`hoja ${css.pide}`}>{solicita}</div>}
       </div>
       {g && <Obra g={g} propio={propio} todo={todo} />}
       {propio && <Tramites lista={lista} />}
