@@ -36,7 +36,9 @@
 /* El que se queda solo en su fila ocupa todo el ancho, con la vitrina al lado */
 .carteles>:last-child:nth-child(odd){grid-column:1/-1}
 @container (min-width:900px){
-  .cartel>div{grid-template:auto/minmax(0,3fr) minmax(0,2fr)}
+  .cartel>div{grid-template:auto/minmax(0,1fr) minmax(0,1fr)}
+  .vitrina .muestra img{width:min(88%,360px)}
+  .vitrina>ul:first-child li:first-child button{width:min(88%,var(--forma)*180px)}
   .vitrina{border-radius:calc(var(--radio-tarjeta) + 8px) 0 0 calc(var(--radio-tarjeta) + 8px)}
   .convoca h2{font-size:var(--t-titulo-2)}
   .lacre{width:76px}

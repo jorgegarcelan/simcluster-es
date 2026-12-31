@@ -7,7 +7,7 @@ export default function Menu({ nombre, imagen, paginas, actual, cierra, avisos }
   const d = useDatos(), [titulo, dice, boton, va] = CARTAS[nombre](d)
   return <>
     <Link className={css.carta} href={va} onClick={cierra}>
-      <img src={imagen} width="528" height="660" alt="" />
+      <img src={imagen} width="2160" height="600" alt="" />
       <span className={css.dentro}><strong>{titulo}</strong>{dice && <span>{dice}</span>}<span className={css.boton}>{boton}</span></span>
     </Link>
     <ul className={css.paginas} data-son={paginas.length}>{paginas.map(([r, n]) => (

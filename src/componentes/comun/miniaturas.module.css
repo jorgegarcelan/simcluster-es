@@ -1,5 +1,5 @@
 /* Las miniaturas del menú. Todas llenan su cuadro y se cortan donde acaba */
-.mapa{position:absolute;inset:6% 0 -26%;width:100%;height:120%}
+.mapa{position:absolute;inset:8px 0;width:100%;height:calc(100% - 16px)}
 .mapa path{fill:color-mix(in srgb,var(--verde-bandera) 34%,transparent);stroke:var(--noche);stroke-width:1.6}
 .mapa [data-n="1"]{fill:color-mix(in srgb,var(--papel) 46%,var(--verde-bandera))}
 .mapa [data-n="2"]{fill:color-mix(in srgb,var(--papel) 78%,var(--verde-bandera))}
@@ -18,7 +18,7 @@
 .placas p:last-child{z-index:1}
 .placas small{display:block;margin-bottom:4px;font:500 11px/1.1 var(--letra-texto);letter-spacing:0}
 
-.caras{position:absolute;inset:-8px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;rotate:-3deg;scale:1.06}
+.caras{position:absolute;inset:-8px;display:grid;align-content:center;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;rotate:-3deg;scale:1.06}
 .caras img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:5px;background:var(--papel-claro)}
 
 .abanico{position:absolute;inset:0;display:grid;place-items:center}
@@ -52,7 +52,7 @@ a:hover .libro{translate:-46% -6px}
 .ruta b{display:grid;place-items:center;width:32px;height:32px;border:1.5px dashed color-mix(in srgb,var(--blanco) 44%,transparent);border-radius:50%;font:400 14px/1 var(--letra-titular)}
 .ruta [data-ahora]{color:var(--blanco)}
 .ruta [data-ahora] b{border:0;background:var(--amarillo);color:var(--tinta)}
-.sellos{position:absolute;inset:14px 12px auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sellos{position:absolute;inset:0 12px;display:grid;align-content:center;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sellos>:nth-child(odd){rotate:-3deg}
 .sellos>:nth-child(even){rotate:3deg;translate:0 6px}
 @media(max-width:860px){

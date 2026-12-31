@@ -67,7 +67,7 @@
   /* Medidas */
   --tope:1120px;
   --tope-papel:880px;
-  --lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope))/2));
+  --lado:clamp(16px,2.4vw,40px);
   --renglon:36em;
   --toque:36px;
   --boton:36px;

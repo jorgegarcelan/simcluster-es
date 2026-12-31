@@ -1,5 +1,6 @@
 /* La bandera manda. El nombre queda por detrás y el DNIA, por delante */
-.estado{position:relative;container-type:inline-size;margin-top:var(--sep-1);padding:0 var(--lado);overflow:clip}
+/* En pantallas muy apaisadas encoge, para que la bandera quepa a lo alto */
+.estado{--lado:max(clamp(16px,2.4vw,40px),calc((100vw - 215svh)/2));position:relative;container-type:inline-size;margin-top:var(--sep-1);padding:0 var(--lado);overflow:clip}
 .estado::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--verde);mask:url(../diseno/signos.svg) 50% 0;opacity:.7} /* los signos del fondo, que aquí es papel. La tela de la bandera los tapa */
 .lienzo{display:grid;grid-template:auto auto 1fr/25cqw 1fr;min-height:60cqw}
 .estado h1{grid-column:1/-1;position:relative;font-size:calc(100cqw/13.97);line-height:.9;white-space:nowrap;margin-left:-.045em;padding-top:.04em}

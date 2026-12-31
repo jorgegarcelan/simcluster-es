@@ -17,6 +17,9 @@
   /* La portada: el nombre, por delante de la bandera */
   main:not(.mesa)>section:first-child{--texto:var(--blanco);--fondo:var(--noche);margin-top:-78px;padding-top:94px;background:var(--noche);color:var(--blanco)}
   main:not(.mesa)>section:first-child::before{display:none}
+  main:not(.mesa)>section:first-child h2 b{color:var(--tinta)}
+  main.mesa>[class*=__cabeza] .hueco{background:color-mix(in srgb,var(--noche) 72%,transparent)}
+  main.mesa>[class*=perdido-module][class*=__dentro]{color:var(--blanco)}
   main:not(.mesa)>section:first-child h1{z-index:2}
   main:not(.mesa)>section:first-child [class*=bandera]{top:calc(94px + 2.6cqw)}
   main:not(.mesa)>.mesa::before{background:linear-gradient(color-mix(in srgb,var(--noche) 40%,transparent),color-mix(in srgb,var(--noche) 92%,transparent) 520px),url(/menu/ancha-estado.webp) 100% 0/auto 560px no-repeat,var(--noche)}
@@ -31,8 +34,14 @@
   main.mesa [data-como=falta]::before{border-color:var(--tinta-suave)}
   main.mesa [data-como=vale]::before{box-shadow:0 0 0 1px var(--tinta-suave)}
   body>[class*=signos]{display:none!important}
+  /* Lo que iba en blanco sobre la mesa verde */
+  main.mesa a[class*=__vacia]{--texto:var(--tinta);border-color:var(--tinta-suave)}
+  main.mesa a[class*=__vacia]:hover{background:var(--blanco)}
+  main.mesa>[class*=embajadas-module][class*=__entrada]{color:var(--blanco)}
+  main.mesa [class*=__siguiente]{background:var(--claro)}
+  main.mesa>[class*=__estado]+[class*=__album]{padding-top:88px}
   /* El mapa, en su tarjeta oscura: los nombres van en el mar, y en claro no se leerían */
-  main.mesa :is([class*=mapa-module],[class*=panel-module])[class*=__marco]{--fondo:var(--noche);--texto:var(--blanco);border-radius:var(--radio-tarjeta);background:var(--noche);color:var(--blanco)}
+  main.mesa :is([class*=mapa-module],[class*=panel-module])[class*=__marco]{margin-right:0;--fondo:var(--noche);--texto:var(--blanco);border-radius:var(--radio-tarjeta);background:var(--noche);color:var(--blanco)}
   body:has(main>[class*=que-es-module]) .escena{height:424px}
   body:has(main [class*=placa]) .escena{height:380px}
 }
@@ -44,4 +53,5 @@
   main:not(.mesa)>section:last-child{background:var(--papel)}
 }
 @media(max-width:1000px){:root:is([data-aire=dia],[data-aire=noche]){main:not(.mesa)>section:first-child [class*=bandera]{top:auto}}}
-@media(max-width:860px){:root:is([data-aire=dia],[data-aire=noche]){.escena{height:220px}.escena img{height:100%;margin-top:0;object-position:84% 50%}.escena::after{background:linear-gradient(to top,color-mix(in srgb,var(--noche) 80%,transparent),transparent 60%)}body>main.mesa{padding-top:72px}main:not(.mesa)>section:first-child{margin-top:-70px;padding-top:82px}}}
+@media(max-width:860px){:root:is([data-aire=dia],[data-aire=noche]){.escena{height:220px}.escena img{height:100%;margin-top:0;object-position:84% 50%}.escena::after{background:linear-gradient(to top,color-mix(in srgb,var(--noche) 80%,transparent),transparent 60%)}body>main.mesa{padding-top:72px}main:not(.mesa)>section:first-child{margin-top:-70px;padding-top:82px}}
+:root:is([data-aire=dia],[data-aire=noche]){body:has(>main>[class*=perdido-module]) .escena{height:300px}body:has(>main>[class*=que-es-module]) .escena::after{background:linear-gradient(to top,var(--noche) 14%,color-mix(in srgb,var(--noche) 74%,transparent) 70%,transparent)}main.mesa>[class*=__cabeza]+[class*=perfil-module]{padding-top:44px}}}

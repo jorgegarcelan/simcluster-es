@@ -17,5 +17,5 @@ export const viewport = { themeColor: '#0b5a3c' } // --verde, como la mesa, que 
 
 // Las visitas se cuentan solo en la web publicada: en local no sale nada a internet, y las vistas previas no son visitas
 export default function Raiz({ children }) {
-  return <html lang="es" className={letras} suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: SALTA }} /><script dangerouslySetInnerHTML={{ __html: "{const a=new URLSearchParams(location.search).get('aire');if(a)sessionStorage.aire=a;document.documentElement.dataset.aire=sessionStorage.aire??'barra'}" }} /><Escena /><Barra />{children}<Pie /><Signos />{process.env.VERCEL_ENV === 'production' && <Visitas />}</body></html>
+  return <html lang="es" className={letras} suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: SALTA }} /><script dangerouslySetInnerHTML={{ __html: "{const a=new URLSearchParams(location.search).get('aire');if(a)sessionStorage.aire=a;document.documentElement.dataset.aire=sessionStorage.aire??'dia'}" }} /><Escena /><Barra />{children}<Pie /><Signos />{process.env.VERCEL_ENV === 'production' && <Visitas />}</body></html>
 }

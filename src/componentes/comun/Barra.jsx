@@ -2,9 +2,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Icono } from '../diseno/Icono.jsx'
 import { alPanel } from './alPanel.js'
 import { apunta, useAvisos } from './avisos.js'
-import { Objeto } from './Objeto.jsx'
 import { trae } from './participa.js'
 import { Retrato } from './Retrato.jsx'
 import { useYo } from './sesion.js'
@@ -12,18 +12,18 @@ import css from './barra.module.css'
 
 const Menu = lazy(() => import('./Menu.jsx'))
 
-// Las cinco secciones: [cómo se llama, su objeto, sus páginas]. La que tiene varias abre su menú, y la que tiene una lleva a ella
+// Las cinco secciones: [cómo se llama, su icono, sus páginas]. La que tiene varias abre su menú, y la que tiene una lleva a ella
 export const SECCIONES = [
   ['Panel', 'estado', [['/panel', 'Panel']]],
   ['País', 'mapa', [['/mapa', 'Mapa'], ['/provincias', 'Provincias'], ['/embajadas', 'Embajadas'], ['/gente', 'Gente']]],
-  ['Participa', 'voto', [['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/citaciones', 'Citaciones']]],
+  ['Participa', 'firma', [['/concursos', 'Concursos'], ['/ideas', 'Ideas'], ['/citaciones', 'Citaciones']]],
   ['Estado', 'gobierno', [['/constitucion', 'Constitución'], ['/boletin', 'Boletín Oficial']]],
-  ['Nosotros', 'bandera', [['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es'], ['/fundadores', 'Fundadores']]],
+  ['Nosotros', 'gente', [['/hoja-de-ruta', 'Hoja de ruta'], ['/que-es', 'Qué es'], ['/fundadores', 'Fundadores']]],
 ]
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined
 export const seccionDe = ruta => SECCIONES.find(([, , l]) => l.some(([r]) => actual(ruta, r)))
 
-// En todas las páginas: la bandera, las secciones, cada una con su objeto, y tu carné. El menú de cada sección es un popover del navegador: se cierra con Escape o pulsando fuera, y con el ratón se abre al pasar
+// En todas las páginas: la bandera, las secciones, cada una con su icono, y tu carné. El menú de cada sección es un popover del navegador: se cierra con Escape o pulsando fuera, y con el ratón se abre al pasar
 export function Barra() {
   const ruta = usePathname(), g = useYo(), dentro = !!g?.j, raiz = useRef(null), espera = useRef(0), conRaton = useRef(null), [vistas, ponVistas] = useState([]), nuevos = useAvisos()?.filter(x => x.nuevo).length ?? 0
   const [seccion] = seccionDe(ruta) ?? [], casa = ruta === '/'
@@ -39,14 +39,14 @@ export function Barra() {
     <header className={`${css.cabecera} ${casa ? css.papel : ''}`} ref={raiz}>
       <div className={css.barra}>
         <Link className={css.casa} href={alPanel(g) ? '/panel' : '/'}><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span className={css.nombre}>República <span>del Simcluster</span></span>}</Link>
-        <nav className={css.secciones} aria-label="Secciones" onPointerLeave={sale}>{SECCIONES.map(([nombre, objeto, l]) => {
-          const aqui = nombre === seccion, dice = <><Objeto de={objeto} />{nombre}{avisos(l)}</>, id = `menu-${objeto}`
+        <nav className={css.secciones} aria-label="Secciones" onPointerLeave={sale}>{SECCIONES.map(([nombre, icono, l]) => {
+          const aqui = nombre === seccion, dice = <><Icono de={icono} />{nombre}{avisos(l)}</>, id = `menu-${icono}`
           if (l.length === 1) return <div key={nombre}><Link className={css.seccion} href={l[0][0]} aria-current={aqui ? 'page' : undefined} onNavigate={otraVez(l[0][0])} onPointerEnter={pasa}>{dice}</Link></div>
           return (
             <div key={nombre}>
               <button className={css.seccion} type="button" popoverTarget={id} data-aqui={aqui || undefined} onPointerEnter={pasa} onClick={e => { if (conRaton.current === e.currentTarget && e.detail) e.preventDefault(); conRaton.current = null }}>{dice}</button>
               <div className={css.menu} id={id} popover="auto" role="group" aria-label={nombre} onPointerEnter={sigue} onToggle={e => { if (e.newState === 'open') ponVistas(v => v.includes(nombre) ? v : [...v, nombre]) }}>
-                {vistas.includes(nombre) && <Suspense><Menu nombre={nombre} imagen={`/menu/${CARTA[nombre]}.webp`} paginas={l} actual={r => actual(ruta, r)} cierra={cierra} avisos={r => avisos([[r]])} /></Suspense>}
+                {vistas.includes(nombre) && <Suspense><Menu nombre={nombre} imagen={`/menu/ancha-${CARTA[nombre]}.webp`} paginas={l} actual={r => actual(ruta, r)} cierra={cierra} avisos={r => avisos([[r]])} /></Suspense>}
               </div>
             </div>
           )
