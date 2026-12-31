@@ -46,5 +46,5 @@
   .tablero{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:0;padding-bottom:0}
   .marco{grid-area:auto;position:relative;top:0;margin:16px calc(-1*var(--lado));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
   .vuelo{width:max(100%,980px);margin:0;overflow:hidden}
-  .tablero .lista{margin:0 calc(-1*var(--lado));padding:24px var(--lado) var(--sep-4);box-shadow:none}
+  .tablero .lista{margin:0 calc(-1*var(--lado));padding:24px var(--lado) var(--sep-4);border-radius:0;box-shadow:none}
 }

@@ -32,24 +32,28 @@ test('los tamaños de letra y los huecos no se ponen a ojo', () => {
   }
 })
 
-// Las esquinas redondas y los iconos son de las herramientas. Lo demás son papeles, y van rectos. La barra lleva un icono por sección
-// Al compilar, base.css puede cargarse después que el CSS de la página. Con una clase sola, el color y la sombra los pondría .hoja o .mesa, y en local no se ve
-test('quien cambia el color o la sombra de una hoja o de la mesa lo hace con más fuerza que ellas', () => {
+// Al compilar, base.css puede cargarse después que el CSS de la página. Con una clase sola, el color, la sombra y las esquinas los pondría .hoja o .mesa, y en local no se ve
+test('quien cambia el color, la sombra o las esquinas de una hoja o de la mesa lo hace con más fuerza que ellas', () => {
   let miradas = 0
   for (const f of globSync('src/**/*.jsx', { cwd: RAIZ })) {
     const t = lee(f), deDonde = /import css from '(.+\.css)'/.exec(t)?.[1]; if (!deDonde) continue
     const css = lee(new URL(deDonde, new URL(f, RAIZ))).replace(/\/\*[\s\S]*?\*\//g, '')
     for (const [, clases] of t.matchAll(/className=\{`([^`]*\b(?:hoja|mesa)\b[^`]*)`\}/g)) for (const [, c] of clases.matchAll(/css\.(\w+)/g)) for (const [, quien, reglas] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      miradas++; if (/(^|;)\s*(--fondo|--texto|background|color|box-shadow):/.test(reglas)) assert.ok(!quien.split(',').some(s => s.trim() === `.${c}`), `${deDonde}: .${c} cambia el color o la sombra con una clase sola. Ponle delante la de quien la lleva dentro, o :global(.hoja)`)
+      miradas++; if (/(^|;)\s*(--fondo|--texto|background|color|box-shadow|border-radius|corner-shape):/.test(reglas)) assert.ok(!quien.split(',').some(s => s.trim() === `.${c}`), `${deDonde}: .${c} cambia el color, la sombra o las esquinas con una clase sola. Ponle delante la de quien la lleva dentro, o :global(.hoja)`)
     }
   }
   assert.ok(miradas > 100)
 })
 
-test('solo las herramientas llevan tarjetas redondeadas e iconos, menos los de la barra', () => {
+// Lo demás son papeles sobre una mesa. La barra lleva un icono por sección
+test('solo las herramientas llevan iconos, menos los de la barra', () => {
   const HERRAMIENTAS = ['administracion', 'boletin', 'citaciones', 'concursos', 'gente', 'ideas', 'panel', 'provincias'], BARRA = 'src/componentes/comun/Barra.jsx', suya = f => HERRAMIENTAS.includes(f.split(/[\\/]/)[2])
-  assert.deepEqual(HOJAS.filter(([f, css]) => css.includes('--radio-tarjeta') && !suya(f)).map(([f]) => f), []); assert.deepEqual(globSync('src/componentes/**/*.jsx', { cwd: RAIZ }).filter(f => /from '[^']*\/Icono\.jsx'/.test(lee(f)) && !suya(f)), [BARRA])
-  for (const h of HERRAMIENTAS) assert.match(FILAS.find(([n]) => n === 'radio-tarjeta').at(-1), new RegExp(`\`/${h}\``), `la guía no dice que /${h} es una herramienta`)
+  assert.deepEqual(globSync('src/componentes/**/*.jsx', { cwd: RAIZ }).filter(f => /from '[^']*\/Icono\.jsx'/.test(lee(f)) && !suya(f)), [BARRA])
+  const quienes = GUIA.split('\n').find(l => l.startsWith('5. ')); for (const h of HERRAMIENTAS) assert.ok(quienes.includes(`\`/${h}\``), `la guía no dice que /${h} es una herramienta`)
+})
+
+test('toda esquina de tarjeta o de marco lleva la curva de la guía', () => {
+  for (const [f, css] of HOJAS) for (const [, reglas] of css.matchAll(/\{([^{}]*)\}/g)) if (/border-radius:[^;]*--radio-(tarjeta|marco)/.test(reglas)) assert.match(reglas, /corner-shape:var\(--esquina\)/, `${f}: una esquina con --radio-tarjeta o --radio-marco va sin corner-shape: ${reglas.slice(0, 80)}`)
 })
 
 test('todas las variables que se usan existen, y todas las que hay se usan', () => {

@@ -11,7 +11,7 @@
 .puerta b{display:block;font-size:var(--t-lectura);line-height:1.2;overflow-wrap:anywhere}
 .placas a:hover .puerta b{text-decoration:underline;text-underline-offset:3px}
 /* El hueco de la que viene, como en el álbum de Fundadores */
-.placas>.siguiente{align-content:center;justify-items:center;gap:12px;padding:var(--sep-3) var(--sep-2);border:var(--trazo) dashed var(--linea);border-radius:12px;text-align:center}
+.placas>.siguiente{align-content:center;justify-items:center;gap:12px;padding:var(--sep-3) var(--sep-2);border:var(--trazo) dashed var(--linea);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);text-align:center}
 .siguiente h2{font-size:var(--t-titulo-3);line-height:1.05}
 
 /* Una: a un lado, la placa y quién vive allí, y al otro, el libro de la embajada. Suben hasta pisar la cabecera */
@@ -32,6 +32,9 @@
 .historia p{font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
 
 .vecinos{padding:var(--sep-2)}
+/* Es una tarjeta, y no pisa la cabecera: va a la altura del pie de la placa */
+.dentro .sola{--fondo:var(--amarillo);align-self:end}
+.sola :global(.boton:not(.hueco)){background:var(--tinta);color:var(--blanco)}
 .sola p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura)}
 .vecinos ul{list-style:none;margin:var(--sep-2) 0 0;padding:0;display:grid;gap:12px}
 .vecinos li a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:52px;text-decoration:none}

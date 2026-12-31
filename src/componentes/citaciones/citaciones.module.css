@@ -14,6 +14,8 @@ fieldset.motivos label{line-height:1.25}
 /* La que se recibe: el papel y, al lado, qué hacer con él */
 .una{display:grid;grid-template-columns:minmax(0,8fr) minmax(290px,4fr);gap:var(--sep-3);align-items:start;padding:0 var(--lado)}
 .toca{padding:var(--sep-3)}
+.una .toca{--fondo:var(--amarillo)}
+.toca :global(.boton:not(.hueco)){background:var(--tinta);color:var(--blanco)}
 .toca h2{font-size:var(--t-titulo-3);line-height:1.05;overflow-wrap:anywhere}
 .toca p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}

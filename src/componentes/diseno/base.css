@@ -4,6 +4,8 @@
 @media screen and (max-width:860px){:root{--abajo:64px;--barra:62px}html{scroll-padding-bottom:var(--abajo)}}
 /* Con el dedo hace falta más sitio que con el ratón. Y en un campo, letra de 16 px: con menos, el iPhone amplía la página al escribir */
 @media (max-width:860px),(pointer:coarse){:root{--toque:44px;--boton:44px;--radio-boton:22px}:is(input,select,textarea){font-size:max(16px,var(--t-texto))}}
+/* Donde se sabe, la esquina de una tarjeta entra en curva poco a poco, sin que se note dónde acaba la recta. A igual radio se ve más cerrada, así que lleva más */
+@supports (corner-shape:squircle){:root{--esquina:squircle;--radio-tarjeta:26px;--radio-marco:48px}}
 body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--claro);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
 h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
 h3{margin:0}
@@ -64,7 +66,7 @@ dialog::backdrop{background:var(--velo)}
 main.mesa{background:none}
 /* Lo oscuro: la cabecera de cada página, la portada, el pie y el mapa */
 .noche{--fondo:var(--noche);--texto:var(--blanco);background:var(--fondo);color:var(--texto)}
-.hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
+.hoja{--fondo:var(--papel-claro);--texto:var(--tinta);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
 
 .gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}
 .libro{font-family:var(--letra-libro)}

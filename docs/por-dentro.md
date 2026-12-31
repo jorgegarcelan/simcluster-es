@@ -198,7 +198,7 @@ Para añadir algo que pueda hacer el equipo:
 | Las citaciones y sus motivos | `src/componentes/citaciones` y `src/lib/comun/citaciones.js`; la imagen de X, en `src/lib/servidor/tarjeta.js`; lo que ve el equipo, en `src/componentes/administracion/Citaciones.jsx` y `src/lib/servidor/citaciones.js` |
 | El Boletín Oficial | `src/componentes/boletin`; qué sale en cada número, en `src/lib/comun/boletin.js`. El resumen del panel va aparte, en `src/lib/comun/panel.js` |
 | La página de la gente y el cargo del día | `src/componentes/gente` y `src/lib/comun/gente.js` |
-| Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
+| Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; el latón y el esmalte de la placa, en `chapa.js`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
 | Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js`; las imágenes, en `src/lib/servidor/tarjeta.js` |
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `src/lib/servidor/cargo.js` |

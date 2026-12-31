@@ -1,5 +1,5 @@
 /* Un impreso oficial: lo impreso va en tinta, y lo que rellena una persona, a boli */
-.cedula{--fondo:var(--papel);--texto:var(--tinta);container-type:inline-size;position:relative;display:flex;flex-direction:column;padding:var(--sep-3);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
+.cedula{--fondo:var(--papel);--texto:var(--tinta);container-type:inline-size;position:relative;display:flex;flex-direction:column;padding:var(--sep-3);border-radius:var(--radio-papel);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
 .membrete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding-bottom:16px;border-bottom:var(--trazo) solid}
 .membrete img{display:block}
 .membrete b,.membrete span{display:block;line-height:1.25}

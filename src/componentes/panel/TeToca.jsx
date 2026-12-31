@@ -10,7 +10,7 @@ import css from './panel.module.css'
 const CUANTAS = 3
 const Efecto = ({ x }) => x.cifra && <p className={css.efecto}><span>{x.cifra}</span><span className="oculto">: ahora,</span> <span className={css.antes}>{x.antes}</span><Icono de="va" /><span className="oculto">y si lo haces,</span> <b>{x.luego}</b></p>
 
-// Lo tuyo, en amarillo: cuánto pesas en el país y qué puedes hacer ahora, con la cifra que mueve. mias: si ya se sabe qué has votado y firmado
+// Lo tuyo, en la tarjeta amarilla de la página: cuánto pesas en el país y qué puedes hacer ahora, con la cifra que mueve. mias: si ya se sabe qué has votado y firmado
 // A quien está en la lista y no ha entrado con X se le dice eso antes que nada. Lo demás que puede hacer va debajo, en renglones
 export function TeToca({ g, c, mias }) {
   const lienzo = useRef(null), vecinos = c.por.get(g?.p)?.length, l = tareas(g, c, mias).slice(0, CUANTAS), sella = l.find(x => x.id === 'sellar'), otras = l.filter(x => x !== sella)

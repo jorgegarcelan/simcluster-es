@@ -7,7 +7,7 @@ import css from './panel.module.css'
 export const Cifras = ({ c }) => (
   <ul className={css.cifras} aria-label="Los indicadores">{indicadores(c).map(x => (
     <li key={x.id}>
-      <h2><Icono de={x.icono} />{x.nombre}</h2>
+      <h3><Icono de={x.icono} />{x.nombre}</h3>
       <b>{x.vale}{x.unidad && <small> {x.unidad}</small>}</b>
       <p>{x.nota}</p>
       {x.curva ? <Linea v={x.curva} /> : x.parte !== undefined && <Barrita v={x.parte} />}

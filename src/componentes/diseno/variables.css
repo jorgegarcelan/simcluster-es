@@ -76,7 +76,10 @@
   --trazo:1.5px;
   --radio:10px;
   --radio-boton:18px;
-  --radio-tarjeta:14px;
+  --radio-tarjeta:16px;
+  --radio-marco:28px;
+  --radio-papel:8px;
+  --esquina:round;
   --orla:round(clamp(30px,3.8vw,56px),1px);
   --orla-fina:round(clamp(24px,2.5vw,36px),1px);
   --margen:clamp(4px,1.2vw,20px);

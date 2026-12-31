@@ -3,7 +3,7 @@ import { EMBAJADAS } from '../../lib/comun/embajadas.js'
 import { AVISOS, buscaGente, cerca, num } from '../../lib/comun/panel.js'
 import { largo, nombre } from '../mapa/provinciasDelMapa.js'
 import { Icono } from '../diseno/Icono.jsx'
-import { Tarjeta, Va } from './piezas.jsx'
+import { Parte, Tarjeta, Va } from './piezas.jsx'
 import css from './panel.module.css'
 
 // Los puestos que están libres de verdad: [icono, título, qué hace falta, verbo, ruta]
@@ -23,16 +23,15 @@ export function Poder({ g, c }) {
   const va = c.moneda, abiertas = c.embajadas.length
   const mandan = [['gobierno', 'Presidencia'], ['gente', 'Congreso'], ['paro', 'Ministerios'], ['bandera', 'Embajadas', abiertas > 0 && (abiertas === 1 ? 'Una abierta' : `${num(abiertas)} abiertas`)], ['firma', 'Constitución', c.conX > 0 && (c.conX === 1 ? 'Una firma' : `${num(c.conX)} firmas`)], ['moneda', 'Moneda', va && `«${va.texto}», en funciones`]]
   return (
-    <div className={css.dos}>
-      <Tarjeta id="plazas" icono="paro" titulo="Empleo público" className={css.plazas}>
+    <Parte id="manda" titulo="Quién manda aquí" dice="Nadie. Se arregla con las elecciones, que están por decidir." clase={css.dos}>
+      <Tarjeta titular="h3" id="plazas" icono="paro" titulo="Empleo público" className={css.plazas}>
         <p>Plazas libres de verdad. No hay temario.</p>
-        <ul>{plazas(g, c).map(([icono, titulo, dice, verbo, a]) => <li key={titulo}><Icono de={icono} /><div><h3>{titulo}</h3><p>{dice}</p></div><Va a={a} className="boton hueco">{verbo}</Va></li>)}</ul>
+        <ul>{plazas(g, c).map(([icono, titulo, dice, verbo, a]) => <li key={titulo}><Icono de={icono} /><div><h4>{titulo}</h4><p>{dice}</p></div><Va a={a} className="boton hueco">{verbo}</Va></li>)}</ul>
       </Tarjeta>
-      <Tarjeta id="mandan" icono="gobierno" titulo="Quién manda aquí" className={css.mandan}>
-        <p>Nadie. Se arregla con las elecciones, que están por decidir.</p>
+      <Tarjeta titular="h3" id="mandan" icono="gobierno" titulo="Instituciones" className={css.mandan}>
         <dl>{mandan.map(([icono, que, quien]) => <div key={que}><dt><Icono de={icono} />{que}</dt><dd className={quien ? '' : 'lapiz'}>{quien || 'Vacante'}</dd></div>)}</dl>
         <div className={css.pie}><Va a="/ideas?etapa=elecciones" className="boton hueco">Decir cómo se elige</Va></div>
       </Tarjeta>
-    </div>
+    </Parte>
   )
 }

@@ -25,7 +25,7 @@ export function Gente({ gente, ahora }) {
     <main className={`mesa ${panel.pagina}`}>
       <Cabecera de="pais" titulo="Gente" dice={gente.length ? `${personas(gente.length)} y ni un cargo repetido` : 'Todavía no hay nadie'} />
 
-      {dia && <section className={`${css.deldia} ${soy(dia) ? css.tuya : ''}`} aria-labelledby="deldia">
+      {dia && <section className={css.deldia} aria-labelledby="deldia">
         <Retrato de={dia} width="120" height="150" />
         <div><h2 id="deldia">El cargo del día</h2><p className={css.cargo}>{dia.k}</p><p><Va a={dia.ver}>@{dia.a}</Va>, {dia.p ? <>de {casa(dia)}</> : 'sin provincia todavía'}</p></div>
         <Va a={cuentaCargo(dia, soy(dia))} className="boton hueco">{soy(dia) ? 'Presumir en X' : 'Darle la enhorabuena'}</Va>

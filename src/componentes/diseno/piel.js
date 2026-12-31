@@ -1,6 +1,6 @@
 import { color } from './color.js'
 
-// Una tapa de piel con grano y los hierros dorados encima. Primero se dibuja lo que va en oro, en blanco sobre nada, y con ese dibujo se calcula dónde está hundida la piel y cómo le da la luz
+// Una tapa de piel con grano y los hierros dorados encima, o la chapa de una embajada. Primero se dibuja lo que va en oro, en blanco sobre nada, y con ese dibujo se calcula dónde está hundida la piel, o dónde sobresale el metal, y cómo le da la luz
 
 export const ANCHO = 1000 // el dibujo mide mil de ancho, y de alto lo que haga falta
 const ESCUDO = ['M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162', 'M68 50V32H79V40H91V26H109V40H121V32H132V50ZM66 58H134V108C134 136 116 152 100 160C84 152 66 136 66 108Z', 'M100 106L100 76M100 106L79 88M100 106L121 88M100 106L84 126M100 106L117 124M79 88L100 76L121 88M84 126L100 143L117 124']
@@ -45,19 +45,37 @@ void main() {
 }`
 const partes = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
 
-// Pinta una tapa en ese lienzo. hierros(x, alto): lo que va en oro. surco: si dobla por la izquierda, como la de un libro gordo. fino: cuánto más menudo es el grano. Devuelve { luz(x, y), para }: por dónde está la luz, en partes de la tapa. Si el navegador no tiene WebGL2, sale lisa, con lo dorado encima
-export function encuaderna(cv, { hierros, surco = 0, fino = 1 }) {
+// El navegador deja abrir pocos lienzos de WebGL a la vez, y en /embajadas hay una chapa por país: se pinta todo en uno solo, que no se ve, y se copia
+let taller = null
+function abre() {
+  if (taller && !taller.gl.isContextLost()) return taller
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { antialias: false, alpha: false }); if (!gl) return null
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  return taller = { cv, gl, programas: new Map() }
+}
+function programa({ gl, programas }, pinta) {
+  if (programas.has(pinta)) return programas.get(pinta)
+  let pr = gl.createProgram(); for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, pinta]]) { const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); gl.attachShader(pr, s) }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('No se puede pintar:', gl.getProgramInfoLog(pr)); pr = null }
+  programas.set(pinta, pr); return pr
+}
+
+// Pinta una tapa en ese lienzo. hierros(x, alto): lo que va en oro. pinta: cómo le da la luz al material, que si no se dice es piel. base: de qué color es. surco: si dobla por la izquierda, como la de un libro gordo. fino: cuánto más menudo es el grano. Devuelve { luz(x, y), para }: por dónde está la luz, en partes de la tapa. Si el navegador no tiene WebGL2, sale lisa, con lo dorado encima
+export function encuaderna(cv, { hierros, pinta = PIEL, base = '--piel', surco = 0, fino = 1 }) {
   const w = cv.clientWidth, h = cv.clientHeight, e = Math.min(devicePixelRatio || 1, 2), alto = Math.round(ANCHO * h / w), dibujo = document.createElement('canvas'), k = 1.6; dibujo.width = ANCHO * k; dibujo.height = alto * k
-  const x = dibujo.getContext('2d'); x.scale(k, k); hierros(x, alto); cv.width = w * e; cv.height = h * e
-  const gl = cv.getContext('webgl2', { antialias: false, alpha: false }), lisa = () => { const y = cv.getContext('2d'); if (!y) return; x.globalCompositeOperation = 'source-in'; x.fillStyle = color('--oro'); x.fillRect(0, 0, ANCHO, alto); y.fillStyle = color('--piel'); y.fillRect(0, 0, cv.width, cv.height); y.drawImage(dibujo, 0, 0, cv.width, cv.height) }
-  if (!gl) { lisa(); return { luz() {}, para() {} } }
-  const pr = gl.createProgram(); for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, PIEL]]) { const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); gl.attachShader(pr, s) }
-  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error('La piel no se puede pintar:', gl.getProgramInfoLog(pr)); return { luz() {}, para() {} } }
-  gl.useProgram(pr); gl.viewport(0, 0, cv.width, cv.height); const u = n => gl.getUniformLocation(pr, n)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0)
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dibujo); gl.generateMipmap(gl.TEXTURE_2D)
+  const x = dibujo.getContext('2d'); x.scale(k, k); hierros(x, alto); cv.width = Math.round(w * e); cv.height = Math.round(h * e)
+  const y = cv.getContext('2d'), t = abre(), pr = t && programa(t, pinta), nada = { luz() {}, para() {} }; if (!y) return nada
+  if (!pr) { x.globalCompositeOperation = 'source-in'; x.fillStyle = color('--oro'); x.fillRect(0, 0, ANCHO, alto); y.fillStyle = color(base); y.fillRect(0, 0, cv.width, cv.height); y.drawImage(dibujo, 0, 0, cv.width, cv.height); return nada }
+  const { gl } = t, oro = gl.createTexture(), tono = [base, '--oro'].map(c => partes(color(c)))
+  gl.bindTexture(gl.TEXTURE_2D, oro); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dibujo); gl.generateMipmap(gl.TEXTURE_2D)
   for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, v)
-  gl.uniform2f(u('mide'), w, h); gl.uniform3fv(u('piel'), partes(color('--piel'))); gl.uniform3fv(u('metal'), partes(color('--oro'))); gl.uniform1f(u('surco'), surco); gl.uniform1f(u('fino'), fino); const donde = u('luz')
-  const luz = (a, b) => { gl.uniform2f(donde, a, b); gl.drawArrays(gl.TRIANGLES, 0, 3) }
-  return { luz, para: () => gl.getExtension('WEBGL_lose_context')?.loseContext() }
+  const luz = (a, b) => {
+    if (gl.isContextLost()) return // se queda como estaba
+    if (t.cv.width < cv.width) t.cv.width = cv.width; if (t.cv.height < cv.height) t.cv.height = cv.height
+    const u = n => gl.getUniformLocation(pr, n), p = gl.getAttribLocation(pr, 'p')
+    gl.useProgram(pr); gl.viewport(0, 0, cv.width, cv.height); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, oro)
+    gl.uniform2f(u('mide'), w, h); gl.uniform3fv(u('piel'), tono[0]); gl.uniform3fv(u('metal'), tono[1]); gl.uniform1f(u('surco'), surco); gl.uniform1f(u('fino'), fino); gl.uniform2f(u('luz'), a, b)
+    gl.drawArrays(gl.TRIANGLES, 0, 3); y.drawImage(t.cv, 0, t.cv.height - cv.height, cv.width, cv.height, 0, 0, cv.width, cv.height)
+  }
+  return { luz, para: () => gl.deleteTexture(oro) }
 }

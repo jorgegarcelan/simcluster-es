@@ -14,7 +14,7 @@ import { Barrita, Tarjeta, Va } from './piezas.jsx'
 import css from './panel.module.css'
 
 // De qué va el color del mapa: a quién se cuenta en cada provincia
-const CAPAS = [['poblacion', 'gente', 'Población', () => true, 'gente'], ['paro', 'paro', 'Paro', g => !g.k, 'gente sin cargo'], ['sumergida', 'sumergida', 'Sin sellar', g => !g.j, 'DNIA sin sellar']], CARAS = 8
+const CAPAS = [['poblacion', 'gente', 'Población', () => true, 'gente'], ['paro', 'paro', 'Paro', g => !g.k, 'gente sin cargo'], ['sumergida', 'sumergida', 'Sin sellar', g => !g.j, 'DNIA sin sellar']], CARAS = 14
 
 // El mapa, que se colorea por lo que se elija, y al lado la provincia que se mira. De entrada, la tuya
 export function MapaDelPais({ g, c }) {
@@ -26,12 +26,9 @@ export function MapaDelPais({ g, c }) {
   // Quien vive fuera o no ha dicho dónde no está en este mapa, y se le busca en el otro
   const elige = (id, a = '', e) => { if (!GEO[id]) return push(e ? ruta(e) : `/mapa?p=${id}`); ponElegida(id); ponBusco(a); requestAnimationFrame(() => ficha.current?.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'instant' : 'smooth' })) }
   return (
-    <div className={`noche ${css.sala}`}>
-      <section aria-label="El mapa del país">
-        <div className={css.mando}>
-          <fieldset className={css.capas}><legend className="oculto">De qué va el color</legend>{CAPAS.map(([id, icono, dice], i) => <label key={id}><input type="radio" name="capa" checked={i === capa} onChange={() => ponCapa(i)} /><span><Icono de={icono} />{dice}</span></label>)}</fieldset>
-          <Busca gente={c.gente} por={todos} elige={elige} />
-        </div>
+    <div className={css.sala}>
+      <section className={`noche ${css.mapa}`} aria-label="El mapa del país">
+        <fieldset className={css.capas}><legend className="oculto">De qué va el color</legend>{CAPAS.map(([id, icono, dice], i) => <label key={id}><input type="radio" name="capa" checked={i === capa} onChange={() => ponCapa(i)} /><span><Icono de={icono} />{dice}</span></label>)}</fieldset>
         <div className={css.marco} ref={marco} tabIndex={0} role="group" aria-label="Mapa">
           <svg viewBox={`${VISTA.x} ${VISTA.y} ${VISTA.w} ${VISTA.h}`} role="img" aria-label={`Mapa de las 52 provincias. Hay ${CAPAS[capa][4]} en ${por.size}`} onClick={e => { const id = e.target.closest('[data-p]')?.dataset.p; if (id) elige(id) }}>
             <Tierra por={por} elegida={p} soyYo={soyYo} />
@@ -40,7 +37,10 @@ export function MapaDelPais({ g, c }) {
         </div>
         <p className={css.nota}>Cuanto más clara, más {CAPAS[capa][4]}. Pulsa una provincia para ver cómo va.</p>
       </section>
-      <div className={css.lado} ref={ficha}><Provincia p={p} c={c} suya={p === suya} busco={busco} /></div>
+      <div className={css.lado} ref={ficha}>
+        <Busca gente={c.gente} por={todos} elige={elige} />
+        <Provincia p={p} c={c} suya={p === suya} busco={busco} />
+      </div>
     </div>
   )
 }
@@ -49,7 +49,7 @@ export function MapaDelPais({ g, c }) {
 function Provincia({ p, c, suya, busco }) {
   const gente = c.por.get(p) ?? [], n = gente.length, d = derbi(p, c.por), ya = c.estrenadas.has(p), l = busco ? gente.toSorted((x, y) => (y.a === busco) - (x.a === busco)) : gente, sin = f => gente.filter(f).length, mas = d && Math.max(d.n, d.suyos)
   return (
-    <Tarjeta id="provincia" icono="sitio" titulo={nombre(p)} dice={suya && 'La tuya'} className={css.provincia}>
+    <Tarjeta titular="h3" id="provincia" icono="sitio" titulo={nombre(p)} dice={suya && 'La tuya'} className={css.provincia}>
       <p>{largo(p) !== nombre(p) && `${largo(p)}. `}{SITIOS[p][2]}</p>
       {n ? <>
         <ul className={css.caras} aria-label="Quién vive aquí">{l.slice(0, CARAS).map(x => <li key={x.a}><Va a={x.ver} aria-label={`@${x.a}`} title={`@${x.a}`}><Retrato de={x} width="40" height="50" loading="lazy" /></Va></li>)}</ul>

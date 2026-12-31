@@ -9,6 +9,7 @@ import { Cifras } from './Cifras.jsx'
 import { MapaDelPais } from './MapaDelPais.jsx'
 import { Poder } from './Poder.jsx'
 import { TeToca } from './TeToca.jsx'
+import { Parte } from './piezas.jsx'
 import { Cabecera } from '../diseno/Cabecera.jsx'
 import css from './panel.module.css'
 
@@ -44,8 +45,10 @@ export function Panel() {
       {(mal || falta) && <p role="status" className={css.falla}>{falta ? <>{falta} <a href="/api/x">Entrar con X</a></> : <>{mal} <button className="enlace" type="button" onClick={reintenta}>Probar otra vez</button></>}</p>}
       {listo && <>
         <TeToca g={g} c={c} mias={mias} />
-        <Cifras c={c} />
-        <MapaDelPais g={g} c={c} />
+        <Parte id="pais" titulo="Cómo va el país">
+          <Cifras c={c} />
+          <MapaDelPais g={g} c={c} />
+        </Parte>
         <Agenda g={g} c={c} />
         <Actualidad g={g} c={c} concursos={concursos?.concursos} firma={firma} />
         <Poder g={g} c={c} />

@@ -1,8 +1,8 @@
 /* Los concursos son una herramienta, como el panel. Cada uno es un cartel: arriba, en la vitrina, lo que va primero o lo que se va a cambiar, y debajo, de qué va y cuánto falta */
 .carteles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cartel{container-type:inline-size;display:grid}
-.cartel>div{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;grid-template-rows:auto 1fr;border:1px solid var(--filo);border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
-.vitrina{--fondo:var(--verde-oscuro);--texto:var(--blanco);position:relative;display:grid;place-items:center;min-height:clamp(180px,15vw,216px);padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px) calc(var(--radio-tarjeta) + 8px) 0 0;background:var(--fondo);color:var(--texto)}
+.cartel>div{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;grid-template-rows:auto 1fr;border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
+.vitrina{--fondo:var(--verde-oscuro);--texto:var(--blanco);position:relative;display:grid;place-items:center;min-height:clamp(180px,15vw,216px);padding:var(--sep-2);border-radius:var(--radio-marco) var(--radio-marco) 0 0;corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
 .vitrina>ul:first-child{width:100%;justify-content:center}
 .vitrina>ul:first-child li:first-child{display:grid;justify-items:center;max-width:none}
 .vitrina>ul:first-child li:first-child button{width:min(100%,var(--forma)*clamp(112px,9vw,130px))}
@@ -10,7 +10,7 @@
 .vitrina>.avisos{position:absolute;top:12px;right:12px;max-width:min(80%,22em);justify-items:end}
 .vitrina .muestra{display:grid;justify-items:center;gap:16px;margin:0;text-align:center}
 .vitrina .muestra img{width:min(100%,clamp(200px,16vw,230px));height:auto;background:none;filter:var(--sombra-objeto);rotate:-2.5deg}
-.vitrina .papel{padding:var(--sep-3) var(--sep-4);font-size:clamp(24px,7cqw,34px);line-height:1.2;text-align:center;text-wrap:balance;overflow-wrap:anywhere;rotate:-2deg}
+.vitrina .papel{border-radius:var(--radio-papel);corner-shape:var(--esquina);padding:var(--sep-3) var(--sep-4);font-size:clamp(24px,7cqw,34px);line-height:1.2;text-align:center;text-wrap:balance;overflow-wrap:anywhere;rotate:-2deg}
 .convoca{position:relative;display:flex;flex-direction:column;gap:var(--sep-1);padding:var(--sep-2)}
 .convoca h2{font-size:var(--t-titulo-2);line-height:1.02;text-wrap:balance}
 .trata{display:flex;flex-wrap:wrap;align-items:center;gap:16px var(--sep-2)}
@@ -39,7 +39,7 @@
   .cartel>div{grid-template:auto/minmax(0,1fr) minmax(0,1fr)}
   .vitrina .muestra img{width:min(88%,360px)}
   .vitrina>ul:first-child li:first-child button{width:min(88%,var(--forma)*180px)}
-  .vitrina{border-radius:calc(var(--radio-tarjeta) + 8px) 0 0 calc(var(--radio-tarjeta) + 8px)}
+  .vitrina{border-radius:var(--radio-marco) 0 0 var(--radio-marco);corner-shape:var(--esquina)}
   .convoca h2{font-size:var(--t-titulo-2)}
   .lacre{width:76px}
 }
@@ -50,7 +50,7 @@
 /* Los que vienen: una ficha por cada uno. Los que no ha pedido nadie van sin rellenar y a rayas, como las provincias por estrenar */
 .siguiente{scroll-margin:16px}
 .pedidos{display:flex;flex-wrap:wrap;gap:12px}
-.pedidos li{--fondo:var(--papel-claro);--texto:var(--tinta);flex:1 1 180px;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+.pedidos li{--fondo:var(--papel-claro);--texto:var(--tinta);flex:1 1 180px;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
 .pedidos li:focus{outline:none}
 .pedidos li>svg{width:22px;height:22px}
 .pedidos h3{font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
@@ -83,7 +83,7 @@
 .tuya p{font-size:var(--t-lectura);font-weight:700}
 .tuya :global(.boton){align-self:flex-start;background:var(--tinta);color:var(--blanco)}
 
-.presentarse{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;gap:8px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+.presentarse{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;gap:8px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
 :is(.presentarse,.tuya,.papeleta){scroll-margin:16px}
 :is(.presentarse,.tuya,.papeleta):focus{outline:none}
 .presentarse :is(label,legend) span{font-weight:400}

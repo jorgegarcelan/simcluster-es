@@ -11,12 +11,12 @@
 .podio b{grid-area:1/1;align-self:center;font:400 var(--t-titulo-3)/1 var(--letra-titular)}
 
 .placas{position:absolute;inset:0;display:grid;justify-items:center;align-content:center}
-.placas p{grid-area:1/1;width:78%;padding:16px 12px;border-radius:5px;background:var(--rojo-oscuro);color:var(--blanco);font:400 var(--t-titulo-3)/1 var(--letra-titular);letter-spacing:-.02em;text-align:center;outline:1px solid color-mix(in srgb,var(--blanco) 55%,transparent);outline-offset:-5px;box-shadow:0 8px 18px -8px var(--noche)}
+.placas p{grid-area:1/1;width:78%;padding:16px 12px;border:2px solid var(--oro);border-radius:6px;background:linear-gradient(115deg,color-mix(in srgb,var(--rojo-oscuro) 88%,var(--blanco)) 34%,var(--rojo-oscuro) 34%);color:var(--oro);font:400 var(--t-titulo-3)/1 var(--letra-titular);letter-spacing:-.02em;text-align:center;outline:1px solid color-mix(in srgb,var(--oro) 70%,transparent);outline-offset:-7px;box-shadow:0 8px 18px -8px var(--noche)}
 /* La última que se ha abierto, delante. De las otras se ve el canto */
 .placas p:nth-last-child(2){translate:0 -13px;scale:.92;filter:brightness(.72)}
 .placas p:nth-last-child(3){translate:0 -25px;scale:.84;filter:brightness(.5)}
 .placas p:last-child{z-index:1}
-.placas small{display:block;margin-bottom:4px;font:500 calc(.9*var(--t-nota))/1.1 var(--letra-texto);letter-spacing:0}
+.placas small{display:block;margin-bottom:4px;color:var(--papel);font:500 calc(.9*var(--t-nota))/1.1 var(--letra-texto);letter-spacing:0}
 
 .caras{position:absolute;inset:-8px;display:grid;align-content:center;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;rotate:-3deg;scale:1.06}
 .caras img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:5px;background:var(--papel-claro)}

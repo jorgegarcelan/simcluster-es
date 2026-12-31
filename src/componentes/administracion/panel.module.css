@@ -2,7 +2,7 @@
    A la izquierda, el menú, que es otra tarjeta, de noche, como la barra. La sección en la que estás va en blanco, como abajo en el móvil. La barra de la web aquí no sale */
 body:has(.panel)>:is(header,footer){display:none}
 .panel{--borde:color-mix(in srgb,currentColor 16%,transparent);--encima:color-mix(in srgb,currentColor 6%,transparent);display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100svh}
-.menu{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100svh - 24px);margin:12px 0 12px 12px;padding:16px 12px 12px;border-radius:var(--radio-tarjeta);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linea) transparent;background:var(--noche);color:var(--blanco);--fondo:var(--noche);--texto:var(--blanco)}
+.menu{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100svh - 24px);margin:12px 0 12px 12px;padding:16px 12px 12px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linea) transparent;background:var(--noche);color:var(--blanco);--fondo:var(--noche);--texto:var(--blanco)}
 .menu a{display:inline-flex;align-items:center;min-height:var(--toque)}
 .menu .casa{gap:12px;padding:0 12px;font:var(--t-texto)/1.1 var(--letra-titular);text-decoration:none}
 .casa:hover{text-decoration:underline}
@@ -32,7 +32,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .busca{display:flex;align-items:center;gap:12px;min-height:var(--toque);margin-top:16px;padding:4px 12px;border:1px solid transparent;border-radius:var(--radio);background:var(--borde);color:inherit;font:var(--t-nota)/1.2 var(--letra-texto);text-align:left;cursor:pointer}
 .busca:hover{border-color:currentColor}
 .busca kbd{margin-left:auto;font:inherit;opacity:.75}
-.buscador{width:min(30em,calc(100vw - 32px));max-width:none;margin:min(16svh,120px) auto auto;padding:0;border:1px solid var(--tinta);border-radius:var(--radio-tarjeta);background:var(--papel-claro);color:var(--tinta);--fondo:var(--papel-claro);--texto:var(--tinta);box-shadow:var(--sombra-documento)}
+.buscador{width:min(30em,calc(100vw - 32px));max-width:none;margin:min(16svh,120px) auto auto;padding:0;border:1px solid var(--tinta);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--papel-claro);color:var(--tinta);--fondo:var(--papel-claro);--texto:var(--tinta);box-shadow:var(--sombra-documento)}
 .buscador>div{padding:8px}
 .menu .buscador ul{max-height:min(420px,50svh);margin-top:8px;overflow-y:auto;overscroll-behavior:contain}
 .buscador li{display:flex;align-items:center;gap:12px;min-height:var(--toque);padding:4px 16px;border-radius:var(--radio);cursor:pointer}
@@ -51,7 +51,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .titulo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .titulo:has(>h1+p){align-items:baseline;gap:4px var(--sep-3)}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-1)}
-.cuerpo :global(.hoja){border:1px solid var(--filo);border-radius:var(--radio-tarjeta);box-shadow:none}
+.cuerpo :global(.hoja){border:1px solid var(--filo);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);box-shadow:none}
 .papel{margin-top:var(--sep-1);padding:var(--sep-2)}
 .cuerpo h1+.papel,.titulo+.papel,.cuerpo h1+fieldset>.papel:first-child{margin-top:var(--sep-2)}
 .papel h2{display:flex;align-items:center;gap:12px;font-size:var(--t-entrada);line-height:1.1;overflow-wrap:anywhere}
@@ -82,7 +82,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .cuerpo fieldset:has(>legend+label>[type=radio]) label:hover:not(:has(:checked)){background:var(--encima)}
 
 /* El inicio: lo que hay por hacer, en amarillo mientras quede algo; cuánto hay, cuánto llega cada día y, al lado, lo último y cómo está la web */
-.cuerpo .toca{--fondo:var(--amarillo);border-radius:calc(var(--radio-tarjeta) + 8px)}
+.cuerpo .toca{--fondo:var(--amarillo);border-radius:var(--radio-marco);corner-shape:var(--esquina)}
 .hacer{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:8px;margin:0;padding:0}
 .papel .hacer{margin-top:16px}
 .hacer:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr))}
@@ -94,7 +94,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .cifras li{position:relative;display:flex;flex-direction:column;padding:16px 20px 20px}
 .cifras a{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none}
 .cifras a svg{color:var(--verde)}
-.cifras a::after{content:"";position:absolute;inset:0;border-radius:var(--radio-tarjeta)}
+.cifras a::after{content:"";position:absolute;inset:0;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina)}
 .cifras li:hover a{text-decoration:underline}
 .cifras a:focus-visible{outline:none}
 .cifras a:focus-visible::after{outline:3px solid currentColor;outline-offset:2px}
@@ -268,7 +268,7 @@ p+.topes{margin-top:16px}
   .aMano :is([aria-current],[data-aqui]):focus-visible{outline-color:var(--tinta)}
   .aMano a>b{position:absolute;top:0;left:calc(50% + 8px);margin:0}
   .plegado{display:none}
-  .abierto{position:fixed;inset:auto 0 var(--abajo);z-index:5;max-height:calc(100svh - var(--abajo) - 60px);padding:4px 16px 20px;border-radius:var(--radio-tarjeta) var(--radio-tarjeta) 0 0;background:var(--noche);box-shadow:var(--sombra-documento);overflow-y:auto;overscroll-behavior:contain}
+  .abierto{position:fixed;inset:auto 0 var(--abajo);z-index:5;max-height:calc(100svh - var(--abajo) - 60px);padding:4px 16px 20px;border-radius:var(--radio-tarjeta) var(--radio-tarjeta) 0 0;corner-shape:var(--esquina);background:var(--noche);box-shadow:var(--sombra-documento);overflow-y:auto;overscroll-behavior:contain}
   .menu .abierto nav{margin-top:12px}
   .cuerpo{padding:var(--sep-3) 12px var(--sep-5)}
   .cuerpo>:is(h1,p,.titulo,.acciones,.vuelve){margin-inline:4px}

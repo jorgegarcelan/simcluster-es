@@ -1,4 +1,4 @@
-/* El panel es una herramienta puesta encima de la mesa: tarjetas redondeadas y sin sombra, cada una con su icono. Los papeles de las demás páginas siguen siendo rectos */
+/* El panel es una herramienta puesta encima de la mesa: tarjetas redondeadas y sin sombra, cada una con su icono */
 .pagina{display:grid;gap:var(--sep-1);align-content:start;padding:0 var(--lado) var(--sep-5)}
 /* La cabecera va de lado a lado */
 .pagina>:first-child{margin-inline:calc(-1*var(--lado))}
@@ -6,10 +6,10 @@
 .pagina img{display:block;object-fit:cover;background:var(--blanco)}
 .falla{font-size:var(--t-lectura)}
 
-.tarjeta{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
-.tarjeta>h2{display:flex;align-items:center;gap:8px;font-size:var(--t-entrada);line-height:1.1;overflow-wrap:anywhere}
-.tarjeta>h2 small{margin-left:auto;font:400 var(--t-nota)/1 var(--letra-texto);letter-spacing:0;white-space:nowrap}
-.tarjeta>h2 svg{width:22px;height:22px}
+.tarjeta{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);scroll-margin:16px}
+.tarjeta>:is(h2,.titulo){display:flex;align-items:center;gap:8px;font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
+.tarjeta>:is(h2,.titulo) small{margin-left:auto;font:400 var(--t-nota)/1 var(--letra-texto);letter-spacing:0;white-space:nowrap}
+.tarjeta>:is(h2,.titulo) svg{width:22px;height:22px}
 .tarjeta p{line-height:1.35}
 .tarjeta dl{margin:0}
 .tarjeta dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;border-top:1px solid var(--linea)}
@@ -24,16 +24,22 @@
 .haz svg{width:16px;height:16px;stroke-width:2.4}
 .solo{font-weight:700}
 
-/* Lo tuyo, en oscuro, y en amarillo solo el botón */
-.toca{--fondo:color-mix(in srgb,var(--verde) 46%,var(--noche));--texto:var(--blanco);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:var(--sep-1) var(--sep-2);padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
-.dice{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-3)}
+/* Cada parte del panel es un tablero: una sola pieza, con las casillas separadas por un filo. El filo es la sombra de cada una, que cae sobre la de la izquierda y la de arriba; la que da al borde la corta el tablero */
+.tablero{display:grid;border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--papel-claro);overflow:clip}
+.tablero>*,.cifras>*,.sala>*{--raya:color-mix(in srgb,var(--tinta) 14%,transparent);box-shadow:-1px 0 var(--raya),0 -1px var(--raya)}
+.tablero .tarjeta{padding:var(--sep-3);border:0;border-radius:0}
+
+/* Lo tuyo: la tarjeta amarilla de la página, que es la que pide algo. Las blancas de dentro llevan la esquina a la par de la suya */
+.toca{--fondo:var(--amarillo);--texto:var(--tinta);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);grid-template-rows:auto 1fr;gap:var(--sep-1) var(--sep-3);padding:12px;border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
+.dice{grid-area:1/2;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-3);padding:8px 8px 0}
 .dice h2{font-size:var(--t-titulo-2);line-height:1}
 .dice p{font-size:var(--t-lectura)}
-.dnia{align-self:center;perspective:900px}
-.dnia span{display:block;rotate:-2deg}
+.dnia{grid-area:1/1/3/2;align-self:center;margin-left:8px;perspective:900px}
+/* La sombra se pinta con lo girado, y así el navegador suaviza el borde, que en un lienzo suelto sale a dientes */
+.dnia span{display:block;rotate:-2deg;filter:var(--sombra-objeto)}
 .dnia canvas{display:block;width:100%;height:auto}
 .tareas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:12px}
-.toca>ul>li,.entra{--fondo:var(--papel-claro);--texto:var(--tinta);padding:16px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+.toca>ul>li,.entra{--fondo:var(--papel-claro);--texto:var(--tinta);padding:16px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
 .tareas li{display:flex;flex-direction:column;gap:8px}
 .toca h3{display:flex;align-items:center;gap:12px;font:400 var(--t-lectura)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
 .toca li p,.entra p{line-height:1.35}
@@ -42,7 +48,7 @@
 .antes{color:var(--tinta-suave)}
 .efecto b{font:400 var(--t-titulo-3)/1.1 var(--letra-titular);letter-spacing:-.02em}
 .efecto svg{width:16px;height:16px}
-.tareas .efecto{margin-top:auto;padding-top:8px}
+.tareas .efecto{margin-top:auto;padding-top:4px}
 .tareas :global(.boton){align-self:start;margin-top:4px}
 /* A quien le falta entrar con X: el botón, lo que gana y, debajo, lo demás en renglones */
 .entra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18em);gap:var(--sep-2) var(--sep-3);align-items:center;padding:var(--sep-2)}
@@ -56,31 +62,32 @@
 .ademas .efecto{grid-area:1/2/3/3}
 .ademas :global(.boton){grid-area:1/3/3/4;justify-self:end}
 
-/* Los indicadores: doce, para que cuadren de seis en seis, de cuatro en cuatro, de tres en tres y de dos en dos */
-.cifras{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.cifras>:nth-child(11):last-child{grid-column:span 2} /* mientras una no se sabe, la última ocupa su sitio */
-.cifras li{position:relative;--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;padding:12px 16px 4px;border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
-.cifras h2{display:flex;align-items:center;gap:8px;min-height:2.4em;font:700 var(--t-texto)/1.2 var(--letra-texto);letter-spacing:0}
-.cifras h2 svg{color:var(--verde)}
-.cifras li>b{margin:4px 0;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em;white-space:nowrap}
+/* Los indicadores: doce, para que cuadren de seis en seis, de cuatro en cuatro, de tres en tres y de dos en dos. La cifra, y al lado, cómo va */
+.cifras{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.cifras>:nth-child(11):last-child{grid-column:span 2} /* mientras una no se sabe, o si no se han podido cargar, la última ocupa su sitio */
+.cifras li{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr auto;gap:0 12px;align-items:center;padding:12px var(--sep-2) 4px;background:var(--fondo);color:var(--texto)}
+.cifras h3{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:700 var(--t-texto)/1.2 var(--letra-texto)}
+.cifras h3 svg{color:var(--verde)}
+.cifras li>b{grid-area:2/1;margin:12px 0 4px;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em;white-space:nowrap}
 .cifras small{font-size:.42em;letter-spacing:0}
-.cifras p{flex:1;margin-bottom:12px;font-size:var(--t-nota);line-height:1.3}
-.cuenta{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:var(--toque);height:var(--toque);border-radius:50%}
+.cifras p{grid-area:3/1/4/-1;align-self:start;font-size:var(--t-nota);line-height:1.3}
+.cifras .haz{grid-area:4/1/5/-1;white-space:nowrap}
+.cuenta{grid-area:4/2;justify-self:end;display:grid;place-items:center;width:var(--toque);height:var(--toque);margin-right:-12px;border-radius:50%}
 .cuenta:hover{background:var(--linea)}
 .cuenta svg{width:16px;height:16px}
+.cifras :is(.linea,.parte){grid-area:2/2;width:clamp(48px,5vw,88px);margin:12px 0 4px}
 .linea{width:100%;height:28px;overflow:visible}
 .linea path{fill:none;stroke:var(--verde);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .linea .bajo{fill:var(--verde);fill-opacity:.1;stroke:none}
 .linea .punto{stroke-width:9}
 .parte{display:block;height:8px;border-radius:4px;background:linear-gradient(var(--verde),var(--verde)) 0 0/calc(var(--v)*100%) 100% no-repeat color-mix(in srgb,var(--verde) 18%,var(--papel-claro))}
-.cifras .parte{margin:12px 0}
 .gorda{height:20px;border-radius:8px}
 
-/* El mapa y la provincia que se mira. Va de noche y de lado a lado, porque los nombres caen en el mar y en claro no se leen */
-.pagina .sala{background:radial-gradient(44% 70% at 42% 50%,color-mix(in srgb,var(--verde) 46%,var(--noche)),var(--noche))}
-.sala{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);gap:var(--sep-3);align-items:center;margin:var(--sep-2) calc(-1*var(--lado));padding:var(--sep-3) var(--lado)}
-.mando{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-.mando>div{flex:1 1 15em;max-width:20em}
+/* El mapa y la provincia que se mira. El mapa va de noche, porque los nombres caen en el mar y en claro no se leen, y de qué va el color se elige encima del Atlántico, que está vacío */
+.sala{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,27%)}
+.mapa{position:relative;display:grid;align-items:center;padding:var(--sep-2)}
+.pagina .mapa{background:radial-gradient(50% 70% at 56% 48%,color-mix(in srgb,var(--verde) 46%,var(--noche)),var(--noche))}
+.mapa .capas{position:absolute;z-index:1;inset:var(--sep-3) auto auto var(--sep-3);flex-direction:column}
 .capas{display:flex;flex-wrap:wrap;gap:8px}
 .capas label{flex:none;font-weight:400;cursor:pointer}
 .capas input{position:absolute;width:1px;height:1px;min-height:0;opacity:0}
@@ -89,7 +96,11 @@
 .capas input:focus-visible+span{outline:3px solid var(--blanco);outline-offset:2px}
 .marco svg{display:block;width:100%;height:auto}
 .nota{font-size:var(--t-nota)}
-.lado{scroll-margin:16px}
+.mapa .nota{position:absolute;right:var(--sep-3);bottom:var(--sep-2);max-width:20em;text-align:right}
+.lado{display:flex;flex-direction:column;padding-top:var(--sep-3);background:var(--papel-claro);scroll-margin:16px}
+.lado>:first-child{margin:0 var(--sep-3)}
+.lado>:first-child input{border-color:var(--linea);box-shadow:none}
+.lado .tarjeta{flex:1}
 .caras{display:flex;flex-wrap:wrap;gap:4px}
 .caras a{display:block}
 .caras img,.boletin li>img{border-radius:8px}
@@ -101,14 +112,14 @@
 .derbi .parte:not(.esta){opacity:.45}
 
 /* Lo que se hace entre todos: un retrato o una casilla por cada cosa */
-.rotulo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--sep-2);margin:var(--sep-2) 0 var(--sep-1)}
+.rotulo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--sep-2);margin:var(--sep-3) 0 var(--sep-1)}
 .rotulo h2{font-size:var(--t-titulo-2);line-height:1}
 .rotulo p{font-size:var(--t-lectura)}
-.metas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.metas .tarjeta{gap:16px}
-.metas .cien{grid-column:1/-1}
+.metas{grid-template-columns:minmax(0,6fr) repeat(2,minmax(0,3fr))}
+.metas .cien{grid-row:1/3}
+.metas>:nth-child(4):last-child{grid-column:span 2} /* sin candidaturas no hay quórum, y quedan tres */
 .alto{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px var(--sep-2)}
-.muro{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px}
+.muro{display:grid;grid-template-columns:repeat(var(--fila),minmax(0,1fr));gap:4px;margin-top:auto}
 .muro span{display:grid;place-items:center;aspect-ratio:4/5;border-radius:8px;overflow:hidden}
 .muro img{width:100%;height:100%}
 .muro .tuya{outline:4px solid var(--amarillo);outline-offset:0}
@@ -123,18 +134,19 @@
 .metas details a{display:inline-flex;align-items:center;min-height:var(--toque)}
 
 /* Lo que acaba de pasar, lo que se firma y lo que se vota */
-.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:var(--sep-2)}
-.tres:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tres>:only-child{grid-column:1/-1}
 .boletin li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0 4px;border-top:1px solid var(--linea)}
 .boletin li>img{width:32px;height:40px}
 .boletin li p{overflow-wrap:anywhere}
 .boletin li a{font-weight:700}
 .boletin li p+p{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:var(--t-nota)}
 .boletin li p+p a{display:inline-flex;align-items:center;min-height:var(--toque)}
-.firmas .texto{font-size:var(--t-lectura);line-height:1.45;overflow-wrap:anywhere}
-.renglones{flex:1;display:grid;align-content:end}
-.renglones li{container-type:inline-size;display:flex;align-items:end;height:40px;padding:0 4px 4px;border-bottom:1px solid var(--texto);font-size:var(--t-firma)}
-.concurso{--fondo:var(--papel-voto)}
+.tres .texto{font-size:var(--t-titulo-3);line-height:1.4;overflow-wrap:anywhere}
+/* El pliego sigue en blanco hasta el final de la casilla: es el sitio de quien falta */
+.renglones{flex:1;min-height:160px;background:repeating-linear-gradient(transparent 0 39px,var(--linea) 39px 40px)}
+.renglones li{container-type:inline-size;display:flex;align-items:end;height:40px;padding:0 4px 4px;font-size:var(--t-firma)}
+.tablero .concurso{--fondo:var(--papel-voto)}
 .dibujo img{border-radius:var(--radio)}
 .concurso ol{display:grid;gap:12px}
 .concurso li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;overflow-wrap:anywhere}
@@ -142,23 +154,22 @@
 .plazo b{display:block;font:400 var(--t-titulo-1)/1 var(--letra-titular);letter-spacing:-.03em}
 
 /* Los puestos libres y quién manda */
-.dos{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:12px}
+.dos{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
 .plazas li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
 .plazas li:last-child{padding-bottom:0}
 .plazas li>svg{width:22px;height:22px;color:var(--verde)}
-.plazas h3{font-size:var(--t-lectura);line-height:1.2}
+.plazas h4{margin:0;font-size:var(--t-lectura);line-height:1.2}
 .mandan dl>div{min-height:44px}
 
-/* Sin candidaturas no hay quórum, y quedan tres */
-@media(min-width:1241px){.metas:has(>:nth-child(4):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700.02px){.cifras>:nth-child(10):last-child{grid-column:span 3}.tres:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.metas>:nth-child(4):last-child .casillas{grid-template-columns:repeat(26,minmax(0,1fr))}}
 @media(max-width:1240px){
   .cifras{grid-template-columns:repeat(4,minmax(0,1fr))}
   .metas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metas>:nth-child(4):last-child{grid-column:1/-1}
+  .metas .cien{grid-area:auto/1/auto/-1}
   .muro{grid-template-columns:repeat(20,minmax(0,1fr))}
   /* El DNIA, al lado del titular */
-  .toca{grid-template-columns:minmax(0,20em) minmax(0,1fr)}
-  .dice{grid-area:1/2;flex-direction:column;justify-content:center;align-items:start;gap:12px}
+  .toca{grid-template-columns:minmax(0,20em) minmax(0,1fr);grid-template-rows:none}
+  .dice{flex-direction:column;justify-content:center;align-items:start;gap:12px}
   .dnia{grid-area:1/1}
   .tareas,.entra{grid-column:1/-1}
 }
@@ -166,24 +177,28 @@
   .sala,.dos{grid-template-columns:minmax(0,1fr)}
   .cifras{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tareas,.tres{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tareas li:last-child:nth-child(odd),.tres>:first-child{grid-column:1/-1}
+  .tareas li:last-child:nth-child(odd),.tres>:first-child:nth-last-child(3){grid-column:1/-1}
 }
 @media(max-width:700px){
   .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .toca,.tareas,.tres:nth-child(n),.entra,.ademas li{grid-template-columns:minmax(0,1fr)}
+  .toca,.tareas,.tres:nth-child(n),.entra,.ademas li,.metas{grid-template-columns:minmax(0,1fr)}
+  .metas>:nth-child(4):last-child,.tres>:first-child:nth-last-child(3){grid-column:auto}
+  .tablero .tarjeta{padding:20px 16px}
   .entra{padding:20px}
   .entra>div,.ademas :is(.efecto,:global(.boton)){grid-area:auto;justify-self:start}
   .ademas li{gap:12px}
   .dice,.dnia{grid-area:auto}
-  .dnia{width:min(100%,24em)}
+  .dnia{width:min(100%,24em);margin:0}
   .haz svg{display:none}
-  .metas{grid-template-columns:minmax(0,1fr)}
   .muro{grid-template-columns:repeat(10,minmax(0,1fr))}
-  .mando>div{max-width:none}
   .capas span{gap:4px;padding:0 12px 0 8px;font-size:var(--t-nota)}
   /* El mapa es más ancho que la pantalla y se arrastra, como en la portada */
-  .marco{margin:0 calc(-1*var(--lado));overflow-x:auto;scrollbar-width:none}
+  .mapa{padding:16px 0}
+  .mapa :is(.capas,.nota){position:static;flex-direction:row;margin:0 16px;text-align:left}
+  .marco{overflow-x:auto;scrollbar-width:none}
   .marco svg{width:820px}
+  .lado{padding-top:16px}
+  .lado>:first-child{margin:0 16px}
   .plazas li{grid-template-columns:22px minmax(0,1fr)}
   .plazas li :global(.boton){grid-column:2;justify-self:start;margin-top:8px}
 }
