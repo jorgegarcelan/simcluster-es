@@ -199,7 +199,8 @@ El título de la página va en la `Cabecera`, en `--t-titulo-1`, y se encoge si 
 | **Retrato** | `<Retrato de={persona} />` | La foto de carné. Quien no tiene foto lleva una figura grabada |
 | **DNIA** | `<Dnia d={…} />` | Se dibuja en un lienzo. El ancho se lo da la página |
 | **Un dibujo en un lienzo** | `useLienzo(pinta, cambia, letras)` | Lo pinta al acercarse a la pantalla y a la medida a la que se ve, para que no se emborrone. `letras` espera a que lleguen las tipografías que usa |
-| **Girar con el ratón** | `<div {...inclina}><div>…</div></div>` | Para lo que se podría coger. En el móvil y con menos movimiento, quieto |
+| **Girar con el ratón** | `<div {...inclina}><div>…</div></div>` | Para lo que se podría coger. En el móvil y con menos movimiento, quieto. Deja en `--luz`, `--luz-x` y `--luz-y` por dónde le da la luz |
+| **Holograma** | Ya va en `<Dnia />` | El escudo que cambia de color con la luz, encima del DNIA. No sale en el que se guarda ni en el que enseña X, y no pasa de 0,45 de opacidad para que se lea lo de debajo |
 | **Escribir al llegar** | `useVisto()` y `class="pluma"` | Lo que lleva `pluma` se escribe cuando entra en la pantalla. Para firmas y para lo escrito a mano |
 | **Que un texto quepa** | `style={{ '--mide': mide(texto) }}` | Lo que ocupa en la letra de los titulares. Con `font-size:min(var(--t-titulo-1),100cqw/var(--mide))`, encoge si no cabe en su caja |
 | **Solo para lectores de pantalla** | `class="oculto"` | Cuando lo que se ve no basta para entenderlo |
