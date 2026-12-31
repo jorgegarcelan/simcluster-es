@@ -21,7 +21,7 @@ export const SECCIONES = [
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined
 export const seccionDe = ruta => SECCIONES.find(([, , l]) => l.some(([r]) => actual(ruta, r)))
 
-// En todas las páginas: la bandera, las secciones y, debajo, las páginas de la sección en la que estás, donde la abierta hace de título. En el móvil, las secciones van abajo, a mano
+// En todas las páginas: las secciones, la bandera con el nombre en el centro, tu carné y, debajo, las páginas de la sección en la que estás. En el móvil, las secciones van abajo, a mano
 export function Barra() {
   const ruta = usePathname(), g = useYo(), dentro = !!g?.j, lista = useRef(null), nuevos = useAvisos()?.filter(x => x.nuevo).length ?? 0
   const [seccion, , paginas] = seccionDe(ruta) ?? []
@@ -30,9 +30,9 @@ export function Barra() {
   // Si ya estás en la página pero mirando algo suyo, como una provincia del mapa, hay que cargarla otra vez: Next solo cambiaría la dirección
   const otraVez = r => e => { if (ruta === r && (location.search || location.hash)) { e.preventDefault(); location.assign(r) } }
   const avisos = l => nuevos > 0 && l.some(([r]) => r === '/concursos') && <><span className="oculto">, {nuevos === 1 ? 'un aviso' : `${nuevos} avisos`}</span><b aria-hidden="true">{nuevos}</b></>
-  const casa = ruta === '/' // ahí el nombre ya está en grande
+  const casa = ruta === '/' // ahí el fondo es papel, y el nombre ya está en grande
   return (
-    <header className={css.cabecera}>
+    <header className={`${css.cabecera} ${casa ? css.papel : ''}`}>
       <div className={css.barra}>
         <Link className={css.casa} href={alPanel(g) ? '/panel' : '/'}><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span className={css.nombre}>República <span>del Simcluster</span></span>}</Link>
         <nav className={css.secciones} aria-label="Secciones">{SECCIONES.map(([nombre, icono, l]) => <Link key={nombre} href={l[0][0]} aria-current={nombre === seccion ? l.length > 1 ? 'true' : 'page' : undefined} onNavigate={otraVez(l[0][0])}><i><Icono de={icono} /></i>{nombre}{avisos(l)}</Link>)}</nav>

@@ -18,7 +18,7 @@ export function Citar({ gente, de }) {
   const a = arroba(texto), soy = !!a && mismaArroba(a, yo?.a), { g, esta } = comoEsta(a, gente), vale = a && !soy && esta !== 'dentro'
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1 className="oculto">Cita a quien falta</h1><p>A quien cites le llega en X este papel con su nombre</p></div>
+      <div className={panel.cabeza}><h1>Cita a quien falta</h1><p>Le llega en X este papel con su nombre</p></div>
       <div className={css.citar}>
         <form className={`${panel.tarjeta} ${css.impreso}`} onSubmit={e => { e.preventDefault(); envia.current?.click() }}>
           <div>

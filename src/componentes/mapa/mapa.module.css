@@ -22,10 +22,12 @@
 .llega button{min-height:var(--boton);padding:12px 20px;border:0;background:none;color:inherit;font:inherit;line-height:1.3;text-align:left;cursor:pointer}
 .llega button:hover{background:var(--amarillo-claro)}
 
-/* De cerca, el mapa sube hasta la barra */
+/* De cerca, el mapa sube hasta la barra. El título se quita de en medio: el nombre de la provincia ya está en su hoja */
 @media(min-width:861px){
   .tablero>section{position:relative;z-index:2;grid-area:2/1}
   .tapada{display:none}
+  .titulo{transition:opacity .4s}
+  .titulo:has(~* .tapada){opacity:0}
 }
 @media(prefers-reduced-motion:no-preference){
   .vuelo{transition:transform .9s var(--curva-vuelta)}

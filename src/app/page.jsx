@@ -7,4 +7,6 @@ export const metadata = cabeza({
   dice: 'Entras con X y tus tuits deciden tu cargo. En 2027, la gente te dará un ministerio.',
 })
 
+export const viewport = { themeColor: '#f1ecd9' } // --papel, que aquí es lo que hay detrás de la barra
+
 export default function Inicio() { return <Portada /> }

@@ -25,7 +25,7 @@ export function Provincias({ hay, estrenadas }) {
   ))}</ol>
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1 className="oculto">Provincias</h1><p>{con.length === 52 ? 'Hay gente en las 52' : sin.length === 52 ? 'Las 52 están por estrenar' : frase([`${con.length} con gente`, solas.length && `${solas.length} sin nadie ahora`, sin.length && `${sin.length} por estrenar`].filter(Boolean))}</p></div>
+      <div className={panel.cabeza}><h1>Provincias</h1><p>{con.length === 52 ? 'Hay gente en las 52' : sin.length === 52 ? 'Las 52 están por estrenar' : frase([`${con.length} con gente`, solas.length && `${solas.length} sin nadie ahora`, sin.length && `${sin.length} por estrenar`].filter(Boolean))}</p></div>
       {con.length > 0 && lista(con)}
       {solas.length > 0 && <>
         <div className={panel.rotulo}><h2>Sin nadie ahora</h2><p>Se estrenaron y se han quedado vacías.</p></div>

@@ -18,7 +18,7 @@ export function Concursos({ l }) {
   const { todo, falla, pide } = useParticipa('concursos'), avisos = useAvisosAqui().filter(x => x.que !== 'abierto') // que hay concursos ya lo dice la página
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1 className="oculto">Concursos</h1><p>Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link></p></div>
+      <div className={panel.cabeza}><h1>Concursos</h1><p>Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link></p></div>
       {falla && <p role="status" className={panel.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
       <ul className={css.carteles}>{enOrden(todo?.concursos ?? l ?? CONCURSOS).map(c => <Cartel key={c.id} c={concurso(c.id, todo?.concursos ?? l)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
       <Siguiente />

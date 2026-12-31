@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { embajada } from '../../lib/comun/embajadas.js'
 import { mismaArroba, quieto, refresca, useYo } from '../comun/sesion.js'
+import { Titular } from '../diseno/Titular.jsx'
 import { Busca } from './Busca.jsx'
 import { Caras } from './Caras.jsx'
 import { Censo } from './Censo.jsx'
@@ -86,7 +87,7 @@ export function Mapa() {
   const saca = gente && mia !== undefined && !mia?.j && <Link className="boton" href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>
   return (
     <main className={`mesa ${css.pagina}`}>
-      <h1 className="oculto">Quién vive en cada provincia</h1>
+      <div className={css.titulo}><Titular>Quién vive en cada provincia</Titular></div>
       <div className={css.tablero}>
         <Busca gente={gente} por={por} elige={mira} />
         <div className={css.marco} ref={marco} onClick={e => mira(e.target.closest('[data-p]')?.dataset.p ?? '')} onPointerOver={alza} onPointerLeave={alza}>
