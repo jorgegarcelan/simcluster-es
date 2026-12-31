@@ -1,7 +1,7 @@
 /* Los concursos son una herramienta, como el panel. Cada uno es un cartel: arriba, en la vitrina, lo que va primero o lo que se va a cambiar, y debajo, de qué va y cuánto falta */
 .carteles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cartel{container-type:inline-size;display:grid}
-.cartel>div{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;grid-template-rows:auto 1fr;border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
+.cartel>div{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;grid-template-rows:auto 1fr;border:1px solid var(--filo);border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
 .vitrina{--fondo:var(--verde-oscuro);--texto:var(--blanco);position:relative;display:grid;place-items:center;min-height:clamp(180px,15vw,216px);padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px) calc(var(--radio-tarjeta) + 8px) 0 0;background:var(--fondo);color:var(--texto)}
 .vitrina>ul:first-child{width:100%;justify-content:center}
 .vitrina>ul:first-child li:first-child{display:grid;justify-items:center;max-width:none}
@@ -83,7 +83,7 @@
 .tuya p{font-size:var(--t-lectura);font-weight:700}
 .tuya :global(.boton){align-self:flex-start;background:var(--tinta);color:var(--blanco)}
 
-.presentarse{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;gap:8px;padding:var(--sep-2);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+.presentarse{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;gap:8px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
 :is(.presentarse,.tuya,.papeleta){scroll-margin:16px}
 :is(.presentarse,.tuya,.papeleta):focus{outline:none}
 .presentarse :is(label,legend) span{font-weight:400}

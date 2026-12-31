@@ -8,8 +8,8 @@ import { useAvisosAqui } from '../comun/avisos.js'
 import { guarda } from '../comun/guarda.js'
 import { inclina } from '../comun/inclina.js'
 import { trae } from '../comun/participa.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Firma } from '../diseno/Firma.jsx'
-import { Titular } from '../diseno/Titular.jsx'
 import { HasAbierto } from '../embajadas/HasAbierto.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
 import { NOTAS, useLista } from '../portada/useLista.jsx'
@@ -50,14 +50,13 @@ export function Perfil({ ajena = null }) {
   </div>
 
   return (
-    <main className={`mesa ${css.pagina}`}>
-      <div className={css.cabeza}>
-        <Titular>{g ? `@${g.a}` : 'Tu pasaporte'}</Titular>
+    <main className={`mesa ${css.pagina} ${propio ? css.mio : g ? css.otra : css.sin}`}>
+      <Cabecera de="nosotros" titulo={g ? `@${g.a}` : 'Tu pasaporte'} dice={g ? undefined : 'El DNIA y un sello por cada cosa que haces en el país'}>
         {propio && !r.sitio && <fieldset className={css.acciones} disabled={lista.ocupado}>
           <button className="boton" type="button" onClick={lista.cuenta}>Contarlo en X</button>
           <button className="boton hueco" type="button" onClick={() => guarda(lienzo.current, `dnia-${r.a}`)}>Guardar el DNIA</button>
         </fieldset>}
-      </div>
+      </Cabecera>
       <div className={css.cuerpo}>
         {propio && <><p role="status" className={css.dicho}>{lista.dicho}</p><HasAbierto e={lista.recien} /><Nuevos /></>}
         <Pasaporte abierto={!!g} n={g?.n} solicita={solicita} izquierda={pagina} derecha={g && <>
@@ -67,8 +66,8 @@ export function Perfil({ ajena = null }) {
         </>} />
         {g && !propio && !conocida && <div className={`hoja ${css.pide}`}>{solicita}</div>}
       </div>
-      {g && <Obra g={g} propio={propio} todo={todo} />}
       {propio && <Tramites lista={lista} />}
+      {g && <Obra g={g} propio={propio} todo={todo} />}
     </main>
   )
 }

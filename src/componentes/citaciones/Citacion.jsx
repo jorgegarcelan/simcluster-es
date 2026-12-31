@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Va } from '../panel/piezas.jsx'
 import { Cedula } from './Cedula.jsx'
 import css from './citaciones.module.css'
@@ -9,7 +10,9 @@ import css from './citaciones.module.css'
 export function Citacion({ a, por, g, esta }) {
   const yo = useYo(), soy = mismaArroba(a, yo?.a), dentro = esta === 'dentro' || soy && !!yo?.j; useEffect(() => { refresca() }, [])
   return (
-    <main className={`mesa ${css.pagina} ${css.una}`}>
+    <main className={`mesa ${css.pagina}`}>
+      <Cabecera de="participa" />
+      <div className={css.una}>
       <Cedula as="h1" a={g?.a ?? a} por={por} dentro={dentro} />
       <section className={`hoja ${css.toca}`} aria-labelledby="toca">
         {dentro ? <>
@@ -28,6 +31,7 @@ export function Citacion({ a, por, g, esta }) {
           {dentro && g && <Va a={soy ? '/perfil' : g.ver} className="boton hueco">{soy ? 'Ver tu pasaporte' : 'Ver su pasaporte'}</Va>}
         </div>
       </section>
+      </div>
     </main>
   )
 }

@@ -29,7 +29,7 @@
 
 /* Cada idea es un pliego: quién la pide, qué pide y un renglón con las últimas firmas y sitio para la siguiente. La tuya, en amarillo */
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
-.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
+.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
 .idea:focus{outline:none}
 .mia{--fondo:var(--amarillo)}
 .autor{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:var(--t-nota)}
@@ -60,11 +60,11 @@
   .cuerpo{grid-template:"pon" "temas" "lista"/minmax(0,1fr)}
   .cuerpo:not(:has(form,.entra)) .lista{grid-row:auto}
   /* Los temas, en una sola fila que se arrastra de lado a lado de la pantalla */
-  .temas{--fondo:var(--verde);--texto:var(--blanco);position:static;padding:0}
+  .temas{--fondo:var(--claro);position:static;padding:0;border:0;background:none}
   .temas>:is(h2,p){display:none}
   .temas fieldset{display:flex;flex-wrap:nowrap;gap:8px;margin:0 calc(-1*var(--lado));padding:8px var(--lado) 0;overflow-x:auto;scrollbar-width:none}
   .temas fieldset label{flex:none;padding:4px 16px;border:1px solid;border-radius:var(--radio-boton);gap:8px}
-  .temas fieldset label:has(:checked){background:var(--blanco);color:var(--tinta)}
+  .temas fieldset label:has(:checked){background:var(--verde);color:var(--blanco)}
 }
 @media(max-width:700px){
   .entra{grid-template-columns:minmax(0,1fr);gap:12px}

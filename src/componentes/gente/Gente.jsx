@@ -6,6 +6,7 @@ import { num } from '../../lib/comun/panel.js'
 import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import panel from '../panel/panel.module.css'
 import { Va } from '../panel/piezas.jsx'
@@ -22,7 +23,8 @@ export function Gente({ gente, ahora }) {
   const filtros = [['toda', 'Toda'], ...g?.p ? [['mia', g.p === FUERA ? 'De fuera, como tú' : 'De tu provincia']] : [], ['hoy', 'Ha llegado hoy']]
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Gente</h1><p>{gente.length ? `${personas(gente.length)} y ni un cargo repetido` : 'Todavía no hay nadie'}</p></div>
+      <Cabecera de="pais" titulo="Gente" dice={gente.length ? `${personas(gente.length)} y ni un cargo repetido` : 'Todavía no hay nadie'} />
+
       {dia && <section className={`${css.deldia} ${soy(dia) ? css.tuya : ''}`} aria-labelledby="deldia">
         <Retrato de={dia} width="120" height="150" />
         <div><h2 id="deldia">El cargo del día</h2><p className={css.cargo}>{dia.k}</p><p><Va a={dia.ver}>@{dia.a}</Va>, {dia.p ? <>de {casa(dia)}</> : 'sin provincia todavía'}</p></div>

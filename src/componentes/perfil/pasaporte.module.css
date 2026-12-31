@@ -24,8 +24,8 @@
 .cuero,.cuero canvas{position:absolute;inset:0;width:100%;height:100%}
 
 /* Cerrado no hay nada que doblar: se ve la tapa y, al lado, cómo se saca */
-.pasaporte:not(.abierto){grid-template-columns:minmax(0,1fr) 300px;gap:var(--sep-5)}
-.solicita{grid-area:1/1;align-self:center}
+.pasaporte:not(.abierto){grid-template-columns:minmax(0,1fr) 300px;gap:var(--sep-5);padding-right:6vw}
+.solicita{grid-area:1/1;align-self:end;max-width:var(--renglon);padding-bottom:var(--sep-5)}
 .pasaporte:not(.abierto) :is(.izquierda,.derecha){grid-area:1/2}
 .pasaporte:not(.abierto) .izquierda{transform:rotateY(180deg);transform-origin:50% 50%;padding:0;background:none;box-shadow:none}
 .pasaporte:not(.abierto) :is(.cara,.derecha>*){visibility:hidden}
@@ -41,8 +41,8 @@
   .pagina::after{inset:auto 0 0;width:auto;height:28px;background:linear-gradient(transparent,color-mix(in srgb,var(--sepia) 15%,transparent))}
   .derecha .pagina::after{inset:0 0 auto}
   .derecha .pagina::before{inset:0 24px auto;width:auto;height:var(--trazo);background:repeating-linear-gradient(90deg,var(--hilo) 0 24px,transparent 24px 28px)}
-  .pasaporte:not(.abierto){grid-template-columns:240px;justify-content:center;gap:var(--sep-4)}
-  .solicita{justify-self:start;width:calc(100vw - 2*var(--lado));margin-inline:calc(50% - 50vw + var(--lado))}
+  .pasaporte:not(.abierto){grid-template-columns:240px;justify-content:center;gap:var(--sep-4);padding:0}
+  .solicita{max-width:none;padding:0;justify-self:start;width:calc(100vw - 2*var(--lado));margin-inline:calc(50% - 50vw + var(--lado))}
   .pasaporte:not(.abierto) :is(.izquierda,.derecha){grid-area:2/1}
 }
 

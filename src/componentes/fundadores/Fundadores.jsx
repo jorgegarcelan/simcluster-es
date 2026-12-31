@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { trae } from '../comun/participa.js'
 import { refresca } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Sello } from '../diseno/Sello.jsx'
-import { Titular } from '../diseno/Titular.jsx'
 import css from './fundadores.module.css'
 
 const REPO = 'https://github.com/jorgegarcelan/simcluster-es'
@@ -23,10 +23,10 @@ export function Fundadores() {
   useEffect(() => { refresca(); pide() }, [pide])
   return (
     <main className={`mesa ${css.pagina}`}>
-      <Titular>Fundadores de la República</Titular>
+      <Cabecera de="nosotros" titulo="Fundadores de la República" dice="Quien hace algo para el país se queda en su álbum de sellos" />
       <p role="status" className={css.estado}>{falla ? 'No se ha podido cargar quiénes son.' : !l && 'Cargando los sellos…'}</p>
       {falla && <p className={css.otra}><button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-      {l?.length > 0 && <ul className={css.album}>{l.map((x, i) => (
+      {l?.length > 0 && <ul className={`hoja ${css.album}`}>{l.map((x, i) => (
         <li key={x.url ?? x.a} style={{ '--turno': Math.min(i, 12) }}><Sello a={x.a} n={i + 1} foto={x.foto ?? fotoDe(x)} /><div>
           {x.url ? <a href={x.url}>@{x.a}</a> : <b>@{x.a}</b>}
           <p>{x.hizo}{x.mas > 0 && `, y ${x.mas === 1 ? 'una cosa' : `${x.mas} cosas`} más`}</p>
@@ -35,7 +35,7 @@ export function Fundadores() {
       ))}</ul>}
       <section aria-labelledby="libres">
         <h2 id="libres">Quedan huecos en el álbum</h2>
-        <ul className={css.album}>{HUECOS.map(([t, que, ruta, texto], i) => <li key={t}><span className={css.hueco} aria-hidden="true">{l && l.length + 1 + i}</span><div>
+        <ul className={css.huecos}>{HUECOS.map(([t, que, ruta, texto], i) => <li key={t} className="hoja"><span className={css.hueco} aria-hidden="true">{l && l.length + 1 + i}</span><div>
           <b>{t}</b>
           <p>{que}</p>
           {ruta[0] === '/' ? <Link href={ruta}>{texto}</Link> : <a href={ruta}>{texto}</a>}

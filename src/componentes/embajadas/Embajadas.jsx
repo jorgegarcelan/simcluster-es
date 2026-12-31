@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { FUERA, ruta } from '../../lib/comun/embajadas.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { refresca, useYo } from '../comun/sesion.js'
-import { Titular } from '../diseno/Titular.jsx'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Placa } from './Placa.jsx'
 import css from './embajadas.module.css'
 
@@ -15,8 +15,7 @@ export function Embajadas({ l }) {
   const g = useYo(); useEffect(() => { refresca() }, [])
   return (
     <main className={`mesa ${css.pagina}`}>
-      <Titular>Embajadas</Titular>
-      <p className={css.entrada}>{l.length ? 'Las que ha abierto la gente que vive fuera de España.' : 'Todavía no hay ninguna abierta.'} La de cada país la abre la primera persona que dice que vive allí.</p>
+      <Cabecera de="pais" titulo="Embajadas" dice={<>{l.length ? 'Las que ha abierto la gente que vive fuera de España.' : 'Todavía no hay ninguna abierta.'} La de cada país la abre la primera persona que dice que vive allí.</>} />
       <ul className={css.placas}>
         {l.map(x => <li key={x.e}><Link href={ruta(x.e)}>
           <Placa e={x.e} n={x.n} t={x.t} />

@@ -1,5 +1,5 @@
 /* Como el panel, es una herramienta: fichas redondeadas y sin sombra */
-.deldia,.fichas li{--texto:var(--tinta);--fondo:var(--papel-claro);background:var(--fondo);color:var(--texto)}
+.deldia,.fichas li{--texto:var(--tinta);--fondo:var(--papel-claro);background:var(--fondo);color:var(--texto);border:1px solid var(--filo)}
 .deldia.tuya,.fichas .tuya{--fondo:var(--amarillo)}
 .deldia{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sep-3);align-items:center;padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px)}
 .deldia img{width:80px;height:100px;border-radius:8px}

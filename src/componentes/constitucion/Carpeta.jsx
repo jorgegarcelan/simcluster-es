@@ -120,7 +120,7 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
         <button className={css.tapa} type="button" onClick={() => pon(true)} tabIndex={-1} aria-hidden="true"><span className={css.fuera}><Piel tapa={TAPA} cerrada={!abierta} className={css.cuero} /></span><span className={css.dentro}><Cuero /><Aguas /></span></button>
       </Caja>
       <Filtros />
-      {!seguida && <div className={css.alLado} inert={!!abierta}>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button><div onClick={salta}>{atajos}</div></div>}
+      {!seguida && <div className={css.alLado} inert={!!abierta}><div>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button></div><div onClick={salta}>{atajos}</div></div>}
       <div className={css.mandos}>
         <button className={`${css.flecha} ${css.atras}`} type="button" onClick={() => pasa(i - 1)} aria-label={i ? 'Hoja anterior' : 'Cerrar la carpeta'} disabled={!abierta}><Punta /></button>
         <p role="status">{actual.nombre}</p>

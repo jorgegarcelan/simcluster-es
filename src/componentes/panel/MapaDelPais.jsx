@@ -26,7 +26,7 @@ export function MapaDelPais({ g, c }) {
   // Quien vive fuera o no ha dicho dónde no está en este mapa, y se le busca en el otro
   const elige = (id, a = '', e) => { if (!GEO[id]) return push(e ? ruta(e) : `/mapa?p=${id}`); ponElegida(id); ponBusco(a); requestAnimationFrame(() => ficha.current?.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'instant' : 'smooth' })) }
   return (
-    <div className={css.sala}>
+    <div className={`noche ${css.sala}`}>
       <section aria-label="El mapa del país">
         <div className={css.mando}>
           <fieldset className={css.capas}><legend className="oculto">De qué va el color</legend>{CAPAS.map(([id, icono, dice], i) => <label key={id}><input type="radio" name="capa" checked={i === capa} onChange={() => ponCapa(i)} /><span><Icono de={icono} />{dice}</span></label>)}</fieldset>

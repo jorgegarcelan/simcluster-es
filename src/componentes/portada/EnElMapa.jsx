@@ -17,7 +17,7 @@ export function EnElMapa({ yo }) {
   const cuando = useMemo(() => { const m = new Map(gente?.map((g, i) => [g.a, i / gente.length])); return g => m.get(g.a) }, [gente])
   const soyYo = g => mismaArroba(g.a, yo)
   return (
-    <section className={`mesa alVer ${css.mapa}`} ref={ref}>
+    <section className={`noche alVer ${css.mapa}`} ref={ref}>
       <div>
         <h2>Dónde vive la gente</h2>
         <p>{falla ? 'No se ha podido cargar quién vive en cada provincia.' : !gente ? '' : !viven ? 'Están las 52 provincias por repoblar.' : `${viven === 1 ? 'Vive una persona' : `Viven ${viven} personas`} en ${por.size === 1 ? 'una provincia' : `${por.size} provincias`}. ${por.size < 52 ? `${por.size === 51 ? 'Queda una' : `Quedan ${52 - por.size}`} por repoblar.` : ''}`}</p>

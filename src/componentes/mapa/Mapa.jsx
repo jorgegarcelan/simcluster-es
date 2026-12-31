@@ -86,7 +86,7 @@ export function Mapa() {
 
   const saca = gente && mia !== undefined && !mia?.j && <Link className="boton" href="/">{mia ? 'Sella tu DNIA' : 'Saca tu DNIA'}</Link>
   return (
-    <main className={`mesa ${css.pagina}`}>
+    <main className={`noche ${css.pagina}`}>
       <div className={css.titulo}><Titular>Quién vive en cada provincia</Titular></div>
       <div className={css.tablero}>
         <Busca gente={gente} por={por} elige={mira} />

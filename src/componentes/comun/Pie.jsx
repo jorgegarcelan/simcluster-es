@@ -12,7 +12,7 @@ const CALLADAS = [null, 'u', 'administracion', '/_not-found']
 export function Pie() {
   const ruta = usePathname(), pagina = CALLADAS.includes(useSelectedLayoutSegment()) ? 'republica del simcluster' : ruta.slice(1)
   return (
-    <footer className={css.pie}>
+    <footer className={`noche ${css.pie}`}>
       <div className={css.maquina} aria-hidden="true">{[linea(`IDSCES ${pagina}`), linea('SIMCLUSTER ES PLUS ULTRATHINK')].map(l => <p key={l}>{l}</p>)}</div>
       <div className={css.letra}>
         <p>Esto es una broma de <a href="https://x.com/jgarcelan">@jgarcelan</a>. No tiene que ver con el Gobierno de España y el DNIA no sirve para identificarse: sale del <a href="https://x.com/alvarombt/status/2135344853630259272">DNI open source de @alvarombt</a>. En el mapa sale toda la lista. Si estás y no quieres, quítate desde <Link href="/perfil">tu perfil</Link> o díselo a <a href="https://x.com/jgarcelan">@jgarcelan</a>.</p>

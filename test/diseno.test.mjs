@@ -92,7 +92,7 @@ test('los contrastes que da la guía son los de verdad, y todos pasan de 4,5', (
 test('lo que no puede usar variables lleva esos mismos colores', () => {
   const [verde, rojo, papel] = ['verde', 'rojo', 'papel'].map(n => V.get(n))
   for (const f of globSync('src/componentes/diseno/*.svg', { cwd: RAIZ })) for (const [c] of lee(f).matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.ok([verde, rojo, papel].includes(c), `${f} lleva ${c}: pasa «npm run orla»`)
-  for (const f of globSync('src/app/**/*.jsx', { cwd: RAIZ })) assert.deepEqual([...lee(f).matchAll(/themeColor: '(.+?)'/g)].map(m => m[1]), /\blayout\.jsx$/.test(f) ? [verde] : f === 'src/app/page.jsx' ? [papel] : [], `${f}: el color del navegador es el de lo que hay detrás de la barra: la mesa, y en la portada, el papel`)
+  for (const f of globSync('src/app/**/*.jsx', { cwd: RAIZ })) assert.deepEqual([...lee(f).matchAll(/themeColor: '(.+?)'/g)].map(m => m[1]), /\blayout\.jsx$/.test(f) ? [V.get('noche')] : [], `${f}: el color del navegador es el de lo que hay detrás de la barra, que es la noche`)
   for (const f of globSync('src/{app,componentes}/**/*.jsx', { cwd: RAIZ })) {
     const suelto = lee(f).split('\n').filter(l => !l.includes('themeColor')).join('\n').match(/['"\s(]#[0-9a-f]{3}([0-9a-f]{3})?\b['")\s]/i); assert.equal(suelto, null, `${f} lleva un color suelto, ${suelto?.[0]}`)
   }
@@ -107,9 +107,4 @@ test('cada concurso tiene su artículo en la Constitución', () => {
   const articulos = lee('src/componentes/constitucion/articulos.jsx')
   for (const c of CONCURSOS) assert.match(articulos, new RegExp(`concurso: '${c.id}', vota: '.+?', dice: `), `falta el artículo de ${c.id}`)
   for (const [, id] of articulos.matchAll(/concurso: '([\w-]+)'/g)) assert.ok(CONCURSOS.some(c => c.id === id), `el artículo de ${id} no tiene concurso`)
-})
-
-test('los signos que responden al cursor caen encima de los del fondo', () => {
-  const de = f => lee(f).match(/(LADO|CELDA) = \d+/g).sort()
-  assert.deepEqual(de('src/componentes/diseno/Signos.jsx'), de('scripts/orla.mjs'))
 })

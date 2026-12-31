@@ -1,13 +1,12 @@
 /* El panel es una herramienta puesta encima de la mesa: tarjetas redondeadas y sin sombra, cada una con su icono. Los papeles de las demás páginas siguen siendo rectos */
-.pagina{display:grid;gap:var(--sep-1);align-content:start;padding:var(--sep-2) var(--lado) var(--sep-5)}
+.pagina{display:grid;gap:var(--sep-1);align-content:start;padding:0 var(--lado) var(--sep-5)}
+/* La cabecera va de lado a lado */
+.pagina>:first-child{margin-inline:calc(-1*var(--lado))}
 .pagina :is(ul,ol){list-style:none;margin:0;padding:0}
 .pagina img{display:block;object-fit:cover;background:var(--blanco)}
-.cabeza{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-3)}
-.cabeza h1{font-size:var(--t-titulo-1);line-height:1}
-.cabeza p{min-height:1.45em}
 .falla{font-size:var(--t-lectura)}
 
-.tarjeta{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:var(--sep-2);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
+.tarjeta{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:12px;padding:var(--sep-2);border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto);scroll-margin:16px}
 .tarjeta>h2{display:flex;align-items:center;gap:8px;font-size:var(--t-entrada);line-height:1.1;overflow-wrap:anywhere}
 .tarjeta>h2 small{margin-left:auto;font:400 var(--t-nota)/1 var(--letra-texto);letter-spacing:0;white-space:nowrap}
 .tarjeta>h2 svg{width:22px;height:22px}
@@ -25,8 +24,8 @@
 .haz svg{width:16px;height:16px;stroke-width:2.4}
 .solo{font-weight:700}
 
-/* Lo tuyo, en amarillo */
-.toca{--fondo:var(--amarillo);--texto:var(--tinta);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:var(--sep-1) var(--sep-2);padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
+/* Lo tuyo, en oscuro, y en amarillo solo el botón */
+.toca{--fondo:color-mix(in srgb,var(--verde) 46%,var(--noche));--texto:var(--blanco);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:var(--sep-1) var(--sep-2);padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
 .dice{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-3)}
 .dice h2{font-size:var(--t-titulo-2);line-height:1}
 .dice p{font-size:var(--t-lectura)}
@@ -34,7 +33,7 @@
 .dnia span{display:block;rotate:-2deg}
 .dnia canvas{display:block;width:100%;height:auto}
 .tareas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:12px}
-.toca>ul>li,.entra{--fondo:var(--papel-claro);padding:16px;border-radius:var(--radio-tarjeta);background:var(--fondo)}
+.toca>ul>li,.entra{--fondo:var(--papel-claro);--texto:var(--tinta);padding:16px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
 .tareas li{display:flex;flex-direction:column;gap:8px}
 .toca h3{display:flex;align-items:center;gap:12px;font:400 var(--t-lectura)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
 .toca li p,.entra p{line-height:1.35}
@@ -59,7 +58,8 @@
 
 /* Los indicadores: doce, para que cuadren de seis en seis, de cuatro en cuatro, de tres en tres y de dos en dos */
 .cifras{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.cifras li{position:relative;--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;padding:12px 16px 4px;border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
+.cifras>:nth-child(11):last-child{grid-column:span 2} /* mientras una no se sabe, la última ocupa su sitio */
+.cifras li{position:relative;--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;padding:12px 16px 4px;border:1px solid var(--filo);border-radius:var(--radio-tarjeta);background:var(--fondo);color:var(--texto)}
 .cifras h2{display:flex;align-items:center;gap:8px;min-height:2.4em;font:700 var(--t-texto)/1.2 var(--letra-texto);letter-spacing:0}
 .cifras h2 svg{color:var(--verde)}
 .cifras li>b{margin:4px 0;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em;white-space:nowrap}
@@ -76,8 +76,9 @@
 .cifras .parte{margin:12px 0}
 .gorda{height:20px;border-radius:8px}
 
-/* El mapa y la provincia que se mira */
-.sala{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);gap:var(--sep-3);align-items:center;margin:var(--sep-2) 0}
+/* El mapa y la provincia que se mira. Va de noche y de lado a lado, porque los nombres caen en el mar y en claro no se leen */
+.pagina .sala{background:radial-gradient(44% 70% at 42% 50%,color-mix(in srgb,var(--verde) 46%,var(--noche)),var(--noche))}
+.sala{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);gap:var(--sep-3);align-items:center;margin:var(--sep-2) calc(-1*var(--lado));padding:var(--sep-3) var(--lado)}
 .mando{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .mando>div{flex:1 1 15em;max-width:20em}
 .capas{display:flex;flex-wrap:wrap;gap:8px}
@@ -123,6 +124,7 @@
 
 /* Lo que acaba de pasar, lo que se firma y lo que se vota */
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:var(--sep-2)}
+.tres:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .boletin li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0 4px;border-top:1px solid var(--linea)}
 .boletin li>img{width:32px;height:40px}
 .boletin li p{overflow-wrap:anywhere}
@@ -168,7 +170,7 @@
 }
 @media(max-width:700px){
   .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .toca,.tareas,.tres,.entra,.ademas li{grid-template-columns:minmax(0,1fr)}
+  .toca,.tareas,.tres:nth-child(n),.entra,.ademas li{grid-template-columns:minmax(0,1fr)}
   .entra{padding:20px}
   .entra>div,.ademas :is(.efecto,:global(.boton)){grid-area:auto;justify-self:start}
   .ademas li{gap:12px}

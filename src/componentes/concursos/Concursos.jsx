@@ -6,6 +6,7 @@ import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { Dinero } from '../comun/Dinero.jsx'
 import { useParticipa, votos } from '../comun/participa.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
 import panel from '../panel/panel.module.css'
 import { Tarjeta } from '../panel/piezas.jsx'
@@ -18,7 +19,7 @@ export function Concursos({ l }) {
   const { todo, falla, pide } = useParticipa('concursos'), avisos = useAvisosAqui().filter(x => x.que !== 'abierto') // que hay concursos ya lo dice la página
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Concursos</h1><p>Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link></p></div>
+      <Cabecera de="participa" titulo="Concursos" dice={<>Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link></>} />
       {falla && <p role="status" className={panel.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
       <ul className={css.carteles}>{enOrden(todo?.concursos ?? l ?? CONCURSOS).map(c => <Cartel key={c.id} c={concurso(c.id, todo?.concursos ?? l)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
       <Siguiente />

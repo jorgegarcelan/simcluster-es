@@ -1,10 +1,10 @@
 /* Lo que es igual en toda la web: letras, campos, botones, enlaces y los dos fondos. Lo de una sola página va en su CSS Module */
 *{box-sizing:border-box;min-width:0}
 /* En el móvil, las secciones de la barra flotan abajo. El pie deja ese sitio al final, para que no tapen nada */
-@media screen and (max-width:860px){:root{--abajo:64px}html{scroll-padding-bottom:var(--abajo)}}
+@media screen and (max-width:860px){:root{--abajo:64px;--barra:62px}html{scroll-padding-bottom:var(--abajo)}}
 /* Con el dedo hace falta más sitio que con el ratón. Y en un campo, letra de 16 px: con menos, el iPhone amplía la página al escribir */
 @media (max-width:860px),(pointer:coarse){:root{--toque:44px;--boton:44px;--radio-boton:22px}:is(input,select,textarea){font-size:max(16px,var(--t-texto))}}
-body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--papel);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
+body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--claro);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
 h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
 h3{margin:0}
 p{margin:0;text-wrap:pretty}
@@ -59,13 +59,11 @@ dialog::backdrop{background:var(--velo)}
 /* Solo para quien usa un lector de pantalla */
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* La mesa es verde, con los dos signos de la bandera muy tenues, y encima hay papeles. Si es la página entera, la pinta el body, para que pasen también por debajo del título */
-.mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo) url(./signos.svg) 50% 0;color:var(--texto)}
+/* La mesa es clara y encima hay papeles. Detrás va la tela de Tela.jsx, así que la pinta el body */
+.mesa{--fondo:var(--claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto)}
 main.mesa{background:none}
-body:has(>main.mesa){background:var(--verde) url(./signos.svg) 50% 0}
-/* En la portada solo lo es una parte, y se pinta por detrás de Signos.jsx */
-main:not(.mesa)>.mesa{position:relative;background:none}
-main:not(.mesa)>.mesa::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--fondo) url(./signos.svg) 50% 0}
+/* Lo oscuro: la cabecera de cada página, la portada, el pie y el mapa */
+.noche{--fondo:var(--noche);--texto:var(--blanco);background:var(--fondo);color:var(--texto)}
 .hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
 
 .gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}

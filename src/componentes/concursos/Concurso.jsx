@@ -5,6 +5,7 @@ import { abre, cierra, concurso, cuandoSeVota, pideElVoto, primera, quedan, sePr
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { useParticipa, votos } from '../comun/participa.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import panel from '../panel/panel.module.css'
 import { Bases } from './Bases.jsx'
@@ -61,7 +62,7 @@ export function Concurso({ id, mira }) {
 
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>{c.titulo}</h1><p><Link href="/concursos">Todos los concursos</Link></p></div>
+      <Cabecera de="participa" titulo={c.titulo} dice={<Link href="/concursos">Todos los concursos</Link>} />
       <div className={css.uno}>
         <section className={panel.tarjeta} aria-label="De qué va">
           <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>

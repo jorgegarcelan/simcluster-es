@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { arroba } from '../../lib/comun/arroba.js'
 import { cita, comoEsta, motivo, MOTIVOS } from '../../lib/comun/citaciones.js'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import panel from '../panel/panel.module.css'
 import { Va } from '../panel/piezas.jsx'
@@ -18,7 +19,7 @@ export function Citar({ gente, de }) {
   const a = arroba(texto), soy = !!a && mismaArroba(a, yo?.a), { g, esta } = comoEsta(a, gente), vale = a && !soy && esta !== 'dentro'
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Cita a quien falta</h1><p>Le llega en X este papel con su nombre</p></div>
+      <Cabecera de="participa" titulo="Cita a quien falta" dice="Le llega en X este papel con su nombre" />
       <div className={css.citar}>
         <form className={`${panel.tarjeta} ${css.impreso}`} onSubmit={e => { e.preventDefault(); envia.current?.click() }}>
           <div>

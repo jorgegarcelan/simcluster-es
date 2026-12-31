@@ -1,0 +1,4 @@
+/* Entre el fondo y lo que hay encima. En la portada, que es toda oscura, no sale, y en /administracion tampoco: es para trabajar */
+.tela{position:fixed;inset:0;z-index:-2;display:none;width:100%;height:100%;pointer-events:none}
+:global(body:has(>main.mesa))>.tela{display:block}
+@media print{:global(body:has(>main.mesa))>.tela{display:none}}

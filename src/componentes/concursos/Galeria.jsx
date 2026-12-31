@@ -22,7 +22,7 @@ function Visor({ x, l, desde, cierra }) {
   const pasa = n => { const t = tira.current; t.scrollTo({ left: Math.max(0, Math.min(fin, va + n)) * t.clientWidth, behavior: quieto() ? 'instant' : 'smooth' }) }
   const tecla = e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); pasa(n) } }
   return (
-    <dialog ref={caja} className={`mesa ${css.visor}`} aria-label={`Las imágenes de «${x.texto}»`} onClose={cierra} onKeyDown={tecla}>
+    <dialog ref={caja} className={`noche ${css.visor}`} aria-label={`Las imágenes de «${x.texto}»`} onClose={cierra} onKeyDown={tecla}>
       <div className={css.cabeza}>
         <p><b>{x.texto}</b> de @{x.a}</p>
         <button className="redondo" type="button" aria-label="Cerrar" onClick={() => caja.current.close()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>

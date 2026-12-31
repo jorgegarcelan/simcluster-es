@@ -1,5 +1,6 @@
-/* Todo pasa sobre la mesa. El mapa ocupa lo que puede, y cuando se acerca llega hasta los bordes, por debajo de los papeles */
-.pagina{overflow:clip}
+/* Todo pasa de noche, que es como mejor se ve dónde hay gente. El mapa ocupa lo que puede, y cuando se acerca llega hasta los bordes, por debajo de los papeles */
+.pagina{margin-top:calc(-1*var(--barra));padding-top:calc(var(--barra) + var(--sep-3));overflow:clip}
+.pagina:global(.noche){background:radial-gradient(48% 62% at 66% 46%,color-mix(in srgb,var(--verde) 46%,var(--noche)),var(--noche))}
 .tablero{display:grid;grid-template-columns:minmax(270px,310px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px var(--sep-3);align-items:start;padding:var(--sep-1) var(--lado) var(--sep-4)}
 .lista{padding:16px 20px 8px}
 .lista>:global(.boton){margin-top:16px}

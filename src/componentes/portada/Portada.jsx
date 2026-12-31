@@ -30,7 +30,7 @@ export function Portada() {
 
   return (
     <main>
-      <section className={`${css.estado} ${lista.d.numero ? css.conDnia : ''}`}><div className={css.lienzo}>
+      <section className={`noche ${css.estado} ${lista.d.numero ? css.conDnia : ''}`}><div className={css.lienzo}>
         <h1>República <span>del&nbsp;Simcluster</span></h1>
         <Bandera className={css.bandera} caja={tela} />
         <div className={css.dnia} {...inclina}><div><Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /></div></div>
@@ -38,14 +38,20 @@ export function Portada() {
           {lista.r ? <Dentro key={lista.r.a} lista={lista} baja={() => guarda(lienzo.current, `dnia-${lista.r.a}`)} /> : <Alta lista={lista} />}
         </div>
       </div></section>
-      <section className={`mesa ${css.sobre}`}>
+      <section className={`noche ${css.sobre}`}>
         <Documento>
           <div className={css.constitucion} ref={abre}>
-            <h2 className="gotica"><span className="pluma">Nosotros, la&nbsp;gente</span></h2>
-            <p className="libro">del Simcluster, a fin de formar un timeline más perfecto, estamos escribiendo una Constitución. Cada hueco lo rellena quien gana su concurso.</p>
-            {ARTICULOS.filter(x => TEXTOS[x.id].concurso).map(x => <Hueco key={x.id} x={{ ...x, ...TEXTOS[x.id] }} todo={todo} falla={falla} titulo="h3" />)}
-            {va && <Link className={css.dinero} href="/concursos/moneda" aria-label={`El dinero de @${va.a}, que va ganando`}><Dinero x={va} aria-hidden="true" /></Link>}
-            <p className={css.entera}><Link href="/constitucion">Leer la Constitución entera</Link></p>
+            <div>
+              <h2 className="gotica"><span className="pluma">Nosotros, la&nbsp;gente</span></h2>
+              <p className="libro">del Simcluster, a fin de formar un timeline más perfecto, estamos escribiendo una Constitución. Cada hueco lo rellena quien gana su concurso.</p>
+            </div>
+            <div className={css.articulos}>
+              {ARTICULOS.filter(x => TEXTOS[x.id].concurso).map(x => <Hueco key={x.id} x={{ ...x, ...TEXTOS[x.id] }} todo={todo} falla={falla} titulo="h3" />)}
+            </div>
+            <div className={css.debajo}>
+              {va && <Link className={css.dinero} href="/concursos/moneda" aria-label={`El dinero de @${va.a}, que va ganando`}><Dinero x={va} aria-hidden="true" /></Link>}
+              <p className={css.entera}><Link href="/constitucion">Leer la Constitución entera</Link></p>
+            </div>
           </div>
         </Documento>
       </section>

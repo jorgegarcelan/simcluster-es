@@ -7,6 +7,7 @@ import { enX, num } from '../../lib/comun/panel.js'
 import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import panel from '../panel/panel.module.css'
 import { Tarjeta, Va } from '../panel/piezas.jsx'
@@ -33,6 +34,7 @@ export function Boletin({ x, salio, ultimo }) {
   ].filter(([, l]) => l.length)
   return (
     <main className={`mesa ${panel.pagina}`}>
+      <Cabecera de="estado" />
       <div className={css.dos}>
         <article className={css.numero} aria-label={`Número ${n}`}>
           <header>

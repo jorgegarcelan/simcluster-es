@@ -1,8 +1,7 @@
-.pagina{--lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope-papel))/2));padding-bottom:var(--sep-5);overflow-x:clip}
-/* El nombre y, a la derecha, lo que se hace con el DNIA */
-.cabeza{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.acciones{display:flex;flex-wrap:wrap;gap:8px;padding-right:var(--lado)}
-.cuerpo{position:relative;padding:var(--sep-1) var(--lado) 0}
+.pagina{padding-bottom:var(--sep-5);overflow-x:clip}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;padding:var(--sep-1) var(--lado) 0}
+.cuerpo{position:relative;padding:0 var(--lado)}
+.otra .cuerpo{max-width:calc(1040px + 2*var(--lado))}
 .dicho{margin-bottom:12px}
 .dicho:empty{display:none}
 /* Las notas asoman por encima del pasaporte, sin taparlo */
@@ -33,7 +32,7 @@
 .falla button{margin-block:calc((1.45em - var(--toque))/2)}
 
 /* Lo que ha presentado: cada cosa como es */
-.obra{padding:var(--sep-5) var(--lado) 0}
+.obra{padding:var(--sep-4) var(--lado) 0}
 .obra h2,.tramites h2{font-size:var(--t-titulo-2);line-height:1}
 .obra ul{list-style:none;margin:var(--sep-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sep-3);align-items:start}
 .obra a{display:grid;gap:8px;text-decoration:none}
@@ -48,7 +47,7 @@
 .idea span{font-size:var(--t-lectura);line-height:1.4}
 
 /* Los trámites */
-.tramites{max-width:var(--tope-papel);margin:var(--sep-5) auto 0;padding:var(--sep-3)}
+.tramites{container-type:inline-size;padding:var(--sep-3)}
 .tramites h2{margin-bottom:var(--sep-2)}
 .tramite{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
 .tramite h3{font-size:var(--t-texto)}
@@ -60,11 +59,20 @@
 .tramite .seguro{justify-content:start;gap:12px;padding-bottom:12px}
 .seguro p{flex:none;width:100%;padding-right:max(0px,100% - 36em);font-size:var(--t-lectura);line-height:1.35}
 .seguro p:focus{outline:none}
-@media(min-width:861px){.tramites{width:calc(100% - 2*var(--lado))}}
+/* El tuyo: a un lado el pasaporte y al otro los trámites, que ahí van uno debajo de otro */
+@media(min-width:1100px){
+  .mio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr);align-content:start}
+  .mio>:is(:first-child,.obra){grid-column:1/-1}
+  .mio .cuerpo{padding-right:var(--sep-3)}
+  .mio .tramites{align-self:start;margin-right:var(--lado)}
+  .mio .tramites h2{margin-bottom:var(--sep-1);font-size:var(--t-titulo-3)}
+  .mio .tramite{grid-template-columns:5em minmax(0,1fr);gap:4px 12px}
+  .mio .tramite>:is(div,form,.ancho){grid-column:2;justify-content:start}
+}
+@media(min-width:861px) and (max-width:1099.98px){.tramites{margin:var(--sep-4) var(--lado) 0}}
+@media(min-width:861px){.sin .cuerpo{margin-top:calc(-1*clamp(112px,9vw,140px))}}
 @media(max-width:860px){
-  .cabeza{grid-template-columns:minmax(0,1fr)}
-  .acciones{padding:4px var(--lado) 8px}
-  .tramites{padding-inline:16px}
+  .tramites{margin:var(--sep-4) 8px 0;padding-inline:16px}
   .tramite{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
   .tramite>div{justify-content:start;margin-top:8px}
   .tramite form,.tramite .ancho{grid-column:1}

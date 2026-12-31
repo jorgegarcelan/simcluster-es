@@ -9,6 +9,7 @@ import { Cifras } from './Cifras.jsx'
 import { MapaDelPais } from './MapaDelPais.jsx'
 import { Poder } from './Poder.jsx'
 import { TeToca } from './TeToca.jsx'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import css from './panel.module.css'
 
 const CADA = 3e4, dia = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
@@ -39,10 +40,7 @@ export function Panel() {
   const mal = !pais && falla ? 'No se ha podido cargar cómo está el país.' : listo && (sinIdeas || sinConcursos) ? `No se han podido cargar ${sinIdeas ? sinConcursos ? 'las ideas ni los concursos' : 'las ideas' : 'los concursos'}. Lo demás está al día.` : ''
   return (
     <main className={`mesa ${css.pagina}`}>
-      <div className={css.cabeza}>
-        <h1>Estado de la República</h1>
-        <p role="status">{mal ? '' : !listo ? 'Contando a la gente…' : llega ? `Acaba de llegar @${llega.a}${sitio(llega.p, llega.e) ? `, a ${sitio(llega.p, llega.e)}` : ''}.` : mayuscula(dia.format(c.ahora))}</p>
-      </div>
+      <Cabecera de="panel" titulo="Estado de la República" dice={<p role="status">{mal ? '' : !listo ? 'Contando a la gente…' : llega ? `Acaba de llegar @${llega.a}${sitio(llega.p, llega.e) ? `, a ${sitio(llega.p, llega.e)}` : ''}.` : mayuscula(dia.format(c.ahora))}</p>} />
       {(mal || falta) && <p role="status" className={css.falla}>{falta ? <>{falta} <a href="/api/x">Entrar con X</a></> : <>{mal} <button className="enlace" type="button" onClick={reintenta}>Probar otra vez</button></>}</p>}
       {listo && <>
         <TeToca g={g} c={c} mias={mias} />

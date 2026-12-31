@@ -2,8 +2,9 @@
    Para qué es cada una lo dice DESIGN.md, y una prueba mira que los dos digan lo mismo */
 :root{
   /* Papel y tinta */
-  --papel:#f1ecd9;
-  --papel-claro:#faf7ec;
+  --claro:#fbf9f3;
+  --papel:#f7f4ea;
+  --papel-claro:#fffefb;
   --papel-voto:#eed3b3;
   --blanco:#fff;
   --tinta:#17141f;
@@ -35,6 +36,7 @@
   --fondo:var(--papel);
   --texto:var(--tinta);
   --linea:color-mix(in srgb,currentColor 28%,transparent);
+  --filo:color-mix(in srgb,currentColor 14%,transparent);
 
   /* Letras */
   --letra-titular:"Special Gothic Expanded One","Arial Black",sans-serif;
@@ -66,7 +68,7 @@
 
   /* Medidas */
   --tope:1120px;
-  --tope-papel:880px;
+  --barra:66px;
   --lado:clamp(16px,2.4vw,40px);
   --renglon:36em;
   --toque:36px;
