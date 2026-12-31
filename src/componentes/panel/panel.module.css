@@ -29,6 +29,10 @@
 .tablero>*,.cifras>*,.sala>*{--raya:color-mix(in srgb,var(--tinta) 14%,transparent);box-shadow:-1px 0 var(--raya),0 -1px var(--raya)}
 .tablero .tarjeta{padding:var(--sep-3);border:0;border-radius:0}
 
+/* Las partes, una debajo de otra. En el móvil no caben, y van en pestañas que se quedan arriba al bajar */
+.partes{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sep-1)}
+.partes .pestanas{display:none}
+
 /* Lo tuyo: la tarjeta amarilla de la página, que es la que pide algo. Las blancas de dentro llevan la esquina a la par de la suya */
 .toca{--fondo:var(--amarillo);--texto:var(--tinta);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);grid-template-rows:auto 1fr;gap:var(--sep-1) var(--sep-3);padding:12px;border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
 .dice{grid-area:1/2;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px var(--sep-3);padding:8px 8px 0}
@@ -180,14 +184,25 @@
 }
 @media(max-width:700px){
   .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .toca,.tareas,.tres:nth-child(n),.entra,.ademas li,.metas{grid-template-columns:minmax(0,1fr)}
+  .tareas,.tres:nth-child(n),.entra,.ademas li,.metas{grid-template-columns:minmax(0,1fr)}
   .metas>:nth-child(4):last-child,.tres>:first-child:nth-last-child(3){grid-column:auto}
   .tablero .tarjeta{padding:20px 16px}
   .entra{padding:20px}
   .entra>div,.ademas :is(.efecto,:global(.boton)){grid-area:auto;justify-self:start}
   .ademas li{gap:12px}
-  .dice,.dnia{grid-area:auto}
-  .dnia{width:min(100%,24em);margin:0}
+  /* El DNIA, al lado de lo que dice: debajo ocuparía media pantalla */
+  .toca{grid-template-columns:minmax(0,1fr) minmax(0,10em);align-items:center}
+  .dice{display:contents}
+  .dice h2{grid-column:1/-1;padding:8px 8px 0}
+  .dice p{padding-left:8px;font-size:var(--t-texto);line-height:1.35}
+  .dnia{grid-area:auto;margin:0 4px 0 0}
+  .partes .pestanas{position:sticky;top:calc(var(--barra) + 4px);z-index:5;display:flex;flex-wrap:nowrap;gap:0;margin:var(--sep-1) 0 4px;padding:4px;border:1px solid var(--filo);border-radius:var(--radio-boton);background:var(--papel-claro);box-shadow:var(--sombra-hoja)}
+  .partes .pestanas label{flex:1 1 auto;justify-content:center;padding:4px 8px;border:0;border-radius:calc(var(--radio-boton) - 4px);font-weight:600}
+  .partes .pestanas label:hover{background:none}
+  .partes .pestanas label:has(:checked){background:var(--tinta);color:var(--blanco)}
+  .partes section{scroll-margin-top:60px}
+  .partes>section{display:none}
+  .partes[data-parte=pais]>[aria-labelledby=pais],.partes[data-parte=agenda]>[aria-labelledby=agenda],.partes[data-parte=pasa]>[aria-labelledby=pasa],.partes[data-parte=manda]>[aria-labelledby=manda]{display:block}
   .haz svg{display:none}
   .muro{grid-template-columns:repeat(10,minmax(0,1fr))}
   .capas span{gap:4px;padding:0 12px 0 8px;font-size:var(--t-nota)}
