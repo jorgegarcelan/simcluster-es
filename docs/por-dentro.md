@@ -176,7 +176,7 @@ Para añadir algo que pueda hacer el equipo:
 |---|---|
 | Colores, letras, medidas y piezas comunes | `src/componentes/diseno`: [la guía](../DESIGN.md) |
 | La bandera y el escudo | Los trazos y lo que significa cada pieza, en `src/lib/comun/escudo.js`. `public/bandera.svg` y `public/plantillas/escudo.svg` llevan los mismos, copiados, y hay que cambiarlos a la vez |
-| La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro` y `EnElMapa` |
+| La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro`, `Ahora`, que es la gente y lo último del BOS, y `EnElMapa` |
 | El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
 | El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js`; la tapa, en `tapa.js` |
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx`, que las saca de ahí |

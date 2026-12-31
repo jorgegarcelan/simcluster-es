@@ -8,14 +8,14 @@ import { rutaDe } from '../../lib/comun/provincias.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
 import { Cabecera } from '../diseno/Cabecera.jsx'
-import { Escudo } from '../diseno/Escudo.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import panel from '../panel/panel.module.css'
 import { Tarjeta, Va } from '../panel/piezas.jsx'
+import { Mancheta } from './Mancheta.jsx'
 import css from './boletin.module.css'
 
-const entero = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), corto = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' })
-const mayuscula = t => t[0].toUpperCase() + t.slice(1), ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI'], CABEN = 12
+const corto = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' })
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI'], CABEN = 12
 const personas = n => n === 1 ? 'una persona' : `${num(n)} personas`
 const Quien = ({ de }) => de.ver ? <Va a={de.ver}>@{de.a}</Va> : <b>@{de.a}</b>
 const vive = ({ p, e }) => !p ? 'que todavía no ha dicho dónde vive' : p === FUERA && e ? <>que vive fuera, en <Va a={ruta(e)}>{embajada(e)}</Va></> : <>que vive en <Va a={p === FUERA ? '/embajadas' : rutaDe(p)}>{sitio(p)}</Va></>
@@ -38,12 +38,7 @@ export function Boletin({ x, salio, ultimo }) {
       <Cabecera de="estado" />
       <div className={css.dos}>
         <article className={css.numero} aria-label={`Número ${n}`}>
-          <header>
-            <Escudo hueco="var(--fondo)" />
-            <h1>Boletín Oficial <span>del Simcluster</span></h1>
-            <p className={css.sigla}>BOS</p>
-            <div className={css.fecha}><p><b>Núm. {n}</b></p><p><time dateTime={x.t}>{mayuscula(entero.format(new Date(x.t)))}</time></p></div>
-          </header>
+          <Mancheta n={n} t={x.t} />
           {!nada && <nav className={css.sumario} aria-label="Sumario"><p><b>Sumario</b></p><ol>{apartados.map(([titulo, l], i) => <li key={titulo}><a href={`#${ROMANOS[i]}`}>{ROMANOS[i]}. {titulo}<span>{num(l.length)}</span></a></li>)}</ol></nav>}
           {nada && <p className={css.nada}>{x.abierto ? 'Hoy no ha pasado nada todavía. Se puede arreglar.' : 'Ese día no pasó nada. Se publica igual.'}</p>}
           {apartados.map(([titulo, l, mas], i) => <section key={titulo} id={ROMANOS[i]} className={l.length > 1 ? css.columnas : ''}><h2><span>{ROMANOS[i]}. {titulo}</span></h2><Renglones l={l} />{mas && <p className="libro">{mas}</p>}</section>)}

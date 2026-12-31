@@ -3,7 +3,7 @@ import { esDinero, enFrase, primera } from '../../lib/comun/concursos.js'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { embajada, pais, ruta, sitio } from '../../lib/comun/embajadas.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
-import { boletin, enX, num, numero } from '../../lib/comun/panel.js'
+import { boletin, cuando, enX, num, numero } from '../../lib/comun/panel.js'
 import { Dinero } from '../comun/Dinero.jsx'
 import { firmas, votos } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
@@ -12,9 +12,6 @@ import { Firma } from '../diseno/Firma.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import { Barrita, Parte, Tarjeta, Va } from './piezas.jsx'
 import css from './panel.module.css'
-
-const enMadrid = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }), dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
-const cuando = (t, ahora) => { const d = enMadrid.format(new Date(t)); return d === enMadrid.format(ahora) ? 'Hoy' : d === enMadrid.format(ahora - 864e5) ? 'Ayer' : dia.format(new Date(t)) }
 
 // Lo que dice cada anuncio y a dónde lleva: [texto, verbo, ruta]
 const ANUNCIOS = {

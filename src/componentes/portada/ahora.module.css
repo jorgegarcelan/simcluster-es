@@ -1,0 +1,23 @@
+/* A un lado, la gente, como en una orla; al otro, el BOS de hoy, que es de papel. El alto se guarda mientras llega */
+.ahora{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:var(--sep-4) var(--sep-5);align-items:center;padding:var(--sep-5) var(--lado)}
+.ahora:empty{min-height:660px}
+.gente h2{font-size:var(--t-titulo-1);line-height:.95}
+.gente>p{margin:16px 0 24px;max-width:42em;font-size:var(--t-lectura);line-height:1.4;text-wrap:pretty}
+.gente ul{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 24px;padding:0}
+.gente li a{position:relative;display:block;aspect-ratio:4/5;border-radius:4px;background:var(--blanco);overflow:clip;transition:translate .15s ease-out}
+.gente li a:is(:hover,:focus-visible){translate:0 -4px;outline:3px solid var(--amarillo)}
+.gente li img{display:block;width:100%;height:100%;object-fit:cover}
+.gente .mia a{outline:3px solid var(--amarillo)}
+/* Tu sitio, sin foto todavía */
+.gente .libre a{display:grid;place-items:center;border:1px dashed var(--amarillo);background:none;color:var(--amarillo);font-size:var(--t-nota);font-weight:700;line-height:1.1;text-align:center;text-decoration:none}
+.bos{gap:var(--sep-2)}
+.bos ol{list-style:none;margin:0;padding:0}
+.bos li:first-child{border-top:0}
+.bos time{margin-left:4px;font-size:var(--t-nota);white-space:nowrap}
+.bos>p a{display:inline-flex;align-items:center;min-height:var(--toque);font-weight:700}
+@media(max-width:1000px){.ahora{grid-template-columns:minmax(0,1fr);align-items:start}.ahora:empty{min-height:1080px}}
+/* La mitad por fila, y cuatro filas */
+@media(max-width:620px){
+  .gente ul{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .gente li:nth-child(n+21){display:none}
+}

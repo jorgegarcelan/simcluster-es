@@ -1,16 +1,15 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { GEO } from '../../lib/comun/geo.js'
 import { mismaArroba } from '../comun/sesion.js'
 import { useVisto } from '../diseno/useVisto.js'
 import { Lienzo, Rotulos, Tierra } from '../mapa/Territorio.jsx'
 import css from './portada.module.css'
 
-// El mapa de la portada, sin las fotos. Tu provincia va en amarillo. Quién vive en cada provincia está en /mapa, y al pulsar una se va a ella. yo: tu arroba
-export function EnElMapa({ yo }) {
-  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), ref = useVisto('30%'), { push } = useRouter()
-  useEffect(() => { fetch('/api/mapa', { signal: AbortSignal.timeout(15000) }).then(async r => { if (!r.ok) throw r.status; ponGente((await r.json()).gente) }).catch(() => ponFalla(true)) }, [])
+// El mapa de la portada, sin las fotos. Tu provincia va en amarillo. Quién vive en cada provincia está en /mapa, y al pulsar una se va a ella. gente: la del mapa, o nada mientras llega. yo: tu arroba
+export function EnElMapa({ gente, falla, yo }) {
+  const ref = useVisto('30%'), { push } = useRouter()
   const por = useMemo(() => Map.groupBy((gente ?? []).filter(g => GEO[g.p]), g => g.p), [gente]), viven = [...por.values()].reduce((s, l) => s + l.length, 0)
   const cuando = useMemo(() => { const m = new Map(gente?.map((g, i) => [g.a, i / gente.length])); return g => m.get(g.a) }, [gente])
   const soyYo = g => mismaArroba(g.a, yo)

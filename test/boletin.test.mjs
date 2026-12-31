@@ -38,3 +38,12 @@ test('las direcciones: el de hoy, los que han salido y nada más', async () => {
   const { props } = await hoy.default(); assert.deepEqual([props.x.altas.map(a => a.a), props.x.n, props.salio], [['ana'], props.ultimo, { ana: props.ultimo }], 'quien se quita del mapa no sale'); const cabeza = n => pagina.generateMetadata({ params: Promise.resolve({ n }) }), abre = n => pagina.default({ params: Promise.resolve({ n }) })
   assert.equal((await abre('1')).props.x.n, 1); assert.match((await cabeza('1')).title, /número 1/); assert.equal((await cabeza('1')).openGraph.images[0].url, '/boletin/1/portada.png'); assert.equal((await hoy.generateMetadata()).openGraph.images[0].url, `/boletin/${props.ultimo}/portada.png`); assert.doesNotMatch(JSON.stringify(await cabeza('1')), /\bana\b/); for (const v of ['0', String(props.ultimo + 1), 'hoy']) { await assert.rejects(abre(v), e => /404/.test(e.digest)); assert.deepEqual(await cabeza(v), {}) }
 })
+
+test('la portada enseña a la gente en filas enteras, la más reciente delante, y lo último de cada clase', async () => {
+  const { Ahora } = await import('../src/componentes/portada/Ahora.jsx'), t = i => new Date(Date.now() - (60 - i) * 6e4).toISOString(), gente = Array.from({ length: 27 }, (_, i) => ({ a: `demo_${i}`, ver: `/u/demo_${i}`, p: '28', t: t(i), k: `Cargo ${i}` }))
+  const datos = { pais: { gente, embajadas: [{ e: 'PT', abrio: 'demo_3', t: t(3) }] }, ideas: [{ id: 'i1', a: 'demo_4', ver: '/u/demo_4', t: t(4), texto: 'Una siesta oficial' }, { id: 'i0', a: 'demo_1', t: t(1), texto: 'La más antigua' }], concursos: [{ id: 'moneda', candidaturas: [{ id: 'c1', a: 'demo_5', ver: '/u/demo_5', t: t(5), texto: 'El duro' }] }], g: null }
+  const fotos = h => [...h.matchAll(/aria-label="@(demo_\d+)/g)].map(m => m[1]), fuera = pinta(Ahora, datos), dentro = pinta(Ahora, { ...datos, g: { a: 'DEMO_26' } })
+  assert.equal(fotos(fuera).length, 19, 'con tu hueco hacen dos filas de diez'); assert.equal(fotos(dentro).length, 20); assert.equal(fotos(dentro)[0], 'demo_26'); assert.match(fuera, /Tu foto/); assert.doesNotMatch(dentro, /Tu foto/); assert.match(dentro, /class="mia"/)
+  for (const dice of ['Ya somos 27', 'embajada en Portugal', 'Una siesta oficial', 'El duro', 'como Cargo 26']) assert.ok(fuera.includes(dice), dice); assert.ok(!fuera.includes('La más antigua'), 'de cada clase, la última')
+  assert.equal(pinta(Ahora, { ...datos, pais: { gente: [], embajadas: [] } }), '', 'sin gente no sale'); assert.doesNotMatch(pinta(Ahora, { ...datos, ideas: null }), /Ya somos/, 'mientras llega, el hueco')
+})

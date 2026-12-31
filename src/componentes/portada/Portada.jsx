@@ -12,6 +12,7 @@ import { TEXTOS } from '../constitucion/articulos.jsx'
 import { Bandera } from '../diseno/Bandera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
 import { useVisto } from '../diseno/useVisto.js'
+import { Ahora } from './Ahora.jsx'
 import { Alta } from './Alta.jsx'
 import { Dentro } from './Dentro.jsx'
 import { Dnia } from './Dnia.jsx'
@@ -23,9 +24,9 @@ import css from './portada.module.css'
 const tela = (w, h) => w < 700 ? [-w * .02, h * .1, w * 1.1, w * 1.1 / 1.5] : [w * .01, h * .07, w * .965, w * .965 / 1.5]
 
 export function Portada() {
-  const lista = useLista(null), lienzo = useRef(null), abre = useVisto(), [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false)
+  const lista = useLista(null), lienzo = useRef(null), abre = useVisto(), [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false), [pais, ponPais] = useState(null), [ideas, ponIdeas] = useState(null), [sinPais, ponSinPais] = useState(false)
   // Con trae y no con useParticipa, que también guarda tu sesión: aquí de eso se encarga useLista, y al volver de X se estorbarían
-  useEffect(() => { trae('concursos').then(ponTodo, () => ponFalla(true)) }, [])
+  useEffect(() => { trae('concursos').then(ponTodo, () => ponFalla(true)); trae('panel').then(ponPais, () => ponSinPais(true)); trae('ideas').then(r => ponIdeas(r.ideas), () => ponIdeas([])) }, [])
   const va = dinero(todo?.concursos)
 
   return (
@@ -38,6 +39,7 @@ export function Portada() {
           {lista.r ? <Dentro key={lista.r.a} lista={lista} baja={() => guarda(lienzo.current, `dnia-${lista.r.a}`)} /> : <Alta lista={lista} />}
         </div>
       </div></section>
+      {!sinPais && <Ahora pais={pais} ideas={ideas} concursos={todo?.concursos ?? (falla ? [] : null)} g={lista.r} />}
       <section className={`noche ${css.sobre}`}>
         <Documento>
           <div className={css.constitucion} ref={abre}>
@@ -55,7 +57,7 @@ export function Portada() {
           </div>
         </Documento>
       </section>
-      <EnElMapa yo={lista.r?.a} />
+      <EnElMapa gente={pais?.gente} falla={sinPais} yo={lista.r?.a} />
     </main>
   )
 }
