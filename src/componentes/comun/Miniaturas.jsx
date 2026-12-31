@@ -81,7 +81,7 @@ const DIBUJOS = {
       <div className={css.citacion}><p><img src="/bandera.svg" width="60" height="40" alt="" /><span>República del Simcluster<br />Registro Civil</span><b>Citación</b></p><p>Se cita a <b>@quien_falte</b></p><dl><div><dt>Qué traer</dt><dd>Su cuenta de X</dd></div><div><dt>Plazo</dt><dd>Ayer</dd></div></dl></div>
     </Sobre></div>
   },
-  '/constitucion'() { return <div className={css.libro} style={{ '--figura': 'url(/menu/libro.webp)' }}><img src="/menu/libro.webp" width="560" height="582" alt="" /></div> },
+  '/constitucion'() { return <div className={css.libro} style={{ '--figura': 'url(/menu/libro.webp)' }}><img src="/menu/libro.webp" width="560" height="581" alt="" /></div> },
   // El número de hoy, doblado. Al pasar se levanta, para leerlo
   '/boletin'({ d }) {
     return <div className={css.mesita}><div className={`${css.papel} ${css.gaceta}`}>

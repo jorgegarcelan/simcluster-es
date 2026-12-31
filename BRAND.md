@@ -31,7 +31,7 @@ El escudo tiene cuatro piezas:
 
 | Pieza | Qué es |
 | --- | --- |
-| Las llaves | Son las de programar: lo que va dentro es un solo bloque. Salen de Buril, la letra del país, y están donde el escudo de España lleva las columnas de Hércules |
+| Las llaves | Son las de programar: lo que va dentro es un solo bloque. Salen de Buril, la letra del país, y su punta marca en la bandera dónde acaba el rojo y empieza el verde. Están donde el escudo de España lleva las columnas de Hércules |
 | La corona | Es mural, de ciudad: una muralla con almenas y su puerta, en vez de joyas. No es la de ningún rey |
 | El campo | Recto por arriba y redondo por abajo, como se dibujan los escudos en España |
 | La red | Es un cluster, el que da nombre al país: siete nodos enlazados, con uno en el centro |
