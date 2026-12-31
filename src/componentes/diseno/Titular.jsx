@@ -7,11 +7,11 @@ function parte(t) {
   return mide(t) > 8.5 && cortes.length ? cortes.toSorted((a, b) => Math.max(...a.map(mide)) - Math.max(...b.map(mide)))[0] : [t]
 }
 
-// El nombre de la página, a todo el ancho, salvo si es muy corto, como una arroba de cuatro letras, que saldría más alto que la pantalla. pisado: el papel que viene debajo les pisa los pies a las letras. No vale si alguna baja del renglón, como la «p»
-export function Titular({ children: t, pisado }) {
+// El nombre de la página, en grande. Si no cabe a su tamaño, se encoge hasta que quepa en una línea
+export function Titular({ children: t }) {
   const l = parte(t)
   return (
-    <div className={`mesa ${css.titular} ${pisado ? css.pisado : ''}`}>
+    <div className={css.titular}>
       <h1 style={{ '--mide': Math.max(6, mide(t)) }}>{l.map((x, i) => <span key={x} style={{ '--mide': mide(x) }}>{x}{i < l.length - 1 && ' '}</span>)}</h1>
     </div>
   )

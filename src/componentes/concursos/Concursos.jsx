@@ -1,14 +1,14 @@
 'use client'
 import Link from 'next/link'
 import { reglas } from '../../lib/comun/bases.js'
-import { cierra, concurso, CONCURSOS, cuandoSeVota, enOrden, esDinero, primera, sePresenta } from '../../lib/comun/concursos.js'
+import { cierra, concurso, CONCURSOS, cuandoSeVota, enOrden, esDinero, primera, quedan, sePresenta } from '../../lib/comun/concursos.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { Dinero } from '../comun/Dinero.jsx'
 import { useParticipa, votos } from '../comun/participa.js'
-import { Documento } from '../diseno/Documento.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
-import { Titular } from '../diseno/Titular.jsx'
+import panel from '../panel/panel.module.css'
+import { Tarjeta } from '../panel/piezas.jsx'
 import { Galeria } from './Galeria.jsx'
 import { Siguiente } from './Siguiente.jsx'
 import css from './concursos.module.css'
@@ -17,41 +17,59 @@ import css from './concursos.module.css'
 export function Concursos({ l }) {
   const { todo, falla, pide } = useParticipa('concursos'), avisos = useAvisosAqui().filter(x => x.que !== 'abierto') // que hay concursos ya lo dice la página
   return (
-    <main className={`mesa ${css.pagina}`}>
-      <Titular>Concursos</Titular>
-      <p className={css.entrada}>Lo que le falta al país lo propone y lo vota su gente. Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link>.</p>
-      {falla && <p role="status" className={css.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-      <ul className={css.bandos}>{enOrden(todo?.concursos ?? l ?? CONCURSOS).map(c => <Bando key={c.id} c={concurso(c.id, todo?.concursos ?? l)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
+    <main className={`mesa ${panel.pagina}`}>
+      <div className={panel.cabeza}><h1>Concursos</h1><p>Lo que gana se usa, y se escribe en la <Link href="/constitucion">Constitución</Link></p></div>
+      {falla && <p role="status" className={panel.falla}>No se ha podido cargar cómo van. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
+      <ul className={css.carteles}>{enOrden(todo?.concursos ?? l ?? CONCURSOS).map(c => <Cartel key={c.id} c={concurso(c.id, todo?.concursos ?? l)} de={todo?.concursos.find(x => x.id === c.id)} avisos={avisos.filter(x => x.concurso === c.id)} />)}</ul>
       <Siguiente />
-      <section className={css.reglas}>
-        <h2>Las reglas</h2>
-        <ul>{reglas().map(r => <li key={r}>{r}</li>)}</ul>
-      </section>
+      <Tarjeta id="reglas" icono="registro" titulo="Las reglas" className={css.reglas}><ul>{reglas().map(r => <li key={r}>{r}</li>)}</ul></Tarjeta>
     </main>
   )
 }
 
-// Una convocatoria: cómo es lo que va primero, si se puede enseñar, qué se pide y hasta cuándo. Al cerrarse lleva el lacre, y si se aplaza, el tampón
-function Bando({ c, de, avisos }) {
-  const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3)
-  const verbo = cerrado ? 'Ver cómo quedó' : !c.espera ? 'Presentarse o votar' : !sePresenta(c) ? 'Ver las bases' : l.length ? 'Ver las candidaturas' : 'Presentarse'
+// El cartel de una convocatoria: en la vitrina, cómo es lo que va primero o lo que se va a cambiar; debajo, qué se pide, cómo va y cuánto falta. Al cerrarse lleva el lacre, y si se aplaza, el tampón
+export function Cartel({ c, de, avisos }) {
+  const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3), dias = de && !cerrado && quedan(c.espera ? c.desde : c.hasta)
+  // Votar y presentarse son dos botones, y cada uno lleva a su sitio. Mientras no se sabe cómo va, salen los dos
+  const mia = l.some(x => x.mia), otras = !de || l.some(x => !x.mia), papeleta = dice => [dice, '#papeleta'], presentarse = ['Presentarse', '#presentarse']
+  const botones = cerrado ? [['Ver cómo quedó', '']]
+    : c.espera ? [!sePresenta(c) ? ['Ver las bases', '#bases'] : l.length ? papeleta('Ver las candidaturas') : presentarse]
+    : [(otras || mia) && papeleta(otras && !l.some(x => x.votada) ? 'Votar' : 'Ver cómo va'), !mia && presentarse].filter(Boolean)
   return (
-    <Documento as="li">
-      <div className={css.dentro}>
-        <h2>{c.titulo}</h2>
-        {(va?.imagenes || esDinero(c)) && <div className={css.dibujo}>{va?.imagenes ? <Galeria x={va} destacada /> : <Dinero x={va} />}</div>}
-        <div className={css.convoca}>
-          <p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>
-          {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol> : sePresenta(c) && <p className={css.nadie}>{!cerrado ? 'No se ha presentado nadie todavía.' : l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>)}
-          <div className={css.plazo}>
-            {c.espera && c.aplazado && <p className="tampon">Aplazado</p>}
-            <p>{!de ? ' ' : c.espera ? cuandoSeVota(c) : `${cerrado ? 'Se cerró el' : 'Se vota hasta el'} ${cierra(c)}.`}{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
-            <Link className="boton" href={`/concursos/${c.id}`} aria-label={`${verbo}: ${c.titulo}`}>{verbo}</Link>
-          </div>
-        </div>
-        {cerrado && <Lacre className={css.lacre} />}
+    <li className={css.cartel}><div>
+      <div className={css.vitrina}>
+        {va?.imagenes ? <Galeria x={va} destacada /> : esDinero(c) ? <Dinero x={va} /> : <Muestra c={c} va={va} />}
         <Avisos l={avisos} className={css.avisos} />
       </div>
-    </Documento>
+      <div className={css.convoca}>
+        <h2>{c.titulo}</h2>
+        <div className={css.trata}><p className={`libro ${css.pide}`}>{c.que} {c.gana}</p>{c.espera && c.aplazado && <p className="tampon">Aplazado</p>}</div>
+        {de && (salen.length ? <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b className={cerrado ? 'libro' : 'lapiz'}>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol>
+          : cerrado ? <p className={css.nadie}>{l.length ? 'Se cerró sin votos.' : 'No se presentó nadie.'}</p>
+          : <>{sePresenta(c) && <p className={css.nadie}>No se ha presentado nadie todavía.</p>}{c.plantillas && <Plantillas c={c} />}</>)}
+        <div className={css.plazo}>
+          {dias > 0 && <b aria-hidden="true">{dias}</b>}
+          <p>{dias > 0 && <><span className="oculto">Faltan {dias} </span>{dias === 1 ? 'día' : 'días'}. </>}{!de ? ' ' : c.espera ? cuandoSeVota(c) : `${cerrado ? 'Se cerró el' : 'Se vota hasta el'} ${cierra(c)}.`}{l.length > 1 && ` ${cerrado ? 'Hubo' : 'Hay'} ${l.length} candidaturas.`}</p>
+          <div className={css.botones}>{botones.map(([dice, donde], n) => <Link key={dice} className={n ? 'boton hueco' : 'boton'} href={`/concursos/${c.id}${donde}`} aria-label={`${dice}: ${c.titulo}`}>{dice}</Link>)}</div>
+        </div>
+        {cerrado && <Lacre className={css.lacre} />}
+      </div>
+    </div></li>
   )
 }
+
+// Lo que se enseña mientras no hay un diseño que vaya primero: el ejemplo, que es lo que se va a cambiar, o un papel con lo que va ganando a lápiz
+function Muestra({ c, va }) {
+  const de = !va && c.ejemplo?.[0]
+  if (!de) return <p className={`hoja lapiz ${css.papel}`}>{va?.texto ?? 'Por decidir'}</p>
+  const [width, height] = de.mide
+  return <figure className={css.muestra}><img src={`/plantillas/${de.id}.webp`} width={width} height={height} alt="" loading="lazy" decoding="async" /><figcaption>{de.titulo}</figcaption></figure>
+}
+
+// Para ir preparándolo: las plantillas, en pequeño
+const Plantillas = ({ c }) => (
+  <Link href={`/concursos/${c.id}#plantillas`} className={css.plantillas}>
+    {c.plantillas.slice(0, 4).map(({ id, mide: [width, height] }) => <img key={id} src={`/plantillas/${id}.svg`} width={width} height={height} alt="" loading="lazy" decoding="async" />)}
+    <span>Ver las plantillas</span>
+  </Link>
+)

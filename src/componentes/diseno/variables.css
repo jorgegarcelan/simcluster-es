@@ -18,7 +18,7 @@
   --rojo-oscuro:#8c0f1e;
   --rojo-bandera:#c81f30;
 
-  /* La encuadernación de la Constitución */
+  /* La encuadernación de la Constitución y del pasaporte */
   --piel:#6d1220;
   --oro:#e2bd63;
 
@@ -47,34 +47,36 @@
   --letra-firma-3:"Herr Von Muellerhoff",cursive;
 
   /* Tamaños de letra */
-  --t-nota:15px;
-  --t-texto:17px;
-  --t-lectura:clamp(18px,1.5vw,23px);
-  --t-entrada:clamp(20px,1.9vw,30px);
-  --t-titulo-3:clamp(24px,2.3vw,38px);
-  --t-titulo-2:clamp(28px,3.4vw,60px);
-  --t-titulo-1:clamp(32px,4.5vw,80px);
-  --t-firma:clamp(28px,2.2vw,36px);
+  --t-nota:13px;
+  --t-texto:15px;
+  --t-lectura:16px;
+  --t-entrada:clamp(17px,1.25vw,19px);
+  --t-titulo-3:clamp(18px,1.4vw,21px);
+  --t-titulo-2:clamp(21px,1.8vw,28px);
+  --t-titulo-1:clamp(26px,2.5vw,38px);
+  --t-firma:clamp(22px,1.7vw,25px);
 
   /* Separaciones, de menos a más. Dentro de una pieza, los huecos pequeños van en múltiplos de 4 px */
-  --sep-1:clamp(12px,1.2vw,20px);
-  --sep-2:clamp(16px,1.8vw,32px);
-  --sep-3:clamp(20px,2.6vw,48px);
-  --sep-4:clamp(32px,3.6vw,64px);
-  --sep-5:clamp(48px,6vw,96px);
+  --sep-1:clamp(12px,.9vw,14px);
+  --sep-2:clamp(14px,1.2vw,18px);
+  --sep-3:clamp(18px,1.7vw,26px);
+  --sep-4:clamp(24px,2.3vw,36px);
+  --sep-5:clamp(32px,3.4vw,52px);
 
   /* Medidas */
-  --lado:max(clamp(16px,2.8vw,44px),calc((100vw - 1720px)/2));
+  --tope:1120px;
+  --tope-papel:880px;
+  --lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope))/2));
   --renglon:36em;
-  --toque:44px;
-  --boton:48px;
-  --trazo:2px;
-  --radio:14px;
-  --radio-boton:24px;
-  --radio-tarjeta:20px;
-  --orla:round(clamp(38px,6.2vw,96px),1px);
-  --orla-fina:round(clamp(30px,3.7vw,60px),1px);
-  --margen:clamp(4px,1.8vw,34px);
+  --toque:36px;
+  --boton:36px;
+  --trazo:1.5px;
+  --radio:10px;
+  --radio-boton:18px;
+  --radio-tarjeta:14px;
+  --orla:round(clamp(30px,3.8vw,56px),1px);
+  --orla-fina:round(clamp(24px,2.5vw,36px),1px);
+  --margen:clamp(4px,1.2vw,20px);
   --abajo:0px;
 
   /* Sombras: la de un papel sobre la mesa, la de un documento, la de una cosa que se puede coger y la del lacre. Las dos últimas son para filter */

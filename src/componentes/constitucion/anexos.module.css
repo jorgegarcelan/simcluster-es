@@ -8,14 +8,14 @@
 .fotos a:hover span{text-decoration:underline}
 .tuya a:not(.hueco){outline:.8cqw solid var(--amarillo)}
 .fotos .hueco{display:grid;place-items:center;height:100%;border:var(--trazo) dashed var(--lapiz);background:none;box-shadow:none}
-.fotos .hueco span{height:auto;white-space:normal;font-size:max(15px,4.6cqw)}
+.fotos .hueco span{height:auto;white-space:normal;font-size:max(14px,4.6cqw)}
 .fotos .hueco:hover{border-style:solid;background:var(--papel)}
 
 .cargos{display:grid;gap:5.4cqw}
 .cargos p{display:grid;justify-items:start;gap:.7cqw}
 .cargos b{display:block;padding:.36em .7em .3em;background:var(--cinta);color:var(--blanco);font:500 max(14px,5.2cqw)/1 var(--letra-maquina);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:var(--sombra-hoja)}
 .cargos b+b{margin-left:3cqw}
-.cargos span{display:block;margin:1cqw 0 0 1cqw;font-size:max(15px,4.2cqw);line-height:1.2}
+.cargos span{display:block;margin:1cqw 0 0 1cqw;font-size:max(14px,4.2cqw);line-height:1.2}
 
 .dnia{display:grid;justify-items:center;gap:9cqw}
 .dnia>div{position:relative;width:98%;rotate:-1.5deg}
@@ -33,12 +33,12 @@
 .muestra img{display:block;width:100%}
 /* La trama del tejido */
 .muestra>div::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,color-mix(in srgb,var(--tinta) 14%,transparent) 2px 3px),repeating-linear-gradient(90deg,transparent 0 2px,color-mix(in srgb,var(--blanco) 16%,transparent) 2px 3px)}
-.tela p{display:flex;justify-content:space-around;font-size:max(17px,5.4cqw);line-height:1.2}
+.tela p{display:flex;justify-content:space-around;font-size:max(16px,5.4cqw);line-height:1.2}
 .tela p span{rotate:-3deg}
 
 .moneda{position:relative}
 .moneda canvas{width:92%;margin:0 auto}
-.moneda p,.dinero p{font-size:max(17px,5.2cqw);line-height:1.25;rotate:-3deg}
+.moneda p,.dinero p{font-size:max(16px,5.2cqw);line-height:1.25;rotate:-3deg}
 .moneda p{text-align:right;padding-right:6cqw}
 .dinero{display:grid;gap:5cqw;justify-items:center}
 .dinero img{display:block;width:auto;max-width:100%;height:auto;max-height:52cqw;rotate:-2.5deg;box-shadow:var(--sombra-documento)}
@@ -63,11 +63,11 @@
 .gobierno li:first-child{grid-column:1/-1;width:46%}
 .gobierno li:not(:first-child) i{width:20px}
 .gobierno span{position:absolute;top:100%;padding-top:1cqw;font-size:max(13px,3.7cqw);line-height:1.2}
-.gobierno li:first-child span{position:static;font-size:max(17px,5.6cqw)}
+.gobierno li:first-child span{position:static;font-size:max(16px,5.6cqw)}
 
 .enmiendas{display:grid;gap:5cqw;justify-items:start}
 .enmiendas article{position:relative;width:100%;padding:5cqw 6cqw;background:var(--blanco);box-shadow:var(--sombra-hoja)}
-.enmiendas h3{padding-right:12cqw;font-size:max(15px,3.6cqw);line-height:1.3}
-.enmiendas p{font-size:max(15px,3.8cqw);line-height:1.35}
-.enmiendas .libro,.enmiendas article>:global(.libro){margin:.35em 0;font-size:max(17px,4.9cqw)}
+.enmiendas h3{padding-right:12cqw;font-size:max(14px,3.6cqw);line-height:1.3}
+.enmiendas p{font-size:max(14px,3.8cqw);line-height:1.35}
+.enmiendas .libro,.enmiendas article>:global(.libro){margin:.35em 0;font-size:max(16px,4.9cqw)}
 @media print{.dnia a,.enmiendas>a{display:none}}

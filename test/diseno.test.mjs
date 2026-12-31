@@ -47,7 +47,7 @@ test('quien cambia el color o la sombra de una hoja o de la mesa lo hace con má
 })
 
 test('solo las herramientas llevan tarjetas redondeadas e iconos, menos los de la barra', () => {
-  const HERRAMIENTAS = ['administracion', 'boletin', 'gente', 'panel', 'provincias'], BARRA = 'src/componentes/comun/Barra.jsx', suya = f => HERRAMIENTAS.includes(f.split(/[\\/]/)[2])
+  const HERRAMIENTAS = ['administracion', 'boletin', 'citaciones', 'concursos', 'gente', 'ideas', 'panel', 'provincias'], BARRA = 'src/componentes/comun/Barra.jsx', suya = f => HERRAMIENTAS.includes(f.split(/[\\/]/)[2])
   assert.deepEqual(HOJAS.filter(([f, css]) => css.includes('--radio-tarjeta') && !suya(f)).map(([f]) => f), []); assert.deepEqual(globSync('src/componentes/**/*.jsx', { cwd: RAIZ }).filter(f => /from '[^']*\/Icono\.jsx'/.test(lee(f)) && !suya(f)), [BARRA])
   for (const h of HERRAMIENTAS) assert.match(FILAS.find(([n]) => n === 'radio-tarjeta').at(-1), new RegExp(`\`/${h}\``), `la guía no dice que /${h} es una herramienta`)
 })
@@ -90,9 +90,9 @@ test('los contrastes que da la guía son los de verdad, y todos pasan de 4,5', (
 })
 
 test('lo que no puede usar variables lleva esos mismos colores', () => {
-  const [verde, rojo, papel, oscuro] = ['verde', 'rojo', 'papel', 'verde-oscuro'].map(n => V.get(n))
+  const [verde, rojo, papel] = ['verde', 'rojo', 'papel'].map(n => V.get(n))
   for (const f of globSync('src/componentes/diseno/*.svg', { cwd: RAIZ })) for (const [c] of lee(f).matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.ok([verde, rojo, papel].includes(c), `${f} lleva ${c}: pasa «npm run orla»`)
-  for (const f of globSync('src/app/**/*.jsx', { cwd: RAIZ })) assert.deepEqual([...lee(f).matchAll(/themeColor: '(.+?)'/g)].map(m => m[1]), /\blayout\.jsx$/.test(f) ? [oscuro] : [], `${f}: el color del navegador es el de la barra, que es la misma en todas las páginas`)
+  for (const f of globSync('src/app/**/*.jsx', { cwd: RAIZ })) assert.deepEqual([...lee(f).matchAll(/themeColor: '(.+?)'/g)].map(m => m[1]), /\blayout\.jsx$/.test(f) ? [verde] : f === 'src/app/page.jsx' ? [papel] : [], `${f}: el color del navegador es el de lo que hay detrás de la barra: la mesa, y en la portada, el papel`)
   for (const f of globSync('src/{app,componentes}/**/*.jsx', { cwd: RAIZ })) {
     const suelto = lee(f).split('\n').filter(l => !l.includes('themeColor')).join('\n').match(/['"\s(]#[0-9a-f]{3}([0-9a-f]{3})?\b['")\s]/i); assert.equal(suelto, null, `${f} lleva un color suelto, ${suelto?.[0]}`)
   }
@@ -107,4 +107,9 @@ test('cada concurso tiene su artículo en la Constitución', () => {
   const articulos = lee('src/componentes/constitucion/articulos.jsx')
   for (const c of CONCURSOS) assert.match(articulos, new RegExp(`concurso: '${c.id}', vota: '.+?', dice: `), `falta el artículo de ${c.id}`)
   for (const [, id] of articulos.matchAll(/concurso: '([\w-]+)'/g)) assert.ok(CONCURSOS.some(c => c.id === id), `el artículo de ${id} no tiene concurso`)
+})
+
+test('los signos que responden al cursor caen encima de los del fondo', () => {
+  const de = f => lee(f).match(/(LADO|CELDA) = \d+/g).sort()
+  assert.deepEqual(de('src/componentes/diseno/Signos.jsx'), de('scripts/orla.mjs'))
 })

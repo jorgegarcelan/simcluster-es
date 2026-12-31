@@ -1,50 +1,54 @@
-.pagina{padding-bottom:var(--sep-5)}
-.cuerpo{position:relative;max-width:calc(1240px + 2*var(--lado));margin:0 auto;padding:var(--sep-1) var(--lado) 0}
+.pagina{--lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope-papel))/2));padding-bottom:var(--sep-5);overflow-x:clip}
+/* El nombre y, a la derecha, lo que se hace con el DNIA */
+.cabeza{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;padding-right:var(--lado)}
+.cuerpo{position:relative;padding:var(--sep-1) var(--lado) 0}
+.dicho{margin-bottom:12px}
+.dicho:empty{display:none}
 /* Las notas asoman por encima del pasaporte, sin taparlo */
 .cuerpo ul.avisos{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:end;margin-bottom:-4px}
 
 /* La página del titular */
-.dnia{perspective:1200px;margin:0 0 var(--sep-2)}
-.dnia>div{rotate:-1deg;transition:transform .25s ease-out}
+.dnia{perspective:1200px;margin:0 0 var(--sep-3)}
+.dnia>div{transition:transform .25s ease-out}
 .dnia canvas{display:block;width:100%;height:auto;filter:var(--sombra-objeto)}
 .cuerpo h2{font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
 .cuerpo h2:focus{outline:none}
 .cuerpo h2+p{margin-top:8px;font-size:var(--t-lectura);line-height:1.4}
-.cuerpo dl{display:flex;flex-wrap:wrap;gap:8px 32px;margin:16px 0 0}
-.cuerpo dl div{display:grid}
-.cuerpo dt{font-size:var(--t-nota)}
-.cuerpo dd{margin:0;font-size:var(--t-lectura);font-weight:700}
-.cuerpo dd a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:-8px}
-.firma{container-type:inline-size;margin-top:4px;padding-bottom:4px;border-bottom:1px solid var(--linea);font-size:var(--t-titulo-1)}
-.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-.dicho{margin-top:8px}
-.dicho:empty{display:none}
+.datos{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;margin-top:auto;padding-top:var(--sep-3)}
+.datos dl{display:flex;gap:8px 24px;margin:0}
+.datos dl div{display:grid}
+.datos dt{font-size:var(--t-nota)}
+.datos dd{margin:0;font-size:var(--t-lectura);font-weight:700}
+.datos dd a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2)}
+.firma{flex:1 1 120px;container-type:inline-size;padding-bottom:4px;border-bottom:1px solid var(--linea);font-size:var(--t-titulo-1)}
 
 .solicita{display:grid;gap:12px;justify-items:start}
-ul+.solicita{margin-top:32px}
 .solicita h2{font-size:var(--t-titulo-2);line-height:1}
 .cuerpo .solicita p{margin:0}
 .solicita p:empty{display:none}
 .solicita .nota{font-size:var(--t-nota);line-height:1.4}
+.pide{margin-top:var(--sep-3);padding:var(--sep-3)}
 .falla{margin-top:16px;font-weight:700}
+.falla button{margin-block:calc((1.45em - var(--toque))/2)}
 
 /* Lo que ha presentado: cada cosa como es */
-.obra{max-width:calc(1240px + 2*var(--lado));margin:0 auto;padding:var(--sep-5) var(--lado) 0}
+.obra{padding:var(--sep-5) var(--lado) 0}
 .obra h2,.tramites h2{font-size:var(--t-titulo-2);line-height:1}
-.obra ul{list-style:none;margin:var(--sep-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sep-4) var(--sep-3);align-items:end}
-.obra a{display:grid;gap:16px;text-decoration:none}
+.obra ul{list-style:none;margin:var(--sep-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sep-3);align-items:start}
+.obra a{display:grid;gap:8px;text-decoration:none}
 .obra a:hover b{text-decoration:underline}
 .obra span b{display:block;font-size:var(--t-lectura)}
-.dinero{flex:0 1 auto;max-width:480px}
-.dinero img{width:auto;max-width:100%;max-height:260px;box-shadow:var(--sombra-hoja)}
-.nombre{flex:0 1 232px}
-.nombre canvas{width:176px}
-.idea{flex:1 1 280px;max-width:440px}
+.dinero{flex:0 1 auto;max-width:240px}
+.dinero img{width:auto;max-width:100%;max-height:120px;box-shadow:var(--sombra-hoja)}
+.nombre{flex:0 1 180px}
+.nombre canvas{width:104px}
+.idea{flex:1 1 220px;max-width:280px}
 .idea a{padding:var(--sep-2);gap:20px}
 .idea span{font-size:var(--t-lectura);line-height:1.4}
 
 /* Los trámites */
-.tramites{max-width:1240px;margin:var(--sep-5) auto 0;padding:var(--sep-3)}
+.tramites{max-width:var(--tope-papel);margin:var(--sep-5) auto 0;padding:var(--sep-3)}
 .tramites h2{margin-bottom:var(--sep-2)}
 .tramite{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
 .tramite h3{font-size:var(--t-texto)}
@@ -58,6 +62,8 @@ ul+.solicita{margin-top:32px}
 .seguro p:focus{outline:none}
 @media(min-width:861px){.tramites{width:calc(100% - 2*var(--lado))}}
 @media(max-width:860px){
+  .cabeza{grid-template-columns:minmax(0,1fr)}
+  .acciones{padding:4px var(--lado) 8px}
   .tramites{padding-inline:16px}
   .tramite{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
   .tramite>div{justify-content:start;margin-top:8px}

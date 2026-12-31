@@ -1,7 +1,7 @@
 /* Todo pasa sobre la mesa. El mapa ocupa lo que puede, y cuando se acerca llega hasta los bordes, por debajo de los papeles */
 .pagina{overflow:clip}
-.tablero{display:grid;grid-template-columns:minmax(300px,384px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px var(--sep-3);align-items:start;padding:var(--sep-1) var(--lado) var(--sep-4)}
-.lista{padding:20px 24px 12px}
+.tablero{display:grid;grid-template-columns:minmax(270px,310px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px var(--sep-3);align-items:start;padding:var(--sep-1) var(--lado) var(--sep-4)}
+.lista{padding:16px 20px 8px}
 .lista>:global(.boton){margin-top:16px}
 .resumen{font-size:var(--t-lectura);line-height:1.35}
 .lleva a{display:inline-flex;align-items:center;min-height:var(--toque)}

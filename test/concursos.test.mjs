@@ -223,7 +223,7 @@ test('los dibujos del taller recuerdan su nombre, y los nuevos sustituyen a los 
 })
 
 // Lo que se ve. cartel lleva imágenes y plantillas, como el de la moneda, pero no va de dinero
-const [{ Bases }, { Candidatura }, { Concursos }, { Presentarse }, { Pedido }, { Obra }] = await Promise.all(['concursos/Bases', 'concursos/Candidatura', 'concursos/Concursos', 'concursos/Presentarse', 'concursos/Siguiente', 'perfil/Obra'].map(f => import(`../src/componentes/${f}.jsx`)))
+const [{ Bases }, { Candidatura }, { Concurso }, { Cartel, Concursos }, { Presentarse }, { Pedido }, { Obra }] = await Promise.all(['concursos/Bases', 'concursos/Candidatura', 'concursos/Concurso', 'concursos/Concursos', 'concursos/Presentarse', 'concursos/Siguiente', 'perfil/Obra'].map(f => import(`../src/componentes/${f}.jsx`)))
 const cartel = { ...moneda, id: 'cartel', titulo: 'El cartel', pide: 'Título del cartel', pasos: [], reglas: [], encargo: [] }, foto1 = `${'a'.repeat(24)}-300x140`, una = { id: 'x1', a: 'ana', ver: '/u/ana-1', texto: 'La cosa', votos: 2 }
 
 test('el formulario solo pide imágenes si el concurso las lleva, y solo ofrece el taller en el de la moneda', () => {
@@ -240,7 +240,7 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
   assert.match(pinta(Candidatura, { x: { ...una, imagenes: [foto1] }, c: cartel }), /\/api\/disenos\//)
 
   CONCURSOS.push(cartel); try {
-    const [, ...bandos] = pinta(Concursos).split('<li class="documento'); assert.deepEqual(bandos.map(b => b.includes('class="dibujo"')), [true, false, false], 'en la lista no queda ni el hueco')
+    const [, ...carteles] = pinta(Concursos).split('<li class="cartel'); assert.deepEqual(carteles.map(b => b.includes('<canvas')), [true, false, false]); for (const b of carteles) assert.match(b, /<div class="vitrina">(?!<\/div>)/, 'en la lista ninguna vitrina se queda vacía')
     const obra = (id, mas) => pinta(Obra, { g: { a: 'ana' }, todo: { concursos: [{ id, candidaturas: [{ ...una, ...mas }] }] } })
     for (const [id, si] of [['moneda', true], ['otro', false], ['cartel', false]]) { assert.equal(obra(id).includes('<canvas'), si, `el perfil, con ${id}`); assert.match(obra(id), /La cosa.+2 votos/) }
     assert.match(obra('cartel', { imagenes: [foto1] }), /<img[^>]+\/api\/disenos\//)
@@ -250,6 +250,15 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
 test('en la papeleta de uno aplazado no hay casillas, y la tuya sigue marcada', () => {
   const c = { ...moneda, espera: true, aplazado: true }, de = mas => pinta(Candidatura, { x: { ...una, ...mas }, c, dentro: true }); assert.doesNotMatch(de(), /<button|Votar|Tu voto/); assert.match(de(), /<b>2<\/b> votos/)
   assert.match(de({ votada: true }), /<p class="votar puesto">.+Tu voto<\/p>/); assert.doesNotMatch(de({ votada: true }), /<button/); assert.match(de({ mia: true }), /<button.+Retirar/); assert.match(pinta(Candidatura, { x: una, c: { ...c, espera: undefined }, dentro: true }), /<button.+Votar/, 'al volver, sí')
+})
+
+test('en el cartel, votar y presentarse son dos botones, y cada uno lleva a su sitio', () => {
+  const de = (candidaturas, mas, abierto = true) => [...pinta(Cartel, { c: { ...moneda, espera: undefined, aplazado: undefined, ...mas }, de: candidaturas && { id: 'moneda', abierto, candidaturas }, avisos: [] }).matchAll(/<a class="boton[^>]+href="\/concursos\/moneda([^"]*)">([^<]+)</g)].map(m => m[2] + m[1])
+  const votar = 'Votar#papeleta', como = 'Ver cómo va#papeleta', presentarse = 'Presentarse#presentarse', mia = { ...una, id: 'x2', mia: true }, luego = { espera: true, desde: '2027-01-18T00:00:00+01:00' }
+  assert.deepEqual(de(), [votar, presentarse], 'mientras carga'); assert.deepEqual(de([una]), [votar, presentarse]); assert.deepEqual(de([]), [presentarse], 'sin nadie no hay a quién votar')
+  assert.deepEqual(de([{ ...una, votada: true }]), [como, presentarse]); assert.deepEqual(de([una, mia]), [votar]); assert.deepEqual(de([mia]), [como], 'nadie vota la suya'); assert.deepEqual(de([una], {}, false), ['Ver cómo quedó'])
+  assert.deepEqual(de([una], { ...luego, aplazado: true }), ['Ver las candidaturas#papeleta']); assert.deepEqual(de([], { ...luego, aplazado: true }), [presentarse]); assert.deepEqual(de([], luego), ['Ver las bases#bases'])
+  const pagina = pinta(Concurso, { id: 'moneda' }) + pinta(Presentarse, { c: moneda }); for (const id of ['papeleta', 'presentarse', 'bases']) assert.equal(pagina.split(` id="${id}"`).length, 2, `en la página no está #${id}, o está dos veces`)
 })
 
 test('un concurso que se pide: quién lo pide, cuántas firmas lleva y qué puede hacer cada cual', () => {

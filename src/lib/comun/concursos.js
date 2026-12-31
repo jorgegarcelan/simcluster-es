@@ -20,6 +20,8 @@ export const CONCURSOS = [
     plantillas: [{ id: 'dnia-anverso', titulo: 'El anverso del DNIA', mide: [1600, 1000], que: 'Las guías dicen dónde va ahora cada dato. Se pueden cambiar de sitio.' }, { id: 'dnia-reverso', titulo: 'El reverso del DNIA', mide: [1600, 1000], que: 'En blanco, para que pongas lo que quieras.' }, { id: 'escudo', titulo: 'El escudo de la República', mide: [800, 800], que: 'No lleva guías ni fondo.' }],
     ejemplo: [{ id: 'dnia-de-ahora', titulo: 'El DNIA de ahora, que no tiene reverso', mide: [1600, 1000] }] },
 ]
+// Cuántos días faltan, contando el de hoy. ahora: solo lo sabe el navegador, así que se pide cuando ya se está en él
+export const quedan = (t, ahora = Date.now()) => Math.max(0, Math.ceil((new Date(t) - ahora) / 864e5))
 export const DESPUES = ['El lema del país', 'La televisión pública', 'El diario en papel', 'El periódico digital'] // los que hemos pensado nosotros. Cualquiera los puede pedir, y entonces se firman
 
 // Pedir un concurso es proponer una idea de la etapa «concursos», con estas palabras delante para que se entienda también en /ideas y en el panel

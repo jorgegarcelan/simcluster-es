@@ -170,14 +170,15 @@ Para añadir algo que pueda hacer el equipo:
 | Colores, letras, medidas y piezas comunes | `src/componentes/diseno`: [la guía](../DESIGN.md) |
 | La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro` y `EnElMapa` |
 | El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
-| El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js` |
+| El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js`; la tapa, en `tapa.js` |
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx` |
+| El fondo, con los signos | El dibujo, en `scripts/orla.mjs`, con `npm run orla`; cómo responde al cursor, en `src/componentes/diseno/Signos.jsx` |
 | Lo que sale si una página no existe o se rompe | `src/app/not-found.jsx` y `src/app/error.jsx` |
 | Los avisos de los concursos | `src/lib/comun/avisos.js`; cómo se ven, en `src/componentes/comun/Avisos.jsx` |
 | El mapa | `src/componentes/mapa/Mapa.jsx`; las provincias y sus nombres, en `Territorio.jsx`; las fotos, en `Caras.jsx`; al lado, `Censo.jsx` y `Ficha.jsx` |
 | Lo que dice un artículo de la Constitución | `src/componentes/constitucion/articulos.jsx`, y lo que va pegado al lado, en `anexos.jsx` y `dibujos.jsx` |
 | Añadir un artículo, moverlo o decir si se puede enmendar | `src/lib/comun/constitucion.js`, y su texto, en `articulos.jsx` |
-| Cómo se ve la Constitución | `src/componentes/constitucion/Constitucion.jsx`; el archivador, en `Carpeta.jsx`; las tapas de piel, en `Encuadernado.jsx` y `piel.js` |
+| Cómo se ve la Constitución | `src/componentes/constitucion/Constitucion.jsx`; el archivador, en `Carpeta.jsx`; la encuadernación, en `Encuadernado.jsx`; lo dorado de la tapa, en `hierros.js`; la piel, en `src/componentes/diseno/piel.js` |
 | Los fundadores | `src/componentes/fundadores/Fundadores.jsx`, `src/app/api/fundadores/route.js` y `src/lib/servidor/fundadores.js` |
 | Las etapas y lo que falta por decidir | `src/lib/comun/etapas.js`; el dibujo, en `src/componentes/ruta/Ruta.jsx` |
 | Las ideas y las enmiendas | `src/componentes/ideas/Ideas.jsx`, `src/app/api/ideas/route.js` y `src/lib/servidor/ideas.js`; lo que se admite, en `src/lib/comun/textoDeIdea.js` |

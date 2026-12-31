@@ -33,7 +33,7 @@ export function Presentarse({ c, yo, presenta }) {
   const sobran = [[texto, c.largo], [porque, PORQUE]].map(([v, { max }]) => cuenta(limpia(v)) - max).find(n => n > 0)
 
   return <>
-    <form className={`hoja ${css.presentarse}`} noValidate onSubmit={manda}>
+    <form id="presentarse" tabIndex={-1} className={css.presentarse} noValidate onSubmit={manda}>
       <label htmlFor="texto">{c.pide}</label>
       <input id="texto" type="text" autoComplete="off" value={texto} aria-describedby="nota" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
 

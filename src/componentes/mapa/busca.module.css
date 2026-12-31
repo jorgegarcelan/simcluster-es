@@ -1,6 +1,6 @@
 .busca{position:relative;z-index:3}
-.busca input{padding-left:48px;border-color:transparent;box-shadow:var(--sombra-hoja)}
-.busca svg{position:absolute;left:16px;top:12px;width:24px;height:24px;fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.busca input{padding-left:40px;border-color:transparent;box-shadow:var(--sombra-hoja)}
+.busca svg{position:absolute;inset:0 auto 0 12px;margin:auto 0;width:20px;height:20px;fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;pointer-events:none}
 /* Se abre igual que los desplegables */
 .busca ul,.nada{position:absolute;inset:calc(100% + 4px) 0 auto;margin:0;padding:4px;border:1px solid var(--tinta);border-radius:var(--radio);background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-documento)}
 .busca ul{max-height:min(420px,54svh);overflow-y:auto;overscroll-behavior:contain;list-style:none}
@@ -11,5 +11,5 @@
 .busca li[aria-selected=true]{background:var(--amarillo)}
 .busca li b,.busca li span span{display:block;overflow-wrap:anywhere}
 .busca li span span{font-size:var(--t-nota)}
-.busca li img{width:28px;height:35px;object-fit:cover;background:var(--blanco);border:1px solid var(--verde)}
+.busca li img{width:24px;height:30px;object-fit:cover;background:var(--blanco);border:1px solid var(--verde)}
 .busca .cuantas{margin-left:auto;font-variant-numeric:tabular-nums}

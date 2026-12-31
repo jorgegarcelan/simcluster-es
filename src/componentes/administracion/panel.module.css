@@ -1,7 +1,6 @@
 /* El panel es una herramienta puesta encima de la mesa, como /panel: tarjetas redondeadas y sin sombra, cada una con su icono.
    A la izquierda, el menú, que es otra tarjeta, en verde oscuro. La sección en la que estás va en blanco, como abajo en el móvil. La barra de la web aquí no sale */
 body:has(.panel)>:is(header,footer){display:none}
-body:has(.panel){padding-bottom:0}
 .panel{--borde:color-mix(in srgb,currentColor 16%,transparent);--encima:color-mix(in srgb,currentColor 6%,transparent);display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100svh}
 .menu{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100svh - 24px);margin:12px 0 12px 12px;padding:16px 12px 12px;border-radius:var(--radio-tarjeta);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linea) transparent;background:var(--verde-oscuro);color:var(--blanco);--fondo:var(--verde-oscuro);--texto:var(--blanco)}
 .menu a{display:inline-flex;align-items:center;min-height:var(--toque)}

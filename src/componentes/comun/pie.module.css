@@ -1,7 +1,7 @@
-.pie{--texto:var(--blanco);position:relative;padding:var(--sep-3) var(--lado);background:var(--verde-oscuro);color:var(--texto)}
-/* Las dos líneas de máquina, como las del DNIA, van de lado a lado: la letra crece con el ancho */
-.maquina{container-type:inline-size;font-family:var(--letra-maquina);font-weight:500;line-height:1.4}
-.maquina p{display:flex;justify-content:space-between;font-size:min(36px,2.4cqw)}
+.pie{--texto:var(--blanco);position:relative;padding:var(--sep-3) var(--lado) calc(var(--sep-3) + var(--abajo));background:var(--verde-oscuro);color:var(--texto)}
+/* Las dos líneas de máquina, como las del DNIA, van de lado a lado. El ancho se redondea a letras enteras, para que la última no salga cortada */
+.maquina{container-type:inline-size;font-family:var(--letra-maquina);font-weight:500;line-height:1.5}
+.maquina p{width:round(down,100%,1.5ch);overflow:hidden;font-size:min(var(--t-nota),3.4cqw);letter-spacing:.5ch;white-space:nowrap}
 .letra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px var(--sep-4);margin-top:24px;font-size:var(--t-nota)}
 
 @media(max-width:620px){.letra{grid-template-columns:minmax(0,1fr)}}

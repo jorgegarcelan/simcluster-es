@@ -1,43 +1,49 @@
 /* La tapa asoma por los lados. En el ordenador se abre como un libro, y en el móvil, hacia arriba, como los pasaportes de verdad */
-.pasaporte{--canto:10px;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));perspective:2800px;max-width:940px;margin:0 auto}
-.abierto{max-width:none}
-.izquierda,.derecha{grid-row:1;display:grid;background:var(--rojo-oscuro);box-shadow:var(--sombra-documento)}
-.izquierda{grid-column:1;position:relative;z-index:1;padding:var(--canto) 0 var(--canto) var(--canto);border-radius:20px 0 0 20px;transform-style:preserve-3d;transform-origin:100% 50%}
-.derecha{grid-column:2;padding:var(--canto) var(--canto) var(--canto) 0;border-radius:0 20px 20px 0}
+.pasaporte{--canto:8px;--filo:color-mix(in srgb,var(--papel) 70%,var(--sepia));--hilo:color-mix(in srgb,var(--piel) 55%,var(--papel));position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));perspective:2800px}
+.izquierda,.derecha{grid-row:1;display:grid;background:var(--piel);box-shadow:var(--sombra-documento)}
+.izquierda{grid-column:1;position:relative;z-index:1;padding:var(--canto) 0 var(--canto) var(--canto);border-radius:14px 0 0 14px;transform-style:preserve-3d;transform-origin:100% 50%}
+.derecha{grid-column:2;padding:var(--canto) var(--canto) var(--canto) 0;border-radius:0 14px 14px 0}
 .cara{display:grid;backface-visibility:hidden}
-.pagina{--fondo:var(--papel-claro);--texto:var(--tinta);position:relative;padding:var(--sep-3) var(--sep-3) 72px;background:var(--fondo);color:var(--texto);border-radius:10px 0 0 10px;overflow:clip}
-.derecha .pagina{border-radius:0 10px 10px 0}
+.pagina{--fondo:var(--papel-claro);--texto:var(--tinta);position:relative;display:flex;flex-direction:column;padding:var(--sep-3);background:var(--fondo);color:var(--texto);border-radius:8px 0 0 8px;box-shadow:-1px 0 0 var(--filo),-2px 0 0 var(--papel),-3px 0 0 var(--filo),-4px 0 0 var(--papel);overflow:clip}
+.derecha .pagina{padding-bottom:52px;border-radius:0 8px 8px 0;box-shadow:1px 0 0 var(--filo),2px 0 0 var(--papel),3px 0 0 var(--filo),4px 0 0 var(--papel)}
 .fondo{position:absolute;inset:0;width:100%;height:100%}
 .pagina>:not(canvas,.perforado){position:relative}
-/* El cosido */
-.derecha .pagina::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--trazo);background:repeating-linear-gradient(var(--rojo-oscuro) 0 12px,transparent 12px 20px)}
-.perforado{position:absolute;left:50%;bottom:24px;translate:-50%;height:28px;fill:color-mix(in srgb,var(--texto) 62%,transparent)}
-.izquierda .perforado{scale:-1 1}
+/* El pliegue, con su sombra, y el hilo con el que va cosido */
+.pagina::after{content:"";position:absolute;inset:0 0 0 auto;width:28px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sepia) 15%,transparent));pointer-events:none}
+.derecha .pagina::after{inset:0 auto 0 0;rotate:180deg}
+.derecha .pagina::before{content:"";position:absolute;z-index:1;inset:24px auto 24px 0;width:var(--trazo);background:repeating-linear-gradient(var(--hilo) 0 24px,transparent 24px 28px)}
+.perforado{position:absolute;right:var(--sep-3);bottom:20px;height:16px;fill:color-mix(in srgb,var(--texto) 70%,transparent)}
 
-.tapa{position:absolute;inset:0;container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;gap:20px;padding:12cqw 24px 9cqw;border-radius:4px 20px 20px 4px;background:var(--rojo-oscuro);color:var(--papel);transform:rotateY(180deg);backface-visibility:hidden;font:400 min(30px,7cqw)/1.05 var(--letra-titular);text-align:center}
-.tapa>svg{align-self:center;width:52cqw}
-.tapa p:nth-of-type(2){font-size:min(44px,10cqw)}
-.tapa>svg:last-child{width:44px;fill:none;stroke:currentColor;stroke-width:3.6}
+/* Todo se mide en partes de la tapa, igual que en tapa.js */
+.tapa{position:absolute;inset:0;container-type:inline-size;border-radius:4px 14px 14px 4px;background:var(--piel);color:var(--oro);overflow:clip;transform:rotateY(180deg);backface-visibility:hidden}
+.tapa>:is(p,svg){position:absolute;left:50%;translate:-50%}
+.tapa p{top:14.9cqw;font:400 7.6cqw/8.2cqw var(--letra-titular);letter-spacing:-.02em;text-align:center;white-space:nowrap}
+.tapa p:nth-of-type(2){top:auto;bottom:24cqw;font-size:10cqw;line-height:10cqw}
+.tapa>svg{top:calc(50% - 24cqw);width:48cqw}
+.tapa>svg:last-of-type{top:auto;bottom:12.7cqw;width:10.6cqw;fill:none;stroke:currentColor;stroke-width:6}
+.cuero,.cuero canvas{position:absolute;inset:0;width:100%;height:100%}
 
-/* Cerrado, la tapa cae sobre la mitad derecha, y a la izquierda se lee cómo se saca */
-.solicita{grid-column:1;grid-row:1;align-self:center;padding:var(--sep-2) var(--sep-4) var(--sep-2) 0}
-.pasaporte:not(.abierto) .izquierda{transform:rotateY(180deg);background:none;box-shadow:none}
+/* Cerrado no hay nada que doblar: se ve la tapa y, al lado, cómo se saca */
+.pasaporte:not(.abierto){grid-template-columns:minmax(0,1fr) 300px;gap:var(--sep-5)}
+.solicita{grid-area:1/1;align-self:center}
+.pasaporte:not(.abierto) :is(.izquierda,.derecha){grid-area:1/2}
+.pasaporte:not(.abierto) .izquierda{transform:rotateY(180deg);transform-origin:50% 50%;padding:0;background:none;box-shadow:none}
 .pasaporte:not(.abierto) :is(.cara,.derecha>*){visibility:hidden}
-.pasaporte:not(.abierto) .derecha{aspect-ratio:88/125}
+.pasaporte:not(.abierto) .derecha{aspect-ratio:88/125;border-radius:4px 14px 14px 4px}
 
 @media(max-width:860px){
-  .pasaporte{--canto:8px;grid-template-columns:minmax(0,1fr)}
+  .pasaporte{grid-template-columns:minmax(0,1fr)}
   .izquierda,.derecha{grid-column:1}
-  .derecha{grid-row:2;padding:0 var(--canto) var(--canto);border-radius:0 0 20px 20px}
-  .izquierda{padding:var(--canto) var(--canto) 0;border-radius:20px 20px 0 0;transform-origin:50% 100%}
-  .pagina{padding:20px 16px 64px;border-radius:10px 10px 0 0}
-  .derecha .pagina{border-radius:0 0 10px 10px}
-  .derecha .pagina::before{inset:0 0 auto;width:auto;height:var(--trazo);background:repeating-linear-gradient(90deg,var(--rojo-oscuro) 0 12px,transparent 12px 20px)}
-  .solicita{padding:0 0 var(--sep-4)}
-  /* Cerrado no hay nada que doblar: la tapa se pone donde va la página de abajo */
-  .pasaporte:not(.abierto) .izquierda{grid-row:2;transform:rotateY(180deg);transform-origin:50% 50%;padding:0;z-index:1}
-  .pasaporte:not(.abierto) .derecha{max-width:320px;width:100%;margin:0 auto}
-  .pasaporte:not(.abierto) .tapa{inset:0 calc(50% - min(50%,160px))}
+  .derecha{grid-row:2;padding:0 var(--canto) var(--canto);border-radius:0 0 14px 14px}
+  .izquierda{padding:var(--canto) var(--canto) 0;border-radius:14px 14px 0 0;transform-origin:50% 100%}
+  .pagina{padding:16px 16px 20px;border-radius:8px 8px 0 0;box-shadow:0 -1px 0 var(--filo),0 -2px 0 var(--papel),0 -3px 0 var(--filo),0 -4px 0 var(--papel)}
+  .derecha .pagina{border-radius:0 0 8px 8px;box-shadow:0 1px 0 var(--filo),0 2px 0 var(--papel),0 3px 0 var(--filo),0 4px 0 var(--papel)}
+  .pagina::after{inset:auto 0 0;width:auto;height:28px;background:linear-gradient(transparent,color-mix(in srgb,var(--sepia) 15%,transparent))}
+  .derecha .pagina::after{inset:0 0 auto}
+  .derecha .pagina::before{inset:0 24px auto;width:auto;height:var(--trazo);background:repeating-linear-gradient(90deg,var(--hilo) 0 24px,transparent 24px 28px)}
+  .pasaporte:not(.abierto){grid-template-columns:240px;justify-content:center;gap:var(--sep-4)}
+  .solicita{justify-self:start;width:calc(100vw - 2*var(--lado));margin-inline:calc(50% - 50vw + var(--lado))}
+  .pasaporte:not(.abierto) :is(.izquierda,.derecha){grid-area:2/1}
 }
 
 @media (prefers-reduced-motion:no-preference){

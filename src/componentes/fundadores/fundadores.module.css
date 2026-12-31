@@ -4,8 +4,8 @@
 .pagina h2{padding:var(--sep-5) var(--lado) 0;font-size:var(--t-titulo-2);line-height:1.05;text-wrap:balance}
 
 /* Cada sello, con quién es al lado. Los huecos llevan la misma cuadrícula, porque son los que vienen después */
-.album{list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--sep-3)}
-.album>li{display:grid;grid-template-columns:clamp(92px,8.4vw,128px) minmax(0,1fr);gap:0 var(--sep-1);align-items:center}
+.album{list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:var(--sep-3)}
+.album>li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 var(--sep-1);align-items:center}
 .album b,.album a{font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
 .album a{display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:none}
 .album a:hover{text-decoration:underline}
