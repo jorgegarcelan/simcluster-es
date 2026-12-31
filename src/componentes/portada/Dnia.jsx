@@ -27,7 +27,7 @@ export function Dnia({ d, golpe, foco, suelta, ref }) {
 
   useEffect(() => { // al apuntarte o sellarlo, que se vea
     if (!foco?.mira) return
-    const c = ref.current.getBoundingClientRect(); if (c.top < 0 || c.bottom > innerHeight) ref.current.scrollIntoView({ behavior: quieto() ? 'instant' : 'smooth', block: 'center' })
+    const c = ref.current.getBoundingClientRect(); if (c.top < 64 || c.bottom > innerHeight) ref.current.scrollIntoView({ behavior: quieto() ? 'instant' : 'smooth', block: 'center' })
   }, [foco])
 
   return <canvas ref={ref} width="1600" height="1000" role="img" aria-label={d.numero ? `DNIA de @${d.arroba}, número ${d.numero} en la lista${d.cargo ? `, ${d.cargo}` : ''}` : 'Tu DNIA'} />

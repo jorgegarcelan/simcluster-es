@@ -37,7 +37,7 @@ export function Barra() {
   const raton = f => e => { if (e.pointerType === 'mouse' && matchMedia('(min-width:861px)').matches) { clearTimeout(espera.current); espera.current = setTimeout(...f(e.currentTarget)) } }
   const pasa = raton(b => [() => { const m = b.nextElementSibling; if (m?.matches('[popover]:not(:popover-open)')) { conRaton.current = b; m.showPopover() } else if (!m) cierra() }, 90]), sale = raton(() => [cierra, 260]), sigue = raton(() => [() => {}])
   return (
-    <header className={`${css.cabecera} ${casa ? css.papel : ''}`} ref={raiz}>
+    <header className={css.cabecera} ref={raiz}>
       <div className={css.barra}>
         <Link className={css.casa} href={alPanel(g) ? '/panel' : '/'}><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span className={css.nombre}>República <span>del Simcluster</span></span>}</Link>
         <nav className={css.secciones} aria-label="Secciones" onPointerLeave={sale}>{SECCIONES.map(([nombre, icono, l]) => {

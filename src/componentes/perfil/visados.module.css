@@ -7,12 +7,15 @@ p.sello{display:grid;justify-items:center;gap:4px;max-width:96%;padding:12px 16p
 .sello b,.gana b{font:400 min(20px,70cqw/var(--mide))/1.05 var(--letra-lisa);white-space:nowrap}
 .sello .pais{font-size:min(20px,60cqw/var(--mide));white-space:normal}
 .sello time{font:500 var(--t-nota)/1 var(--letra-maquina)}
-p.entrada{grid-template-columns:16px 1fr 16px;align-items:center;gap:8px 4px;min-width:min(144px,96%);padding:8px}
-.entrada svg{width:16px}
-.entrada span{white-space:nowrap}
+p.entrada{gap:8px;min-width:min(148px,96%);padding:4px 4px 8px}
+/* Lo de arriba va en hueco, sobre una banda llena */
+.banda{justify-self:stretch;display:grid;grid-template-columns:18px 1fr 18px;align-items:center;gap:4px;padding:4px 8px;background:var(--boli);color:var(--papel-claro);white-space:nowrap}
+.entrada svg{width:18px}
+.entrada>b{padding:0 8px}
 .entrada .flecha{fill:none;stroke:currentColor;stroke-width:2}
-.entrada :is(b,time){grid-column:1/-1}
-.entrada time{justify-self:stretch;padding-top:8px;border-top:1px solid}
+.entrada time{justify-self:stretch;margin:0 8px;padding-top:8px;border-top:1px solid}
+:is(.ideas,.candidatura) span:last-child{margin-top:4px;padding:4px 12px;background:var(--boli);color:var(--papel-claro)}
+.candidatura span:last-child{background:var(--rojo-oscuro)}
 p.embajada,p.abrio{padding:16px;outline:1px solid;outline-offset:-6px;color:var(--rojo-oscuro);border-radius:12px;corner-shape:notch}
 .lleva{display:grid;justify-items:center;text-decoration:none}
 .lleva:hover b{text-decoration:underline}

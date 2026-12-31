@@ -1,6 +1,6 @@
 /* Un número del Boletín, y al lado, lo tuyo y los demás números. El número es un papel, como los de las demás páginas: recto, con su cabecera de diario y a dos columnas */
 .dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(260px,2fr);gap:var(--sep-2);align-items:start}
-.dos aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.dos aside{display:flex;flex-direction:column;gap:12px}
 .numero{--fondo:var(--papel-claro);--texto:var(--tinta);container-type:inline-size;display:grid;gap:var(--sep-3);padding:var(--sep-3);border-radius:var(--radio-papel);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
 .numero header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px var(--sep-2);align-items:center}
 .numero header img{width:auto;height:clamp(40px,6cqw,48px);background:none}
@@ -32,7 +32,7 @@
 .numeros [aria-current]{background:var(--verde);color:var(--blanco)}
 
 /* Si cabe entero, lo de al lado se queda a la vista mientras se lee */
-@media(min-width:1000.02px) and (min-height:860px){.dos aside{position:sticky;top:12px}}
+@media(min-width:1000.02px) and (min-height:920px){.dos aside{position:sticky;top:calc(var(--barra) + 12px)}}
 @media(max-width:1000px){.dos{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
   .numero{margin:0 calc(8px - var(--lado));padding:20px 16px}

@@ -71,7 +71,7 @@
 .uno>.papeleta{grid-area:1/2/span 2}
 /* Ocupa toda su celda, para que lo que va fijo dentro no suba por encima de la tarjeta de arriba */
 .lado{grid-area:2/1;align-self:stretch;display:flex;flex-direction:column}
-.lado>div{position:sticky;top:24px;display:grid;gap:12px}
+.lado>div{position:sticky;top:calc(var(--barra) + 12px);display:grid;gap:12px}
 .lado:has(>:empty){display:none}
 /* Al lado del formulario no hace falta un botón que lleve a él. Con .botones delante, para que gane siempre al .boton, que al compilar se carga después */
 @media(min-width:861px){.botones .baja{display:none}}

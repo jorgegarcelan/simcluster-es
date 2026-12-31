@@ -45,3 +45,26 @@ export function grabado(arroba, { w = 286, h = 340, tinta = '#0b5a3c', fondo = n
   trama(.95, paso * 1.05, q => q < .5 ? 0 : paso * .62 * (q - .5), -.1)
   return cv
 }
+
+// El centro de un sello de correos: la filigrana, que se abre desde detrás del óvalo, y dentro el retrato. Cuántas ondas da y cómo se cruzan sale de la arroba, así que no hay dos iguales
+const ANCHO = 100, ALTO = 104
+export function plancha(a, { marco, tinta, papel, escala = 2, foto = null }) {
+  const cv = lienzo(ANCHO * escala, ALTO * escala), x = cv.getContext('2d'), s = semilla(a.toLowerCase()), ondas = 16 + s % 5 * 4, cruza = 1 + (s >>> 5) % 3
+  const ovalo = (rx, ry) => { x.beginPath(); x.ellipse(ANCHO / 2, ALTO / 2, rx, ry, 0, 0, 7) }
+  x.scale(escala, escala); x.fillStyle = marco; x.fillRect(0, 0, ANCHO, ALTO)
+  // Dos juegos de ondas que se cruzan, como las hebras de una trenza
+  x.strokeStyle = papel; x.lineWidth = .45
+  for (let k = 0; k < 9; k++) for (const lado of [1, -1]) {
+    x.beginPath()
+    for (let i = 0; i <= 240; i++) {
+      const q = i / 120 * Math.PI, r = 1.06 + k * .068 + lado * .046 * Math.cos(ondas * q + k * Math.PI / cruza)
+      x[i ? 'lineTo' : 'moveTo'](ANCHO / 2 + 37 * r * Math.cos(q), ALTO / 2 + 46 * r * Math.sin(q))
+    }
+    x.stroke()
+  }
+  ovalo(39, 48); x.fillStyle = marco; x.fill(); ovalo(37, 46); x.lineWidth = 1; x.stroke()
+  // El retrato se graba casi al tamaño en que se ve: al encoger uno grande, las líneas se emborronan
+  ovalo(35, 44); x.fillStyle = papel; x.fill(); x.clip()
+  x.drawImage(grabado(a, { w: 70, h: 88, tinta, paso: 2, escala, foto }), 15, 8, 70, 88)
+  return cv
+}

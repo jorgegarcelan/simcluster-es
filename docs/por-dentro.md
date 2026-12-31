@@ -173,7 +173,7 @@ Para añadir algo que pueda hacer el equipo:
 | La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro` y `EnElMapa` |
 | El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
 | El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js`; la tapa, en `tapa.js` |
-| La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx` |
+| La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx`, que las saca de ahí |
 | El fondo claro y la cabecera de cada página | `src/componentes/diseno/Tela.jsx` y `Cabecera.jsx`, con los grabados en `public/menu` |
 | Lo que sale si una página no existe o se rompe | `src/app/not-found.jsx` y `src/app/error.jsx` |
 | El buzón | Qué cartas llegan y qué dicen, en `src/lib/comun/buzon.js`; cuáles has abierto, en `src/componentes/comun/buzon.js`; cómo se ve, en `src/componentes/perfil/Buzon.jsx` |

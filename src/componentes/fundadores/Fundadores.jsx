@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { trae } from '../comun/participa.js'
 import { refresca } from '../comun/sesion.js'
 import { Cabecera } from '../diseno/Cabecera.jsx'
-import { Sello } from '../diseno/Sello.jsx'
+import { Matasellos, Sello } from '../diseno/Sello.jsx'
 import css from './fundadores.module.css'
 
 const REPO = 'https://github.com/jorgegarcelan/simcluster-es'
@@ -14,7 +14,6 @@ const HUECOS = [
   ['Con un nombre', 'Propón uno mejor para una provincia y que se quede.', `${REPO}/issues/new?template=provincia.yml`, 'Rebautizar una provincia'],
   ['Con un artículo', 'Gana un concurso y lo tuyo entra en la Constitución.', '/concursos', 'Ver los que hay abiertos'],
 ]
-const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
 
 // Un álbum de sellos, en el orden en que llegaron, y después los huecos que quedan
 export function Fundadores() {
@@ -28,10 +27,9 @@ export function Fundadores() {
       {falla && <p className={css.otra}><button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
       <div className={`hoja ${css.album}`}>
         {l?.length > 0 && <ul className={css.sellos}>{l.map((x, i) => (
-          <li key={x.url ?? x.a} style={{ '--turno': Math.min(i, 12) }}><Sello a={x.a} n={i + 1} foto={x.foto ?? fotoDe(x)} /><div>
+          <li key={x.url ?? x.a} style={{ '--turno': Math.min(i, 12) }}><div className={css.pieza}><Sello a={x.a} n={i + 1} foto={x.foto ?? fotoDe(x)} /><Matasellos t={x.t} a={x.a} /></div><div>
             {x.url ? <a href={x.url}>@{x.a}</a> : <b>@{x.a}</b>}
             <p>{x.hizo}{x.mas > 0 && `, y ${x.mas === 1 ? 'una cosa' : `${x.mas} cosas`} más`}</p>
-            <time dateTime={x.t}>{dia.format(new Date(x.t))}</time>
           </div></li>
         ))}</ul>}
         <section aria-labelledby="libres">

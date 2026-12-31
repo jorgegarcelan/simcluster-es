@@ -33,7 +33,7 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
     v.turno = requestAnimationFrame(paso)
   }
   const recoge = () => { const v = vuela.current; if (v) { cancelAnimationFrame(v.turno); v.hoja.quita(); vuela.current = null } ponGiro(null) }
-  const sube = () => { const y = libro.current?.getBoundingClientRect().top; if (y < 0) scrollTo({ top: scrollY + y - 8, behavior: quieto() ? 'instant' : 'smooth' }) } // en el móvil las hojas son más largas que la pantalla, y la nueva se lee desde arriba
+  const sube = () => { const y = libro.current?.getBoundingClientRect().top, tapa = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 8; if (y < tapa - 12) scrollTo({ top: scrollY + y - tapa, behavior: quieto() ? 'instant' : 'smooth' }) } // en el móvil las hojas son más largas que la pantalla, y la nueva se lee desde arriba
   // Un atajo la abre ya por su hoja
   const salta = e => { const a = e.target.closest('a[href^="#"]'), k = a ? pliegos.findIndex(p => p.id === a.hash.slice(1)) : -1; if (k < 0 || e.metaKey || e.ctrlKey) return; e.preventDefault(); ponI(k); pon(true); sube() }
   const pasa = useCallback(j => {

@@ -6,27 +6,32 @@
 /* La hoja del álbum: cada sello, con quién es debajo, y al final los huecos que quedan */
 .album{margin:0 var(--lado);padding:var(--sep-4)}
 .sellos,.huecos{list-style:none;margin:0;padding:0}
-.sellos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:var(--sep-4) var(--sep-3)}
+.sellos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,212px),1fr));gap:var(--sep-4) var(--sep-3)}
 .sellos+section{margin-top:var(--sep-4);padding-top:var(--sep-3);border-top:1px solid var(--linea)}
-.sellos>li>:first-child{width:92px;margin-bottom:12px}
+/* El sello, pegado, y el matasellos, medio encima y medio en la hoja */
+.pieza{display:flex;align-items:center;margin-bottom:12px}
+.pieza>div{flex:none;width:112px}
+.pieza>time{flex:none;margin:24px 0 0 -20px}
+.pagina .album{--fondo:var(--papel)}
 .pagina :is(b,li a){font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
 .sellos a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2);text-decoration:none}
 .sellos a:hover{text-decoration:underline}
-.pagina li :is(p,time){line-height:1.35}
+.pagina li p{line-height:1.35}
 .sellos p{margin-top:4px}
-.sellos time{display:block;margin-top:4px;color:var(--tinta-suave);font-size:var(--t-nota)}
 /* Los huecos son los que vienen después, y cada uno dice cómo se llena */
 .huecos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sep-3)}
-.huecos>li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 var(--sep-2);align-items:center}
+.huecos>li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 var(--sep-2);align-items:center}
 .huecos a{display:inline-flex;align-items:center;min-height:var(--toque);font-size:var(--t-texto)}
-.hueco{display:grid;place-items:center;aspect-ratio:100/148;border:var(--trazo) dashed var(--linea);font:400 var(--t-titulo-2)/1 var(--letra-titular)}
+.hueco{display:grid;place-items:center;aspect-ratio:100/136;border:var(--trazo) dashed var(--linea);font:400 var(--t-titulo-2)/1 var(--letra-titular)}
 
 /* Se van pegando uno detrás de otro */
-@media (prefers-reduced-motion:no-preference){.sellos>li>:first-child{animation:pega .32s var(--curva-golpe) backwards;animation-delay:calc(var(--turno)*70ms)}}
+@media (prefers-reduced-motion:no-preference){.pieza>*{animation:pega .32s var(--curva-golpe) backwards;animation-delay:calc(var(--turno)*70ms)}.pieza>time{animation-delay:calc(var(--turno)*70ms + .3s)}}
 @keyframes pega{0%{opacity:0;scale:1.35;rotate:4deg}}
 
 @media(max-width:1000px){.huecos{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){
   .album{margin-inline:8px;padding:20px 16px}
-  .sellos{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+  .sellos{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+  .pieza>div{width:92px}
+  .pieza>time{margin-left:-24px}
 }

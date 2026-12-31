@@ -1,6 +1,6 @@
 /* Como el panel, es una herramienta: a la izquierda, los temas, y al lado, donde se propone y los pliegos que hay para firmar */
 .cuerpo{display:grid;grid-template:"temas pon" auto "temas lista" 1fr/minmax(260px,3fr) minmax(0,9fr);gap:12px;align-items:start}
-.temas{grid-area:temas;position:sticky;top:12px}
+.temas{grid-area:temas;position:sticky;top:calc(var(--barra) + 12px)}
 .temas fieldset{margin:0 -12px}
 .temas p{padding-top:12px;border-top:1px solid var(--linea);font-size:var(--t-nota)}
 .lista{grid-area:lista;display:grid;gap:12px}

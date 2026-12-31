@@ -12,7 +12,7 @@ import { abre, cierra, enFrase, esDinero } from '../comun/concursos.js'
 import { calcada, relieve } from '../comun/dinero.js'
 import { MUESTRA } from '../comun/disenos.js'
 import { nivel } from '../../componentes/mapa/provinciasDelMapa.js'
-import { grabado } from '../comun/grabado.js'
+import { grabado, plancha } from '../comun/grabado.js'
 import { caja, enCartel } from '../comun/provincia.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import { WEB } from '../comun/web.js'
@@ -136,15 +136,15 @@ export function album() {
   pon('Fundadores', 118, { ...GORDA, s: 76 })
   for (const [i, t] of ['Quien ha hecho', 'el país sale en', 'un sello.'].entries()) pon(t, 240 + i * 62, { s: 54 })
   pon('Quedan huecos en el álbum.', 476, { s: 38 })
-  for (const [i, [X, Y, giro, tinta]] of [[736, 176, -.05, '#0b5a3c'], [1000, 168, .04, '#b81c2c'], [744, 456, .03, '#1b2f6e']].entries()) papel(x, X, Y, giro, () => sello(x, i + 1, tinta))
+  for (const [i, [X, Y, giro, marco, tinta]] of [[736, 172, -.05, '#0b5a3c', '#2a1a10'], [1000, 164, .04, '#8c0f1e', '#1b2f6e'], [744, 466, .03, '#1b2f6e', '#8c0f1e']].entries()) papel(x, X, Y, giro, () => sello(x, i + 1, marco, tinta))
   papel(x, 1008, 452, -.03, () => { x.strokeStyle = '#ffc62e'; x.lineWidth = 4; x.setLineDash([12, 9]); x.strokeRect(-98, -124, 196, 248); texto(x, 'tú', 0, 26, { ...GORDA, s: 84, c: '#ffc62e', a: 'center' }) })
   return cv.encode('png')
 }
-function sello(x, n, tinta) { // el de Sello.jsx, con una figura en vez del retrato y sin firma
-  const w = 208, h = 264, d = 16, s = createCanvas(w, h), y = s.getContext('2d'); y.fillStyle = '#faf7ec'; y.fillRect(0, 0, w, h)
+function sello(x, n, marco, tinta) { // el de Sello.jsx, con una figura en vez del retrato y sin firma
+  const w = 208, h = 280, d = 16, m = 14, l = w - 2 * m, s = createCanvas(w, h), y = s.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, w, h)
   y.globalCompositeOperation = 'destination-out'; for (const [largo, punto] of [[w, i => [[i, 0], [i, h]]], [h, i => [[0, i], [w, i]]]]) for (let i = 0; i <= largo; i += largo / Math.round(largo / d)) for (const [a, b] of punto(i)) { y.beginPath(); y.arc(a, b, 5, 0, 7); y.fill() }
-  y.globalCompositeOperation = 'source-over'; y.strokeStyle = tinta; y.lineWidth = 1.5; y.strokeRect(16, 16, w - 32, h - 32); y.beginPath(); y.moveTo(16, 50); y.lineTo(w - 16, 50); y.moveTo(16, h - 54); y.lineTo(w - 16, h - 54); y.stroke()
-  texto(y, 'Simcluster', w / 2, 41, { ...CHICA, s: 22, c: tinta, a: 'center', max: w - 40 }); y.drawImage(grabado(`figura ${n + 1}`, { w: w - 32, h: h - 104, tinta, paso: 3.4, escala: 2 }), 16, 50, w - 32, h - 104); texto(y, `${n}`, 26, h - 24, { ...CHICA, s: 32, c: tinta })
+  y.globalCompositeOperation = 'source-over'; y.fillStyle = marco; y.fillRect(m, m, l, h - 2 * m); y.drawImage(plancha(`figura ${n + 1}`, { marco, tinta, papel: '#fff' }), m, 46, l, l * 1.04); y.strokeStyle = '#fff'; y.lineWidth = 1.3; y.strokeRect(m + 4, m + 4, l - 8, h - 2 * m - 8)
+  texto(y, 'Simcluster', w / 2, 40, { ...CHICA, s: 20, c: '#fff', a: 'center', max: l - 16 }); texto(y, `${n}`, m + 12, h - m - 12, { ...CHICA, s: 26, c: '#fff' })
   sombra(x, () => x.drawImage(s, -w / 2, -h / 2))
 }
 

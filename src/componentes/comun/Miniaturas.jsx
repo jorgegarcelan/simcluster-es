@@ -57,5 +57,6 @@ const DIBUJOS = {
   '/que-es'() { return <img className={css.carne} src="/menu/dnia.webp" width="560" height="380" alt="" /> },
   '/hoja-de-ruta'() { return <ol className={css.ruta}>{ETAPAS.map(e => <li key={e.id} data-ahora={e.ahora}><b>{e.n}</b><span>{e.titulo}</span></li>)}</ol> },
   '/fundadores'({ d }) { return <div className={css.sellos}>{(d.fundadores?.fundadores ?? []).slice(0, 4).map((x, n) => <Sello key={x.a} a={x.a} n={n + 1} foto={x.foto} />)}</div> },
+  '/marca'() { return <div className={css.muestra}><p>Buril</p><ul>{['--papel', '--verde-bandera', '--verde', '--amarillo', '--rojo-bandera', '--rojo-oscuro'].map(c => <li key={c} style={{ background: `var(${c})` }} />)}</ul></div> },
 }
 export function Miniatura({ de, d }) { const D = DIBUJOS[de]; return <D d={d} /> }

@@ -60,8 +60,8 @@ export function Proceso() {
 
   const elige = e => { const l = e.target.value.slice(-1).toUpperCase(); if (!TRAZOS[l]) return; tocada.current = true; ponLetra(l); anda(0, PASOS.length) }
   return (
-    <div className={`hoja ${css.proceso}`}>
-      <div className={css.plano} ref={plano}>
+    <div className={css.proceso}>
+      <div className={`noche ${css.plano}`} ref={plano}>
         <svg viewBox={`0 -90 ${ancho} 930`} role="img" aria-label={`La ${letra}: ${PASOS[n][0].toLowerCase()}`}>
           <path className={css.pauta} d={`M-4000 ${arriba(0)}H5000M-4000 ${arriba(710)}H5000M${x0} -400V1200M${x0 + de.a} -400V1200`} />
           {n < 4 ? <g transform={`translate(${x0} 710) scale(1 -1)`}>

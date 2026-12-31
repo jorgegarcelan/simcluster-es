@@ -31,7 +31,7 @@
 
   /* El papel de cada hoja dice en qué está el artículo: oficial si vale, de papeleta si se vota y cuadriculado si falta por escribir */
   .carpeta .pliego{display:none;padding:0;gap:0}
-  .carpeta [id]{scroll-margin-top:70vh}
+  .carpeta [id]{scroll-margin-top:calc(70vh - var(--barra))}
   .carpeta [data-papel]{--hoja:var(--papel);--fondo:var(--hoja);--texto:var(--sepia);--agujero:color-mix(in srgb,var(--tinta) 78%,var(--verde))}
   .carpeta [data-papel=voto]{--hoja:var(--papel-voto)}
   .carpeta [data-papel=borrador]{--hoja:var(--papel-claro);--texto:var(--lapiz)}

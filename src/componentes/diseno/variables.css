@@ -87,10 +87,11 @@
   --margen:clamp(4px,1.2vw,20px);
   --abajo:0px;
 
-  /* Sombras: la de un papel sobre la mesa, la de un documento, la de una cosa que se puede coger y la del lacre. Las dos últimas son para filter */
+  /* Sombras: la de un papel sobre la mesa, la de un documento, la de una cosa que se puede coger, la de lo que va pegado y la del lacre. Las tres últimas son para filter */
   --sombra-hoja:0 1px 1px #02190f59,0 10px 20px -10px #02190f8c;
   --sombra-documento:0 2px 0 #06382533,0 18px 40px -12px #02190f99;
   --sombra-objeto:drop-shadow(0 1px 1px #17141f66) drop-shadow(0 14px 18px #17141f59);
+  --sombra-sello:drop-shadow(0 0 .5px #17141f8c) drop-shadow(0 1px 1px #17141f4d);
   --sombra-lacre:drop-shadow(0 2px 2px #2a1a1080);
   --velo:#02190f99;
 
