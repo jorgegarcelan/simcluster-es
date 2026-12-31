@@ -18,33 +18,44 @@
 .entra p{font-size:var(--t-lectura)}
 .entra :global(.boton){grid-area:1/2/3/3;background:var(--tinta);color:var(--blanco)}
 
-.proponer{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px var(--sep-2)}
-.proponer img{width:52px;height:65px;border-radius:var(--radio)}
-.proponer label{display:block;margin-bottom:8px;font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em}
-.proponer textarea{display:block;font-size:var(--t-lectura);line-height:1.4;font-family:var(--letra-libro)}
-.envia{grid-column:2;display:flex;align-items:center;gap:12px}
-.envia select{flex:1}
-.proponer .envia label{margin:0;font:700 var(--t-texto)/1.2 var(--letra-texto);letter-spacing:0}
-.proponer>p{grid-column:2;font-size:var(--t-nota)}
+/* Una instancia: se escribe sobre los renglones y sale ya con tu firma */
+.proponer{display:grid;gap:12px}
+.proponer label{display:block;font:400 var(--t-titulo-2)/1.1 var(--letra-lisa);letter-spacing:-.02em}
+.proponer .renglon{--alto:32px;display:block;min-height:calc(3*var(--alto));margin-top:4px;padding:4px 0 0;border:0;border-radius:0;background:repeating-linear-gradient(transparent 0 calc(var(--alto) - 1px),var(--linea) 0 var(--alto)) local;font:var(--t-entrada)/var(--alto) var(--letra-libro)}
+.envia{display:flex;align-items:end;gap:12px var(--sep-3)}
+.envia select{flex:1 1 200px}
+.proponer .envia label{align-self:center;margin-right:-8px;font:700 var(--t-texto)/1.2 var(--letra-texto);letter-spacing:0}
+.firma{container-type:inline-size;flex:0 1 200px;display:flex;align-items:end;height:var(--boton);padding:0 4px 4px;border-bottom:1px solid;font-size:var(--t-firma)}
+.proponer>p{font-size:var(--t-nota)}
 
-/* Cada idea es un pliego: quién la pide, qué pide y un renglón con las últimas firmas y sitio para la siguiente. La tuya, en amarillo */
+/* Cada idea es un pliego: qué pide, quién y un renglón con las últimas firmas y sitio para la siguiente. La tuya, en amarillo */
 .ideas{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
-.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:8px;padding:var(--sep-2);background:var(--fondo);color:var(--texto);scroll-margin:16px}
+.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;background:var(--fondo);color:var(--texto);scroll-margin:calc(var(--barra) + 16px)}
 .idea:focus{outline:none}
+.dentro{display:flex;flex-direction:column;gap:12px;min-width:0;padding:var(--sep-3)}
 .mia{--fondo:var(--amarillo)}
-.autor{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:var(--t-nota)}
-.autor>:first-child{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 8px;align-items:center;min-height:44px;text-decoration:none}
+.tema{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--t-nota)}
+.tema a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2)}
+.tema time{flex:none}
+.texto{font-size:var(--t-entrada);line-height:1.4;overflow-wrap:anywhere;text-wrap:pretty}
+.autor{margin-top:auto;font-size:var(--t-nota)}
+.autor>*{display:inline-grid;grid-template-columns:32px minmax(0,1fr);gap:0 8px;align-items:center;min-height:44px;text-decoration:none}
 .autor img{width:32px;height:40px;border-radius:8px}
 .autor b,.autor span span{display:block;line-height:1.3;overflow-wrap:anywhere}
 .autor b{font-size:var(--t-texto)}
 .autor a:hover b{text-decoration:underline;text-underline-offset:3px}
-.autor time{flex:none;padding-top:4px}
-.texto{font-size:var(--t-lectura);line-height:1.42;overflow-wrap:anywhere}
-.tema{margin-top:auto;font-size:var(--t-nota)}
-.tema a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2)}
 .renglones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
 .renglones li{container-type:inline-size;display:flex;align-items:end;height:36px;padding:0 4px 4px;border-bottom:1px solid var(--texto);font-size:var(--t-firma)}
 .renglones .mas{font:var(--t-nota)/1.3 var(--letra-texto)}
+
+/* La más firmada, a todo el ancho: su pliego, en la vitrina, y al lado lo que dice */
+.grande{grid-column:1/-1;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.vitrina{min-height:320px;overflow:clip;perspective:900px}
+.pliego{position:absolute;top:28px;left:50%;margin-left:-17em;font:400 min(calc(var(--t-nota)*.72),2.3vw)/1.35 var(--letra-texto);transform:rotateX(26deg) rotateZ(-9deg);transition:transform .6s var(--curva-vuelta)}
+.grande:hover .pliego{transform:rotateX(12deg) rotateZ(-4deg) translateY(-.6em)}
+.grande .dentro{padding:var(--sep-4)}
+.grande .texto{font-size:var(--t-titulo-2);line-height:1.3}
+.grande .pie p b{font-size:calc(1.3*var(--t-titulo-1))}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--boton)}
 .pie p{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .pie p b{font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
@@ -53,6 +64,7 @@
 .dice:empty{display:none}
 
 /* La tuya se escribe al firmar */
+@media (prefers-reduced-motion:reduce){.pliego{transition:none}}
 @media (prefers-reduced-motion:no-preference){.recien{animation:escribe .7s var(--curva-pluma)}}
 @keyframes escribe{from{clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%)}to{clip-path:polygon(-2% -40%,112% -40%,106% 140%,-8% 140%)}}
 
@@ -67,12 +79,12 @@
   .temas fieldset label:has(:checked){background:var(--verde);color:var(--blanco)}
 }
 @media(max-width:700px){
-  .idea{padding:16px}
+  .dentro,.grande .dentro{padding:16px}
+  .grande{grid-template-columns:minmax(0,1fr)}
+  .vitrina{min-height:264px}
   .entra{grid-template-columns:minmax(0,1fr);gap:12px}
   .entra :global(.boton){grid-area:auto;justify-self:start}
-  .proponer{grid-template-columns:minmax(0,1fr)}
-  .proponer img{display:none}
-  .envia,.proponer>p{grid-column:1}
   .envia{flex-wrap:wrap}
+  .firma{flex:1 0 100%}
   .envia button{flex:1 0 100%}
 }

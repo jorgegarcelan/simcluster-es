@@ -29,7 +29,7 @@ export function Actualidad({ g, c, concursos, firma }) {
   const l = boletin(c, concursos)
   return (
     <Parte id="pasa" titulo="Qué está pasando" clase={css.tres}>
-      <Tarjeta titular="h3" id="boletin" icono="boletin" titulo="Boletín Oficial" dice={`Núm. ${numero(c.ahora)}`} className={css.boletin}>
+      <Tarjeta titular="h3" id="boletin" icono="boletin" titulo="Boletín Oficial" dice={`BOS núm. ${numero(c.ahora)}`} className={css.boletin}>
         {l.length ? <ol>{l.map(x => { const [dice, verbo, va] = ANUNCIOS[x.que](x), { a, ver } = x.quien, soy = mismaArroba(a, g?.a); return (
           <li key={x.id}>
             <Retrato de={x.quien} width="40" height="50" loading="lazy" />

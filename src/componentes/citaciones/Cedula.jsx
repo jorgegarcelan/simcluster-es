@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { MOTIVOS } from '../../lib/comun/citaciones.js'
 import { ARTICULOS } from '../../lib/comun/constitucion.js'
 import { mide } from '../diseno/mide.js'
+import { Sobre } from '../diseno/Sobre.jsx'
 import css from './cedula.module.css'
 
 const { id, n } = ARTICULOS.find(x => x.id === 'nacionalidad')
@@ -24,3 +25,6 @@ export function Cedula({ a, por, dentro, as: T = 'h2' }) {
     </div>
   )
 }
+
+// La citación, saliendo de su sobre
+export const EnSuSobre = ({ a, ...mas }) => <Sobre abierto a={`@${a ?? 'quien_falte'}`} donde="Donde esté" className={css.sobre}><Cedula a={a} {...mas} /></Sobre>

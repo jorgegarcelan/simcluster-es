@@ -1,9 +1,10 @@
-// El Boletín Oficial: un número al día, con lo que pasó y es público. No se guarda ninguno: se rehacen con lo que hay ahora, así que quien se va o se quita del mapa sale también de los números de antes
+// El BOS, Boletín Oficial del Simcluster: un número al día, con lo que pasó y es público. No se guarda ninguno: se rehacen con lo que hay ahora, así que quien se va o se quita del mapa sale también de los números de antes
 import { enFrase, concurso } from './concursos.js'
 import { diaDe, FUNDACION, IDS, numero } from './panel.js'
 
 const DIA = 864e5
 export const rutaDelNumero = n => `/boletin/${n}`
+export const imagenDelNumero = n => ({ url: `${rutaDelNumero(n)}/portada.png`, alt: `La portada del número ${n} del BOS, el Boletín Oficial del Simcluster` })
 // El número que lleva una dirección, o null si no ha salido
 export const deLaRuta = (v, ultimo) => /^[1-9]\d{0,5}$/.test(v) && +v <= ultimo ? +v : null
 export const fechaDe = n => new Date(FUNDACION + (n - 1) * DIA).toISOString()

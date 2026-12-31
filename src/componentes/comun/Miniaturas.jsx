@@ -7,11 +7,11 @@ import { ETAPAS } from '../../lib/comun/etapas.js'
 import { GEO } from '../../lib/comun/geo.js'
 import { imagen } from '../../lib/comun/imagenes.js'
 import { Buril } from '../diseno/Buril.jsx'
-import { Firma } from '../diseno/Firma.jsx'
 import { mide } from '../diseno/mide.js'
 import { Piel } from '../diseno/Piel.jsx'
-import { Pluma } from '../diseno/Pluma.jsx'
+import { Pliego } from '../diseno/Pliego.jsx'
 import { Sello } from '../diseno/Sello.jsx'
+import { Sobre } from '../diseno/Sobre.jsx'
 import { chapita } from '../embajadas/chapa.js'
 import { largo, nivel, nombre } from '../mapa/provinciasDelMapa.js'
 import { trae } from './participa.js'
@@ -72,26 +72,20 @@ const DIBUJOS = {
   },
   // El pliego de la idea con más firmas y la pluma. Al pasar se levanta un poco, y la última vuelve a firmar
   '/ideas'({ d }) {
-    const i = d.ideas?.ideas.toSorted((a, b) => b.firmas - a.firmas)[0], l = (i?.ultimas ?? []).slice(0, 4)
-    return <div className={css.mesita}><div className={`${css.papel} ${css.pliego}`}>
-      <p><span>Pliego de firmas</span>{i && <span>{i.firmas} firmas</span>}</p><p className="libro">{i?.texto ?? 'Lo que le falta al país.'}</p>
-      <ol>{[0, 1, 2, 3, 4, 5].map(n => <li key={n}><span>{n + 1}</span><span>{l[n] && <Firma a={l[n]} />}</span></li>)}</ol>
-      <svg style={{ '--fila': Math.max(0, l.length - 1) >> 1, '--col': Math.max(0, l.length - 1) % 2 }} viewBox="0 0 100 100"><g transform="scale(.42)"><Pluma gira={-34} /></g></svg>
-    </div></div>
+    const i = d.ideas?.ideas.toSorted((a, b) => b.firmas - a.firmas)[0]
+    return <div className={css.mesita}><Pliego i={i} className={css.pliego} /></div>
   },
   // La citación, asomando de su sobre. Al pasar, sale
   '/citaciones'() {
-    return <div className={css.mesita}><div className={css.envio}>
-      <i className={css.solapa} />
-      <div className={`${css.papel} ${css.carta}`}><p><img src="/bandera.svg" width="60" height="40" alt="" /><span>República del Simcluster<br />Registro Civil</span><b>Citación</b></p><p>Se cita a <b>@quien_falte</b></p><dl><div><dt>Qué traer</dt><dd>Su cuenta de X</dd></div><div><dt>Plazo</dt><dd>Ayer</dd></div></dl></div>
-      <div className={`${css.papel} ${css.sobre}`}><p><img src="/bandera.svg" width="60" height="40" alt="" /><span>República del Simcluster<br />Registro Civil</span></p><p><b>@quien_falte</b><br />Donde esté</p><span className="tampon">Urgente</span></div>
-    </div></div>
+    return <div className={css.mesita}><Sobre a="@quien_falte" donde="Donde esté" sello="Urgente" className={css.envio}>
+      <div className={css.citacion}><p><img src="/bandera.svg" width="60" height="40" alt="" /><span>República del Simcluster<br />Registro Civil</span><b>Citación</b></p><p>Se cita a <b>@quien_falte</b></p><dl><div><dt>Qué traer</dt><dd>Su cuenta de X</dd></div><div><dt>Plazo</dt><dd>Ayer</dd></div></dl></div>
+    </Sobre></div>
   },
   '/constitucion'() { return <div className={css.libro} style={{ '--figura': 'url(/menu/libro.webp)' }}><img src="/menu/libro.webp" width="560" height="582" alt="" /></div> },
   // El número de hoy, doblado. Al pasar se levanta, para leerlo
   '/boletin'({ d }) {
     return <div className={css.mesita}><div className={`${css.papel} ${css.gaceta}`}>
-      <div><img src="/bandera.svg" width="60" height="40" alt="" /><p><b>Boletín Oficial</b><span className="libro">de la República del Simcluster</span></p><p><b>Núm. {numero(new Date())}</b><br />{hoy.format(new Date())}</p></div>
+      <div><p>BOS</p><p><b>Boletín Oficial</b><b>del Simcluster</b></p><p><b>Núm. {numero(new Date())}</b><br />{hoy.format(new Date())}</p></div>
       <div className="libro">{(d.panel?.gente ?? []).filter(g => g.k).slice(-18).map(g => <p key={g.a}>Se nombra a <b>@{g.a}</b> {g.k}.</p>)}</div>
     </div></div>
   },

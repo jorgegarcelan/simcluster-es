@@ -1,5 +1,7 @@
 /* Un impreso oficial: lo impreso va en tinta, y lo que rellena una persona, a boli */
-.cedula{--fondo:var(--papel);--texto:var(--tinta);container-type:inline-size;position:relative;display:flex;flex-direction:column;padding:var(--sep-3);border-radius:var(--radio-papel);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
+.cedula{--fondo:var(--papel-claro);--texto:var(--tinta);container-type:inline-size;position:relative;display:flex;flex-direction:column;padding:var(--sep-3) var(--sep-3) calc(var(--sep-3) + 12px);font-size:var(--t-texto)}
+/* El sobre manda en sus medidas: van en em */
+.sobre{width:100%;font:400 min(calc(var(--t-nota)*.85),2.6vw)/1.35 var(--letra-texto)}
 .membrete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding-bottom:16px;border-bottom:var(--trazo) solid}
 .membrete img{display:block}
 .membrete b,.membrete span{display:block;line-height:1.25}
@@ -17,3 +19,4 @@
 .cuerpo{position:relative;margin-block:auto}
 .sello{position:absolute;right:calc(-1*var(--sep-1));bottom:0}
 .norma{margin-top:var(--sep-3);font-size:var(--t-nota);line-height:1.5}
+@container (max-width:360px){.membrete{column-gap:12px;font-size:var(--t-nota)}.membrete img{width:42px;height:28px}}

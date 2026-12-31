@@ -36,7 +36,7 @@ export function Concurso({ id, mira }) {
 
   const enX = mia && <a className="boton" href={pideElVoto(c, mia)} target="_blank" rel="noopener">Pedir el voto en X</a>
   const papeleta = (
-    <section key="papeleta" id="papeleta" tabIndex={-1} className={`hoja ${css.papeleta}`} aria-labelledby="casillas">
+    <section key="papeleta" id="papeleta" tabIndex={-1} className={`hoja ${css.papeleta}`} data-aplazado={c.espera && c.aplazado ? '' : undefined} aria-labelledby="casillas">
       <div className={css.cabeza}>
         <h2 id="casillas">{cerrado ? 'Cómo quedó' : 'Papeleta'}</h2>
         {c.espera && c.aplazado && <p className="tampon">Aplazado</p>}

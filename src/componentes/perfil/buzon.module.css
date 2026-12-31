@@ -1,21 +1,28 @@
 /* El buzón es la tarjeta amarilla de la página, y la única que es un objeto: chapa pintada, con su ranura. Las cartas van debajo, en el mismo tablero */
 .buzon{--raya:color-mix(in srgb,var(--tinta) 14%,transparent);display:flex;flex-direction:column;border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--papel-claro);overflow:clip}
-.frente{--fondo:var(--amarillo);position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);gap:4px var(--sep-2);align-content:center;flex:1 0 128px;padding:var(--sep-2) var(--sep-3) var(--sep-3);background:linear-gradient(var(--amarillo-claro),var(--amarillo) 40%);color:var(--tinta);overflow:clip}
-.frente>:not(.escudo,.boca){position:relative;grid-column:1}
-.frente h2{align-self:end;font-size:var(--t-titulo-1);line-height:1}
-.frente p{font-weight:600}
-/* Con pocas cartas, el frente crece y llena lo que sobra. El escudo va estampado en la chapa: del mismo amarillo, con su canto */
-.escudo{position:absolute;right:-26px;top:50%;width:200px;translate:0 -50%;color:color-mix(in srgb,var(--sepia) 8%,var(--amarillo))}
-.boca{grid-area:1/2/3/3;align-self:center;position:relative;height:72px;overflow:clip}
-/* La ranura, con su labio, y el sobre que asoma. Al abrir la última carta, el sobre entra del todo */
-.boca b{position:absolute;inset:auto 0 0;height:16px;border:3px solid color-mix(in srgb,var(--sepia) 22%,var(--amarillo));border-radius:8px;background:var(--noche);box-shadow:0 1px 0 var(--amarillo-claro)}
-.boca i{position:absolute;inset:8px 14% 8px;border-radius:4px 4px 0 0;background:repeating-linear-gradient(115deg,var(--rojo) 0 8px,var(--papel) 8px 16px,var(--verde) 16px 24px,var(--papel) 24px 32px);box-shadow:var(--sombra-hoja);translate:0 100%}
-.boca i::after{content:"";position:absolute;inset:4px 4px 0;background:var(--papel-claro)}
-.boca .asoma{translate:0 0;rotate:-1.2deg}
+.frente{--fondo:var(--amarillo);position:relative;display:flex;flex-direction:column;flex:1 0 236px;padding:var(--sep-3);background:linear-gradient(var(--amarillo-claro),var(--amarillo) 40%);color:var(--tinta);overflow:clip;container-type:inline-size}
+.frente>:is(h2,p){position:relative}
+.frente h2{font-size:var(--t-titulo-1);line-height:1}
+.frente p{margin-top:8px;font-weight:600}
+/* El escudo va estampado en la chapa: del mismo amarillo, con su canto. La ranura, con su labio */
+.escudo{position:absolute;left:-28px;bottom:-40px;width:190px;color:color-mix(in srgb,var(--sepia) 8%,var(--amarillo))}
+.boca{position:absolute;right:var(--sep-3);top:var(--sep-3);width:min(46%,220px);height:16px;border:3px solid color-mix(in srgb,var(--sepia) 22%,var(--amarillo));border-radius:8px;background:var(--noche);box-shadow:0 1px 0 var(--amarillo-claro)}
+/* Lo que ha caído por ella: la carta que toca, tumbada, y debajo las que van detrás */
+.monton{--anda:0;position:absolute;right:-1.4em;bottom:-1.2em;border:0;padding:0;background:none;color:var(--tinta);font:400 min(8.6px,2cqw)/1.35 var(--letra-texto);text-align:left;cursor:pointer;perspective:120em}
+.monton>*{transform:rotateX(calc(30deg - 18deg*var(--anda))) rotateZ(calc(-8deg + 3deg*var(--anda)));transition:transform .6s var(--curva-vuelta)}
+.monton .sobre{--sale:calc(var(--anda)*1.1)}
+.monton>i{position:absolute;inset:0;border-radius:.4em;background:linear-gradient(112deg,var(--papel-claro),color-mix(in srgb,var(--papel) 82%,var(--sepia)));box-shadow:0 .1em .1em color-mix(in srgb,var(--sepia) 40%,transparent),1em 1.6em 2em -.4em color-mix(in srgb,var(--sepia) 70%,transparent)}
+.monton>i:first-child{transform:rotateX(calc(30deg - 18deg*var(--anda))) rotateZ(calc(-17deg - 3deg*var(--anda))) translate(-1.6em,-.6em)}
+.monton>i+i{transform:rotateX(calc(30deg - 18deg*var(--anda))) rotateZ(calc(2deg + 6deg*var(--anda))) translate(-.6em,-1.4em)}
+.monton:hover{--anda:1}
+/* Con todo leído, el sobre está abierto y vacío */
+.monton.abierta .sobre>div:not(:last-child){display:none}
+.asoma{padding:1.3em 2em}
+.asoma b{display:block;font:400 1.7em/1.1 var(--letra-lisa);letter-spacing:-.02em;white-space:nowrap;overflow:clip;text-overflow:ellipsis}
 
 .buzon ul{list-style:none;margin:0;padding:0}
 .buzon li{border-top:1px solid var(--raya)}
-.buzon li button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:0 16px;align-items:center;width:100%;min-height:60px;padding:8px var(--sep-3);border:0;background:none;color:inherit;font:inherit;line-height:1.3;text-align:left;cursor:pointer}
+.buzon li button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 16px;align-items:center;width:100%;min-height:60px;padding:8px var(--sep-3);border:0;background:none;color:inherit;font:inherit;line-height:1.3;text-align:left;cursor:pointer}
 .buzon li button:hover{background:color-mix(in srgb,var(--tinta) 5%,transparent)}
 .buzon li button:focus-visible{outline-offset:-4px}
 .buzon li button>span>span:first-child{display:block;font-size:var(--t-nota)}
@@ -23,17 +30,24 @@
 .buzon .nueva b{font-weight:700}
 .buzon :is(time,em){font-size:var(--t-nota);font-style:normal;white-space:nowrap}
 .buzon em{padding:4px 12px;border-radius:12px;background:var(--amarillo);font-weight:700;line-height:1.2}
-.sobre{display:block;width:36px;fill:var(--papel);stroke:var(--tinta);stroke-width:2;stroke-linejoin:round}
-.sobre .dentro{fill:var(--blanco)}
-.sobre circle{fill:var(--rojo);stroke:none}
-.buzon button:not(.nueva)>.sobre{opacity:.6}
+.sobrecito{display:block;width:44px}
+.sobrecito path,.sobrecito rect{fill:var(--papel);stroke:var(--tinta-suave);stroke-width:1.4;stroke-linejoin:round}
+.sobrecito .solapa{fill:color-mix(in srgb,var(--boli) 26%,var(--papel))}
+.sobrecito .ventanilla{fill:color-mix(in srgb,var(--papel) 82%,var(--sepia));stroke:none}
+.sobrecito .letra{stroke:var(--tinta-suave);stroke-width:1.2}
+.sobrecito .quita{fill:var(--rojo-bandera);stroke:none}
+.sobrecito .pone{fill:var(--verde-bandera);stroke:none}
+.sobrecito .urge{fill:none;stroke:var(--boli);stroke-width:1.6}
+.buzon .nueva .sobrecito path:first-child{fill:var(--blanco);stroke:var(--tinta)}
+.buzon button:not(.nueva)>.sobrecito{opacity:.72}
 .pie{display:flex;flex-wrap:wrap;gap:0 var(--sep-3);padding:4px var(--sep-3);border-top:1px solid var(--raya)}
 .pie:empty{display:none}
 
-/* La carta abierta, encima de todo */
+/* La carta abierta, encima de todo, con el sobre del que sale */
 .buzon .carta{width:min(620px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;background:none;color:var(--tinta);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 .carta::backdrop{background:var(--velo)}
-.papel{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:16px;min-height:min(520px,70dvh);padding:var(--sep-4);border-radius:var(--radio-papel);background:var(--fondo);color:var(--texto)}
+.salida{font:400 min(calc(var(--t-nota)*.85),2.6vw)/1.35 var(--letra-texto)}
+.papel{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:16px;min-height:min(440px,60dvh);padding:var(--sep-4) var(--sep-4) calc(var(--sep-4) + 8px);background:var(--fondo);color:var(--texto);font-size:var(--t-texto)}
 .papel:focus{outline:none}
 .papel header{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:16px;border-bottom:var(--trazo) solid var(--tinta);font-size:var(--t-nota);line-height:1.35}
 .papel header svg{width:44px;color:var(--rojo)}
@@ -45,7 +59,7 @@
 .papel .mas{width:fit-content;padding:0 8px;background:var(--amarillo);font-weight:700}
 .papel .gente{display:flex;flex-wrap:wrap;gap:8px}
 .papel .gente li{display:flex;align-items:center;gap:12px;border:0;line-height:1.3}
-.gente img{display:block;width:40px;height:50px;border-radius:var(--radio);object-fit:cover;background:var(--blanco)}
+.gente img{display:block;flex:none;width:40px;height:50px;border-radius:var(--radio);object-fit:cover;background:var(--blanco)}
 .cierre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-top:auto;padding-top:var(--sep-3)}
 .tampon{margin-left:auto;padding:8px 16px;border:2px solid currentColor;border-radius:4px;color:var(--boli);font:700 var(--t-nota)/1.3 var(--letra-maquina);text-align:center;rotate:-5deg;filter:url(#tinta-1)}
 .tampon b{display:block;font-size:var(--t-lectura)}
@@ -54,12 +68,13 @@
 .mandos svg{width:16px;height:16px;margin-left:8px;stroke-width:2.4}
 
 @media (prefers-reduced-motion:no-preference){
-  .boca i{transition:translate .5s var(--curva-vuelta)}
-  .papel{animation:sale .4s var(--curva-vuelta)}
+  .salida>:nth-child(2){animation:sale .6s var(--curva-vuelta)}
 }
-@keyframes sale{0%{opacity:0;translate:0 60px;rotate:-2deg}}
+@keyframes sale{0%{translate:0 180px}}
+@media (prefers-reduced-motion:reduce){.monton>*{transition:none}}
 @media(max-width:860px){
-  .frente{flex-basis:112px;padding:16px}
+  .frente{flex-basis:212px;padding:16px}
+  .boca{right:16px;top:16px}
   .buzon li button{gap:0 12px;padding-inline:16px}
   .pie{padding-inline:16px}
   .papel{padding:20px 16px}

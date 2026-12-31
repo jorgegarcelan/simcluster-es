@@ -3,8 +3,7 @@
 .cartel{container-type:inline-size;display:grid;grid-column:1/-1}
 @media(min-width:1001px){.cartel[data-cerrado]:not(:last-child:nth-child(odd)){grid-column:auto}}
 .cartel>div{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;grid-template-rows:auto 1fr;border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
-/* Con la luz de arriba, como en un museo, y hundida */
-.vitrina{--fondo:var(--verde-oscuro);--texto:var(--blanco);position:relative;display:grid;place-items:center;min-height:200px;padding:var(--sep-3) var(--sep-2);border-radius:var(--radio-marco) var(--radio-marco) 0 0;corner-shape:var(--esquina);background:radial-gradient(74% 90% at 50% 0,color-mix(in srgb,var(--verde-bandera) 62%,transparent),transparent),radial-gradient(60% 26% at 50% 92%,color-mix(in srgb,var(--noche) 70%,transparent),transparent),var(--fondo);box-shadow:inset 0 4px 14px -4px var(--noche);color:var(--texto)}
+.vitrina{min-height:200px;padding:var(--sep-3) var(--sep-2);border-radius:var(--radio-marco) var(--radio-marco) 0 0;corner-shape:var(--esquina)}
 .vitrina>ul:first-child{width:100%;justify-content:center}
 .vitrina>ul:first-child li:first-child{display:grid;justify-items:center;max-width:none}
 .vitrina>ul:first-child li:first-child button{width:min(100%,var(--forma)*clamp(112px,9vw,130px))}
@@ -47,6 +46,14 @@
 .fechas li:has(~.hoy)::after{background:currentColor}
 .fechas b{font-weight:700}
 .botones{display:flex;flex-wrap:wrap;gap:8px}
+/* Aplazado: la vitrina, con la luz apagada, y nada en amarillo. Lo único con color es el tampón */
+.cartel[data-aplazado]>div{--fondo:var(--claro)}
+.cartel[data-aplazado] .vitrina{filter:grayscale(1) brightness(.92) contrast(.86)}
+.cartel[data-aplazado] :is(h2,.recuento b){color:var(--tinta-suave)}
+.cartel[data-aplazado] :is(.pide,.recuento,.fechas){color:var(--tinta-suave)}
+.cartel[data-aplazado] .recuento p{color:inherit}
+.cartel[data-aplazado] .recuento li::before{color:inherit}
+.cartel[data-aplazado] .fechas .hoy::after{border-color:currentColor;background:currentColor}
 /* El lacre cae a caballo entre la vitrina y el papel */
 .lacre{position:absolute;top:0;right:var(--sep-2);translate:0 -76%;width:68px;height:auto}
 @container (min-width:760px){
@@ -151,6 +158,7 @@
 /* La papeleta es como la del Senado: una sola hoja de color, con una casilla por candidatura, y se marca con una equis. El color va con .uno delante para que gane siempre al de .hoja, que al compilar se carga después */
 .papeleta{padding:var(--sep-2)}
 .uno .papeleta{--fondo:var(--papel-voto)}
+.uno .papeleta[data-aplazado]{--fondo:color-mix(in srgb,var(--papel-claro) 88%,var(--tinta-suave))} /* sin color, que no se puede votar. Los diseños, que son de su gente, siguen en el suyo */
 .papeleta:has(.primera){align-self:stretch}
 .cabeza{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-bottom:var(--sep-1);border-bottom:var(--trazo) solid var(--tinta)}
 .cabeza h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1}

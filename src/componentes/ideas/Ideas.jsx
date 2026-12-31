@@ -60,7 +60,7 @@ export function Ideas() {
           </div>}
           <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las ideas.' : !todo ? 'Cargando las ideas…' : !l.length ? articulo ? suyo ? 'Nadie ha presentado una enmienda a este artículo todavía.' : 'Nadie ha propuesto un artículo todavía.' : etapa === 'enmiendas' ? 'Nadie ha presentado una enmienda todavía.' : etapa ? 'Nadie ha propuesto nada para esta etapa todavía.' : 'Nadie ha propuesto nada todavía.' : ''}</p>
           {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
-          {l.length > 0 && <ul className={`${panel.tablero} ${css.ideas}`}>{l.map(i => <Idea key={i.id} i={i} yo={dentro ? g.a : null} firma={firma} retira={retira} />)}</ul>}
+          {l.length > 0 && <ul className={`${panel.tablero} ${css.ideas}`}>{l.map((i, n) => <Idea key={i.id} i={i} grande={!n && orden === 'firmas' && i.firmas > 0 && l.length > 1} yo={dentro ? g.a : null} firma={firma} retira={retira} />)}</ul>}
         </section>
       </div>
     </main>

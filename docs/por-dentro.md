@@ -57,19 +57,22 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Se llega desde el panel, desde la barra y desde el buscador de `/gente`, cuando no encuentra a nadie con esa arroba.
 - La tabla `citaciones` solo lleva dos cuentas por día y por motivo. `citas` sube al pulsar «Citar en X», con `/api/citaciones`, hasta 50 veces al día por conexión. `entran` sube cuando alguien entra por primera vez con el botón de su papel: el motivo va y vuelve de X en la cookie del viaje. El equipo las ve en `/administracion/citaciones`.
 
-**El Boletín Oficial.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
+**El Boletín Oficial del Simcluster, o BOS.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
 
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
 
-**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada y cada citación, tienen la suya el panel, el mapa, la Constitución, los concursos y los fundadores. Las demás páginas llevan la general, `public/og.png`. Se dibujan en `tarjeta.js`, y ninguna de las cinco lleva a nadie.
+**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada y cada citación, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
 - La de cada concurso sin cerrar es la misma papeleta, con `?de=` y su `id`. Si todavía no se vota, dice desde cuándo.
 - Quien pide el voto comparte `/concursos/dnia/` y el `id` de su candidatura, y X enseña su primera imagen y su nombre. Es la misma página del concurso, abierta por ahí. Va en la dirección y no detrás de una `#`, que X no manda. La imagen no dice de quién es, cuántos votos lleva ni quién la ha votado. Si la candidatura se ha retirado o no existe, sale la papeleta del concurso. Lo hacen `cabezaDelConcurso.js` y `papeletaDe`, en `tarjeta.js`.
 - Si la base falla o tarda más de cuatro segundos, salen sin cifras. De eso se encarga `siLlega`, en `cabeza.js`.
 - La última de cada una se guarda en memoria, con `responde`, para no volver a dibujarla cada vez que alguien la pide. De las candidaturas, solo las últimas que se han pedido.
-- Las de la Constitución y los fundadores solo cambian con el código, y se dibujan al publicar. Si cambia la tapa de la Constitución hay que volver a guardar `src/lib/servidor/tapa.webp`, que es una captura de la de su página.
+- La general y las de la Constitución, los fundadores, las ideas y la página de citar solo cambian con el código, y se dibujan al publicar. El libro de la Constitución es `public/menu/libro.webp`, el mismo que lleva el menú: una captura del de su página, que hay que volver a sacar si cambia la tapa.
+- La de un número del Boletín solo lleva el número y la fecha. Quien se va sale también de los números de antes, y una imagen que X ya ha guardado no se puede corregir.
+- Ninguna pasa de 600 KB, que es lo que admite WhatsApp para enseñarla. Lo mira una prueba.
+- Una ruta de imagen nueva que no se dibuje al publicar se apunta en `outputFileTracingIncludes`, en `next.config.mjs`. Si no, en Vercel sale sin letras y sin fondo.
 
 **El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
 

@@ -1,4 +1,4 @@
-// Las imágenes que enseña X al compartir el panel, el mapa, la Constitución, los concursos y los fundadores
+// Las imágenes que enseña X al compartir las páginas. Las de cada persona, provincia, embajada y citación están con lo suyo
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -8,13 +8,13 @@ import { sql, vacia } from './base.mjs'
 import './pinta.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), T = await import('../src/lib/servidor/tarjeta.js'), { siLlega } = await import('../src/lib/servidor/cabeza.js'), { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'); CONCURSOS.splice(1); delete CONCURSOS[0].desde; delete CONCURSOS[0].aplazado // solo el de la moneda, y sin aplazar, para que no dependa de cuáles haya abiertos ese día
-const PAGINAS = { panel: 'poblacion', mapa: 'censo', concursos: 'papeleta', constitucion: 'tapa', fundadores: 'album' }, l = {}
+const PAGINAS = { panel: 'poblacion', mapa: 'censo', concursos: 'papeleta', constitucion: 'tapa', fundadores: 'album', ideas: 'pliego', citaciones: 'sobre' }, l = {}
 for (const [p, i] of Object.entries(PAGINAS)) l[p] = { pagina: await import(`../src/app/${p}/page.jsx`), ...await import(`../src/app/${p}/${i}.png/route.js`) }
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
 const clave = a => createHash('md5').update(a).digest('hex'), llega = async (a, p) => { await L.entra(a, null, clave(a)); await L.situa(a, clave(a), p) }
 const cabeza = async p => l[p].pagina.metadata ?? await l[p].pagina.generateMetadata(), url = async p => (await cabeza(p)).openGraph.images[0].url
-const mide = async (r, que) => { const b = Buffer.from(r instanceof Response ? await r.arrayBuffer() : await r); assert.equal(b.subarray(1, 4).toString(), 'PNG', que); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630], que); return b }
+const mide = async (r, que) => { const b = Buffer.from(r instanceof Response ? await r.arrayBuffer() : await r); assert.equal(b.subarray(1, 4).toString(), 'PNG', que); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630], que); assert.ok(b.length < 6e5, `${que}: pesa ${b.length}, y WhatsApp no enseña las que pasan de 600 KB`); return b }
 const sinBase = async f => { const { DATABASE_URL } = process.env; delete process.env.DATABASE_URL; try { return await f() } finally { process.env.DATABASE_URL = DATABASE_URL } }
 
 test('cada página lleva la suya, que mide lo que pide X y no lleva a nadie', async () => {
@@ -25,10 +25,17 @@ test('cada página lleva la suya, que mide lo que pide X y no lleva a nadie', as
   }
 })
 
+test('la general y la de cada número del Boletín', async t => {
+  await mide(await (await import('../src/app/og.png/route.js')).GET(), 'la general'); assert.deepEqual((await import('../src/lib/servidor/cabeza.js')).cabeza({ ruta: '/x', titulo: 'x', dice: 'x' }).openGraph.images[0].url, '/og.png')
+  const { GET } = await import('../src/app/boletin/[n]/portada.png/route.js'), pide = n => GET(new Request(`https://ejemplo.test/boletin/${n}/portada.png`), { params: Promise.resolve({ n }) }), uno = await mide(await pide('1')); assert.ok(uno.equals(await mide(await pide('1'))))
+  await llega('ana', '28'); assert.ok(uno.equals(await mide(await pide('1'))), 'no depende de quién haya'); for (const n of ['0', '01', 'x', '999999']) { const r = await pide(n); assert.deepEqual([r.status, new URL(r.headers.get('location')).pathname], [302, '/og.png'], n) }
+  t.mock.method(console, 'error', () => {}); const { lienzo, guarda } = await import('../src/lib/servidor/materiales.js'); await mide(await guarda((await lienzo('no_existe')).cv), 'si no se puede leer el fondo')
+})
+
 // Si falta una, el dibujo sale con otra cualquiera y nadie avisa
 test('están todas las letras que piden los dibujos', async () => {
   const D = await import('../src/lib/comun/dnia.js')
-  for (const l of ['VERSAL', 'TITULAR', 'LISA', 'TEXTO', 'FIRMA']) { const [, nombre] = /^"(.+?)"/.exec(D[l]); assert.ok(GlobalFonts.has(nombre), `falta ${nombre}`) }
+  for (const l of ['VERSAL', 'TITULAR', 'LISA', 'TEXTO', 'FIRMA', 'MONO']) { const [, nombre] = /^"(.+?)"/.exec(D[l]); assert.ok(GlobalFonts.has(nombre), `falta ${nombre}`) }
 })
 
 test('la dirección cambia cuando cambia lo que se ve', async () => {

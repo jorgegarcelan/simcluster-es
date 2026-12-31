@@ -47,7 +47,7 @@ export function cartas(g, c, concursos = [], ahora = Date.now()) {
   // Las dos primeras que recibe todo el mundo. De cuándo se le dio el cargo a alguien no se guarda nada: va con el día en que llegó, como en el Boletín
   const nuevas = [
     g.k && carta('cargo', 'Registro Civil', 'paro', 'Tu nombramiento', { v: g.k[0], t: alta, dice: [`Se te nombra ${g.k[0]}. ${g.k[1]}.`, 'El cargo no tiene sueldo ni horario, y no lo lleva nadie más.'], haz: ['Ver los trámites', '#tramites'] }),
-    carta('alta', 'Registro Civil', 'personas', 'Ya constas', { t: alta, dice: [`Te corresponde el DNIA número ${num(g.n)}. Vale hasta que se caiga producción.`, `Tu alta sale en el Boletín Oficial núm. ${num(numero(new Date(alta)))}.`], haz: ['Leer el Boletín', `/boletin/${numero(new Date(alta))}`] }),
+    carta('alta', 'Registro Civil', 'personas', 'Ya constas', { t: alta, dice: [`Te corresponde el DNIA número ${num(g.n)}. Vale hasta que se caiga producción.`, `Tu alta sale en el Boletín Oficial, BOS núm. ${num(numero(new Date(alta)))}.`], haz: ['Leer el BOS', `/boletin/${numero(new Date(alta))}`] }),
   ].filter(Boolean)
   const conFecha = [...cerrados, ...llegan, ...abre, ...estrena, ...hitos].sort((x, y) => (y.t ?? '') < (x.t ?? '') ? -1 : 1)
   return [...toca, ...porVotos, ...porFirmas, ...conFecha, ...nuevas]
@@ -64,7 +64,7 @@ export function tuyas(g, c, concursos = []) {
   const ideas = suyas(c.ideas, g.a), l = concursos.flatMap(({ candidaturas }) => suyas(candidaturas, g.a)), suma = (l, que) => l.reduce((s, x) => s + x[que], 0), sitio = c.gente.findIndex(x => misma(x.a, g.a)), despues = c.gente.length - 1 - sitio
   const v = visados(g, { concursos, ideas: c.ideas }, true), hechos = v.filter(x => !x.falta).length, d = c.por.has(g.p) && derbi(g.p, c.por), p = PROVINCIAS[g.p] && g.p !== FUERA && g.p, n = numero(new Date(g.t ?? FUNDACION))
   return [
-    { id: 'numero', icono: 'personas', nombre: 'Tu número', vale: num(g.n), nota: sitio < 0 ? 'No sales en el mapa' : despues ? `Después ${despues === 1 ? 'ha llegado' : 'han llegado'} ${personas(despues)}` : 'Eres quien ha llegado más tarde', haz: ['Tu alta en el Boletín', `/boletin/${n}`] },
+    { id: 'numero', icono: 'personas', nombre: 'Tu número', vale: num(g.n), nota: sitio < 0 ? 'No sales en el mapa' : despues ? `Después ${despues === 1 ? 'ha llegado' : 'han llegado'} ${personas(despues)}` : 'Eres quien ha llegado más tarde', haz: ['Tu alta en el BOS', `/boletin/${n}`] },
     { id: 'visados', icono: 'sello', nombre: 'Visados', vale: num(hechos), unidad: `de ${num(v.length)}`, parte: hechos / v.length, nota: hechos === v.length ? 'Los tienes todos' : v.length - hechos === 1 ? 'Te falta uno' : `Te faltan ${num(v.length - hechos)}`, haz: ['Verlos', '#pasaporte'] },
     { id: 'firmas', icono: 'firma', nombre: 'Firmas', vale: num(suma(ideas, 'firmas')), nota: ideas.length ? `En ${ideas.length === 1 ? 'una idea tuya' : `${num(ideas.length)} ideas tuyas`}` : 'No has propuesto nada todavía', haz: [ideas.length ? 'Ver las ideas' : 'Proponer una', '/ideas'] },
     { id: 'votos', icono: 'voto', nombre: 'Votos', vale: num(suma(l, 'votos')), nota: l.length ? `Para ${l.length === 1 ? `«${l[0].texto}»` : `${num(l.length)} candidaturas tuyas`}` : 'No te has presentado a nada', haz: ['Ver los concursos', '/concursos'] },

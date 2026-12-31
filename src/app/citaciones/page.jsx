@@ -10,7 +10,8 @@ export const metadata = cabeza({
   titulo: 'Citaciones · República del Simcluster',
   dice: 'Cita a alguien en el Registro Civil de la República del Simcluster, con el motivo que elijas, para que saque su DNIA.',
   enX: 'Cita a quien falta en la República del Simcluster',
-  diceEnX: 'Escribes su arroba, eliges el motivo y le mandas el papel.',
+  diceEnX: 'Escribes su arroba, eliges el motivo y le mandas la carta.',
+  imagen: { url: '/citaciones/sobre.png', alt: 'Una citación del Registro Civil saliendo de su sobre, para quien falte' },
 })
 
 export default async function PaginaDeLasCitaciones({ searchParams }) {

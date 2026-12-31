@@ -8,6 +8,7 @@ import { Dinero } from '../comun/Dinero.jsx'
 import { useParticipa, votos } from '../comun/participa.js'
 import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
+import vitrina from '../diseno/vitrina.module.css'
 import panel from '../panel/panel.module.css'
 import { Tarjeta } from '../panel/piezas.jsx'
 import { Galeria } from './Galeria.jsx'
@@ -30,22 +31,22 @@ export function Concursos({ l }) {
   )
 }
 
-// El cartel de una convocatoria: en la vitrina, cómo es lo que va primero o lo que se va a cambiar; al lado, qué se pide, cómo va y sus fechas. Al cerrarse lleva el lacre, y si se aplaza, el tampón
+// El cartel de una convocatoria: en la vitrina, cómo es lo que va primero o lo que se va a cambiar; al lado, qué se pide, cómo va y sus fechas. Al cerrarse lleva el lacre, y si se aplaza, el tampón y se queda en gris
 export function Cartel({ c, de, avisos }) {
-  const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3)
+  const l = de?.candidaturas ?? [], cerrado = de && !de.abierto, aplazado = !!c.espera && !!c.aplazado, va = primera(c, l), salen = cerrado ? [va].filter(Boolean) : l.slice(0, 3)
   // Votar y presentarse son dos botones, y cada uno lleva a su sitio. Mientras no se sabe cómo va, salen los dos
   const mia = l.some(x => x.mia), otras = !de || l.some(x => !x.mia), papeleta = dice => [dice, '#papeleta'], presentarse = ['Presentarse', '#presentarse']
   const botones = cerrado ? [['Ver cómo quedó', '']]
     : c.espera ? [!sePresenta(c) ? ['Ver las bases', '#bases'] : l.length ? papeleta('Ver las candidaturas') : presentarse]
     : [(otras || mia) && papeleta(otras && !l.some(x => x.votada) ? 'Votar' : 'Ver cómo va'), !mia && presentarse].filter(Boolean)
   return (
-    <li className={css.cartel} data-cerrado={cerrado || undefined}><div>
-      <div className={css.vitrina}>
+    <li className={css.cartel} data-cerrado={cerrado || undefined} data-aplazado={aplazado || undefined}><div>
+      <div className={`${vitrina.vitrina} ${css.vitrina}`}>
         {va?.imagenes ? <Galeria x={va} destacada /> : esDinero(c) ? <Dinero x={va} /> : <Muestra c={c} va={va} />}
         <Avisos l={avisos} className={css.avisos} />
       </div>
       <div className={css.convoca}>
-        <div className={css.trata}><div><h2>{c.titulo}</h2><p className={`libro ${css.pide}`}>{c.que} {c.gana}</p></div>{c.espera && c.aplazado && <p className="tampon">Aplazado</p>}</div>
+        <div className={css.trata}><div><h2>{c.titulo}</h2><p className={`libro ${css.pide}`}>{c.que} {c.gana}</p></div>{aplazado && <p className="tampon">Aplazado</p>}</div>
         {de && (salen.length ? <div className={css.recuento}>
           {l.length > 1 && <p>{cerrado ? `Hubo ${l.length} candidaturas.` : `Hay ${l.length} candidaturas${l.length > salen.length ? `. Estas ${salen.length} van primero` : ''}.`}</p>}
           <ol className={cerrado ? css.resultado : ''}>{salen.map(x => <li key={x.texto}><b>{x.texto}</b><span>{x.votos === undefined ? 'Ha ganado' : votos(x.votos)}</span></li>)}</ol>
@@ -54,7 +55,7 @@ export function Cartel({ c, de, avisos }) {
           : sePresenta(c) && <p className={css.nadie}>No se ha presentado nadie todavía. {c.plantillas && <Link href={`/concursos/${c.id}#plantillas`}>Ver las plantillas</Link>}</p>)}
         <div className={css.cuando}>
           <Fechas c={c} sabe={!!de} cerrado={cerrado} />
-          <div className={css.botones}>{botones.map(([dice, donde], n) => <Link key={dice} className={n ? 'boton hueco' : 'boton'} href={`/concursos/${c.id}${donde}`} aria-label={`${dice}: ${c.titulo}`}>{dice}</Link>)}</div>
+          <div className={css.botones}>{botones.map(([dice, donde], n) => <Link key={dice} className={n || aplazado ? 'boton hueco' : 'boton'} href={`/concursos/${c.id}${donde}`} aria-label={`${dice}: ${c.titulo}`}>{dice}</Link>)}</div>
         </div>
         {cerrado && <Lacre className={css.lacre} />}
       </div>

@@ -4,7 +4,7 @@ import { FUERA, pais, sitio } from './embajadas.js'
 import { CAMPO, CORONA, GRUESO, LLAVES, NODOS, PUERTA, RED, SIGNOS } from './escudo.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
-const MONO = '"Chivo Mono", ui-monospace, monospace'
+export const MONO = '"Chivo Mono", ui-monospace, monospace'
 export const FIRMA = '"Nothing You Could Do", cursive', VERSAL = '"Buril Versal", "Arial Black", sans-serif', TITULAR = '"Buril Raya", "Arial Black", sans-serif', LISA = '"Buril Lisa", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
 export const fuentes = () => Promise.all([`40px ${TITULAR}`, `40px ${LISA}`, `700 30px ${TEXTO}`, `600 30px ${TEXTO}`, `400 30px ${TEXTO}`, `500 30px ${MONO}`, `40px ${FIRMA}`].map(f => document.fonts.load(f, 'aÑ<@')))
 export function escudo(x, lado, cx, cy, tinta, fondo) {

@@ -1,4 +1,4 @@
-// Las tarjetas que enseña X, en 1200 × 630: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada, el cartel de una provincia y una citación.
+// Las tarjetas que enseña X, en 1200 × 630. Cada una es un objeto del país sobre la noche, con el grabado de su sección detrás: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada, el cartel de una provincia, una citación en su sobre y las de las páginas. De qué están hechas, en materiales.js
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
 import { usaLienzo } from '../comun/grabado.js'
@@ -15,130 +15,144 @@ import { nivel } from '../../componentes/mapa/provinciasDelMapa.js'
 import { grabado, plancha } from '../comun/grabado.js'
 import { caja, enCartel } from '../comun/provincia.js'
 import { PROVINCIAS } from '../comun/provincias.js'
-import { WEB } from '../comun/web.js'
 import { foto } from './foto.js'
+import { AMARILLO, BOLI, carne, guarda, hoja, laton, lienzo, pagina, papel, pluma, sobre, sombra, TINTA, VOTO } from './materiales.js'
 
 globalThis.Path2D ??= Path2D; usaLienzo(() => createCanvas(1, 1)) // lo que dnia.js y grabado.js esperan del navegador
 for (const [f, nombre] of [['special-gothic-latin-400-normal', 'Special Gothic'], ['special-gothic-latin-600-normal', 'Special Gothic'], ['special-gothic-latin-700-normal', 'Special Gothic'], ['special-gothic-expanded-one-latin-400-normal', 'Special Gothic Expanded One'], ['chivo-mono-latin-500-normal', 'Chivo Mono'], ['nothing-you-could-do-latin-400-normal', 'Nothing You Could Do']])
   GlobalFonts.registerFromPath(join(process.cwd(), 'src/lib/servidor/fuentes', `${f}.woff2`), nombre)
 for (const [f, nombre] of [['raya', 'Buril Raya'], ['versal', 'Buril Versal'], ['lisa', 'Buril Lisa']]) GlobalFonts.registerFromPath(join(process.cwd(), 'src/lib/comun/letras', `${f}.woff2`), nombre)
 
-export async function tarjeta({ a, n, t, k, p, e, j }) {
-  const f = await foto(a), retrato = f && await loadImage(f.b).catch(() => null), fecha = new Date(t), carne = createCanvas(1600, 1000), cv = createCanvas(1200, 630), x = cv.getContext('2d')
-  dnia(carne, { arroba: a, numero: n, fecha, cargo: k?.[0], provincia: p, pais: e, ...(retrato && { foto: retrato }) }); tampon(carne.getContext('2d'), fecha, 1, j)
-  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.shadowColor = '#17141f55'; x.shadowBlur = 10; x.shadowOffsetY = 3; x.drawImage(carne, 128, 20, 944, 590)
-  return cv.encode('png')
-}
-
-// La misma de su página. Un nombre largo va en dos líneas, partido por donde queden más parecidas
-export function placa({ e, n, t }) {
-  const cv = createCanvas(1200, 630), x = cv.getContext('2d'), papel = '#f1ecd9', rojo = '#8c0f1e', l = embajada(e).split(' '), largo = (...p) => Math.max(...p.map(s => s.length))
-  const partes = l.map((_, i) => [l.slice(0, i).join(' '), l.slice(i).join(' ')]).slice(1).sort((a, b) => largo(...a) - largo(...b)), nombre = l.join(' ').length > 16 && partes[0] || [l.join(' ')], dos = nombre.length > 1
-  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630); x.save(); x.shadowColor = '#17141f55'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = rojo; x.beginPath(); x.roundRect(60, 45, 1080, 540, 20); x.fill(); x.restore()
-  x.fillStyle = x.strokeStyle = papel; x.lineWidth = 2; for (const [a, b] of [[88, 73], [1112, 73], [88, 557], [1112, 557]]) { x.beginPath(); x.arc(a, b, 9, 0, 7); x.fill() }
-  for (const l of [[116, 73, 1084, 73], [116, 557, 1084, 557], [88, 101, 88, 529], [1112, 101, 1112, 529]]) { x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(l[2], l[3]); x.stroke() }
-  escudo(x, dos ? 124 : 150, 600, dos ? 150 : 172, papel, rojo); const pon = (t, y, mas) => texto(x, t, 600, y, { c: papel, a: 'center', max: 940, ...mas })
-  pon('Embajada de la República en', dos ? 254 : 296, { s: 38 }); x.font = `400 100px ${TITULAR}`; const s = Math.floor(Math.min(dos ? 92 : 132, ...nombre.map(t => 94000 / x.measureText(t).width)))
-  for (const [i, t] of nombre.entries()) pon(t, dos ? 344 + i * 88 : 424, { f: TITULAR, p: 400, s })
-  pon(`N.º ${n}, abierta el ${enLargo(t)}`, 516, { s: 34 })
-  return cv.encode('png')
-}
-
-// ---------- Las de las páginas. A la izquierda, lo que dice; a la derecha, su papel. Ninguna lleva a nadie
-const pagina = () => { const cv = createCanvas(1200, 630), x = cv.getContext('2d'); x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630); texto(x, new URL(WEB).host, 64, 580, { c: '#fff', p: 400, s: 26 }); return { cv, x, pon: (t, y, mas) => texto(x, t, 64, y, { c: '#fff', max: 500, ...mas }) } }
 const GORDA = { f: TITULAR, p: 400 }, ENORME = { f: VERSAL, p: 400 }, CHICA = { f: LISA, p: 400 } // como en DESIGN.md. X las enseña a menos de la mitad
-const papel = (x, X, Y, giro, f) => { x.save(); x.translate(X, Y); x.rotate(giro); f(); x.restore() }
-const sombra = (x, f) => { x.save(); x.shadowColor = '#17141f55'; x.shadowBlur = 24; x.shadowOffsetY = 8; f(); x.restore() }
+
+export async function tarjeta({ a, n, t, k, p, e, j }) {
+  const f = await foto(a), retrato = f && await loadImage(f.b).catch(() => null), fecha = new Date(t), suyo = createCanvas(1600, 1000), { cv, x } = await lienzo('nosotros')
+  dnia(suyo, { arroba: a, numero: n, fecha, cargo: k?.[0], provincia: p, pais: e, ...(retrato && { foto: retrato }) }); tampon(suyo.getContext('2d'), fecha, 1, j)
+  carne(x, suyo, 600, 311, 892, -.03)
+  return guarda(cv)
+}
+// La de las páginas que no tienen otra: el DNIA de quien falta
+export async function general() {
+  const { cv, x, pon } = await pagina('nosotros'), suyo = createCanvas(1600, 1000); dnia(suyo, {})
+  for (const [i, t] of ['Tus tuits', 'deciden', 'tu cargo'].entries()) pon(t, 200 + i * 84, { ...ENORME, s: 74, max: 470, ...(i === 2 && { c: AMARILLO }) })
+  carne(x, suyo, 838, 318, 690, .045)
+  return guarda(cv)
+}
+
+// La misma de su página, de esmalte y latón. Un nombre largo va en dos líneas, partido por donde queden más parecidas
+export async function placa({ e, n, t }) {
+  const { cv, x } = await lienzo(), W = 1080, H = 540, l = embajada(e).split(' '), largo = (...p) => Math.max(...p.map(s => s.length))
+  const partes = l.map((_, i) => [l.slice(0, i).join(' '), l.slice(i).join(' ')]).slice(1).sort((a, b) => largo(...a) - largo(...b)), nombre = l.join(' ').length > 16 && partes[0] || [l.join(' ')], dos = nombre.length > 1, cy = dos ? 112 : 124
+  x.translate(60, 42); sombra(x, () => { x.fillStyle = '#6b4c17'; x.beginPath(); x.roundRect(0, 4, W, H, 36); x.fill() })
+  // El esmalte, más hondo por los bordes, con los rayos que salen del escudo y la ventana reflejada
+  x.save(); x.beginPath(); x.roundRect(8, 8, W - 16, H - 16, 30); x.clip(); const g = x.createRadialGradient(W * .42, 60, 40, W / 2, cy, 760); g.addColorStop(0, '#b51c30'); g.addColorStop(.5, '#8c0f1e'); g.addColorStop(1, '#540813'); x.fillStyle = g; x.fillRect(0, 0, W, H)
+  for (let i = 0; i < 240; i++) { const a = i / 240 * 2 * Math.PI; x.fillStyle = i % 2 ? '#ffffff0b' : '#00000014'; x.beginPath(); x.moveTo(W / 2 + 92 * Math.cos(a), cy + 92 * Math.sin(a)); x.arc(W / 2, cy, 1100, a, a + Math.PI / 120); x.fill() }
+  x.fillStyle = '#ffd9d012'; for (const [a, b] of [[640, 150], [820, 30]]) { x.beginPath(); x.moveTo(a, 0); x.lineTo(a + b, 0); x.lineTo(a + b - 300, H); x.lineTo(a - 300, H); x.fill() }
+  x.shadowColor = '#200308'; x.shadowBlur = 26; x.lineWidth = 14; x.strokeStyle = '#6b4c17'; x.beginPath(); x.roundRect(4, 4, W - 8, H - 8, 33); x.stroke(); x.restore()
+  laton(x, W, H, x => {
+    x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.beginPath(); x.roundRect(5, 5, W - 10, H - 10, 32); x.stroke()
+    const c = 56, r = 56, q = Math.sqrt(r * r - 26 * 26), v = Math.atan2(26, q); x.lineWidth = 4; x.beginPath(); for (const [u, w, i] of [[c, c, 0], [W - c, c, 1], [W - c, H - c, 2], [c, H - c, 3]]) x.arc(u, w, r, Math.PI / 2 + v + i * Math.PI / 2, -v + i * Math.PI / 2, true); x.closePath(); x.stroke()
+    for (const [u, w] of [[c, c], [W - c, c], [W - c, H - c], [c, H - c]]) { x.beginPath(); x.arc(u, w, 20, 0, 7); x.fill() }
+  })
+  const pon = (x, t, y, mas) => texto(x, t, W / 2, y, { c: '#fff', a: 'center', max: 900, ...mas }); x.font = `400 100px ${TITULAR}`; const s = Math.floor(Math.min(dos ? 98 : 140, ...nombre.map(t => 92000 / x.measureText(t).width)))
+  for (const [i, t] of nombre.entries()) laton(x, W, H, x => pon(x, t, dos ? 322 + i * 92 : 390, { ...GORDA, s }), dos ? [246 + i * 92, 330 + i * 92] : [288, 400])
+  for (const [dice, y, mas] of [['Embajada de la República en', dos ? 226 : 256, { ...CHICA, s: 34 }], [`N.º ${n}, abierta el ${enLargo(t)}`, 480, { s: 32 }]]) { pon(x, dice, y + 2, { ...mas, c: '#33030a' }); pon(x, dice, y, { ...mas, c: '#f3d894' }) }
+  escudo(x, 138, W / 2 + 2, cy + 4, '#33030a', '#33030a'); const oro = x.createLinearGradient(0, 40, 20, 190); for (const [a, c] of [[0, '#fff1c4'], [.35, '#e2bd63'], [.55, '#b98a35'], [.62, '#f8e4ab'], [1, '#b5852f']]) oro.addColorStop(a, c); escudo(x, 138, W / 2, cy, oro, '#8a0f1d')
+  for (const [i, [u, v]] of [[56, 56], [W - 56, 56], [W - 56, H - 56], [56, H - 56]].entries()) papel(x, u, v, .5 + i * .8, () => { x.fillStyle = '#4a3210'; x.fillRect(-17, -2.5, 34, 5) }) // la ranura de cada tornillo
+  return guarda(cv)
+}
+
+// ---------- Las de las páginas. A la izquierda, lo que dice; a la derecha, su objeto. Ninguna lleva a nadie
 
 // Quince figuras grabadas, que se repiten: no son nadie
 const figuras = []
 const figura = i => figuras[i % 15] ??= grabado(`${i % 15}`, { w: 47, h: 47, fondo: '#fff', paso: 2, escala: 1 })
 // La del panel: cuánta gente hay y cuánta falta para la cifra redonda que toca. El muro son cien casillas, cada una un 1 % de esa cifra, y la amarilla es la siguiente que se llena. Sin n, porque no se sabe o no hay nadie, no lleva ninguna cifra
-export function poblacion(n) {
-  const { cv, x, pon } = pagina(), meta = n && hito(n), llenas = n ? Math.floor(100 * n / meta) : 99, faltan = meta - n
+export async function poblacion(n) {
+  const { cv, x, pon } = await pagina('panel'), meta = n && hito(n), llenas = n ? Math.floor(100 * n / meta) : 99, faltan = meta - n
   pon('Estado de la República', 96, { ...CHICA, s: 40 })
   if (n) { pon(num(n), 352, { ...ENORME, s: 300 }); pon(n === 1 ? 'persona' : 'personas', 414, { s: 52 }); pon(`${faltan === 1 ? 'Falta una' : `Faltan ${num(faltan)}`} para ser ${num(meta)}.`, 500, { s: 46 }) }
   else for (const [i, t] of ['Faltas', 'tú'].entries()) pon(t, 270 + i * 130, { ...GORDA, s: 140 })
+  hoja(x, 588, 36, 558, 558, undefined, 30)
   for (let i = 0; i < 100; i++) {
-    const X = 612 + i % 10 * 53, Y = 53 + Math.floor(i / 10) * 53
+    const X = 605 + i % 10 * 53, Y = 53 + Math.floor(i / 10) * 53
     x.save(); x.beginPath(); x.roundRect(X, Y, 47, 47, 6)
-    if (i < llenas) { x.clip(); x.drawImage(figura(i), X, Y) } else if (i === llenas) { x.fillStyle = '#ffc62e'; x.fill() } else { x.lineWidth = 2; x.setLineDash([5, 4]); x.strokeStyle = '#fff'; x.stroke() }
+    if (i < llenas) { x.clip(); x.drawImage(figura(i), X, Y) } else if (i === llenas) { x.fillStyle = AMARILLO; x.fill() } else { x.fillStyle = '#17141f0f'; x.fill() }
     x.restore()
   }
-  return cv.encode('png')
+  return guarda(cv)
 }
 
 // La del mapa, con los mismos verdes que en su página. hay: cuánta gente vive en cada una, como lo da cuantos(). Sin nadie, o si no se sabe, va liso y sin cifras
-const TONOS = ['#07402b', '#70ad8b', '#98c1a3', '#c0d4bb', '#f1ecd9'] // el verde de la bandera, cada vez con más papel
-export function censo(hay = {}) {
-  const { cv, x, pon } = pagina(), n = Object.keys(hay).length, vacias = IDS.length - n, k = .82
+const TONOS = ['#0f5239', '#70ad8b', '#98c1a3', '#c0d4bb', '#fbf9f3'] // el verde de la bandera, cada vez con más papel
+export async function censo(hay = {}) {
+  const { cv, x, pon } = await pagina(), n = Object.keys(hay).length, vacias = IDS.length - n, k = .82
   pon('Quién vive', 100, { ...CHICA, s: 44 }); pon('en cada provincia', 150, { ...CHICA, s: 44 })
   if (n) { pon(num(n), 338, { ...ENORME, s: 170 }); pon(n === 1 ? 'provincia con gente' : 'provincias con gente', 392, { s: 38, max: 380 }); pon(vacias ? `${vacias === 1 ? 'Queda una vacía' : `Quedan ${vacias} vacías`}.` : 'No queda ninguna vacía.', 452, { s: 38, max: 340 }) }
   else { pon('Son 52.', 300, { s: 46 }); pon('Busca la tuya.', 356, { s: 46 }) }
-  x.translate(364, -22); x.scale(k, k); x.strokeStyle = '#0b5a3c'; x.lineWidth = 1.3; x.lineJoin = 'round'
-  for (const p of IDS) { const d = new Path2D(GEO[p].d); x.fillStyle = TONOS[n ? nivel(hay[p] ?? 0) : 2]; x.fill(d); x.stroke(d) }
-  return cv.encode('png')
+  x.translate(364, -22); x.scale(k, k); x.lineJoin = 'round'; const canto = new Path2D(IDS.map(p => GEO[p].d).join(''))
+  sombra(x, () => { x.fillStyle = '#021a11'; x.fill(canto) }); for (let i = 9; i > 0; i--) { x.save(); x.translate(0, i); x.fillStyle = '#062b1e'; x.fill(canto); x.restore() } // el país es una pieza, con su canto
+  x.strokeStyle = '#062b1e'; x.lineWidth = 1.4; for (const p of IDS) { const d = new Path2D(GEO[p].d); x.fillStyle = TONOS[n ? nivel(hay[p] ?? 0) : 2]; x.fill(d); x.stroke(d) }
+  return guarda(cv)
 }
 
-// La de la Constitución: el libro, cerrado, como al llegar a su página. La piel la pinta allí la tarjeta gráfica, que aquí no hay, así que tapa.webp es esa misma tapa, guardada
+// La de la Constitución: el libro, cerrado, como al llegar a su página. La piel la pinta allí la tarjeta gráfica, que aquí no hay, así que es la foto que ya lleva el menú
 export async function tapa() {
-  const { cv, x, pon } = pagina(), piel = await loadImage(join(process.cwd(), 'src/lib/servidor/tapa.webp')), n = ARTICULOS.length
-  pon('Constitución', 118, { ...GORDA, s: 76 })
+  const { cv, x, pon } = await pagina('estado'), libro = await loadImage(join(process.cwd(), 'public/menu/libro.webp')), n = ARTICULOS.length, w = 560, h = w * libro.height / libro.width
+  pon('Constitución', 118, { ...GORDA, s: 68 })
   pon(num(n), 338, { ...ENORME, s: 200 }); pon('artículos', 396, { s: 52 }); pon(`Hay ${num(ARTICULOS.filter(a => !a.fijo).length)} que se pueden enmendar.`, 476, { s: 38 })
-  papel(x, 872, 304, -.09, () => {
-    sombra(x, () => { x.fillStyle = '#6d1220'; x.beginPath(); x.roundRect(-214, -256, 436, 552, [3, 8, 8, 3]); x.fill() })
-    x.fillStyle = '#6d1220'; for (let i = 0; i < 8; i++) { x.beginPath(); x.roundRect(200, -240 + i * 60, 58, 52, 8); x.fill() }
-    x.fillStyle = '#e2bd63'; x.fillRect(-206, 260, 424, 27)
-    x.beginPath(); x.roundRect(-218, -268, 436, 536, [3, 8, 8, 3]); x.clip(); x.drawImage(piel, -218, -268, 436, 536)
-  })
-  return cv.encode('png')
+  sombra(x, () => x.drawImage(libro, 884 - w / 2, 314 - h / 2, w, h))
+  return guarda(cv)
 }
 
 // La de los concursos: la papeleta del que está abierto, con la moneda a lápiz si va de dinero. c: ese concurso. Sin él, porque no hay ninguno o no se sabe, no dice de cuál es
-export function papeleta(c) {
-  const { cv, x, pon } = pagina(), tinta = '#17141f'
+const RANURA = 576 // a qué altura está la de la urna, en el fondo. Lo que queda por debajo ya ha entrado
+const enLaUrna = (x, giro, f) => { x.save(); x.beginPath(); x.rect(0, 0, 1200, RANURA); x.clip(); papel(x, 864, 330, giro, f); x.restore() }
+export async function papeleta(c) {
+  const { cv, x, pon } = await pagina('participa'), tinta = TINTA
   pon('Concursos', 118, { ...GORDA, s: 76 })
-  if (c) { for (const [i, t] of lineas(x, `Vota ${enFrase(c)}`, 560).entries()) pon(t, 250 + i * 66, { s: 58 }); pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40 }) }
+  if (c) { for (const [i, t] of lineas(x, `Vota ${enFrase(c)}`, 500).entries()) pon(t, 250 + i * 66, { s: 58 }); pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40 }) }
   else for (const [i, t] of ['Lo que le falta', 'al país lo vota', 'su gente.'].entries()) pon(t, 250 + i * 66, { s: 58 })
-  papel(x, 884, 312, .05, () => {
-    sombra(x, () => { x.fillStyle = '#eed3b3'; x.fillRect(-226, -262, 452, 524) })
-    escudo(x, 84, -164, -206, tinta, '#eed3b3'); texto(x, 'República del Simcluster', -112, -196, { s: 25, max: 310 }); x.fillStyle = tinta; x.fillRect(-196, -156, 392, 3)
+  enLaUrna(x, .035, () => {
+    hoja(x, -226, -276, 452, 560, VOTO)
+    x.translate(0, -14)
+    escudo(x, 84, -164, -206, tinta, '#f7e2c9'); texto(x, 'República del Simcluster', -112, -196, { s: 25, max: 310 }); x.fillStyle = tinta; x.fillRect(-196, -156, 392, 3)
     if (c && esDinero(c)) { const m = createCanvas(300, 300); calcada(m, MUESTRA, { h: relieve(MUESTRA, true), cruz: true }); x.drawImage(m, -76, -138) } else { x.lineWidth = 2; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-70, -30 + i * 88); x.lineTo(196, -30 + i * 88); x.stroke() } }
     casilla(x, -192, -30, 88)
     texto(x, 'Lo que gana se usa.', 0, 222, { s: 34, a: 'center' })
   })
-  return cv.encode('png')
+  return guarda(cv)
 }
 
 // La de una candidatura, para quien pide el voto: su diseño, en grande, y su casilla ya marcada. b: su primera imagen. Sin ella, la moneda calcada con su nombre o, si no va de dinero, el nombre solo
 export async function papeletaDe(c, { texto: nombre }, b) {
-  const { cv, x, pon } = pagina(), tinta = '#17141f', W = 624, H = 540, img = b && await loadImage(b), moneda = !img && esDinero(c)
+  const { cv, x, pon } = await pagina('participa'), tinta = TINTA, W = 624, H = 540, img = b && await loadImage(b), moneda = !img && esDinero(c)
   pon('Vota', 168, { ...GORDA, s: 124, max: 430 }); for (const [i, t] of lineas(x, enFrase(c), 430).entries()) pon(t, 248 + i * 56, { s: 48, max: 430 })
   pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40, max: 430 })
-  papel(x, 844, 312, .03, () => {
-    sombra(x, () => { x.fillStyle = '#eed3b3'; x.fillRect(-W / 2, -H / 2, W, H) })
+  enLaUrna(x, .02, () => {
+    hoja(x, -W / 2, -H / 2 - 30, W, H + 60, VOTO); x.translate(0, -26)
     if (img) { const k = Math.min(576 / img.width, 404 / img.height), w = img.width * k, h = img.height * k; sombra(x, () => x.drawImage(img, -w / 2, -44 - h / 2, w, h)) }
     if (moneda) { const m = createCanvas(400, 400); calcada(m, MUESTRA, { h: relieve(MUESTRA, true), cruz: true, nombre }); x.drawImage(m, -200, -244) }
     if (img || moneda) { casilla(x, -288, 178, 68); texto(x, nombre, -196, 230, { ...CHICA, s: 46, c: tinta, max: 484, min: 24 }) }
     else { casilla(x, -264, -216, 96); for (const [i, t] of lineas(x, nombre, 528, `400 64px ${TITULAR}`).entries()) texto(x, t, -264, 10 + i * 84, { ...GORDA, s: 64, c: tinta, max: 528 }); x.fillStyle = tinta; x.fillRect(-264, 212, 528, 3) }
   })
-  return cv.encode('png')
+  return guarda(cv)
 }
 // La casilla de la papeleta, con la equis
 function casilla(x, X, Y, l) {
-  x.strokeStyle = '#17141f'; x.lineWidth = 4; x.strokeRect(X, Y, l, l); x.strokeStyle = '#1b2f6e'; x.lineWidth = 5; x.lineCap = 'round'
+  x.strokeStyle = TINTA; x.lineWidth = 4; x.strokeRect(X, Y, l, l); x.strokeStyle = BOLI; x.lineWidth = 5; x.lineCap = 'round'
   papel(x, X - 2, Y - 4, 0, () => { x.scale(l / 52, l / 52); x.stroke(new Path2D('M7 11C20 21 34 36 51 47M48 5C36 18 21 33 6 53')) })
 }
 
 // La de los fundadores: tres sellos del álbum y el primer hueco libre
-export function album() {
-  const { cv, x, pon } = pagina()
+export async function album() {
+  const { cv, x, pon } = await pagina('nosotros')
   pon('Fundadores', 118, { ...GORDA, s: 76 })
   for (const [i, t] of ['Quien ha hecho', 'el país sale en', 'un sello.'].entries()) pon(t, 240 + i * 62, { s: 54 })
   pon('Quedan huecos en el álbum.', 476, { s: 38 })
   for (const [i, [X, Y, giro, marco, tinta]] of [[736, 172, -.05, '#0b5a3c', '#2a1a10'], [1000, 164, .04, '#8c0f1e', '#1b2f6e'], [744, 466, .03, '#1b2f6e', '#8c0f1e']].entries()) papel(x, X, Y, giro, () => sello(x, i + 1, marco, tinta))
-  papel(x, 1008, 452, -.03, () => { x.strokeStyle = '#ffc62e'; x.lineWidth = 4; x.setLineDash([12, 9]); x.strokeRect(-98, -124, 196, 248); texto(x, 'tú', 0, 26, { ...GORDA, s: 84, c: '#ffc62e', a: 'center' }) })
-  return cv.encode('png')
+  papel(x, 1008, 452, -.03, () => { x.fillStyle = '#03160fd9'; x.fillRect(-98, -124, 196, 248); x.strokeStyle = AMARILLO; x.lineWidth = 4; x.setLineDash([12, 9]); x.strokeRect(-98, -124, 196, 248); texto(x, 'tú', 0, 26, { ...GORDA, s: 84, c: AMARILLO, a: 'center' }) })
+  return guarda(cv)
 }
 function sello(x, n, marco, tinta) { // el de Sello.jsx, con una figura en vez del retrato y sin firma
   const w = 208, h = 280, d = 16, m = 14, l = w - 2 * m, s = createCanvas(w, h), y = s.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, w, h)
@@ -156,30 +170,64 @@ export async function responde(cual, v, dibuja) {
 }
 
 // El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi. ya: si está estrenada, que puede haberse quedado sin nadie
-export function cartel(p, n, d, ya) {
-  const cv = createCanvas(1200, 630), x = cv.getContext('2d'), blanco = '#fff', amarillo = '#ffc62e', [largo, nombre] = PROVINCIAS[p], { x: a, y: b, w, h } = caja(p), k = Math.min(430 / w, 430 / h), forma = new Path2D(GEO[p].d)
-  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630)
-  x.save(); x.translate(920 - (a + w / 2) * k, 300 - (b + h / 2) * k); x.scale(k, k); x.fillStyle = x.strokeStyle = amarillo
-  if (n) x.fill(forma); else { x.lineWidth = 5 / k; x.setLineDash([16 / k, 14 / k]); x.stroke(forma) }
+export async function cartel(p, n, d, ya) {
+  const { cv, x } = await pagina(), blanco = '#fff', [largo, nombre] = PROVINCIAS[p], { x: a, y: b, w, h } = caja(p), k = Math.min(430 / w, 430 / h), forma = new Path2D(GEO[p].d)
+  x.save(); x.translate(920 - (a + w / 2) * k, 300 - (b + h / 2) * k); x.scale(k, k)
+  if (n) { // una pieza de latón amarillo, con su canto y grabada a líneas
+    sombra(x, () => { x.fillStyle = '#7a5410'; x.fill(forma) }); for (let i = 22; i > 0; i--) { x.save(); x.translate(0, i / k); x.fillStyle = i > 20 ? '#4e350a' : '#9a6c16'; x.fill(forma); x.restore() }
+    const g = x.createLinearGradient(a, b, a + w, b + h); for (const [q, c] of [[0, '#ffe08a'], [.4, AMARILLO], [1, '#e9a81c']]) g.addColorStop(q, c); x.fillStyle = g; x.fill(forma)
+    x.save(); x.clip(forma); x.strokeStyle = '#a8720f'; x.globalAlpha = .4; x.lineWidth = 1.6 / k; for (let i = -40; i < h * k + 40; i += 9) { x.beginPath(); for (let u = 0; u <= w * k; u += 10) x[u ? 'lineTo' : 'moveTo'](a + u / k, b + (i + 12 * Math.sin(u / 70 + i / 60)) / k); x.stroke() } x.restore()
+    x.strokeStyle = '#fff0bf'; x.lineWidth = 2.5 / k; x.lineJoin = 'round'; x.stroke(forma)
+  } else { x.fillStyle = '#ffc62e14'; x.fill(forma); x.strokeStyle = AMARILLO; x.lineWidth = 5 / k; x.setLineDash([16 / k, 14 / k]); x.stroke(forma) }
   x.restore()
   const pon = (t, y, mas) => texto(x, t, 64, y, { c: blanco, max: 590, ...mas })
   pon(nombre, 128, { f: TITULAR, p: 400, s: 78 }); pon(largo, 176, { p: 400, s: 32 })
-  if (n) { const s = pon(num(n), 408, { ...ENORME, s: 220 }); x.font = `400 ${s}px ${VERSAL}`; texto(x, n === 1 ? 'persona' : 'personas', 64 + x.measureText(num(n)).width + 20, 408, { c: blanco, s: 38 }) }
-  else for (const [i, t] of (ya ? ['Se busca', 'a alguien'] : ['Se busca', 'a la primera', 'persona']).entries()) pon(t, 272 + i * 68, { f: TITULAR, p: 400, s: 62 })
-  for (const [i, t] of lineas(x, enCartel(n, d, ya), 760).entries()) pon(t, 476 + i * 42, { s: 34, p: 600 })
-  pon(new URL(WEB).host, 580, { p: 400, s: 26 })
-  return cv.encode('png')
+  if (n) { const s = pon(num(n), 392, { ...ENORME, s: 210 }); x.font = `400 ${s}px ${VERSAL}`; texto(x, n === 1 ? 'persona' : 'personas', 64 + x.measureText(num(n)).width + 20, 392, { c: blanco, s: 38 }) }
+  else for (const [i, t] of (ya ? ['Se busca', 'a alguien'] : ['Se busca', 'a la primera', 'persona']).entries()) pon(t, 266 + i * 64, { f: TITULAR, p: 400, s: 60 })
+  for (const [i, t] of lineas(x, enCartel(n, d, ya), 760).entries()) pon(t, 460 + i * 42, { s: 34, p: 600 })
+  return guarda(cv)
 }
 
-// El papel de una citación, como el de su página: lo impreso, en tinta, y lo que rellena una persona, a boli. a: a quién. por: el motivo
-export function citacion(a, por) {
-  const cv = createCanvas(1200, 630), x = cv.getContext('2d'), tinta = '#17141f', boli = '#1b2f6e', pon = (t, X, y, mas) => texto(x, t, X, y, { c: tinta, ...mas })
-  x.fillStyle = '#0b5a3c'; x.fillRect(0, 0, 1200, 630); x.save(); x.shadowColor = '#17141f55'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#f1ecd9'; x.fillRect(40, 32, 1120, 566); x.restore()
-  bandera(x, 88, 70, 108, 72); pon('República del Simcluster', 220, 100, { s: 32 }); pon('Registro Civil', 220, 138, { s: 32, p: 400 }); pon('Citación', 1112, 130, { f: TITULAR, p: 400, s: 64, a: 'right' })
-  x.fillStyle = tinta; x.fillRect(88, 166, 1024, 4)
-  pon('Se cita a', 88, 226, { s: 36 }); pon(`@${a}`, 84, 336, { f: TITULAR, p: 400, s: 124, max: 1028 })
-  pon('Motivo', 88, 412, { s: 30 }); const l = lineas(x, MOTIVOS[motivo(por)], 700, `400 54px ${FIRMA}`)
-  for (const [i, t] of l.entries()) pon(t, 88, 472 + i * 62, { f: FIRMA, p: 400, s: 54, c: boli, max: 740 })
-  x.save(); x.translate(980, 500); x.rotate(-.14); x.globalAlpha = .9; x.strokeStyle = boli; x.lineWidth = 7; x.strokeRect(-140, -50, 280, 100); x.lineWidth = 2; x.strokeRect(-129, -39, 258, 78); pon('URGENTE', 0, 17, { ...CHICA, s: 46, c: boli, a: 'center', max: 236 }); x.restore()
-  return cv.encode('png')
+// Una citación, como la de su página: la carta saliendo de su sobre. Lo impreso, en tinta, y lo que rellena una persona, a boli. a: a quién. por: el motivo. Sin a, la de la página, donde el hueco va a lápiz
+export async function citacion(a, por) {
+  const { cv, x } = await lienzo('nosotros'), pon = (t, X, y, mas) => texto(x, t, X, y, mas), quien = `@${a ?? 'quien_falte'}`
+  papel(x, 600, 315, -.014, () => { x.translate(-600, -315); sobre(x, 44, 508, 1112, 190, [quien, 'Donde esté'], () => {
+    hoja(x, 96, 32, 1008, 540)
+    bandera(x, 140, 62, 96, 64); pon('República del Simcluster', 256, 88, { s: 30 }); pon('Registro Civil', 256, 122, { s: 30, p: 400 }); pon('Citación', 1060, 114, { ...GORDA, s: 60, a: 'right' })
+    x.fillStyle = TINTA; x.fillRect(140, 146, 920, 4)
+    pon('Se cita a', 140, 200, { s: 34 }); if (a) pon(quien, 136, 306, { ...GORDA, s: 116, max: 924 }); else pon(quien, 140, 300, { f: FIRMA, p: 400, s: 92, c: '#5f5a55', max: 900 })
+    pon('Motivo', 140, 368, { s: 28 }); for (const [i, t] of lineas(x, MOTIVOS[motivo(por)], 640, `400 50px ${FIRMA}`).entries()) pon(t, 140, 424 + i * 56, { f: FIRMA, p: 400, s: 50, c: BOLI, max: 660 })
+    papel(x, 938, 424, -.12, () => { x.globalAlpha = .9; x.strokeStyle = BOLI; x.lineWidth = 7; x.strokeRect(-132, -46, 264, 92); x.lineWidth = 2; x.strokeRect(-122, -36, 244, 72); pon('URGENTE', 0, 16, { ...CHICA, s: 43, c: BOLI, a: 'center', max: 222 }) })
+  }) })
+  return guarda(cv)
+}
+
+// Las de las ideas: un pliego de firmas en blanco, con la pluma puesta donde va la tuya
+export async function pliego() {
+  const { cv, x, pon } = await pagina()
+  for (const [i, t] of ['¿Qué le', 'falta', 'al país?'].entries()) pon(t, 150 + i * 90, { ...ENORME, s: 82 }); pon('Lo dices tú, y la gente lo firma.', 420, { s: 38, max: 470 })
+  papel(x, 856, 356, -.08, () => {
+    hoja(x, -262, -300, 524, 640); texto(x, 'Pliego de firmas', -218, -238, { ...CHICA, s: 34 }); escudo(x, 62, 190, -248, '#cf2232', '#f3efe6'); x.fillStyle = TINTA; x.fillRect(-218, -206, 436, 3)
+    x.fillStyle = '#17141f40'; for (const [i, w] of [436, 436, 250].entries()) x.fillRect(-218, -150 + i * 46, w, 2)
+    for (let i = 0; i < 6; i++) { const X = -218 + i % 2 * 228, Y = 62 + (i >> 1) * 92; if (!i) { x.fillStyle = AMARILLO; x.fillRect(X, Y - 62, 208, 62) } x.fillStyle = TINTA; x.fillRect(X, Y, 208, 2); texto(x, `${i + 1}`, X + 6, Y - 8, { s: 20, p: 400 }) }
+    texto(x, 'tú', -172, 48, { f: FIRMA, p: 400, s: 50, c: BOLI })
+  })
+  pluma(x, 742, 420, -.62, 1.15)
+  return guarda(cv)
+}
+
+// La de un número del BOS: su portada. n: el número. t: de qué día. No dice qué lleva, porque quien se va sale también de los números de antes
+const APARTADOS = ['Altas en el padrón', 'Nombramientos', 'Relaciones exteriores', 'Disposiciones', 'Concursos', 'Anuncios']
+export async function portada(n, t) {
+  const { cv, x, pon } = await pagina('estado')
+  pon('BOS', 226, { ...ENORME, s: 200 }); pon('Boletín Oficial', 296, { ...GORDA, s: 46 }); pon('del Simcluster', 348, { ...GORDA, s: 46 }); pon(`Número ${num(n)}`, 440, { s: 46 }); pon(enLargo(t), 490, { s: 34, p: 400 })
+  papel(x, 872, 356, .045, () => {
+    for (let i = 3; i > 0; i--) { x.save(); x.translate(i * 3, i * 4); hoja(x, -270, -310, 540, 720); x.restore() } hoja(x, -270, -310, 540, 720)
+    escudo(x, 74, -206, -236, '#cf2232', '#fff'); texto(x, 'Boletín Oficial', -156, -242, { ...CHICA, s: 23 }); texto(x, 'del Simcluster', -156, -214, { ...CHICA, s: 23 }); texto(x, 'BOS', 234, -212, { ...ENORME, s: 58, a: 'right' })
+    x.fillStyle = '#f1ecd9'; x.fillRect(-232, -180, 464, 48); x.fillStyle = TINTA; x.fillRect(-232, -182, 464, 3); x.fillRect(-232, -133, 464, 1.5); texto(x, `Núm. ${num(n)}`, -220, -148, { ...CHICA, s: 22 }); texto(x, enLargo(t), 220, -149, { s: 19, a: 'right' })
+    texto(x, 'Sumario', -232, -82, { ...CHICA, s: 32 })
+    for (const [i, a] of APARTADOS.entries()) { const Y = -34 + i * 46; texto(x, a, -232, Y, { p: 400, s: 25 }); const w = x.measureText(a).width; x.fillStyle = '#17141f80'; for (let X = -220 + w; X < 226; X += 8) x.fillRect(X, Y - 3, 2.5, 2.5) }
+    x.fillStyle = '#17141f26'; for (let c = 0; c < 2; c++) for (let i = 0; i < 5; i++) x.fillRect(-232 + c * 240, 256 + i * 16, 224, 5)
+  })
+  return guarda(cv)
 }
