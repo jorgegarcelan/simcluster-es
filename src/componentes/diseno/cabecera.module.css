@@ -5,7 +5,7 @@
 /* Lo que hay detrás de un papel que ya lleva el título: el papel sube y la pisa */
 .sola{z-index:-1;--alta:clamp(200px,15.5vw,250px);min-height:var(--alta);margin-bottom:calc(var(--barra) + var(--sep-3) - var(--alta))}
 /* Con dibujo propio, a dos partes */
-.cabecera:has(>.dibujo){grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:0 var(--sep-4);overflow:visible;z-index:1}
+.cabecera:has(>.dibujo){grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:0 var(--sep-4);overflow:clip visible;z-index:1}
 .dibujo{padding-right:var(--lado)}
 
 @media(max-width:860px){
