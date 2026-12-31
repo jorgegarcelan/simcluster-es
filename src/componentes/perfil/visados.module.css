@@ -4,7 +4,7 @@
 .visados li:nth-child(even){translate:0 20px}
 .sello{color:var(--boli);mix-blend-mode:multiply;filter:var(--tinta-sello);rotate:var(--gira);translate:var(--corre) 0}
 p.sello{display:grid;justify-items:center;gap:4px;max-width:96%;padding:12px 16px;border:2px solid;font-size:var(--t-nota);font-weight:700;line-height:1.15;text-align:center;text-wrap:balance}
-.sello b,.gana b{font:400 min(20px,70cqw/var(--mide))/1.05 var(--letra-titular);white-space:nowrap}
+.sello b,.gana b{font:400 min(20px,70cqw/var(--mide))/1.05 var(--letra-lisa);white-space:nowrap}
 .sello .pais{font-size:min(20px,60cqw/var(--mide));white-space:normal}
 .sello time{font:500 var(--t-nota)/1 var(--letra-maquina)}
 p.entrada{grid-template-columns:16px 1fr 16px;align-items:center;gap:8px 4px;min-width:min(144px,96%);padding:8px}
@@ -24,7 +24,7 @@ p.candidatura{padding:16px 12cqw;outline:1px solid;outline-offset:-6px;color:var
 p.ideas{border-radius:16px;corner-shape:scoop;outline:1px solid;outline-offset:-6px;padding:16px 20px}
 p.firmas{padding:8px 4px;border-width:4px 0;border-style:double;color:var(--verde)}
 .constitucion{width:min(116px,92%);color:var(--rojo-oscuro)}
-.constitucion text{font:400 20px var(--letra-titular)}
+.constitucion text{font:400 20px var(--letra-lisa)}
 .gana{display:grid;justify-items:center;gap:4px;rotate:var(--gira)}
 .gana p{display:grid;justify-items:center;font-size:var(--t-nota);font-weight:700;line-height:1.2;text-align:center}
 .lacre{width:68px}

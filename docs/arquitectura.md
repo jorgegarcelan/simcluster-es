@@ -4,7 +4,7 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
+| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/marca`, `/embajadas`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `src/app/api` |
 | Lo que se ve, con una carpeta por página | `src/componentes` |
 | Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |

@@ -4,7 +4,7 @@
 /* Un papel por artículo, al lado de la carpeta cerrada. Al señalar uno, su nombre sale donde está la leyenda */
 .articulado{--hueco-de-papel:color-mix(in srgb,var(--blanco) 60%,transparent);position:relative}
 .articulado ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--toque),1fr));gap:4px;list-style:none;margin:0;padding:0}
-.articulado li a{display:grid;place-items:center;aspect-ratio:4/5;min-height:var(--toque);background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-hoja);font:400 var(--t-texto)/1 var(--letra-titular);text-decoration:none}
+.articulado li a{display:grid;place-items:center;aspect-ratio:4/5;min-height:var(--toque);background:var(--papel-claro);color:var(--tinta);box-shadow:var(--sombra-hoja);font:400 var(--t-texto)/1 var(--letra-lisa);text-decoration:none}
 .articulado [data-como=voto] a{background:var(--papel-voto)}
 .articulado [data-como=falta] a{background:none;border:1px dashed var(--hueco-de-papel);box-shadow:none;color:var(--blanco)}
 .articulado li a:hover{background:var(--amarillo);color:var(--tinta)}
@@ -48,7 +48,7 @@
 .indice li{border-top:1px solid var(--linea)}
 .indice a{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;min-height:max(24px,7.4cqw);padding:0 8px 0 4px;color:inherit;font-size:max(15px,4.3cqw);line-height:1.2;text-decoration:none}
 .indice a:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.16em}
-.indice a b{font:400 .8em/1 var(--letra-titular)}
+.indice a b{font:400 .8em/1 var(--letra-lisa)}
 .indice em{font-style:normal;font-size:max(13px,3.6cqw)}
 .indice .suelto{margin-top:4.6cqw}
 .voto{background:var(--papel-voto)}

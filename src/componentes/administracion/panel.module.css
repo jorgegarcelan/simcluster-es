@@ -4,7 +4,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .panel{--borde:color-mix(in srgb,currentColor 16%,transparent);--encima:color-mix(in srgb,currentColor 6%,transparent);display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100svh}
 .menu{position:sticky;top:12px;display:flex;flex-direction:column;height:calc(100svh - 24px);margin:12px 0 12px 12px;padding:16px 12px 12px;border-radius:var(--radio-tarjeta);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--linea) transparent;background:var(--verde-oscuro);color:var(--blanco);--fondo:var(--verde-oscuro);--texto:var(--blanco)}
 .menu a{display:inline-flex;align-items:center;min-height:var(--toque)}
-.menu .casa{gap:12px;padding:0 12px;font:var(--t-texto)/1.1 var(--letra-titular);text-decoration:none}
+.menu .casa{gap:12px;padding:0 12px;font:var(--t-texto)/1.1 var(--letra-lisa);text-decoration:none}
 .casa:hover{text-decoration:underline}
 .casa img{display:block;width:42px;height:28px;outline:var(--trazo) solid var(--blanco)}
 .aMano{display:none}
@@ -54,7 +54,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .cuerpo :global(.hoja){border-radius:var(--radio-tarjeta);box-shadow:none}
 .papel{margin-top:var(--sep-1);padding:var(--sep-2)}
 .cuerpo h1+.papel,.titulo+.papel,.cuerpo h1+fieldset>.papel:first-child{margin-top:var(--sep-2)}
-.papel h2{display:flex;align-items:center;gap:12px;font-size:var(--t-entrada);line-height:1.1;overflow-wrap:anywhere}
+.papel h2{display:flex;align-items:center;gap:12px;font-family:var(--letra-lisa);font-size:var(--t-entrada);line-height:1.1;overflow-wrap:anywhere}
 .papel h2 svg{width:28px;height:28px}
 /* En una tarjeta hay un botón por renglón: con el borde claro no pesan más que lo que dicen */
 .papel :global(.hueco):not(:hover){border-color:var(--linea)}
@@ -113,7 +113,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .barras>div>div i{flex:1;height:0}
 .barras>div>div i[style]{border-radius:4px 4px 0 0;background:var(--verde)}
 .barras[data-mira]>div>div span:not([data-aqui]) i{opacity:.35}
-.barras>div>b{font:400 var(--t-lectura)/1 var(--letra-titular);text-align:right;font-variant-numeric:tabular-nums}
+.barras>div>b{font:400 var(--t-lectura)/1 var(--letra-lisa);text-align:right;font-variant-numeric:tabular-nums}
 .barras>p{display:flex;justify-content:space-between;gap:12px;padding:8px calc(3.5em + 12px) 0 calc(6.4em + 12px);border-top:1px solid var(--borde)}
 .barras>p span{font-size:var(--t-nota)}
 .barras>p :is(span,b){line-height:1.4}
@@ -163,7 +163,7 @@ p+.topes{margin-top:16px}
 .gente p>a:hover{text-decoration:underline}
 .gente :is(div,fieldset){display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:end}
 /* El renglón entero lleva a la ficha */
-.cuantas{font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em}
+.cuantas{font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em}
 .gente :global(.lapiz){line-height:1.5}
 .enteras li{position:relative;margin-inline:-12px;padding-inline:12px}
 .enteras li:hover{border-radius:var(--radio);background:var(--encima)}
@@ -238,7 +238,7 @@ p+.topes{margin-top:16px}
 .que ul[data-son]{--base:64px;margin-top:12px}
 .que ul[data-son] :is(button,img){border-radius:calc(var(--radio) - 6px)}
 .apoyos{min-width:4em;font-size:var(--t-nota);line-height:1.3;text-align:right}
-.apoyos b{display:block;font:400 var(--t-titulo-3)/1 var(--letra-titular)}
+.apoyos b{display:block;font:400 var(--t-titulo-3)/1 var(--letra-lisa)}
 .suyas .apoyos{grid-area:1/2}
 .pie{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;min-height:52px;padding-top:8px;border-top:1px solid var(--borde)}
 .suyas .pie{padding:0;border:0}

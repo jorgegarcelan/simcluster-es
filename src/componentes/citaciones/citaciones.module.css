@@ -16,7 +16,7 @@ fieldset.motivos label{line-height:1.25}
 .una>*{max-width:var(--tope-papel);margin-inline:max(var(--lado),(100% - var(--tope-papel))/2)}
 .una{padding-top:var(--sep-3)}
 .toca{margin-top:var(--sep-3);padding:var(--sep-3)}
-.toca h2{font-size:var(--t-titulo-3);line-height:1.05;overflow-wrap:anywhere}
+.toca h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05;overflow-wrap:anywhere}
 .toca p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
 

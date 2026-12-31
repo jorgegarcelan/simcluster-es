@@ -2,6 +2,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
+import { mide as ocupa } from '../src/componentes/diseno/mide.js'
 import { CONCURSOS } from '../src/lib/comun/concursos.js'
 
 const RAIZ = new URL('../', import.meta.url), lee = f => readFileSync(new URL(f, RAIZ), 'utf8')
@@ -68,6 +71,23 @@ test('DESIGN.md y las variables dicen lo mismo', () => {
   for (const n of V.keys()) assert.ok(contadas.has(n) || ['fondo', 'texto', 'linea'].includes(n), `falta --${n} en DESIGN.md`)
   for (const [n, valor] of FILAS) if (/^`.+`$/.test(valor)) assert.equal(valor.slice(1, -1), V.get(n), `--${n} no vale lo mismo en DESIGN.md`)
   for (const [n, letra] of FILAS.filter(([n]) => n.startsWith('letra-'))) assert.ok(V.get(n).startsWith(`"${letra}"`), `--${n} no es ${letra}`)
+})
+
+// mide() lleva escritos los anchos de Special Gothic Expanded One, de la que salen las tres. Si una midiera más, los títulos se saldrían
+test('las tres letras de los titulares miden lo mismo que la original, y mide() no se queda corta', () => {
+  const x = createCanvas(1, 1).getContext('2d'), TODO = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZabcdefghijklmnñopqrstuvwxyzáéíóúüÁÉÍÓÚ0123456789.,:;¿?¡!«»()-–/@_ '], TITULOS = ['República del Simcluster', 'RAMdrid', '404 Teruel', 'El diseño del DNIA', 'AVATAR 1.024']
+  const ancho = Object.fromEntries(Object.entries({ original: 'servidor/fuentes/special-gothic-expanded-one-latin-400-normal', lisa: 'comun/letras/lisa', raya: 'comun/letras/raya', versal: 'comun/letras/versal' }).map(([n, f]) => {
+    assert.ok(GlobalFonts.registerFromPath(fileURLToPath(new URL(`src/lib/${f}.woff2`, RAIZ)), `prueba ${n}`), `no se abre ${f}`); return [n, t => { x.font = `100px "prueba ${n}"`; return x.measureText(t).width }]
+  }))
+  for (const t of [...TODO, ...TITULOS]) for (const n of ['lisa', 'raya', 'versal']) assert.ok(Math.abs(ancho[n](t) - ancho.original(t)) < .1, `«${t}» no mide lo mismo en ${n}`)
+  for (const t of TITULOS) assert.ok(ocupa(t) > ancho.original(t) / 100 - .02 * [...t].length - .03, `mide() dice de menos con «${t}», y se saldría`) // de más sí puede: no cuenta que «Te» se juntan
+})
+
+test('la raya de los titulares no va en letra pequeña, que se emborrona', () => {
+  for (const [f, css] of HOJAS) for (const [, de, regla] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const chica = /font[^;]*var\(--t-(titulo-3|entrada|lectura|texto|nota)\)/.test(regla), raya = /--letra-(titular|versal)\)/.test(regla) || /\bh[12]$/.test(de.trim()) && !/--letra-/.test(regla) && !/:global/.test(de)
+    assert.ok(!(chica && raya), `${f}: ${de.trim()} es pequeña y lleva raya. Ponle --letra-lisa`)
+  }
 })
 
 // Lo que mide un clamp a un ancho de pantalla, en px

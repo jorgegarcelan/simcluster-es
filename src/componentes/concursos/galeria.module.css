@@ -20,7 +20,7 @@
 .visor{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0}
 .visor[open]{background:var(--verde-oscuro);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .cabeza{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px var(--lado)}
-.cabeza b{font:400 var(--t-titulo-3)/1.1 var(--letra-titular);letter-spacing:-.02em;margin-right:.3em;overflow-wrap:anywhere}
+.cabeza b{font:400 var(--t-titulo-3)/1.1 var(--letra-lisa);letter-spacing:-.02em;margin-right:.3em;overflow-wrap:anywhere}
 .tira{grid-row:2;display:grid;grid-auto-flow:column;grid-auto-columns:100%;grid-template-rows:minmax(0,1fr);list-style:none;margin:0;padding:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
 .tira:focus{outline:none}
 .tira li{display:grid;place-items:center;grid-template-rows:minmax(0,1fr);padding:4px var(--lado);scroll-snap-align:center;scroll-snap-stop:always}

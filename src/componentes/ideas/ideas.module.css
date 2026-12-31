@@ -20,7 +20,7 @@
 
 .proponer{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px var(--sep-2)}
 .proponer img{width:52px;height:65px;border-radius:var(--radio)}
-.proponer label{display:block;margin-bottom:8px;font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em}
+.proponer label{display:block;margin-bottom:8px;font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em}
 .proponer textarea{display:block;font-size:var(--t-lectura);line-height:1.4;font-family:var(--letra-libro)}
 .envia{grid-column:2;display:flex;align-items:center;gap:12px}
 .envia select{flex:1}

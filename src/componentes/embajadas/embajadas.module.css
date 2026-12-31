@@ -13,7 +13,7 @@
 .placas a:hover .puerta b{text-decoration:underline;text-underline-offset:3px}
 /* El hueco de la que viene, como en el álbum de Fundadores */
 .placas>.siguiente{align-content:center;justify-items:center;gap:12px;padding:var(--sep-3) var(--sep-2);border:var(--trazo) dashed var(--linea);border-radius:12px;text-align:center}
-.siguiente h2{font-size:var(--t-titulo-3);line-height:1.05}
+.siguiente h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05}
 
 /* Una: la placa arriba, y debajo el libro de la embajada y quién vive allí */
 .una>*{max-width:var(--tope-papel);margin-inline:max(var(--lado),(100% - var(--tope-papel))/2)}
@@ -22,7 +22,7 @@
 .cuenta{margin-top:var(--sep-2);text-align:center}
 .dentro{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sep-3);align-items:start;margin-top:var(--sep-3)}
 .libro{--orla:var(--orla-fina);display:grid;gap:var(--sep-4)}
-.libro h2,.vecinos h2{font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
+.libro h2,.vecinos h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
 .frente{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px var(--sep-2);align-items:center;margin-top:var(--sep-1)}
 .frente img{width:72px;height:90px;border-color:var(--verde)}
 .frente a{display:inline-flex;align-items:center;min-height:var(--toque);font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
