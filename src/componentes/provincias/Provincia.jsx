@@ -4,11 +4,13 @@ import { enLargo } from '../../lib/comun/embajadas.js'
 import { aQuien, avisaSinSellar, buscaGente, cuentaDerbi, cuentaProvincia, num } from '../../lib/comun/panel.js'
 import { cartel, provincia } from '../../lib/comun/provincia.js'
 import { PROVINCIAS, rutaDe } from '../../lib/comun/provincias.js'
+import { inclina } from '../comun/inclina.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
 import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import { mide } from '../diseno/mide.js'
+import { Relieve } from '../mapa/Relieve.jsx'
 import { Silueta } from '../mapa/Silueta.jsx'
 import { Barrita, Linea, Tarjeta, Va } from '../panel/piezas.jsx'
 import panel from '../panel/panel.module.css'
@@ -44,7 +46,7 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
             <Va a={n ? cuentaProvincia(p, d, mia) : buscaGente(p, !!estreno)} className={`boton ${g === null ? 'hueco' : ''}`}>{!n ? `Buscar a alguien de ${largo}` : mia ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
             {g && muda}
           </p>
-        </div>} dibujo={<div className={`${css.forma} ${n ? '' : css.sin} ${mia ? css.mia : ''}`}><Rayas /><Silueta p={p} className={css.silueta} /></div>} />
+        </div>} dibujo={<div className={css.forma} {...inclina}>{n ? <Relieve p={p} /> : <Silueta p={p} className={css.sin} />}</div>} />
       {!n ? <div className={`${panel.tablero} ${css.dos}`}>
         <Tarjeta id="encuentras" icono="gente" titulo="Lo que te encuentras al llegar">
           <ul className={panel.plazas}>
@@ -90,6 +92,3 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
     </main>
   )
 }
-
-// Las líneas con las que se graba su forma, en partes de lo que mide
-const Rayas = () => <svg className={css.rayas} aria-hidden="true"><pattern id="rayas" width="1" height=".0165" patternContentUnits="objectBoundingBox"><rect width="1" height=".0095" fill="currentColor" /></pattern></svg>

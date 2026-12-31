@@ -19,7 +19,7 @@
 .cartas a.mia:hover{background:var(--amarillo-claro)}
 .cartas .mia .silueta{fill:var(--tinta)}
 
-/* Una: en la cabecera, su nombre y su forma grabada a líneas, como la bandera; en amarillo, si es la tuya */
+/* Una: en la cabecera, su nombre y su forma en relieve, como en su cartel; a rayas, si no vive nadie */
 .frente{container-type:inline-size;padding:0 var(--lado)}
 .frente h1,.nombre{font-family:var(--letra-versal);font-size:min(calc(1.5*var(--t-titulo-1)),100cqw/var(--mide));line-height:.95;letter-spacing:-.03em}
 .frente .real{margin-top:12px;font-size:var(--t-entrada);line-height:1.3}
@@ -29,11 +29,10 @@
 .frente dd{margin:0;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
 .frente h2{margin:var(--sep-3) 0 4px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.1}
 .haceres{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--sep-3)}
-.forma{position:relative;color:var(--papel)}
-.forma .silueta{width:100%;height:clamp(200px,17vw,270px);fill:url(#rayas);stroke:currentColor;stroke-width:1.5}
-.forma.sin .silueta{fill:none;stroke-width:2;stroke-dasharray:8 8}
-.forma.mia{color:var(--amarillo)}
-.rayas{position:absolute;width:0;height:0}
+.forma{perspective:900px}
+.forma>svg{display:block;width:100%;height:clamp(220px,19vw,300px);transition:transform .3s ease-out}
+.forma .sin{fill:none;stroke:var(--amarillo);stroke-width:2;stroke-dasharray:8 8}
+.sin path{vector-effect:non-scaling-stroke}
 
 /* El censo en una columna y lo demás en otras dos. Con mucha gente, el censo va antes y a lo ancho */
 .columnas{grid-template-columns:repeat(3,minmax(0,1fr))}

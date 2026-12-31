@@ -1,6 +1,9 @@
 .pagina{overflow-x:clip;display:grid}
 .pagina>:first-child{min-height:min(62svh,560px);margin-bottom:0}
 .dentro{padding:var(--sep-1) var(--lado) 0;font-size:var(--t-entrada);line-height:1.35;max-width:calc(38em + 2*var(--lado))}
-.dentro :global(.boton){margin-top:var(--sep-2)}
+.dentro :global(.boton){margin:var(--sep-2) 8px 0 0}
+.sitio{padding:0 var(--lado);font-family:var(--letra-versal);font-size:calc(2*var(--t-titulo-1));line-height:.95;letter-spacing:-.03em}
+.sitio span{display:block}
+.dibujo svg{width:100%;height:min(46svh,400px)}
 /* Es mucho más alta que las demás, y el grabado entero no cabría: aquí llena la derecha y se recorta */
 @media(min-width:860.02px){.pagina>:first-child::before{aspect-ratio:auto;left:34%;background-position:0 0,92% 50%}}
