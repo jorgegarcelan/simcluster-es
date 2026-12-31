@@ -103,6 +103,7 @@ npm run check    # las pruebas y la compilación, como en cada PR
 - [Contribuir](CONTRIBUTING.md): cómo mandar un cambio y qué tiene que cumplir.
 - [Arquitectura](docs/arquitectura.md): cómo encajan las piezas y cómo se publica.
 - [Diseño](DESIGN.md): las variables, las piezas y el tono de los textos.
+- [Marca](BRAND.md): la bandera, los colores y Buril, la letra, para hacer un cartel o una imagen.
 - [La web por dentro](docs/por-dentro.md): cómo funciona cada parte y qué fichero tocar.
 - [La base de datos](docs/base-de-datos.md): las tablas, las copias de seguridad y cómo se administra.
 - [Seguridad y datos](SECURITY.md): qué se guarda, cómo salir de la lista y cómo avisar de un fallo.
@@ -113,4 +114,4 @@ El código es [MIT](LICENSE).
 
 - La idea sale del [DNI open source de @alvarombt](https://x.com/alvarombt/status/2135344853630259272).
 - Los límites del mapa son del Instituto Geográfico Nacional (CC BY 4.0), a través de [es-atlas](https://github.com/martgnz/es-atlas).
-- Las tipografías llevan la [SIL Open Font License](src/lib/servidor/fuentes/OFL.txt).
+- Las tipografías llevan la [SIL Open Font License](src/lib/servidor/fuentes/OFL.txt), también [Buril](src/lib/comun/letras/OFL.txt), la de los titulares, que es nuestra y sale de Special Gothic Expanded One.

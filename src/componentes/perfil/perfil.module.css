@@ -12,7 +12,7 @@
 .dnia{perspective:1200px;margin:0 0 var(--sep-3)}
 .dnia>div{transition:transform .25s ease-out}
 .dnia canvas{display:block;width:100%;height:auto;filter:var(--sombra-objeto)}
-.cuerpo h2{font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
+.cuerpo h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
 .cuerpo h2:focus{outline:none}
 .cuerpo h2+p{margin-top:8px;font-size:var(--t-lectura);line-height:1.4}
 .datos{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;margin-top:auto;padding-top:var(--sep-3)}

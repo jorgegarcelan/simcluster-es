@@ -13,14 +13,14 @@
 .etapas>:not(.falta)+.falta::after{content:"";position:absolute;top:calc(var(--dentro) + var(--hito)/2);left:-20px;width:40px;height:calc(var(--dentro) + var(--hito)/2);background:url(../diseno/trenza.svg) 50% 0 repeat-y;transform-origin:50% 0;rotate:-90deg;opacity:.4}
 
 .alto{position:relative;z-index:1;display:flex;align-items:center}
-.hito{display:grid;place-items:center;width:var(--hito);height:var(--hito);background:url(../diseno/hito-falta.svg) 50%/100%;color:var(--verde);font:400 calc(var(--hito)*.27)/1 var(--letra-titular)}
+.hito{display:grid;place-items:center;width:var(--hito);height:var(--hito);background:url(../diseno/hito-falta.svg) 50%/100%;color:var(--verde);font:400 calc(var(--hito)*.27)/1 var(--letra-lisa)}
 .ahora .hito{background-image:url(../diseno/hito-ahora.svg);color:var(--papel)}
 .hecha .hito{background-image:url(../diseno/hito-hecho.svg);color:var(--papel)}
 .como{padding:4px 12px;background:var(--fondo);font-weight:700}
 .falta .como{background:var(--papel);color:var(--lapiz);font:400 var(--t-titulo-3)/1.2 var(--letra-lapiz)}
 
-.etapas h2{margin-top:4px;font-size:var(--t-titulo-3);line-height:1.02;text-wrap:balance}
-.ahora h2{font-size:min(var(--t-titulo-2),10cqw)}
+.etapas h2{margin-top:4px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.02;text-wrap:balance}
+.ahora h2{font-family:var(--letra-titular);font-size:min(var(--t-titulo-2),10cqw)}
 .etapas>li>:global(.libro){font-size:var(--t-lectura);line-height:1.45;max-width:var(--renglon)}
 .falta>:global(.libro){font-size:var(--t-texto)}
 
@@ -32,7 +32,7 @@
 .acciones{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
 .acciones a:not(:global(.boton)){display:inline-flex;align-items:center;min-height:var(--toque)}
 .concursos li{padding:8px 0 12px;border-top:1px solid var(--linea)}
-.concursos a{display:flex;align-items:center;min-height:var(--toque);font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em}
+.concursos a{display:flex;align-items:center;min-height:var(--toque);font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em}
 .concursos span{overflow-wrap:anywhere;line-height:1.35}
 
 /* Lo que está sin decidir va a lápiz, con su casilla por marcar */

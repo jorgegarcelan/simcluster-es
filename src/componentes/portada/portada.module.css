@@ -2,7 +2,7 @@
 .estado{position:relative;container-type:inline-size;margin-top:var(--sep-1);padding:0 var(--lado);overflow:clip}
 .estado::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--verde);mask:url(../diseno/signos.svg) 50% 0;opacity:.7} /* los signos del fondo, que aquí es papel. La tela de la bandera los tapa */
 .lienzo{display:grid;grid-template:auto auto 1fr/25cqw 1fr;min-height:60cqw}
-.estado h1{grid-column:1/-1;position:relative;font-size:calc(100cqw/13.97);line-height:.9;white-space:nowrap;margin-left:-.045em;padding-top:.04em}
+.estado h1{grid-column:1/-1;position:relative;font-family:var(--letra-versal);font-size:calc(100cqw/13.97);line-height:.9;white-space:nowrap;margin-left:-.045em;padding-top:.04em}
 .bandera{position:absolute;z-index:1;left:calc(var(--lado) + 28.5cqw);top:4.4cqw;width:74cqw;height:59cqw;pointer-events:none}
 .bandera canvas,.bandera img{display:block;width:100%;height:100%;object-fit:contain}
 .lista{position:relative;z-index:2;margin-top:2.2cqw}

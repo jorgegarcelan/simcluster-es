@@ -36,7 +36,9 @@
   --linea:color-mix(in srgb,currentColor 28%,transparent);
 
   /* Letras */
-  --letra-titular:"Special Gothic Expanded One","Arial Black",sans-serif;
+  --letra-versal:"Buril Versal","Arial Black",sans-serif;
+  --letra-titular:"Buril Raya","Arial Black",sans-serif;
+  --letra-lisa:"Buril Lisa","Arial Black",sans-serif;
   --letra-texto:"Special Gothic","Helvetica Neue",sans-serif;
   --letra-gotica:"Manufacturing Consent","Old English Text MT",serif;
   --letra-libro:"Libre Caslon Text","Baskerville",serif;

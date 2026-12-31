@@ -4,7 +4,7 @@ import { ANTES, WEB } from './src/lib/comun/web.js'
 export default fase => ({
   serverExternalPackages: ['@napi-rs/canvas'],
   // Las letras de las tarjetas de X se leen del disco, y Vercel solo sube lo que se le dice
-  outputFileTracingIncludes: Object.fromEntries(['/u/*/dnia.png', '/embajadas/*/placa.png', '/citaciones/*/papel.png'].map(r => [r, ['./src/lib/servidor/fuentes/*.woff2']])),
+  outputFileTracingIncludes: Object.fromEntries(['/u/*/dnia.png', '/embajadas/*/placa.png', '/citaciones/*/papel.png'].map(r => [r, ['./src/lib/servidor/fuentes/*.woff2', './src/lib/comun/letras/*.woff2']])),
   // No es permanente: los navegadores recuerdan para siempre las que lo son
   // La copia de cada noche la pide Vercel en la dirección de antes, y no sigue los desvíos: por eso esa ruta no se desvía
   redirects: async () => [{ source: '/:ruta((?!api/copia$).*)', has: [{ type: 'host', value: ANTES }], destination: `${WEB}/:ruta`, permanent: false },

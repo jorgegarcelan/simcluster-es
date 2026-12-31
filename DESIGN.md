@@ -1,10 +1,10 @@
 # Diseño
 
-Versión 1.6 · 31-12-2026
+Versión 1.7 · 31-12-2026
 
 Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales. El humor está en los textos, no en el dibujo.
 
-Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía antes de inventar otras. Una prueba comprueba que la guía y el código dicen lo mismo.
+Si vas a tocar algo que se ve, usa las variables y las piezas de esta guía antes de inventar otras. Una prueba comprueba que la guía y el código dicen lo mismo. Para hacer algo fuera de la web, como un cartel, la guía es [BRAND.md](BRAND.md).
 
 | Qué | Dónde está |
 | --- | --- |
@@ -67,7 +67,9 @@ Tres cambian solas según dónde estés, así que son las que más se usan: `--f
 
 | Variable | Letra | Para qué |
 | --- | --- | --- |
-| `--letra-titular` | Special Gothic Expanded One | Titulares y cifras. Es la de siempre y no se cambia |
+| `--letra-versal` | Buril Versal | El nombre de la página, vaya en `Titular` o con su frase a la derecha. En las imágenes que enseña X, la cifra grande. Nada más |
+| `--letra-titular` | Buril Raya | Los demás titulares y las cifras, desde `--t-titulo-2`. Ya la llevan `h1` y `h2` |
+| `--letra-lisa` | Buril Lisa | Lo mismo, de `--t-titulo-3` para abajo, y los sellos y tampones: ahí la raya se emborrona |
 | `--letra-texto` | Special Gothic | Todo lo que no diga otra cosa |
 | `--letra-libro` | Libre Caslon Text | Lo impreso en un documento, y el texto que propone la gente |
 | `--letra-gotica` | Manufacturing Consent | «Nosotros, la gente» y los artículos. Nada más |
@@ -76,6 +78,8 @@ Tres cambian solas según dónde estés, así que son las que más se usan: `--f
 | `--letra-firma-1` | Pinyon Script | Las firmas. Cada arroba tiene la suya, y de elegirla se encarga `Firma` |
 | `--letra-firma-2` | Mrs Saint Delafield | Las firmas |
 | `--letra-firma-3` | Herr Von Muellerhoff | Las firmas |
+
+Las tres primeras son Buril, y es nuestra: Special Gothic Expanded One con las curvas más cuadradas. Lisa va sin nada más. Raya lleva una línea grabada en las mayúsculas y en los números, y Versal, en todas las letras: gorda en esas y fina en las minúsculas. La línea va por el centro del trazo, sigue la curva y acaba en punta, como la que abre un buril en la plancha de un billete. Las tres miden lo mismo, así que se cambia una por otra sin mover nada, y `mide` vale para todas. En la web van siempre en su peso más gordo. Los demás pesos, la cursiva y los otros cuatro cortes están en `/marca` y no se usan en el resto.
 
 Se cargan en [`letras.js`](src/componentes/diseno/letras.js). No juntes `font:` y `font-stretch:` en la misma regla: al compilar se unen y el navegador descarta el resultado.
 
@@ -250,6 +254,7 @@ En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--
 | `/embajadas` | Las placas de todas, por su número, y debajo de cada una, quién está al frente. Al final, un hueco a rayas para la siguiente |
 | `/embajadas/…` | La placa de la puerta. Debajo, un documento con el embajador o la embajadora, que firma, y su historia, y al lado, una hoja con quién vive allí. Si no hay nadie, «Vacante», a lápiz. Si aún no está abierta, la placa es de papel y va a lápiz |
 | `/que-es` | Un documento con el DNIA encima |
+| `/marca` | Lo que hay encima de la mesa de quien dibuja: el plano de la bandera, con sus medidas; Buril, con sus cortes, para escribir con ellos; la hoja donde se dibuja, con las pautas, el buril y los cinco pasos de cómo se ha hecho; las fichas de color, que se copian al pulsarlas, y una muestra de cada papel. La letra que se dibuja es la inicial de tu arroba, si has entrado. La animación sale sola una vez, se puede parar y llevar a mano, y con menos movimiento está ya acabada |
 | `/administracion` | Una herramienta encima de la mesa, como `/panel`. Ocupa todo el ancho de la pantalla, también en las grandes. El menú es una tarjeta de `--verde-oscuro` a la izquierda, con un icono por sección, y la actual va en `--blanco`, como abajo en el móvil. Al lado, tarjetas de `--papel-claro` sin borde ni sombra: una por idea y por candidatura, con quién la ha hecho arriba y lo que se puede hacer al pie, y en las demás, un renglón por persona o por cosa hecha. Lo que a alguien le falta va a lápiz. Los botones llevan el borde de 1 px y claro, porque hay uno por renglón, y lo que se elige entre pocas va en una sola pieza. La ficha de una persona lleva su DNIA encima de la mesa y, al lado, un renglón por dato, con su botón al final: lo que se rellena, lo que se pregunta antes de hacer algo y lo que ha pasado salen en ese mismo renglón. Las barras de la actividad van en `--verde`, sin leyenda: cada fila lleva su nombre y su total. El inicio empieza por lo que hay por hacer, en `--amarillo` mientras quede algo, y después van las cifras, cada una con su línea. Lo que ha llegado y no se ha mirado lleva su número en `--amarillo` en el menú, como los avisos en la barra de la web, y «Nueva» en su renglón. No lleva `Titular`, la barra ni el pie: es para trabajar. En el móvil, las cuatro secciones que más se usan van abajo, como las de la web, y «Más» abre el menú entero encima |
 | La que no existe o se rompe | Solo la mesa: qué ha pasado, a todo el ancho, y un botón para seguir. Es `<Perdido titulo="…">`, de [`Perdido.jsx`](src/componentes/comun/Perdido.jsx) |
 

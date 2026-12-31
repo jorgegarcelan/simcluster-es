@@ -2,7 +2,7 @@
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { createCanvas } from '@napi-rs/canvas'
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
 import * as almacen from '../desarrollo/almacen.mjs'
 import { sql, vacia } from './base.mjs'
 import './pinta.mjs'
@@ -23,6 +23,12 @@ test('cada página lleva la suya, que mide lo que pide X y no lleva a nadie', as
     const c = await cabeza(p), [{ url, alt, width, height }] = c.openGraph.images; assert.match(url, new RegExp(`^/${p}/${i}\\.png(\\?v=[\\w-]+)?$`)); assert.ok(alt, p); assert.deepEqual([width, height, c.twitter.card], [1200, 630, 'summary_large_image'])
     assert.doesNotMatch(JSON.stringify(c), /\bana\b/, p); const r = await l[p].GET(); assert.equal(r.headers.get('content-type'), 'image/png'); await mide(r, p)
   }
+})
+
+// Si falta una, el dibujo sale con otra cualquiera y nadie avisa
+test('están todas las letras que piden los dibujos', async () => {
+  const D = await import('../src/lib/comun/dnia.js')
+  for (const l of ['VERSAL', 'TITULAR', 'LISA', 'TEXTO', 'FIRMA']) { const [, nombre] = /^"(.+?)"/.exec(D[l]); assert.ok(GlobalFonts.has(nombre), `falta ${nombre}`) }
 })
 
 test('la dirección cambia cuando cambia lo que se ve', async () => {

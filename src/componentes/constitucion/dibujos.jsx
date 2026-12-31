@@ -82,7 +82,7 @@ function Sobre({ todo }) {
 const Letra = () => (
   <div className={css.letra}>
     <div className={css.muestra}><span>Ñ</span><span>ñ</span></div>
-    <p className={css.nombre}>Special Gothic Expanded One</p>
+    <p className={css.nombre}>Buril</p>
     <p className={css.abecedario}>ABCDEFGHIJKLMN ÑOPQRSTUVWXYZ abcdefghijklmn ñopqrstuvwxyz 0123456789 +−</p>
     <p className={css.tampon}>No tocar</p>
   </div>

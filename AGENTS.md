@@ -20,7 +20,7 @@ Esta es la web de la República del Simcluster, un país ficticio que hace la ge
 
 ## Dónde está cada cosa
 
-- `src/app`: las páginas y las rutas. Son `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/citaciones`, `/hoja-de-ruta`, `/que-es`, `/embajadas`, `/perfil`, `/administracion`, `/u/…` y `/api/…`.
+- `src/app`: las páginas y las rutas. Son `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/citaciones`, `/hoja-de-ruta`, `/que-es`, `/marca`, `/embajadas`, `/perfil`, `/administracion`, `/u/…` y `/api/…`.
 - `src/componentes`: lo que se ve, con una carpeta por página y su CSS Module dentro. En `diseno`, las variables del CSS y las piezas comunes. En `comun`, lo demás que usan varias: la barra, el pie, el retrato y la sesión.
 - `src/lib/servidor`: las reglas y los datos. Ningún componente puede importarla: ahí están las claves y la base de datos.
 - `src/lib/comun`: lo que usan el servidor y el navegador. El mapa, los retratos, el DNIA, el dinero, las provincias, los concursos, los artículos de la Constitución y las etapas.
@@ -40,7 +40,7 @@ No lo cambies de paso, aunque parezca una mejora. Si la tarea lo pide, dilo en l
 - El voto de un concurso es secreto, también para quien administra: la web solo da el recuento. Quien pide salir se va con sus ideas, sus firmas, su candidatura y su voto.
 - El `id` de una etapa, de un concurso o de un artículo de la Constitución no cambia nunca: con él se guardan las ideas, los votos y las enmiendas.
 - Una migración que ya está en `main` no se toca. Se añade la siguiente, y solo añade cosas: lo que sobra se quita en otra PR posterior.
-- La bandera, el mapa y la tipografía de los titulares, Special Gothic Expanded One.
+- La bandera, el mapa y la tipografía de los titulares, Buril, que es nuestra. [Cuál va en cada sitio](DESIGN.md#22-letras).
 
 Lo que `src/lib/comun/etapas.js` tiene en `decidir` está sin decidir. No lo programes sin que te lo pidan.
 
