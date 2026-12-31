@@ -3,16 +3,18 @@
 .vacia .silueta{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:5 5}
 .silueta path{vector-effect:non-scaling-stroke}
 
-/* Todas */
-.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.cartas a{--texto:var(--tinta);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;height:100%;min-height:76px;padding:12px 16px;border:1px solid var(--filo);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--papel-claro);color:var(--texto);text-decoration:none}
+/* Todas, en dos tableros: donde vive alguien, con su puesto, y las que están por estrenar, con la forma y el nombre */
+.cartas{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.vacias{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cartas a{--texto:var(--tinta);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;height:100%;min-height:84px;padding:12px var(--sep-2);color:var(--texto);text-decoration:none}
+.cartas a:focus-visible{outline-offset:-4px}
 .cartas a:hover{background:var(--blanco)}
 .cartas .silueta{width:44px;height:52px}
 .cartas b{display:block;font:400 var(--t-lectura)/1.1 var(--letra-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
 .cartas span span{display:block;margin-top:4px;font-size:var(--t-nota);line-height:1.3}
 .cartas em{align-self:start;font:400 var(--t-lectura)/1.1 var(--letra-titular)}
-.cartas a.vacia{border:1px dashed var(--linea);background:var(--claro)}
-.cartas a.vacia:hover{border-color:var(--texto);background:var(--blanco)}
+.vacias a{grid-template-columns:32px minmax(0,1fr);min-height:60px}
+.vacias .silueta{width:32px;height:36px}
 .cartas a.mia{--texto:var(--tinta);background:var(--amarillo)}
 .cartas a.mia:hover{background:var(--amarillo-claro)}
 .cartas .mia .silueta{fill:var(--tinta)}
@@ -34,12 +36,13 @@
 .rayas{position:absolute;width:0;height:0}
 
 /* El censo en una columna y lo demás en otras dos. Con mucha gente, el censo va antes y a lo ancho */
-.columnas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.columnas>div{display:flex;flex-direction:column;gap:12px}
+.columnas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.columnas>div{display:flex;flex-direction:column}
+.columnas>div>*{box-shadow:0 -1px var(--raya)}
 .columnas>div>:last-child{flex:1}
 .muchas{grid-template-columns:repeat(2,minmax(0,1fr))}
 .muchas>:first-child{grid-column:1/-1}
-.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .censo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0 var(--sep-2)}
 .censo a,.libre{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;min-height:62px;margin:0 -8px;padding:8px;border-radius:var(--radio);text-decoration:none}
 .censo a:hover{background:var(--blanco)}
@@ -70,8 +73,11 @@
   .forma .silueta{height:150px}
   .libre~.libre~.libre{display:none}
   .cartas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cartas a{grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start}
-  .cartas a>span{grid-area:2/1/3/3}
-  .cartas .silueta{width:44px;height:44px}
+  .cartas a{padding:12px}
+  .cartas:not(.vacias) a{grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start}
+  .cartas:not(.vacias) a>span{grid-area:2/1/3/3}
+  .cartas:not(.vacias) .silueta{width:44px;height:44px}
+  .vacias a{grid-template-columns:28px minmax(0,1fr);gap:8px;min-height:52px;padding:8px}
+  .vacias .silueta{width:28px;height:32px}
 }
 @media(max-width:620px){.cartas b{font-size:var(--t-nota);letter-spacing:-.04em}}

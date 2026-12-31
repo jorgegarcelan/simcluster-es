@@ -14,7 +14,7 @@ export function Bases({ c }) {
   return (
     <section aria-labelledby="bases">
       <div className={panel.rotulo}><h2 id="bases" className={css.titulo}>Bases del concurso</h2></div>
-      <div className={css.bases}>
+      <div className={`${panel.tablero} ${css.bases}`}>
         <section className={`${panel.tarjeta} ${css.pasos}`}>
           <h3>Cómo presentarse</h3>
           <ol>{pasos(c).map(p => <li key={p}>{p}</li>)}</ol>

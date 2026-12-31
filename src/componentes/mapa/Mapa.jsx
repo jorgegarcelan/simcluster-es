@@ -8,12 +8,12 @@ import { Busca } from './Busca.jsx'
 import { Caras } from './Caras.jsx'
 import { Censo } from './Censo.jsx'
 import { Ficha } from './Ficha.jsx'
-import { DIBUJOS, embajadas, FALTA, FUERA, nombre, RAROS, SITIOS, VISTA } from './provinciasDelMapa.js'
-import { Rotulos, Tierra } from './Territorio.jsx'
+import { DIBUJOS, embajadas, ESTRECHA, FALTA, FUERA, mueve, nombre, RAROS, SITIOS, VISTA } from './provinciasDelMapa.js'
+import { Lienzo, Rotulos, Tierra } from './Territorio.jsx'
 import css from './mapa.module.css'
 
 const raro = p => RAROS.indexOf(p), varias = (n, una, otras) => n === 1 ? una : otras
-const ESTRECHO = '(max-width:860px)', LIENZO = { viewBox: `${VISTA.x} ${VISTA.y} ${VISTA.w} ${VISTA.h}` }
+const ESTRECHO = '(max-width:860px)', RECORTADO = '(max-width:700px)' // hasta dónde llega la hoja que sube desde abajo, y desde dónde va el dibujo recortado
 
 function resume(por) {
   const fuera = por.get(FUERA) ?? [], lejos = fuera.length, abiertas = embajadas(fuera.filter(g => g.e)).length, sin = por.get(FALTA)?.length ?? 0, ids = [...por.keys()].filter(p => !RAROS.includes(p)), n = ids.length, dentro = ids.reduce((s, p) => s + por.get(p).length, 0)
@@ -27,7 +27,7 @@ function resume(por) {
 
 // El mapa de la gente. Lo que se mira va en la dirección (/mapa?p=28), para poder compartirlo
 export function Mapa() {
-  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [busco, ponBusco] = useState(''), [pais, ponPais] = useState(''), [letras, ponLetras] = useState(false), [cerca, ponCerca] = useState(false), [llega, ponLlega] = useState(null)
+  const [gente, ponGente] = useState(null), [falla, ponFalla] = useState(false), [ahora, ponAhora] = useState(''), [busco, ponBusco] = useState(''), [pais, ponPais] = useState(''), [letras, ponLetras] = useState(false), [cerca, ponCerca] = useState(false), [entera, ponEntera] = useState(false), [llega, ponLlega] = useState(null)
   const mia = useYo(), svg = useRef(null), marco = useRef(null), vuelo = useRef(null), tocado = useRef(false)
   const turnos = useRef(new Map()), cuando = g => turnos.current.get(g.a) ?? 0 // en qué momento de la entrada sale cada cual, de 0 a 1. Quien llegue después no espera
   const soyYo = g => mismaArroba(g.a, mia?.a)
@@ -65,18 +65,15 @@ export function Mapa() {
   }
   useEffect(() => { const f = e => { if (e.key === 'Escape' && ahora) cierra() }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [ahora])
 
-  // En el ordenador, el mapa se acerca a la provincia elegida. En el móvil ya es más ancho que la pantalla: se arrastra, y al elegir va hasta ella
+  // El mapa se acerca a la provincia elegida. En el móvil, además, sube hasta la barra, porque la hoja de la provincia tapa la mitad de abajo
   useLayoutEffect(() => {
     const coloca = () => {
-      const v = vuelo.current, m = marco.current, s = v.offsetWidth / VISTA.w, c = document.getElementById(`p${ahora || '28'}`).getBBox(), x = (c.x + c.width / 2 - VISTA.x) * s, y = (c.y + c.height / 2 - VISTA.y) * s
-      const estrecho = matchMedia(ESTRECHO).matches; ponCerca(!!ahora && !estrecho)
-      if (estrecho) {
-        v.style.transform = ''; const behavior = tocado.current && !quieto() ? 'smooth' : 'instant'; if (!ahora && tocado.current) return
-        m.scrollTo({ left: v.offsetLeft + x - m.clientWidth / 2, behavior }); if (ahora) scrollTo({ top: m.getBoundingClientRect().top + scrollY + y - innerHeight * .24, behavior })
-      } else {
-        const k = ahora && Math.min(RAROS.includes(ahora) ? 1.8 : 3, Math.max(1.6, Math.min(v.offsetWidth * .4 / (c.width * s), v.offsetHeight * .42 / (c.height * s))))
-        v.style.transform = ahora ? `translate(${v.offsetWidth / 2 - x * k}px,${v.offsetHeight / 2 - y * k}px) scale(${k})` : ''
-      }
+      const v = vuelo.current, estrecho = matchMedia(ESTRECHO).matches, corta = matchMedia(RECORTADO).matches; ponEntera(corta); ponCerca(!!ahora); if (!ahora) { v.style.transform = ''; return }
+      const { x: vx, y: vy, w } = corta ? ESTRECHA : VISTA, [dx, dy, t] = corta ? mueve(ahora) : [0, 0, 1], s = v.offsetWidth / w, c = document.getElementById(`p${ahora}`).getBBox(), x = ((c.x + c.width / 2) * t + dx - vx) * s, y = ((c.y + c.height / 2) * t + dy - vy) * s
+      // De cerca, la letra tiene que poder leerse también en una pantalla estrecha
+      const k = corta ? 1.42 / s : Math.min(RAROS.includes(ahora) ? 1.8 : 3, Math.max(1.6, Math.min(v.offsetWidth * .4 / (c.width * s), v.offsetHeight * .42 / (c.height * s))))
+      v.style.transform = `translate(${v.offsetWidth / 2 - x * k}px,${v.offsetHeight * (estrecho ? .36 : .5) - y * k}px) scale(${k})`
+      if (estrecho) scrollTo({ top: marco.current.getBoundingClientRect().top + scrollY - 72, behavior: tocado.current && !quieto() ? 'smooth' : 'instant' })
     }
     let ancho = innerWidth // en el móvil, el alto cambia al esconderse la barra del navegador, y ahí no hay que mover nada
     const otra = () => { if (innerWidth === ancho && matchMedia(ESTRECHO).matches) return; ancho = innerWidth; coloca() }
@@ -91,13 +88,11 @@ export function Mapa() {
       <div className={css.tablero}>
         <Busca gente={gente} por={por} elige={mira} />
         <div className={css.marco} ref={marco} onClick={e => mira(e.target.closest('[data-p]')?.dataset.p ?? '')} onPointerOver={alza} onPointerLeave={alza}>
-          <div className={css.vuelo} ref={vuelo}>
-            <svg {...LIENZO} ref={svg} role="img" aria-label="Mapa de las 52 provincias, con la foto de quien vive en cada una. Para verlas todas, elige una en la lista o búscala.">
-              <Tierra por={por} elegida={ahora} soyYo={soyYo} cuando={cuando} cerca={cerca} />
-              <Rotulos key={`r${cerca}`} por={por} elegida={ahora} soyYo={soyYo} cerca={cerca} />
-              {letras && <Caras key={`c${cerca}`} svg={svg} por={por} soyYo={soyYo} cuando={cuando} cerca={cerca} />}
-            </svg>
-          </div>
+          <Lienzo vuelo={vuelo} className={css.vuelo} ref={svg} aria-label="Mapa de las 52 provincias, con la foto de quien vive en cada una. Para verlas todas, elige una en la lista o búscala.">
+            <Tierra por={por} elegida={ahora} soyYo={soyYo} cuando={cuando} cerca={cerca} />
+            <Rotulos key={`r${cerca}`} por={por} elegida={ahora} soyYo={soyYo} cerca={cerca} conFotos />
+            {letras && <Caras key={`c${cerca}${entera}`} svg={svg} por={por} soyYo={soyYo} cuando={cuando} cerca={cerca} entera={entera && !cerca} />}
+          </Lienzo>
           {llega && <Llega key={llega.a} g={llega} mira={mira} quita={() => ponLlega(null)} />}
         </div>
         <section className={`hoja ${css.lista} ${gente && ahora ? css.tapada : ''}`} aria-label="Dónde vive la gente">

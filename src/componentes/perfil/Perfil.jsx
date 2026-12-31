@@ -1,10 +1,10 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { sitio } from '../../lib/comun/embajadas.js'
+import { cuentas } from '../../lib/comun/panel.js'
 import { visados } from '../../lib/comun/visados.js'
-import { Avisos } from '../comun/Avisos.jsx'
-import { useAvisosAqui } from '../comun/avisos.js'
+import { pideTodo, reparte } from '../comun/buzon.js'
 import { guarda } from '../comun/guarda.js'
 import { inclina } from '../comun/inclina.js'
 import { trae } from '../comun/participa.js'
@@ -13,21 +13,22 @@ import { Firma } from '../diseno/Firma.jsx'
 import { HasAbierto } from '../embajadas/HasAbierto.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
 import { NOTAS, useLista } from '../portada/useLista.jsx'
+import { Buzon } from './Buzon.jsx'
+import { Cifras } from './Cifras.jsx'
 import { Obra } from './Obra.jsx'
 import { Pasaporte } from './Pasaporte.jsx'
 import { Tramites } from './Tramites.jsx'
 import { Visados } from './Visados.jsx'
 import css from './perfil.module.css'
 
-// Solo en el tuyo, porque los que salen aquí dejan de contar en la barra. Que falta votar ya lo dicen los huecos
-function Nuevos() { return <Avisos l={useAvisosAqui().filter(x => ['votos', 'gana', 'cierra'].includes(x.que))} enlaza className={css.avisos} /> }
-
-// El perfil es un pasaporte: el DNIA en una página y, en la otra, un visado por cada cosa que se ha hecho. ajena: el de otra persona, en /u/arroba-código; sin ella, el tuyo, en /perfil
+// Tu página: el buzón, el pasaporte, tus cifras, lo que has presentado y los trámites. ajena: la de otra persona, en /u/arroba-código, que es solo su pasaporte y lo que ha presentado
+// El pasaporte lleva el DNIA en una página y, en la otra, un visado por cada cosa que se ha hecho
 export function Perfil({ ajena = null }) {
   const lista = useLista(ajena), { r, otra, conocida, sabe } = lista, g = r ?? otra, propio = !!r, lienzo = useRef(null)
   const [todo, ponTodo] = useState({}), [falla, ponFalla] = useState(false), conX = !!r?.j
-  const pide = () => { ponFalla(false); Promise.all(['concursos', 'ideas'].map(que => trae(que, conX))).then(l => ponTodo(Object.assign({}, ...l)), () => ponFalla(true)) }
+  const pide = () => { ponFalla(false); (propio ? pideTodo(conX) : Promise.all(['concursos', 'ideas'].map(que => trae(que))).then(l => Object.assign({}, ...l))).then(ponTodo, () => ponFalla(true)) }
   useEffect(() => { if (g && sabe) pide() }, [g?.a, conX, sabe])
+  const c = useMemo(() => propio && todo.gente ? cuentas(todo) : null, [propio, todo]); useEffect(() => { if (c) reparte(r, todo) }, [c, r])
 
   const pagina = g && <>
     <div className={css.dnia} {...inclina}><div><Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /></div></div>
@@ -56,18 +57,22 @@ export function Perfil({ ajena = null }) {
           <button className="boton" type="button" onClick={lista.cuenta}>Contarlo en X</button>
           <button className="boton hueco" type="button" onClick={() => guarda(lienzo.current, `dnia-${r.a}`)}>Guardar el DNIA</button>
         </fieldset>}
+        {propio && r.sitio && <div className={css.acciones}><a className="boton" href="#sitio">Decir dónde vives</a></div>}
       </Cabecera>
       <div className={css.cuerpo}>
-        {propio && <><p role="status" className={css.dicho}>{lista.dicho}</p><HasAbierto e={lista.recien} /><Nuevos /></>}
-        <Pasaporte abierto={!!g} n={g?.n} solicita={solicita} izquierda={pagina} derecha={g && <>
+        {propio && <><p role="status" className={css.dicho}>{lista.dicho}</p><HasAbierto e={lista.recien} /><Buzon g={r} falla={falla} pide={pide} /></>}
+        <div className={css.libro} id={propio ? 'pasaporte' : undefined}><Pasaporte abierto={!!g} n={g?.n} solicita={solicita} izquierda={pagina} derecha={g && <>
           <h2>Visados</h2>
           <Visados l={visados(g, todo, propio)} a={g.a} />
           {falla && <p className={css.falla} role="status">No se ha podido cargar todo lo que {propio ? 'has' : 'ha'} hecho. <button className="enlace" type="button" onClick={pide}>Probar otra vez</button></p>}
-        </>} />
-        {g && !propio && !conocida && <div className={`hoja ${css.pide}`}>{solicita}</div>}
+        </>} /></div>
+        {g && !propio && <div className={css.aparte}>{!conocida && <div className={css.pide}>{solicita}</div>}<Obra g={g} todo={todo} /></div>}
       </div>
-      {propio && <Tramites lista={lista} />}
-      {g && <Obra g={g} propio={propio} todo={todo} />}
+      {propio && <div className={css.partes}>
+        <div className={c || falla ? undefined : css.contando}>{c && <Cifras g={r} c={c} concursos={todo.concursos} />}</div>
+        <Obra g={g} propio falla={falla} todo={todo} />
+        <Tramites lista={lista} />
+      </div>}
     </main>
   )
 }

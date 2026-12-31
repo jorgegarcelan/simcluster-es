@@ -94,7 +94,6 @@
 .capas span{display:inline-flex;align-items:center;gap:8px;min-height:var(--boton);padding:0 16px 0 12px;border:1px solid currentColor;border-radius:var(--radio-boton)}
 .capas input:checked+span{border-color:var(--blanco);background:var(--blanco);color:var(--tinta)}
 .capas input:focus-visible+span{outline:3px solid var(--blanco);outline-offset:2px}
-.marco svg{display:block;width:100%;height:auto}
 .nota{font-size:var(--t-nota)}
 .mapa .nota{position:absolute;right:var(--sep-3);bottom:var(--sep-2);max-width:20em;text-align:right}
 .lado{display:flex;flex-direction:column;padding-top:var(--sep-3);background:var(--papel-claro);scroll-margin:16px}
@@ -192,11 +191,8 @@
   .haz svg{display:none}
   .muro{grid-template-columns:repeat(10,minmax(0,1fr))}
   .capas span{gap:4px;padding:0 12px 0 8px;font-size:var(--t-nota)}
-  /* El mapa es más ancho que la pantalla y se arrastra, como en la portada */
   .mapa{padding:16px 0}
   .mapa :is(.capas,.nota){position:static;flex-direction:row;margin:0 16px;text-align:left}
-  .marco{overflow-x:auto;scrollbar-width:none}
-  .marco svg{width:820px}
   .lado{padding-top:16px}
   .lado>:first-child{margin:0 16px}
   .plazas li{grid-template-columns:22px minmax(0,1fr)}

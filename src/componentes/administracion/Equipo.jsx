@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DA, puede, ROLES } from '../../lib/comun/equipo.js'
 import { fallo, manda, trae } from '../comun/participa.js'
 import { Retrato } from '../comun/Retrato.jsx'
+import { Cabeza } from './Cabeza.jsx'
 import { Lupa, Titulo } from './Cosa.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
@@ -21,13 +22,14 @@ export function Equipo({ yo }) {
   }
   const persona = g => <Persona key={g.n} g={g} pon={da && g.n !== yo.n ? pon : null} />
   return <>
-    <h1>Equipo</h1>
-    <fieldset aria-disabled={ocupado}>
-      {da && <><Busca equipo={r} persona={persona} /><p ref={aviso} tabIndex={-1} role="status" className={css.aviso}>{dice}</p></>}
-      <section className={`hoja ${css.papel}`} aria-labelledby="quienes">
+    <Cabeza de="nosotros" titulo="Equipo" />
+    {da && <p ref={aviso} tabIndex={-1} role="status" className={css.aviso}>{dice}</p>}
+    <fieldset className={css.tablero} aria-disabled={ocupado}>
+      <section className={`hoja ${css.papel} ${da ? css.ancho : css.todo}`} aria-labelledby="quienes">
         <Titulo id="quienes" icono="gente">Quién lleva la web</Titulo>
         {!r || falla ? <Estado falla={falla} r={r} pide={pide} /> : <ul className={css.gente}>{r.equipo.map(persona)}</ul>}
       </section>
+      {da && <Busca equipo={r} persona={persona} />}
     </fieldset>
   </>
 }
@@ -46,7 +48,7 @@ function Busca({ equipo, persona }) {
       <p>Quien modera retira ideas, enmiendas y candidaturas. Un admin, además, cambia los datos de las personas y las quita o las veta.</p>
       <Lupa nombre="Arroba o número del DNIA" vale={texto} pon={ponTexto} />
       <p role="status" className={css.dice}>{l === false ? 'No se ha podido buscar. Prueba otra vez.' : l && !l.length ? 'No hay nadie así en la lista.' : ''}</p>
-      {l?.length > 0 && <ul className={css.gente}>{l.map(persona)}</ul>}
+      {l?.length > 0 && <ul className={`${css.gente} ${css.estrecha}`}>{l.map(persona)}</ul>}
     </section>
   )
 }

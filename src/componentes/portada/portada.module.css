@@ -45,7 +45,6 @@
 .mapa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,10fr);gap:0 var(--sep-2);align-items:center;padding:var(--sep-3) calc(.5*var(--lado)) var(--sep-5) var(--lado);overflow:clip}
 .mapa h2{font-size:var(--t-titulo-1);line-height:.95;text-wrap:balance}
 .mapa p{font-size:var(--t-lectura);line-height:1.4;margin:20px 0 24px;min-height:2.8em}
-.mapa svg{display:block;width:100%;height:auto;overflow:visible}
 
 /* El documento, a dos columnas: lo que es, y los artículos que se están votando */
 @media(min-width:1001px){
@@ -71,7 +70,6 @@
   .dinero{margin:0 auto}
   .mapa{grid-template-columns:minmax(0,1fr);gap:20px;padding-right:var(--lado)}
   .mapa p{margin:12px 0 20px}
-  .marco{margin:0 calc(-1*var(--lado));overflow-x:auto;scrollbar-width:none}
-  .mapa svg{width:980px;overflow:hidden}
+  .marco{margin:0 calc(-1*var(--lado))}
 }
 @media (prefers-reduced-motion:reduce){.dnia>div{transition:none}}

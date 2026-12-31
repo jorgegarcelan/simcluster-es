@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Icono } from '../diseno/Icono.jsx'
 import { alPanel } from './alPanel.js'
 import { apunta, useAvisos } from './avisos.js'
+import { useSinAbrir } from './buzon.js'
 import { trae } from './participa.js'
 import { Retrato } from './Retrato.jsx'
 import { useYo } from './sesion.js'
@@ -25,7 +26,7 @@ export const seccionDe = ruta => SECCIONES.find(([, , l]) => l.some(([r]) => act
 
 // En todas las páginas: la bandera, las secciones, cada una con su icono, y tu carné. El menú de cada sección es un popover del navegador: se cierra con Escape o pulsando fuera, y con el ratón se abre al pasar
 export function Barra() {
-  const ruta = usePathname(), g = useYo(), dentro = !!g?.j, raiz = useRef(null), espera = useRef(0), conRaton = useRef(null), [vistas, ponVistas] = useState([]), nuevos = useAvisos()?.filter(x => x.nuevo).length ?? 0
+  const ruta = usePathname(), g = useYo(), dentro = !!g?.j, raiz = useRef(null), espera = useRef(0), conRaton = useRef(null), [vistas, ponVistas] = useState([]), nuevos = useAvisos()?.filter(x => x.nuevo).length ?? 0, cartas = useSinAbrir(g)
   const [seccion] = seccionDe(ruta) ?? [], casa = ruta === '/'
   useEffect(() => { if (g !== undefined) trae('concursos', dentro).then(apunta, () => {}) }, [g === undefined, dentro])
   const cierra = () => { clearTimeout(espera.current); for (const m of raiz.current.querySelectorAll(':popover-open')) m.hidePopover() }
@@ -51,7 +52,7 @@ export function Barra() {
             </div>
           )
         })}</nav>
-        {g ? <Link className={css.yo} href="/perfil" aria-current={actual(ruta, '/perfil')} aria-label={`Tu perfil, @${g.a}`}><Retrato de={g} width="32" height="40" /><span>@{g.a}</span></Link>
+        {g ? <Link className={css.yo} href="/perfil" aria-current={actual(ruta, '/perfil')} aria-label={`Tu página, @${g.a}${cartas ? cartas === 1 ? ', una carta sin abrir' : `, ${cartas} cartas sin abrir` : ''}`}><i><Retrato de={g} width="32" height="40" />{cartas > 0 && <b aria-hidden="true">{cartas > 99 ? '99+' : cartas}</b>}</i><span>@{g.a}</span></Link>
           : g === null && <a className={`boton ${css.entra}`} href="/api/x">Entrar con X</a>}
       </div>
     </header>

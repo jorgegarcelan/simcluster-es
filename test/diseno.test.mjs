@@ -47,7 +47,7 @@ test('quien cambia el color, la sombra o las esquinas de una hoja o de la mesa l
 
 // Lo demás son papeles sobre una mesa. La barra lleva un icono por sección
 test('solo las herramientas llevan iconos, menos los de la barra', () => {
-  const HERRAMIENTAS = ['administracion', 'boletin', 'citaciones', 'concursos', 'gente', 'ideas', 'panel', 'provincias'], BARRA = 'src/componentes/comun/Barra.jsx', suya = f => HERRAMIENTAS.includes(f.split(/[\\/]/)[2])
+  const HERRAMIENTAS = ['administracion', 'boletin', 'citaciones', 'concursos', 'gente', 'ideas', 'panel', 'perfil', 'provincias'], BARRA = 'src/componentes/comun/Barra.jsx', suya = f => HERRAMIENTAS.includes(f.split(/[\\/]/)[2])
   assert.deepEqual(globSync('src/componentes/**/*.jsx', { cwd: RAIZ }).filter(f => /from '[^']*\/Icono\.jsx'/.test(lee(f)) && !suya(f)), [BARRA])
   const quienes = GUIA.split('\n').find(l => l.startsWith('5. ')); for (const h of HERRAMIENTAS) assert.ok(quienes.includes(`\`/${h}\``), `la guía no dice que /${h} es una herramienta`)
 })

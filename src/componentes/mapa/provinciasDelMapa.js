@@ -1,6 +1,7 @@
 // Dónde va cada cosa en el mapa. La forma de las provincias sale de src/lib/comun/geo.js; los nombres, de src/lib/comun/provincias.js
 import { embajada, FUERA } from '../../lib/comun/embajadas.js'
 import { GEO } from '../../lib/comun/geo.js'
+import { caja } from '../../lib/comun/provincia.js'
 import { PROVINCIAS } from '../../lib/comun/provincias.js'
 
 export { FUERA }
@@ -16,6 +17,11 @@ export const VISTA = { x: 0, y: 62, w: 1004, h: 684 }
 // Esos dos no salen en el mapa de España: cada uno es una ficha en el Atlántico
 export const DIBUJOS = { ...Object.fromEntries(Object.entries(GEO).map(([id, g]) => [id, g.d])), [FUERA]: 'M34 300h142v84h-142z', [FALTA]: 'M34 196h142v84h-142z' }
 
+// En una pantalla estrecha se ve el mismo dibujo, recortado para que España entera la llene: Canarias se arrima a la Península, por debajo, y las dos fichas de fuera van al este. El recorte lo hace territorio.module.css, con estos mismos números
+export const ESTRECHA = { x: 244, y: 90, w: 756, h: 732 }, ISLAS = ['35', '38']
+// Lo que se mueve cada cosa ahí: [dx, dy, a qué tamaño]
+export const mueve = id => ISLAS.includes(id) ? [230, 92, 1] : RAROS.includes(id) ? [765, 265, 1.2] : [0, 0, 1]
+
 // Cuánto se aclara una provincia según la gente que vive en ella: 0, donde no vive nadie, y 4, donde más
 const DESDE = [1, 3, 6, 12]
 export const nivel = n => DESDE.filter(d => n >= d).length
@@ -30,4 +36,24 @@ export const enElMar = id => !!MAR[id]
 export function rotulo(id, e = 1) {
   const g = GEO[id], [dx, dy] = AJUSTE[id] ?? [0, 0], [x, y, linea] = MAR[id] ?? FICHA[id] ?? [g.x + dx, g.y + dy], lineas = (SITIOS[id][3] ?? nombre(id)).split('|')
   return { x, guia: linea && `M${g.x} ${g.y}L${x} ${y + (y < g.y ? 7 : -11)}`, lineas: lineas.map((texto, i) => ({ texto, y: y + (4 + (i - (lineas.length - 1) / 2) * 12.5) * e })) }
+}
+
+// En una pantalla estrecha no caben los 52 nombres a un tamaño que se lea: salen los que caben con aire alrededor. Primero la elegida, la tuya y las cinco con más gente y, después, las que son tan anchas como su nombre. Los demás se leen al acercarse. conFotos: si además van las fotos, que entonces caben menos
+export const LETRA = 24
+const ancha = t => [...t].reduce((n, c) => n + (/[MmWw@]/.test(c) ? .9 : /[ILijl.,/ ]/.test(c) ? .34 : /[A-ZÁÉÍÓÚÑ]/.test(c) ? .7 : .58), 0) * LETRA
+const PRUEBA = [0, -14, 14, -26, 26]
+export function losQueCaben(por, elegida, tuya, conFotos = false) {
+  const fijas = new Set([elegida, tuya, ...[...por].filter(([id]) => GEO[id]).sort((a, b) => b[1].length - a[1].length).slice(0, 5).map(([id]) => id)]), [ax, ay] = conFotos ? [30, 22] : [16, 12]
+  const area = id => { const { w, h } = caja(id); return w * h }, orden = Object.keys(GEO).sort((a, b) => (b === elegida) - (a === elegida) || (b === tuya) - (a === tuya) || (por.get(b)?.length ?? 0) - (por.get(a)?.length ?? 0) || area(b) - area(a))
+  const puestos = []
+  for (const id of orden) {
+    const lineas = (SITIOS[id][3] ?? nombre(id)).split('|'), [dx, dy] = mueve(id), w = Math.max(...lineas.map(ancha)), h = LETRA * lineas.length; if (!fijas.has(id) && w > caja(id).w * (conFotos ? 1.1 : 1.4)) continue
+    const { x, y, w: vw, h: vh } = ESTRECHA, mar = [...ISLAS, '07'].includes(id), [mx, my] = mar ? MAR[id] : [GEO[id].x, GEO[id].y], cx = Math.max(x + w / 2 + 6, Math.min(x + vw - w / 2 - 6, mx + dx)) // las islas llevan su nombre en el mar
+    for (const sube of PRUEBA) {
+      const c = { id, x: cx - w / 2, y: my + dy + sube - h / 2, w, h, mar }; if (c.y < y || c.y + h > y + vh) continue
+      if (puestos.some(p => c.x < p.x + p.w + ax && p.x < c.x + c.w + ax && c.y < p.y + p.h + ay && p.y < c.y + c.h + ay)) continue
+      puestos.push({ ...c, cx, lineas: lineas.map((texto, i) => ({ texto, y: c.y + LETRA * (i + .8) })) }); break
+    }
+  }
+  return puestos
 }

@@ -6,8 +6,10 @@ import { domicilio } from '../../lib/comun/embajadas.js'
 import { puede, ROLES } from '../../lib/comun/equipo.js'
 import { FUNDACION } from '../../lib/comun/panel.js'
 import { inclina } from '../comun/inclina.js'
+import { Icono } from '../diseno/Icono.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
 import { Domicilio } from '../portada/Provincias.jsx'
+import { Cabeza } from './Cabeza.jsx'
 import { Candidatura } from './Concursos.jsx'
 import { Titulo, useHaz, useRetira } from './Cosa.jsx'
 import { cuandoFue, Hechos } from './Hecho.jsx'
@@ -20,15 +22,14 @@ import css from './panel.module.css'
 
 const dia = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), junta = new Intl.ListFormat('es')
 
-// Volver a la lista tal como estaba y pasar a la anterior o a la siguiente de las que salían, que vienen en la dirección
-function Vuelve({ n, todas }) {
+// Quién es, volver a la lista tal como estaba y pasar a la anterior o a la siguiente de las que salían, que vienen en la dirección
+function Arriba({ n, todas, g }) {
   const f = Object.fromEntries(useSearchParams()), q = enDireccion(f), l = filtra(todas, f), i = l.findIndex(g => g.n === n), grupo = f.quienes && QUIENES[f.quienes]?.[0]
   const va = (g, texto) => g && <Link className="boton hueco" href={`/administracion/personas/${g.n}${q}`} prefetch={false}>{texto}<span className="oculto">, @{g.a}</span></Link>, [antes, sigue] = vecinas(l, n)
   return (
-    <div className={css.vuelve}>
-      <Link href={`/administracion/personas${q}`}>Volver a Personas</Link>
+    <Cabeza de="pais" titulo={g ? `@${g.a}` : `DNIA ${n}`} dice={g && `DNIA ${g.n}`} antes={<Link className={css.vuelve} href={`/administracion/personas${q}`}><Icono de="vuelve" />Volver a Personas</Link>}>
       {(antes || sigue) && <nav aria-label="Pasar a otra persona"><span>{grupo && `${grupo}: `}{i < 0 ? `${grupo ? 'quedan' : 'Quedan'} ${l.length}` : `${i + 1} de ${l.length}`}</span>{va(antes, 'Anterior')}{va(sigue, 'Siguiente')}</nav>}
-    </div>
+    </Cabeza>
   )
 }
 
@@ -43,28 +44,27 @@ export function Ficha({ yo, n, ahora }) {
   const suya = useTrae(`personas?n=${n}`), suyos = useTrae(puede(yo.rol, 'registro') && `registro?sobre=${n}`), lista = useTrae('personas'), [ida, ponIda] = useState(''), aviso = useRef(null), { r } = suya, g = r?.persona
   const pide = () => Promise.all([suya.pide(), suyos.pide(), lista.pide()]), [retiraIdea, avisoIdeas] = useRetira('ideas', pide), [retiraCandidatura, avisoCandidaturas] = useRetira('concursos', pide), [recupera, avisoHechos] = useHaz('administracion/ideas', 'PUT', pide)
   useEffect(() => { if (ida) aviso.current.focus() }, [ida])
-  const vuelve = <Vuelve n={n} todas={lista.r?.personas ?? []} />
-  if (ida || !g || suya.falla) return <>{vuelve}<h1>DNIA {n}</h1><section className={`hoja ${css.papel}`} aria-label="Ficha">{ida ? <p ref={aviso} tabIndex={-1} role="status" className={css.ida}>{ida}</p> : <Estado falla={suya.falla} r={r} pide={suya.pide} nada="No hay nadie con ese número. Puede que se haya ido de la lista." />}</section></>
+  const falta = ida || !g || suya.falla, arriba = <Arriba n={n} todas={lista.r?.personas ?? []} g={falta ? null : g} />
+  if (falta) return <>{arriba}<section className={`hoja ${css.papel}`} aria-label="Ficha">{ida ? <p ref={aviso} tabIndex={-1} role="status" className={css.ida}>{ida}</p> : <Estado falla={suya.falla} r={r} pide={suya.pide} nada="No hay nadie con ese número. Puede que se haya ido de la lista." />}</section></>
   const { ideas, candidaturas } = r, hechos = suyos.r?.hechos ?? []
   return <>
-    {vuelve}
-    <div className={css.titulo}><h1>@{g.a}</h1><p>DNIA {g.n}</p></div>
+    {arriba}
     <div className={css.ficha}><Carne g={g} /><Datos key={g.n} g={g} yo={yo} ideas={ideas.length} candidaturas={candidaturas.length} pide={pide} seFue={ponIda} /></div>
-    {avisoCandidaturas}
-    {candidaturas.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="presentado">
-      <Titulo id="presentado" icono="concursos">Lo que ha presentado</Titulo>
-      <ul className={`${css.cosas} ${css.suyas}`}>{candidaturas.map(x => <Candidatura key={x.id} x={x} abierto={x.abierto} suya tema={concurso(x.concurso).titulo} retira={retiraCandidatura} />)}</ul>
-    </section>}
-    {avisoIdeas}
-    {ideas.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="propuesto">
-      <Titulo id="propuesto" icono="ideas">Lo que ha propuesto</Titulo>
-      <ul className={`${css.cosas} ${css.suyas}`}>{ideas.map(i => <Idea key={i.id} i={i} suya retira={retiraIdea} />)}</ul>
-    </section>}
-    {avisoHechos}
-    {hechos.length > 0 && <section className={`hoja ${css.papel}`} aria-labelledby="hecho">
-      <Titulo id="hecho" icono="registro">Lo que ha hecho el equipo</Titulo>
-      <Hechos l={hechos} cuando={cuandoFue(ahora)} recupera={recupera} />
-    </section>}
+    {avisoCandidaturas}{avisoIdeas}{avisoHechos}
+    {(candidaturas.length > 0 || ideas.length > 0 || hechos.length > 0) && <div className={css.tablero}>
+      {candidaturas.length > 0 && <section className={`hoja ${css.papel} ${css.todo}`} aria-labelledby="presentado">
+        <Titulo id="presentado" icono="concursos">Lo que ha presentado</Titulo>
+        <ul className={`${css.cosas} ${css.suyas}`}>{candidaturas.map(x => <Candidatura key={x.id} x={x} abierto={x.abierto} suya tema={concurso(x.concurso).titulo} retira={retiraCandidatura} />)}</ul>
+      </section>}
+      {ideas.length > 0 && <section className={`hoja ${css.papel} ${css.todo}`} aria-labelledby="propuesto">
+        <Titulo id="propuesto" icono="ideas">Lo que ha propuesto</Titulo>
+        <ul className={`${css.cosas} ${css.suyas}`}>{ideas.map(i => <Idea key={i.id} i={i} suya retira={retiraIdea} />)}</ul>
+      </section>}
+      {hechos.length > 0 && <section className={`hoja ${css.papel} ${css.todo}`} aria-labelledby="hecho">
+        <Titulo id="hecho" icono="registro">Lo que ha hecho el equipo</Titulo>
+        <Hechos l={hechos} cuando={cuandoFue(ahora)} recupera={recupera} />
+      </section>}
+    </div>}
   </>
 }
 

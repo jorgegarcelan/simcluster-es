@@ -6,7 +6,7 @@ body:has(.panel)>:is(header,footer){display:none}
 .menu a{display:inline-flex;align-items:center;min-height:var(--toque)}
 .menu .casa{gap:12px;padding:0 12px;font:var(--t-texto)/1.1 var(--letra-titular);text-decoration:none}
 .casa:hover{text-decoration:underline}
-.casa img{display:block;width:42px;height:28px;outline:var(--trazo) solid var(--blanco)}
+.casa img{display:block;width:42px;height:28px;border-radius:4px}
 .aMano{display:none}
 .plegado,.abierto{flex:1;display:flex;flex-direction:column}
 .menu nav{margin-top:12px}
@@ -44,16 +44,32 @@ body:has(.panel)>:is(header,footer){display:none}
 .buscador input:focus-visible{outline:none;border-color:currentColor}
 
 /* Lo que es igual en todas las secciones. Los botones van más finos que en la web: aquí hay uno por renglón */
-.cuerpo{padding:var(--sep-3) var(--sep-3) var(--sep-5) var(--sep-2)}
+.cuerpo{padding:12px 12px var(--sep-5)}
+/* El título, de noche, a la par del menú, con el grabado de su sección a la derecha */
+.cabeza{position:relative;z-index:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px var(--sep-3);min-height:128px;padding:var(--sep-3);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);overflow:clip}
+.cabeza::before{content:"";position:absolute;inset:0 0 0 auto;z-index:-1;aspect-ratio:2160/600;background:linear-gradient(to right,var(--noche),transparent 46%),var(--grabado) 50%/cover}
+.cuerpo .cabeza h1{font-size:var(--t-titulo-1)}
+.cabeza div>p{margin-top:8px}
+.cabeza nav{display:flex;align-items:center;gap:8px;padding:8px;border-radius:calc(var(--radio-boton) + 8px);background:var(--noche)}
+.cabeza nav>span{margin:0 8px;font-size:var(--t-nota)}
+.vuelve{display:flex;align-items:center;gap:8px;width:fit-content;min-height:var(--toque);margin-top:-12px;font-weight:600;text-decoration:none}
+.vuelve:hover{text-decoration:underline}
+.vuelve svg{width:16px;height:16px}
+/* Una sección es una sola pieza, como las partes de /panel: las casillas van separadas por un filo, que es la sombra de cada una */
+.tablero{--raya:color-mix(in srgb,var(--tinta) 14%,transparent);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:var(--sep-1);border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--papel-claro);overflow:clip}
+.tablero>*{grid-column:span 5;box-shadow:-1px 0 var(--raya),0 -1px var(--raya)}
+.tablero>.ancho{grid-column:span 7}
+.tablero>.todo{grid-column:1/-1}
+.cuerpo .tablero>:global(.hoja),.cuerpo .cosas.tablero>:global(.hoja),.tablero .cosas>:global(.hoja){margin:0;padding:var(--sep-3);border:0;border-radius:0;box-shadow:-1px 0 var(--raya),0 -1px var(--raya)}
 .cuerpo h1{font-size:var(--t-titulo-2);line-height:1;overflow-wrap:anywhere}
 .cuerpo :global(.boton){min-height:var(--toque);padding:4px 20px}
 .cuerpo :global(.hueco){border-width:1px}
 .titulo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-.titulo:has(>h1+p){align-items:baseline;gap:4px var(--sep-3)}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-1)}
-.cuerpo :global(.hoja){border:1px solid var(--filo);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);box-shadow:none}
-.papel{margin-top:var(--sep-1);padding:var(--sep-2)}
-.cuerpo h1+.papel,.titulo+.papel,.cuerpo h1+fieldset>.papel:first-child{margin-top:var(--sep-2)}
+.cuerpo :global(.hoja){border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);box-shadow:none}
+.papel{margin-top:var(--sep-1);padding:var(--sep-3)}
+.explica{max-width:var(--renglon);font-size:var(--t-nota)}
+.barras~.explica{margin-top:16px}
 .papel h2{display:flex;align-items:center;gap:12px;font-size:var(--t-entrada);line-height:1.1;overflow-wrap:anywhere}
 .papel h2 svg{width:28px;height:28px}
 /* En una tarjeta hay un botón por renglón: con el borde claro no pesan más que lo que dicen */
@@ -71,14 +87,14 @@ body:has(.panel)>:is(header,footer){display:none}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:var(--sep-2)}
 .filtros>select{flex:0 1 14em;width:auto}
 .lupa{position:relative;flex:1 1 18em;max-width:28em}
-.lupa svg{position:absolute;left:16px;top:12px;color:var(--tinta-suave);pointer-events:none}
+.lupa svg{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--tinta-suave);pointer-events:none}
 .lupa input{max-width:none;padding-left:48px}
 .papel .lupa{margin-top:16px}
 .cuerpo :is(input:not([type=radio]),select){border-color:var(--linea)}
 .cuerpo :is(input:not([type=radio]),select):hover{border-color:currentColor}
 /* Los tramos, en una sola pieza */
 .cuerpo fieldset:has(>legend+label>[type=radio]){gap:0;padding:4px;border:1px solid var(--borde);border-radius:var(--radio-boton);background:var(--papel-claro);--fondo:var(--papel-claro);--texto:var(--tinta);color:var(--texto)}
-.cuerpo fieldset:has(>legend+label>[type=radio]) label{min-height:36px;margin:0;padding:4px 16px;border:0;font-weight:600}
+.cuerpo fieldset:has(>legend+label>[type=radio]) label{display:inline-flex;min-height:36px;margin:0;padding:4px 16px;border:0;font-weight:600}
 .cuerpo fieldset:has(>legend+label>[type=radio]) label:hover:not(:has(:checked)){background:var(--encima)}
 
 /* El inicio: lo que hay por hacer, en amarillo mientras quede algo; cuánto hay, cuánto llega cada día y, al lado, lo último y cómo está la web */
@@ -90,18 +106,18 @@ body:has(.panel)>:is(header,footer){display:none}
 .hacer a:hover{background:var(--blanco)}
 .hacer svg:first-child{color:var(--verde)}
 .hacer svg:last-child{margin-left:auto}
-.cifras{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sep-1);margin:var(--sep-1) 0 0;padding:0}
-.cifras li{position:relative;display:flex;flex-direction:column;padding:16px 20px 20px}
+.tablero>.cifras{list-style:none;display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0}
+.cifras li{position:relative;display:flex;flex-direction:column;padding:16px var(--sep-3) 20px;box-shadow:-1px 0 var(--raya),0 -1px var(--raya)}
 .cifras a{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none}
 .cifras a svg{color:var(--verde)}
-.cifras a::after{content:"";position:absolute;inset:0;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina)}
+.cifras a::after{content:"";position:absolute;inset:0}
+.cifras li:hover{background:var(--encima)}
 .cifras li:hover a{text-decoration:underline}
 .cifras a:focus-visible{outline:none}
-.cifras a:focus-visible::after{outline:3px solid currentColor;outline-offset:2px}
+.cifras a:focus-visible::after{outline:3px solid currentColor;outline-offset:-4px}
 .cifras b{display:block;min-height:1em;margin:12px 0 4px;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
 .cifras span{display:block;min-height:1.4em;margin-bottom:12px;font-size:var(--t-nota);line-height:1.4}
 .cifras li>svg{margin-top:auto}
-.dos{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 var(--sep-1);align-items:start}
 .papel .titulo>*{margin-top:0}
 .papel .titulo+*{margin-top:16px}
 .barras{touch-action:pan-y}
@@ -134,10 +150,9 @@ p+.topes{margin-top:16px}
 .tabla :is(th,td):not(:first-child){width:1%;padding-left:16px;text-align:right;white-space:nowrap}
 .tabla td{font-weight:700;font-variant-numeric:tabular-nums}
 .tabla td div{display:flex;align-items:center;justify-content:end;gap:16px}
-.tabla td div i{width:clamp(48px,16vw,240px)}
+.tabla td div i{width:clamp(48px,10vw,160px)}
 .tabla td div span{min-width:2em}
 .tabla tfoot th{font-weight:700}
-.tabla+p{margin-top:16px;max-width:var(--renglon);font-size:var(--t-nota)}
 
 /* Lo que ha pasado: la hora y la frase */
 .hechos,.gente{list-style:none;margin:0;padding:0}
@@ -149,6 +164,10 @@ p+.topes{margin-top:16px}
 .hechos blockquote{margin:4px 0 0;white-space:pre-line}
 .hechos+*{margin-top:12px}
 :is(.hechos,.gente:not(.enteras),.topes,.resumen):last-child>:last-child{padding-bottom:0}
+/* Un día por fila: a la izquierda cuál es, a la derecha lo que pasó */
+.dia{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0 var(--sep-3);align-items:start}
+.dia .hechos{margin:0}
+.dia .hechos>:first-child{padding-top:0;border-top:0}
 .dia h2 span::first-letter{text-transform:uppercase}
 
 /* Una persona por renglón, con lo que se puede hacer al final */
@@ -174,15 +193,14 @@ p+.topes{margin-top:16px}
 .enteras p:last-child{text-align:right}
 .enteras p:last-child b{width:auto}
 .enteras+*{margin-top:16px}
+/* En una casilla estrecha, los botones van debajo */
+.estrecha{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}
+.estrecha div{grid-column:2/-1;justify-content:start}
 /* Donde no hay foto */
 .sinFoto{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
 .sinFoto:first-child>li:first-child{padding-top:0;border-top:0}
 
 /* La ficha de una persona: un renglón por dato, con lo que se puede cambiar al final */
-.vuelve{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:var(--toque);margin-bottom:12px}
-.vuelve nav{display:flex;align-items:center;gap:8px}
-.vuelve span{margin-right:8px;font-size:var(--t-nota)}
-.vuelve a>span{margin:0}
 .ficha{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:var(--sep-3);align-items:start;margin-top:var(--sep-2)}
 .ficha>.papel{margin:0}
 .carne>div{perspective:900px}
@@ -215,15 +233,20 @@ p+.topes{margin-top:16px}
 .ida{font-weight:700}
 
 /* Lo que ha presentado la gente: de quién es, cuántos apoyos tiene, qué es y, al pie, cuándo y qué se puede hacer. Una tarjeta por cosa y, en la ficha de alguien, un renglón */
-.cosas{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,28em),1fr));gap:var(--sep-1);margin:var(--sep-1) 0 0;padding:0}
+.cosas{list-style:none;display:grid;margin:0;padding:0}
+.tablero>.cosas{grid-column:1/-1}
+.cuerpo .cosas:not(.suyas){grid-template-columns:repeat(auto-fill,minmax(min(100%,28em),1fr))}
+.cosas.tablero{margin-top:var(--sep-1)}
+.cosas.tablero>*{grid-column:auto}
 .cosas>li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:16px;padding:var(--sep-2) var(--sep-2) 12px}
 .cosas.suyas{display:block;margin:0}
 .suyas>li{gap:8px 16px;padding:20px 0 8px;border-top:1px solid var(--borde)}
 .suyas>li:last-child{padding-bottom:0}
-.cuerpo .voto{--fondo:var(--papel-voto)}
-.cosas+.papel,section+section>.voto{margin-top:var(--sep-3)}
-.plazo{margin-top:12px}
-.plazo+p{margin-top:16px}
+.tablero+.tablero{margin-top:var(--sep-3)}
+/* Un concurso: a la izquierda qué es y cuánto lleva; a la derecha, sus fechas */
+.concurso{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px var(--sep-3);align-items:start}
+.concurso h2{font-size:var(--t-titulo-3)}
+.concurso p[role]{margin-top:8px}
 .deQuien{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center}
 .deQuien img{display:block;width:40px;height:50px;object-fit:cover;border-radius:calc(var(--radio) - 6px);background:var(--blanco)}
 .deQuien p{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;line-height:1.35;overflow-wrap:anywhere}
@@ -248,8 +271,9 @@ p+.topes{margin-top:16px}
 
 @media(hover:none){.busca kbd{display:none}}
 @media(max-width:1100px){
-  .cuerpo :is(.dos,.ficha){grid-template-columns:minmax(0,1fr)}
-  .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cuerpo .ficha{grid-template-columns:minmax(0,1fr)}
+  .tablero>:is(*,.ancho){grid-column:1/-1}
+  .tablero>.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
   .carne{width:min(100%,24em)}
   .gente:not(.sinFoto,.enteras){grid-template-columns:40px minmax(0,1fr) minmax(0,1fr)}
   .gente:not(.sinFoto,.enteras) div{grid-column:2/-1;justify-content:start}
@@ -270,8 +294,13 @@ p+.topes{margin-top:16px}
   .plegado{display:none}
   .abierto{position:fixed;inset:auto 0 var(--abajo);z-index:5;max-height:calc(100svh - var(--abajo) - 60px);padding:4px 16px 20px;border-radius:var(--radio-tarjeta) var(--radio-tarjeta) 0 0;corner-shape:var(--esquina);background:var(--noche);box-shadow:var(--sombra-documento);overflow-y:auto;overscroll-behavior:contain}
   .menu .abierto nav{margin-top:12px}
-  .cuerpo{padding:var(--sep-3) 12px var(--sep-5)}
-  .cuerpo>:is(h1,p,.titulo,.acciones,.vuelve){margin-inline:4px}
+  .cuerpo{padding:0 12px var(--sep-5)}
+  .cuerpo>:is(p,.acciones){margin-inline:4px}
+  .cabeza{min-height:112px;margin:0 -12px var(--sep-1);padding:16px;border-radius:0}
+  .cabeza::before{right:-48px;background:linear-gradient(to top,color-mix(in srgb,var(--noche) 88%,transparent) 24%,transparent),var(--grabado) 50%/cover}
+  .cabeza nav{margin-inline:-8px}
+  .papel,.cuerpo .tablero>:global(.hoja),.cuerpo .cosas.tablero>:global(.hoja),.tablero .cosas>:global(.hoja){padding:16px}
+  :is(.dia,.concurso){grid-template-columns:minmax(0,1fr);gap:16px}
   .cifras li{padding:12px 16px 16px}
   .topes li{grid-template-columns:minmax(0,1fr) auto}
   .topes i{grid-area:2/1/auto/-1}
@@ -281,18 +310,25 @@ p+.topes{margin-top:16px}
   .gente:not(.sinFoto) li{row-gap:0;align-items:start}
   .gente:not(.sinFoto) div{margin-top:8px}
   .gente li>img{grid-row:1/span 3}
-  .enteras p:last-child{text-align:left}
-  .enteras p:last-child span{display:inline;margin-left:8px}
-  .enteras p:last-child b,.gente p+p b{display:inline;margin-right:4px;font-size:inherit}
+  .gente p+p b{display:inline;margin-right:4px;font-size:inherit}
+  /* La lista entera es larga: cada persona, en tres renglones. Desde cuándo está ya lo dice su ficha */
+  .gente.enteras{grid-template-columns:40px minmax(0,1fr) auto}
+  .gente.enteras p:nth-of-type(1){grid-column:2/-1}
+  .gente.enteras p:nth-of-type(3){grid-column:3}
+  .enteras p:last-child>span{display:none}
   .sinFoto{grid-template-columns:minmax(0,1fr)}
   .gente :is(div,fieldset){justify-content:start}
   .hechos li{grid-template-columns:3.5em minmax(0,1fr)}
   .hechos fieldset{grid-column:2}
   .ficha{grid-template-columns:minmax(0,1fr);gap:var(--sep-1)}
   .carne{width:min(100%,17em);margin:4px auto 0}
-  .dato{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
-  .dato>:is(div,.seguro,.dice){margin-top:8px}
+  .tabla td div i{display:none}
+  /* El dato a la izquierda y sus botones a la derecha, uno encima de otro */
+  .dato{grid-template:auto 1fr/minmax(0,1fr) auto;align-items:start;gap:4px 12px;padding:12px 0}
+  .dato>p{grid-column:1}
+  .dato>div:not(.seguro){grid-area:1/2/3/3;flex-direction:column;align-self:center}
+  .dato>:is(.seguro,.dice){margin-top:8px}
   .propuestas li{grid-template-columns:minmax(0,1fr)}
   .propuestas button{justify-self:start}
-  .dato :is(form,.seguro,.dice){grid-column:1}
+  .dato :is(form,.seguro,.dice){grid-column:1/-1}
 }

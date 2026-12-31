@@ -110,6 +110,8 @@ Que espere no es que esté cerrado: no ha ganado nadie, y `/api/concursos` conte
 
 **El dinero** que se ve en la web es el que gana ese concurso, con su nombre y su primera imagen. Quien no tiene un diseño hecho lo dibuja en el taller, que le da tres imágenes: los ocho billetes por delante, la moneda por las dos caras y los ocho por detrás. Lo que se puede elegir ahí está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`.
 
+**El buzón**, en `/perfil`, reúne lo que te ha pasado y lo que te toca: tu alta y tu nombramiento, quien llega a tu provincia, las firmas de tus ideas, cómo va tu candidatura o que te falta votar. Las cartas no se guardan en ningún sitio: las escribe el navegador con lo que ya contestan `/api/panel`, `/api/ideas` y `/api/concursos`, así que quien estaba de antes encuentra también las suyas. De un voto solo se dice el recuento. Cuáles has abierto se apunta en tu navegador, y las que quedan son el número que sale encima de tu foto en la barra.
+
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
 **Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y [el equipo](#el-equipo), las de otras personas. Al quitarse alguien de la lista se van sus ideas y sus firmas.
@@ -174,6 +176,7 @@ Para añadir algo que pueda hacer el equipo:
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx` |
 | El fondo claro y la cabecera de cada página | `src/componentes/diseno/Tela.jsx` y `Cabecera.jsx`, con los grabados en `public/menu` |
 | Lo que sale si una página no existe o se rompe | `src/app/not-found.jsx` y `src/app/error.jsx` |
+| El buzón | Qué cartas llegan y qué dicen, en `src/lib/comun/buzon.js`; cuáles has abierto, en `src/componentes/comun/buzon.js`; cómo se ve, en `src/componentes/perfil/Buzon.jsx` |
 | Los avisos de los concursos | `src/lib/comun/avisos.js`; cómo se ven, en `src/componentes/comun/Avisos.jsx` |
 | El mapa | `src/componentes/mapa/Mapa.jsx`; las provincias y sus nombres, en `Territorio.jsx`; las fotos, en `Caras.jsx`; al lado, `Censo.jsx` y `Ficha.jsx` |
 | Lo que dice un artículo de la Constitución | `src/componentes/constitucion/articulos.jsx`, y lo que va pegado al lado, en `anexos.jsx` y `dibujos.jsx` |

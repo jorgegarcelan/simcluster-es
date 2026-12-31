@@ -17,11 +17,11 @@ export const personas = n => n === 1 ? 'una persona' : `${num(n)} personas`
 export function Provincias({ hay, estrenadas }) {
   const g = useYo(); useEffect(() => { refresca() }, [])
   const l = enOrden(hay), con = l.filter(x => x.n), ya = new Set(estrenadas), solas = l.filter(x => !x.n && ya.has(x.p)), sin = l.filter(x => !x.n && !ya.has(x.p))
-  const lista = l => <ol className={css.cartas}>{l.map(({ p, n, puesto }) => (
+  const lista = l => <ol className={`${panel.tablero} ${css.cartas} ${l[0].n ? '' : css.vacias}`}>{l.map(({ p, n, puesto }) => (
     <li key={p}><Link href={rutaDe(p)} prefetch={false} className={`${n ? '' : css.vacia} ${g?.p === p ? css.mia : ''}`}>
       <Silueta p={p} className={css.silueta} />
-      <span><b>{PROVINCIAS[p][1]}</b><span>{n ? `${n === 1 ? 'Vive' : 'Viven'} ${personas(n)}` : 'Se busca a alguien'}</span></span>
-      {n > 0 && <em><span className="oculto">Puesto </span>{puesto}</em>}
+      <span><b>{PROVINCIAS[p][1]}</b>{n > 0 && <span>{n === 1 ? 'Vive' : 'Viven'} {personas(n)}</span>}</span>
+      {n > 0 && <em><span className="oculto">Puesto </span>{puesto}.º</em>}
     </Link></li>
   ))}</ol>
   return (

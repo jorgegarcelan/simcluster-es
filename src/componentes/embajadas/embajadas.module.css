@@ -1,6 +1,5 @@
 .pagina{padding-bottom:var(--sep-5)}
-.vuelve{padding:var(--sep-4) var(--lado) 0;font-size:var(--t-lectura)}
-.vuelve a{display:inline-flex;align-items:center;min-height:var(--toque)}
+.vuelve{display:inline-flex;align-items:center;min-height:var(--toque)}
 
 /* Todas: una placa por embajada y, debajo, quién abre la puerta */
 .placas{list-style:none;margin:0;padding:0 var(--lado);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--sep-4) var(--sep-3)}
@@ -43,7 +42,7 @@
 .vecinos li span span{font-size:var(--t-nota)}
 .vecinos li a:hover b{text-decoration:underline;text-underline-offset:3px}
 .tuya b{width:fit-content;padding:0 .25em;margin-left:-.25em;background:var(--amarillo)}
-.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:var(--sep-2)}
 
 /* Recién abierta, en la portada y en el pasaporte */
 .has{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:var(--sep-2);margin:var(--sep-1) 0 var(--sep-2)}

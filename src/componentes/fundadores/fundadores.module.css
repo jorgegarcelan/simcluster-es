@@ -1,31 +1,32 @@
 .pagina{padding-bottom:var(--sep-5)}
 .estado,.otra{padding:0 var(--lado);font-size:var(--t-lectura)}
 .estado:empty{display:none}
-.pagina h2{padding:var(--sep-4) var(--lado) var(--sep-2);font-size:var(--t-titulo-2);line-height:1.05;text-wrap:balance}
+.pagina h2{padding-bottom:var(--sep-2);font-size:var(--t-titulo-2);line-height:1.05;text-wrap:balance}
 
-/* La hoja del álbum: cada sello, con quién es debajo */
-.album,.huecos{list-style:none;margin:0 var(--lado);padding:0}
-.pagina .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:var(--sep-4) var(--sep-3);padding:var(--sep-4);box-shadow:0 0 0 1px var(--filo),var(--sombra-hoja)}
-.album>li>:first-child{width:92px;margin-bottom:12px}
+/* La hoja del álbum: cada sello, con quién es debajo, y al final los huecos que quedan */
+.album{margin:0 var(--lado);padding:var(--sep-4)}
+.sellos,.huecos{list-style:none;margin:0;padding:0}
+.sellos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:var(--sep-4) var(--sep-3)}
+.sellos+section{margin-top:var(--sep-4);padding-top:var(--sep-3);border-top:1px solid var(--linea)}
+.sellos>li>:first-child{width:92px;margin-bottom:12px}
 .pagina :is(b,li a){font-size:var(--t-lectura);font-weight:700;overflow-wrap:anywhere}
-.album a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2);text-decoration:none}
-.album a:hover{text-decoration:underline}
+.sellos a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2);text-decoration:none}
+.sellos a:hover{text-decoration:underline}
 .pagina li :is(p,time){line-height:1.35}
-.album p{margin-top:4px}
-.album time{display:block;margin-top:4px;color:var(--tinta-suave);font-size:var(--t-nota)}
+.sellos p{margin-top:4px}
+.sellos time{display:block;margin-top:4px;color:var(--tinta-suave);font-size:var(--t-nota)}
 /* Los huecos son los que vienen después, y cada uno dice cómo se llena */
 .huecos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sep-3)}
-.huecos>li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 var(--sep-2);align-items:center;padding:var(--sep-3)}
-.pagina .huecos>li{box-shadow:0 0 0 1px var(--filo)}
+.huecos>li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:0 var(--sep-2);align-items:center}
 .huecos a{display:inline-flex;align-items:center;min-height:var(--toque);font-size:var(--t-texto)}
 .hueco{display:grid;place-items:center;aspect-ratio:100/148;border:var(--trazo) dashed var(--linea);font:400 var(--t-titulo-2)/1 var(--letra-titular)}
 
 /* Se van pegando uno detrás de otro */
-@media (prefers-reduced-motion:no-preference){.album>li>:first-child:not(.hueco){animation:pega .32s var(--curva-golpe) backwards;animation-delay:calc(var(--turno)*70ms)}}
+@media (prefers-reduced-motion:no-preference){.sellos>li>:first-child{animation:pega .32s var(--curva-golpe) backwards;animation-delay:calc(var(--turno)*70ms)}}
 @keyframes pega{0%{opacity:0;scale:1.35;rotate:4deg}}
 
 @media(max-width:1000px){.huecos{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){
-  .album,.huecos{margin-inline:8px}
-  .pagina .album{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;padding:20px 16px}
+  .album{margin-inline:8px;padding:20px 16px}
+  .sellos{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
 }

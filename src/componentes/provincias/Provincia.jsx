@@ -45,7 +45,7 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
             {g && muda}
           </p>
         </div>} dibujo={<div className={`${css.forma} ${n ? '' : css.sin} ${mia ? css.mia : ''}`}><Rayas /><Silueta p={p} className={css.silueta} /></div>} />
-      {!n ? <div className={css.dos}>
+      {!n ? <div className={`${panel.tablero} ${css.dos}`}>
         <Tarjeta id="encuentras" icono="gente" titulo="Lo que te encuentras al llegar">
           <ul className={panel.plazas}>
             <li><Icono de="sube" /><div><h3>El último puesto</h3><p>Solo se puede subir.</p></div></li>
@@ -54,7 +54,7 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
           </ul>
         </Tarjeta>
         {alLado}
-      </div> : <div className={`${css.columnas} ${n > CABEN ? css.muchas : ''}`}>
+      </div> : <div className={`${panel.tablero} ${css.columnas} ${n > CABEN ? css.muchas : ''}`}>
         <Tarjeta id="censo" icono="gente" titulo="Quién vive aquí" dice={`${num(n)} de ${num(total)}`}>
           <ul className={css.censo}>
             {gente.map(x => <li key={x.a} className={soy(x) ? css.tuya : ''}><Va a={x.ver}><Retrato de={x} width="48" height="60" loading="lazy" /><span><b>@{x.a}</b><span>{x.k ?? 'Sin cargo todavía'}</span></span></Va></li>)}

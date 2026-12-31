@@ -1,6 +1,6 @@
 /* Las bases de un concurso, debajo de la papeleta */
 .titulo{scroll-margin:24px}
-.bases{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.bases{grid-template-columns:repeat(12,minmax(0,1fr))}
 .bases h3{font:400 var(--t-entrada)/1.1 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance;scroll-margin:24px}
 .pasos{grid-column:span 4}
 .reglas{grid-column:span 8}

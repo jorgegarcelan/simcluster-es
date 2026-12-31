@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { domicilio, FUERA } from '../../lib/comun/embajadas.js'
 import { ROLES, SUPERADMIN } from '../../lib/comun/equipo.js'
 import { cierraSesion } from '../comun/sesion.js'
+import { Icono } from '../diseno/Icono.jsx'
+import { Parte } from '../panel/piezas.jsx'
 import { PideProvincia, PideTuit } from '../portada/Formularios.jsx'
 import css from './perfil.module.css'
 
@@ -18,34 +20,33 @@ export function Tramites({ lista }) {
     mira(); addEventListener('hashchange', mira); return () => removeEventListener('hashchange', mira)
   }, [])
   return (
-    <section className={`hoja ${css.tramites}`} aria-labelledby="tramites">
-      <h2 id="tramites">Trámites</h2>
-      <fieldset disabled={ocupado}>
+    <Parte id="tramites" titulo="Trámites">
+      <fieldset className={css.tramites} disabled={ocupado}>
         {!sitio && <div className={css.tramite}>
-          <h3>Cargo</h3><p>{lista.buscando ? 'Buscando…' : k?.[0] ?? 'Sin cargo todavía'}</p>
+          <h3><Icono de="paro" />Cargo</h3><p>{lista.buscando ? 'Buscando…' : k?.[0] ?? 'Sin cargo todavía'}</p>
           <div>{r.otro && boton(lista.otroCargo, 'Otro cargo', { id: 'otro' })}{!k && r.busca && !lista.buscando && boton(lista.buscaMios, 'Dame un cargo')}{k && r.quedan > 0 && abierto !== 'cargo' && boton(() => lista.abre('cargo'), 'Pegar otro tuit')}</div>
           {fallo('otro')}{pideTuit && <PideTuit lista={lista} />}
         </div>}
         <div className={css.tramite}>
-          <h3>Provincia</h3><p>{p ? domicilio(p, e) : 'Sin provincia todavía'}</p>
+          <h3><Icono de="sitio" />Provincia</h3><p>{p ? domicilio(p, e) : 'Sin provincia todavía'}</p>
           <div>{!sitio && abierto !== 'sitio' && boton(() => lista.abre('sitio'), p === FUERA && !e ? 'Cambiarla o decir el país' : 'Cambiarla')}</div>
           {(sitio || abierto === 'sitio') && <PideProvincia lista={lista} />}
         </div>
         {!sitio && <div className={css.tramite}>
-          <h3>Mapa</h3><p>{r.m ? 'Sales con tu foto y tu cargo' : 'No sales, y no firmas la Constitución'}</p>
+          <h3><Icono de="mapa" />Mapa</h3><p>{r.m ? 'Sales con tu foto y tu cargo' : 'No sales, y no firmas la Constitución'}</p>
           <div>{r.m && <Link className="boton hueco" href={`/mapa?p=${p}`}>Verme</Link>}{boton(() => lista.muestra(!r.m), r.m ? 'Quitarme' : 'Salir en el mapa')}</div>
           {fallo('mapa')}
         </div>}
         {r.rol && <div className={css.tramite}>
-          <h3>Equipo</h3><p>{ROLES[r.rol]}</p>
+          <h3><Icono de="equipo" />Equipo</h3><p>{ROLES[r.rol]}</p>
           <div><Link className="boton hueco" href="/administracion" prefetch={false}>Administración</Link></div>
         </div>}
         <div className={css.tramite}>
-          <h3>Sesión</h3><p role="status">{cerrando || (r.j ? 'Abierta con X en este navegador' : 'Sin sellar')}</p>
+          <h3><Icono de="movil" />Sesión</h3><p role="status">{cerrando || (r.j ? 'Abierta con X en este navegador' : 'Sin sellar')}</p>
           <div>{!r.j && <a className="boton hueco" href="/api/x">Entrar con X</a>}{boton(sal, 'Cerrar sesión')}</div>
         </div>
         <div className={css.tramite}>
-          <h3>Lista</h3><p>Eres el número {r.n}{r.n === SUPERADMIN && ', que lleva la web y no se puede quitar desde aquí'}</p>
+          <h3><Icono de="registro" />Lista</h3><p>Eres el número {r.n}{r.n === SUPERADMIN && ', que lleva la web y no se puede quitar desde aquí'}</p>
           <div>{abierto !== 'quita' && r.n !== SUPERADMIN && boton(e => { ponDesde(e.timeStamp); lista.abre('quita') }, 'Quitarme de la lista', { id: 'quitarme' })}</div>
           {/* No sale donde estaba el botón, pero si se cierra algo de arriba puede quedar ahí. El segundo de dos clics seguidos no cuenta */}
           {abierto === 'quita' && <div className={`${css.ancho} ${css.seguro}`}>
@@ -55,6 +56,6 @@ export function Tramites({ lista }) {
           {fallo('quita')}
         </div>
       </fieldset>
-    </section>
+    </Parte>
   )
 }

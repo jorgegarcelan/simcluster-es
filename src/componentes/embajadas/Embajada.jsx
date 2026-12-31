@@ -27,6 +27,7 @@ export function Embajada({ e, x }) {
     {yo === null && <a className="boton" href="/api/x">Entrar con X</a>}
     {yo && !vivo && <Link className={`boton ${x?.frente ? 'hueco' : ''}`} href="/perfil#sitio">Decir que vives allí</Link>}
     <a className="boton hueco" href={buscaGente(e, !!x)} target="_blank" rel="noopener">Buscarle gente en X</a>
+    <Link className={css.vuelve} href="/embajadas">Todas las embajadas</Link>
   </div>
   return (
     <main className={`mesa ${css.pagina}`}>
@@ -63,7 +64,6 @@ export function Embajada({ e, x }) {
           </section>
         </Documento>}
       </div>
-      <p className={css.vuelve}><Link href="/embajadas">Todas las embajadas</Link></p>
     </main>
   )
 }

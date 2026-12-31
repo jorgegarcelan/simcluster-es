@@ -175,7 +175,9 @@
 /* Mientras está cerrada, al lado se dice cómo va y está el botón de abrirla */
 @media screen and (scripting:enabled){
   .carpeta .alLado{display:grid;gap:20px;font-size:var(--t-entrada);line-height:1.35}
-  .alLado>:first-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px var(--sep-3)}
+  .alLado>:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px}
+  .alLado>:first-child>p{flex:1 1 16em}
+  .cerrada>.modo{display:none} /* está al lado de «Abrir» */
   .abierta .alLado{visibility:hidden;opacity:0}
 }
 @media screen and (scripting:enabled) and (min-width:1000px){

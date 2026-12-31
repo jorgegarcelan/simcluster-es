@@ -1,9 +1,10 @@
 // El mapa y las firmas de la Constitución: que no se quede nadie fuera
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { COLUMNAS, RENGLONES, reparte } from '../src/componentes/constitucion/reparte.js'
 import { halla } from '../src/componentes/mapa/halla.js'
-import { DIBUJOS, nivel, nombre, rotulo, SITIOS } from '../src/componentes/mapa/provinciasDelMapa.js'
+import { DIBUJOS, ESTRECHA, losQueCaben, mueve, nivel, nombre, rotulo, SITIOS, VISTA } from '../src/componentes/mapa/provinciasDelMapa.js'
 import { GEO } from '../src/lib/comun/geo.js'
 
 test('cada provincia tiene su dibujo y su nombre', () => {
@@ -24,4 +25,23 @@ test('todas las firmas salen, una vez cada una, y ninguna provincia se queda sol
     assert.deepEqual(columnas.flat().flatMap(([, l]) => l.map(x => x.a)).sort(), gente.map(x => x.a).sort(), `con ${n}`); assert.ok(hojas.every(h => h.length <= COLUMNAS))
     for (const c of columnas) { assert.ok(c.reduce((s, [, l]) => s + 1 + l.length, 0) <= RENGLONES); assert.ok(c.every(([, l]) => l.length)) }
   }
+})
+
+test('en una pantalla estrecha los nombres no se pisan ni se salen, y están la elegida, la tuya y, sin elegir ninguna, donde más gente vive', () => {
+  const por = new Map([['28', 17], ['08', 12], ['46', 7], ['41', 6], ['15', 5], ['35', 2], ['07', 1], ['xx', 3]].map(([p, n]) => [p, Array(n).fill({ a: 'demo_lola' })]))
+  for (const conFotos of [false, true]) for (const [elegida, tuya] of [['', undefined], ['52', '26'], ['38', '20'], ['xx', '01'], ...Object.keys(GEO).map(p => [p])]) {
+    const l = losQueCaben(por, elegida, tuya, conFotos), ids = l.map(x => x.id)
+    for (const p of [elegida, !elegida && '28', tuya].filter(p => GEO[p])) assert.ok(ids.includes(p), `falta ${p} con ${elegida}`)
+    for (const [i, a] of l.entries()) {
+      assert.ok(a.x >= ESTRECHA.x && a.x + a.w <= ESTRECHA.x + ESTRECHA.w && a.y >= ESTRECHA.y && a.y + a.h <= ESTRECHA.y + ESTRECHA.h, `${a.id} se sale`)
+      for (const b of l.slice(i + 1)) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} pisa a ${b.id}`)
+    }
+    assert.ok(l.length > 8 && l.length < 40)
+  }
+})
+
+test('el recorte del CSS es el mismo que el de los nombres y las fotos', () => {
+  const t = readFileSync(new URL('../src/componentes/mapa/territorio.module.css', import.meta.url), 'utf8'), { x, y, w, h } = ESTRECHA
+  assert.ok(t.includes(`width:calc(100%*${VISTA.w}/${w})`)); assert.ok(t.includes(`margin:calc(-100%*${y - VISTA.y}/${w}) 0 calc(100%*${y + h - VISTA.y - VISTA.h}/${w}) calc(-100%*${x - VISTA.x}/${w})`))
+  assert.ok(t.includes(`.islas{transform:translate(${mueve('35').slice(0, 2).map(n => `${n}px`)})}`)); assert.ok(t.includes(`.raros{transform:translate(${mueve('00').slice(0, 2).map(n => `${n}px`)}) scale(${mueve('00')[2]})}`))
 })

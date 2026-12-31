@@ -21,7 +21,7 @@ const sale = q => 1 - (1 - q) ** 3, va = q => q < .5 ? 4 * q ** 3 : 1 - (2 - 2 *
 export function Carpeta({ pliegos, alAbrir, atajos }) {
   const [i, ponI] = useState(0), [abierta, ponAbierta] = useState(null), [giro, ponGiro] = useState(null), [seguida, ponSeguida] = useState(false)
   // abierta: null hasta que el navegador se pone en marcha. Sin JavaScript no hay carpeta que abrir
-  const libro = useRef(null), hueco = useRef(null), vuela = useRef(null), mano = useRef(null), aqui = useRef(0), indice = useRef(null), abre = useRef(null), alante = useRef(null); aqui.current = i
+  const libro = useRef(null), hueco = useRef(null), vuela = useRef(null), mano = useRef(null), aqui = useRef(0), indice = useRef(null), abre = useRef(null), alante = useRef(null), marco = useRef(null); aqui.current = i
   const nodo = k => libro.current.querySelector(`[data-pliego="${k}"]`), fin = pliegos.length - 1
 
   const pon = si => { flushSync(() => ponAbierta(si)); (si ? alante : abre).current?.focus({ preventScroll: true }) } // el botón que se ha pulsado desaparece, y el foco va al que toca
@@ -104,9 +104,10 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
   const clase = k => giro ? k === giro.a ? css.queda : k === giro.b ? css.llega : '' : k === i ? css.abierto : Math.abs(k - i) === 1 ? css.cerca : ''
   const escrita = giro ? giro.s > 0 ? giro.a : giro.b : i // la que se va sigue escrita; la que llega se escribe al llegar
   const monta = k => seguida || Math.abs(k - escrita) < 2 || giro && (k === giro.a || k === giro.b) // lo pegado en las hojas lejanas no se dibuja, y lo de la siguiente espera a que se pose la que está en el aire
+  const cambiaModo = () => { recoge(); ponSeguida(!seguida); marco.current.focus({ preventScroll: true }) } // el botón que se ha pulsado desaparece, y el foco no se puede quedar en el aire
   const cara = (p, k, lado) => <div key={lado} className={`${css.pagina} ${css[lado]} ${p.guarda && lado === 'izquierda' ? css.guarda : ''}`} data-cara={lado}>{lado === 'derecha' ? p.texto : monta(k) && p.anexo}{p.pie && lado === 'derecha' && <p className={`libro ${css.folio}`}>{p.pie}</p>}</div>
   return (
-    <div className={`${css.marco} ${seguida ? '' : `${css.carpeta} ${abierta ? css.abierta : css.cerrada}`}`} style={{ '--cuantas': conPestana.length }} data-seguida={seguida || undefined}>
+    <div className={`${css.marco} ${seguida ? '' : `${css.carpeta} ${abierta ? css.abierta : css.cerrada}`}`} style={{ '--cuantas': conPestana.length }} data-seguida={seguida || undefined} ref={marco} tabIndex={-1}>
       <Caja className={css.libro} ref={seguida ? undefined : libro} {...!seguida && { onPointerDown: baja, onPointerMove: mueve, onPointerUp: suelta, onPointerCancel: suelta, onPointerLeave: () => { if (giro?.mano && !mano.current && !vuela.current?.va) deja() }, 'data-borde': giro?.mano ? giro.s : undefined }}>
         <nav className={css.indice} aria-label="Títulos"><ol ref={indice}>{pliegos.map((p, k) => p.pestana && (
           <li key={p.id} data-va={k} data-papel={p.papel} className={`${css.pestana} ${k < pestana ? css.pasada : ''} ${p.papel === 'voto' ? css.vota : ''} ${giro && k >= giro.a && k < giro.b ? css.volando : ''}`} style={{ '--k': conPestana.indexOf(p) }}><a href={`#${p.id}`} aria-label={p.titulo ?? p.nombre} aria-current={k === pestana ? 'true' : undefined} onClick={e => { if (seguida || e.metaKey || e.ctrlKey) return; e.preventDefault(); pasa(k) }}>{p.pestana}</a></li>
@@ -120,13 +121,13 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
         <button className={css.tapa} type="button" onClick={() => pon(true)} tabIndex={-1} aria-hidden="true"><span className={css.fuera}><Piel tapa={TAPA} cerrada={!abierta} className={css.cuero} /></span><span className={css.dentro}><Cuero /><Aguas /></span></button>
       </Caja>
       <Filtros />
-      {!seguida && <div className={css.alLado} inert={!!abierta}><div>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button></div><div onClick={salta}>{atajos}</div></div>}
+      {!seguida && <div className={css.alLado} inert={!!abierta}><div>{alAbrir}<button className="boton" type="button" ref={abre} onClick={() => { pon(true); sube() }}>Abrir</button><button className="enlace" type="button" onClick={cambiaModo}>Leerla seguida</button></div><div onClick={salta}>{atajos}</div></div>}
       <div className={css.mandos}>
         <button className={`${css.flecha} ${css.atras}`} type="button" onClick={() => pasa(i - 1)} aria-label={i ? 'Hoja anterior' : 'Cerrar la carpeta'} disabled={!abierta}><Punta /></button>
         <p role="status">{actual.nombre}</p>
         <button className={`${css.flecha} ${css.alante}`} type="button" ref={alante} onClick={() => abierta ? pasa(i + 1) : ponAbierta(true)} aria-label={abierta ? 'Hoja siguiente' : 'Abrir la carpeta'} aria-disabled={i === fin}><Punta /></button>
       </div>
-      <button className={`enlace ${css.modo}`} type="button" onClick={() => { recoge(); ponSeguida(!seguida) }}>{seguida ? 'Volver a la carpeta' : 'Leerla seguida'}</button>
+      <button className={`enlace ${css.modo}`} type="button" onClick={cambiaModo}>{seguida ? 'Volver a la carpeta' : 'Leerla seguida'}</button>
     </div>
   )
 }
