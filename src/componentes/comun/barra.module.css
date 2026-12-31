@@ -1,48 +1,55 @@
-/* Sin franja: va encima del fondo de la página, y la separa una línea. El nombre en el centro, las secciones a un lado y tu carné al otro. Debajo de la línea, las páginas de la sección. Dónde estás lo dice siempre lo mismo: una raya encima de la línea */
-.cabecera{position:relative;z-index:5;--texto:var(--blanco);--linea:color-mix(in srgb,var(--texto) 24%,transparent);color:var(--texto)}
+/* Un renglón, sin franja: va encima del fondo de la página. La sección en la que estás se despliega ahí mismo, en una cápsula oscura con sus páginas, y la página abierta va en blanco */
+.cabecera{position:relative;z-index:5;--texto:var(--blanco);color:var(--texto)}
 .papel{--texto:var(--tinta)}
 .cabecera a{position:relative;display:inline-flex;align-items:center;min-height:var(--toque);text-decoration:none;white-space:nowrap}
 .cabecera b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:var(--amarillo);color:var(--tinta);font:700 var(--t-nota)/1 var(--letra-texto)}
-.barra{display:grid;grid-template:68px/minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 var(--sep-2);margin:0 var(--lado);border-bottom:1px solid var(--linea)}
-.barra:last-child{margin-bottom:8px} /* sin páginas debajo, el título queda muy cerca */
-.casa{grid-area:1/2;gap:12px}
+.barra{display:grid;grid-template:68px/minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:0 var(--sep-2);margin:0 var(--lado) 8px}
+.casa{gap:12px;justify-self:start}
 .casa img{display:block;width:48px;height:32px;border-radius:4px}
-.nombre{font:400 var(--t-lectura)/1.15 var(--letra-titular);letter-spacing:-.015em}
+.nombre{font:400 var(--t-nota)/1.15 var(--letra-titular);letter-spacing:-.015em}
+.nombre>span{display:block}
 
-.secciones{grid-area:1/1;display:flex;gap:var(--sep-3)}
+.secciones,.secciones nav{display:flex;align-items:center}
 .secciones i{display:none}
-.secciones a,.paginas a{gap:8px;font-weight:500;color:color-mix(in srgb,var(--texto) 76%,transparent)}
-.secciones a{height:68px}
-.secciones [aria-current],.paginas [aria-current]{color:var(--texto);font-weight:600}
-/* El color entero es solo para donde estás. Al pasar el cursor sale la raya, más floja */
-.secciones [aria-current=page]::after,.paginas [aria-current]::after,.yo[aria-current]::after,.secciones a:hover::after,.paginas a:hover::after{content:"";position:absolute;inset:var(--raya,auto 0 0);height:2px;background:currentColor}
-.secciones a:not([aria-current=page]):hover::after,.paginas a:not([aria-current]):hover::after{opacity:.5}
-
-.paginas{--raya:0 0 auto;display:flex;justify-content:safe center;gap:var(--sep-3);padding:0 var(--lado);overflow-x:auto;scrollbar-width:none}
-.paginas a{flex:none;height:44px}
+/* Se ven de 36 px de alto y se pueden tocar en 44: el borde no se ve, y deja el aire dentro de la cápsula */
+.secciones a,.paginas a{flex:none;gap:8px;height:44px;padding:0 8px;border:4px solid transparent;border-radius:22px;background-clip:padding-box;font-weight:500}
+.secciones a:hover,.paginas a:hover{background-color:color-mix(in srgb,var(--texto) 12%,transparent)}
+.abierta,.paginas{border-radius:22px;background:var(--verde-oscuro)}
+.abierta{display:flex}
+.abierta>a{color:color-mix(in srgb,var(--texto) 76%,transparent)}
+.abierta>a b{display:none} /* el número ya va en su página, al lado */
+.secciones>[aria-current],.abierta nav [aria-current],.paginas [aria-current]{background-color:var(--blanco);color:var(--tinta);font-weight:600}
+.paginas{display:none;width:fit-content;max-width:calc(100% - 2*var(--lado));margin:0 auto 8px;overflow-x:auto;scrollbar-width:none}
 .paginas a:focus-visible{outline-offset:-4px}
+.paginas [aria-current]:focus-visible{outline-color:var(--tinta);outline-offset:-8px} /* dentro de lo blanco, que es donde se ve */
 
-.yo,.entra{grid-area:1/3;justify-self:end}
-.yo{gap:12px;height:68px;max-width:100%;font-weight:600}
+.yo,.entra{grid-column:3;justify-self:end}
+.yo{gap:12px;max-width:100%;font-weight:600}
 .yo>span{overflow:hidden;text-overflow:ellipsis}
-.yo:hover>span{text-decoration:underline;text-underline-offset:4px}
+.yo:hover>span,.yo[aria-current]>span{text-decoration:underline;text-underline-offset:4px}
 .yo img{display:block;flex:none;width:28px;height:35px;object-fit:cover;border-radius:6px;background:var(--blanco)}
 .entra{padding:4px 16px}
 
-@media(max-width:1100px){.secciones{gap:var(--sep-2)}.nombre{font-size:var(--t-nota)}.nombre>span{display:block}}
-/* En el móvil, las secciones van abajo y no se mueven de ahí. Lo que mide esa barra es --abajo, para que lo que esté pegado abajo se ponga encima */
+/* Donde no cabe todo en el renglón, las páginas bajan al siguiente */
+@media(max-width:1199px){
+  .barra{margin-bottom:0}
+  .paginas{display:flex}
+  .secciones nav{display:none}
+  .abierta>a{color:inherit;font-weight:600}
+  .abierta>a b{display:grid}
+}
+/* En el móvil, las secciones van abajo y no se mueven de ahí. Lo que ocupa esa barra, con su aire, es --abajo, para que lo que esté pegado abajo no quede debajo */
 @media(max-width:860px){
-  .barra{grid-template:60px/auto minmax(0,1fr);margin-inline:0;padding:0 var(--lado)}
-  .casa{grid-area:1/1}
-  .yo,.entra{grid-area:1/2}
-  .yo{height:60px}
-  .secciones{--texto:var(--blanco);--raya:0 24% auto;position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;height:var(--abajo);border-top:1px solid color-mix(in srgb,var(--texto) 24%,transparent);background:var(--verde-oscuro)}
-  .secciones a{display:grid;justify-items:center;align-content:center;gap:8px;height:auto;font-size:var(--t-nota);line-height:1}
+  .barra{grid-template:60px/auto minmax(0,1fr)}
+  .yo,.entra{grid-column:2}
+  .secciones{--texto:var(--blanco);position:fixed;inset:auto 8px 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--abajo) - 8px);border-radius:28px;background:var(--verde-oscuro);color:var(--texto);box-shadow:var(--sombra-documento)}
+  .abierta{display:contents}
+  .secciones a{display:grid;justify-items:center;align-content:center;gap:4px;height:100%;padding:0;border-radius:28px;color:color-mix(in srgb,var(--texto) 76%,transparent);font-size:var(--t-nota);line-height:1}
+  .secciones a[aria-current]{background-color:color-mix(in srgb,var(--texto) 14%,transparent);color:var(--texto);font-weight:600}
   .secciones i{display:block}
   .secciones svg{display:block;width:21px;height:21px;stroke-width:1.75}
-  .secciones [aria-current]::after{content:"";position:absolute;inset:var(--raya);height:2px;background:currentColor}
-  .secciones b{position:absolute;top:4px;left:calc(50% + 8px)}
-  .paginas{justify-content:flex-start;gap:20px}
+  .secciones a b{position:absolute;top:0;left:calc(50% + 4px)}
+  .paginas{margin-inline:var(--lado)}
   .cabecera .entra{font-size:var(--t-nota)}
   .cabecera .entra:not(:global(.hueco)){margin-right:-4px;border:4px solid transparent;background-clip:padding-box} /* se ve más bajo de lo que se puede tocar */
 }

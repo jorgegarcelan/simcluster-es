@@ -166,6 +166,8 @@
   .carpeta{--alto:min(calc(var(--ancho)*1.3),max(var(--ancho),calc(100svh - 368px - var(--abajo))))}
   .carpeta .tapa,.carpeta .pasta{align-self:start;width:100%;height:var(--alto)}
   .carpeta .mandos{position:sticky;z-index:1;bottom:var(--abajo);margin:0 -8px;padding:8px 16px;border-top:1px solid var(--linea);background:var(--fondo)}
+  .carpeta .mandos::after{content:"";position:absolute;inset:100% 0 auto;height:var(--abajo);background:var(--fondo)} /* la barra de abajo flota, y a su alrededor asomaría la hoja */
+  .carpeta .modo{position:relative;z-index:1}
   .carpeta .pliego :is(a,button){scroll-margin-block:80px} /* para que los mandos no tapen lo que tiene el foco */
   .mandos p{display:block;flex:1;text-align:center;font-weight:700;line-height:1.3;text-wrap:balance}
 }

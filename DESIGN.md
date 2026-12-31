@@ -117,7 +117,7 @@ El título de la página va en `--t-titulo-1`, con su frase a la derecha, o en u
 | `--radio` | `10px` | Las esquinas de un campo y de una lista abierta |
 | `--radio-boton` | `18px` | Las de un botón y las de una opción: la mitad de su alto, así que con el dedo son 22 px |
 | `--radio-tarjeta` | `14px` | Las de una tarjeta de las herramientas: `/administracion`, `/panel`, `/provincias`, `/gente`, `/boletin`, `/concursos`, `/ideas` y `/citaciones`. En las demás páginas no se usa |
-| `--abajo` | `0px` | Lo que ocupan las secciones de la barra, que en el móvil van pegadas abajo: ahí vale 64 px. Lo que se pegue al borde de abajo de la pantalla lleva `bottom:var(--abajo)`, para que no lo tapen |
+| `--abajo` | `0px` | Lo que ocupan, con su aire, las secciones de la barra, que en el móvil flotan abajo: ahí vale 64 px. Lo que se pegue al borde de abajo de la pantalla llega hasta el borde y deja ese sitio libre por dentro, para que no lo tapen y no asome nada alrededor |
 | `--orla` | `round(clamp(30px,3.8vw,56px),1px)` | El ancho de la orla de un documento |
 | `--orla-fina` | `round(clamp(24px,2.5vw,36px),1px)` | El de una orla cuando hay varias juntas |
 
@@ -220,7 +220,7 @@ export const metadata = cabeza({ ruta: '/presupuestos', titulo: 'Presupuestos de
 export default function PaginaDePresupuestos() { return <Presupuestos /> }
 ```
 
-La barra y el pie ya salen. La barra no tiene fondo propio: va encima de la mesa, o del papel en la portada, y la separa una línea. En el centro, la bandera con el nombre; a un lado, las secciones, y al otro, tu carné. Las páginas de la sección van debajo de la línea. Dónde estás se dice siempre igual, también en la de abajo del móvil: una raya del color del texto encima de la línea. Al pasar el cursor sale la misma raya, más floja, y el color no cambia. Faltan dos cosas:
+La barra y el pie ya salen. La barra es un renglón y no tiene fondo propio: va encima de la mesa, o del papel en la portada. Primero, la bandera con el nombre; en el centro, las secciones, y al otro lado, tu carné. La sección en la que estás se despliega ahí mismo, en una cápsula de `--verde-oscuro` con sus páginas, y la abierta va en `--blanco`, que es la única. Al pasar el cursor, el fondo se aclara un poco y la letra no cambia. Por debajo de 1200 px no cabe todo, y las páginas bajan al renglón siguiente. En el móvil, las secciones flotan abajo, en su propia cápsula. Faltan dos cosas:
 
 - Para que salga en la barra, se añade a su sección en `SECCIONES`, en [`Barra.jsx`](src/componentes/comun/Barra.jsx). Las secciones son cinco y no se añaden más: en el móvil van las cinco abajo. Las páginas de una sección tienen que caber en una fila a 375 px.
 - La barra solo sabe quién eres si la página lo pregunta al abrirse, con `refresca()`, de [`sesion.js`](src/componentes/comun/sesion.js). Las que usan `useParticipa` ya lo hacen.
