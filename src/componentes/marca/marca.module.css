@@ -61,15 +61,11 @@
 .raya{font-family:var(--letra-titular);font-size:min(var(--t-titulo-2),5cqw)}
 .lisa{font-family:var(--letra-lisa);font-size:var(--t-texto)}
 
-.plano{grid-column:span 7;display:grid;place-items:center;padding:var(--sep-3)}
-.plano svg{display:block;width:100%;max-width:640px}
-.plano path{fill:none;stroke:var(--tinta);stroke-width:1px;vector-effect:non-scaling-stroke}
-.plano text{fill:var(--tinta);font:400 2.6px var(--letra-lisa);text-anchor:middle}
 .cuenta{grid-column:span 5;display:flex;flex-direction:column;justify-content:center;gap:var(--sep-2);padding:var(--sep-3)}
 .cuenta>p{max-width:var(--renglon);font-size:var(--t-lectura);line-height:1.5}
 .bajar{display:flex;flex-wrap:wrap;gap:12px}
-.escudos{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.escudos li{display:grid;grid-template-rows:88px auto;place-items:center;gap:12px;padding:var(--sep-3) 12px var(--sep-2);text-align:center}
+.escudos{grid-column:span 7;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.escudos li{display:grid;grid-template-rows:88px auto;place-content:center;place-items:center;gap:12px;padding:var(--sep-3) 12px var(--sep-2);text-align:center}
 .escudos li+li{border-left:1px solid var(--filo)}
 .escudos svg{width:88px}
 .enRojo{color:var(--rojo)}
@@ -119,10 +115,7 @@
 .mas{max-width:var(--renglon);padding:0 var(--lado);line-height:1.5}
 
 @media(max-width:1060px){
-  .abecedario,.lleva,.pesan,.usos,.plano,.cuenta{grid-column:1/-1}
-  .escudos{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .escudos li:nth-child(4){border-left:0}
-  .escudos li:nth-child(n+4){border-top:1px solid var(--filo)}
+  .abecedario,.lleva,.pesan,.usos,.escudos,.cuenta{grid-column:1/-1}
 }
 @media(max-width:860px){
   .portico{position:relative;order:1;height:148px;mask:none}
@@ -136,10 +129,10 @@
   .pesos li{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
   .pesos li>p:first-child{grid-column:1/-1}
   .pesos li>p+p{font-size:7.6cqw}
-  .escudos{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .escudos li:nth-child(odd){border-left:0}
-  .escudos li:nth-child(n+3){border-top:1px solid var(--filo)}
-  .escudos li:nth-child(4){border-left:1px solid var(--filo)}
+  .escudos li{grid-template-rows:64px auto;padding-inline:8px}
+  .escudos svg{width:64px}
+  .escudos img{width:60px;height:40px}
+  .mal::before{width:84px;height:56px}
   .tira ul{flex-direction:column}
   .tira button{min-height:88px}
   .tira small,.demas small{min-height:0;margin-top:4px}

@@ -10,6 +10,7 @@ import { Buril } from '../diseno/Buril.jsx'
 import { Firma } from '../diseno/Firma.jsx'
 import { mide } from '../diseno/mide.js'
 import { Piel } from '../diseno/Piel.jsx'
+import { Pluma } from '../diseno/Pluma.jsx'
 import { Sello } from '../diseno/Sello.jsx'
 import { chapita } from '../embajadas/chapa.js'
 import { largo, nivel, nombre } from '../mapa/provinciasDelMapa.js'
@@ -51,6 +52,7 @@ export const CUENTAS = {
 // Las tres placas del menú, sin escudo ni letra pequeña, que a ese tamaño no se verían
 const Chapa = ({ e }) => { const tapa = useMemo(() => chapita(e), [e]); return <Piel tapa={tapa} cerrada className={css.metal} /> }
 const EN_EL_MAPA = { x: 236, y: 92, w: 760, h: 580 }, LEJOS = ['35', '38', '51', '52'] // Canarias, Ceuta y Melilla no caben en uno tan pequeño
+const hoy = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' })
 const turno = i => ({ '--i': i })
 
 // Cada dibujo está quieto hasta que se pasa por encima. Lo que se mueve lo dice --anda, que pasa de 0 a 1 en menu.module.css
@@ -68,12 +70,32 @@ const DIBUJOS = {
     const c = d.concursos?.concursos.map(x => primera(concurso(x.id), x.candidaturas)).find(x => x?.imagenes)
     return <div className={css.abanico}>{c ? c.imagenes.slice(0, 3).map((n, i) => { const { src, width, height } = imagen(n); return <img key={n} src={src} style={{ ...turno(i), '--forma': width / height }} alt="" /> }) : <><img src="/menu/dnia.webp" style={{ ...turno(0), '--forma': 560 / 380 }} alt="" /><i style={turno(1)} /><i style={turno(2)} /></>}</div>
   },
-  // La idea con más firmas. Al pasar, las últimas se vuelven a escribir
-  '/ideas'({ d }) { const i = d.ideas?.ideas.toSorted((a, b) => b.firmas - a.firmas)[0]; return <div className={css.nota}><p className="lapiz">{i?.texto ?? 'Lo que le falta al país.'}</p><ul>{(i?.ultimas ?? []).slice(0, 3).map((a, n) => <li key={a} style={turno(n)}><Firma a={a} /></li>)}</ul>{i && <b>{i.firmas} firmas</b>}</div> },
-  '/citaciones'() { return <div className={css.cedula}><p><img src="/bandera.svg" width="60" height="40" alt="" /><b>Citación</b></p><p>Se cita a</p><p className="lapiz">@quien_falte</p><dl><dt>Plazo</dt><dd>Ayer</dd></dl><span className="tampon">Urgente</span></div> },
-  '/constitucion'() { return <div className={css.libro} style={{ '--figura': 'url(/menu/libro.webp)' }}><img src="/menu/libro.webp" width="560" height="564" alt="" /></div> },
-  '/boletin'({ d }) { return <div className={css.gaceta}><div><p>Boletín Oficial</p><p><span>Núm. {numero(new Date())}</span><span>República del Simcluster</span></p><ul className="libro">{(d.panel?.gente ?? []).filter(g => g.k).slice(-7).map(g => <li key={g.a}>Se nombra a @{g.a} {g.k}.</li>)}</ul></div></div> },
-  '/que-es'() { return <div className={css.carne} style={{ '--figura': 'url(/menu/dnia.webp)' }}><img src="/menu/dnia.webp" width="560" height="380" alt="" /></div> },
+  // El pliego de la idea con más firmas y la pluma. Al pasar se levanta un poco, y la última vuelve a firmar
+  '/ideas'({ d }) {
+    const i = d.ideas?.ideas.toSorted((a, b) => b.firmas - a.firmas)[0], l = (i?.ultimas ?? []).slice(0, 4)
+    return <div className={css.mesita}><div className={`${css.papel} ${css.pliego}`}>
+      <p><span>Pliego de firmas</span>{i && <span>{i.firmas} firmas</span>}</p><p className="libro">{i?.texto ?? 'Lo que le falta al país.'}</p>
+      <ol>{[0, 1, 2, 3, 4, 5].map(n => <li key={n}><span>{n + 1}</span><span>{l[n] && <Firma a={l[n]} />}</span></li>)}</ol>
+      <svg style={{ '--fila': Math.max(0, l.length - 1) >> 1, '--col': Math.max(0, l.length - 1) % 2 }} viewBox="0 0 100 100"><g transform="scale(.42)"><Pluma gira={-34} /></g></svg>
+    </div></div>
+  },
+  // La citación, asomando de su sobre. Al pasar, sale
+  '/citaciones'() {
+    return <div className={css.mesita}><div className={css.envio}>
+      <i className={css.solapa} />
+      <div className={`${css.papel} ${css.carta}`}><p><img src="/bandera.svg" width="60" height="40" alt="" /><span>República del Simcluster<br />Registro Civil</span><b>Citación</b></p><p>Se cita a <b>@quien_falte</b></p><dl><div><dt>Qué traer</dt><dd>Su cuenta de X</dd></div><div><dt>Plazo</dt><dd>Ayer</dd></div></dl></div>
+      <div className={`${css.papel} ${css.sobre}`}><p><img src="/bandera.svg" width="60" height="40" alt="" /><span>República del Simcluster<br />Registro Civil</span></p><p><b>@quien_falte</b><br />Donde esté</p><span className="tampon">Urgente</span></div>
+    </div></div>
+  },
+  '/constitucion'() { return <div className={css.libro} style={{ '--figura': 'url(/menu/libro.webp)' }}><img src="/menu/libro.webp" width="560" height="582" alt="" /></div> },
+  // El número de hoy, doblado. Al pasar se levanta, para leerlo
+  '/boletin'({ d }) {
+    return <div className={css.mesita}><div className={`${css.papel} ${css.gaceta}`}>
+      <div><img src="/bandera.svg" width="60" height="40" alt="" /><p><b>Boletín Oficial</b><span className="libro">de la República del Simcluster</span></p><p><b>Núm. {numero(new Date())}</b><br />{hoy.format(new Date())}</p></div>
+      <div className="libro">{(d.panel?.gente ?? []).filter(g => g.k).slice(-18).map(g => <p key={g.a}>Se nombra a <b>@{g.a}</b> {g.k}.</p>)}</div>
+    </div></div>
+  },
+  '/que-es'() { return <div className={css.carne} style={{ '--figura': 'url(/menu/dnia.webp)' }}><img src="/menu/dnia.webp" width="560" height="382" alt="" /></div> },
   '/hoja-de-ruta'() { return <ol className={css.ruta}>{ETAPAS.map((e, i) => <li key={e.id} data-ahora={e.ahora} style={turno(i)}><b>{e.n}</b><span>{e.titulo}</span></li>)}</ol> },
   '/fundadores'({ d }) { return <ul className={css.sellos}>{(d.fundadores?.fundadores ?? []).slice(0, 3).map((x, n) => <li key={x.a} style={turno(n)}><Sello a={x.a} n={n + 1} foto={x.foto} /></li>)}</ul> },
   // Al pasar, el buril borra la raya y la vuelve a grabar

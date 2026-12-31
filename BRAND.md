@@ -15,8 +15,10 @@ Como la presidencia de un país que se toma en serio una broma. Arriba, un graba
 
 ## Bandera y escudo
 
-- Dos franjas iguales: la roja lleva un menos, y quita; la verde lleva un más, y añade. El escudo va entre llaves. Mide 3 de ancho por 2 de alto.
-- La bandera va siempre entera, sin sombra ni borde, y nunca al revés. No se cambia: es [un artículo de la Constitución](https://republicadelsimcluster.tech/constitucion).
+La bandera viene de un diff de git, que es como se ve lo que cambia en un código: en rojo y con un menos, la línea que se quita; en verde y con un más, la que entra en su sitio.
+
+- Dos franjas iguales, la roja arriba y la verde abajo, cada una con su signo. El escudo va encima, entre llaves. Mide 3 de ancho por 2 de alto.
+- La bandera va siempre entera, sin sombra ni borde, y nunca al revés. No se cambia: es [un artículo de la Constitución](https://republicadelsimcluster.tech/constitucion#bandera), y el escudo, [otro](https://republicadelsimcluster.tech/constitucion#escudo).
 - El escudo se puede poner solo, con sus llaves y de un color liso.
 - Una bandera por pieza, y grande. Repetida o de relleno, no.
 
@@ -24,6 +26,15 @@ Como la presidencia de un país que se toma en serio una broma. Arriba, un graba
 | --- | --- |
 | Rojo | `#cf2232` |
 | Verde | `#1a8f5a` |
+
+El escudo tiene cuatro piezas:
+
+| Pieza | Qué es |
+| --- | --- |
+| Las llaves | Son las de programar: lo que va dentro es un solo bloque. Están donde el escudo de España lleva las columnas de Hércules |
+| La corona | Es mural, de ciudad: una muralla con almenas y su puerta, en vez de joyas. No es la de ningún rey |
+| El campo | Recto por arriba y redondo por abajo, como se dibujan los escudos en España |
+| La red | Es un cluster, el que da nombre al país: siete nodos enlazados, con uno en el centro |
 
 Se bajan de [`bandera.svg`](public/bandera.svg) y [`escudo.svg`](public/plantillas/escudo.svg).
 

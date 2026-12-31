@@ -184,7 +184,7 @@ test('los concursos están bien puestos', () => {
 })
 
 test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son como dicen', async () => {
-  const { encargo, reglas } = await import('../src/lib/comun/bases.js'), { LADO } = await import('../src/lib/comun/imagenes.js'), lee = f => readFileSync(new URL(`../public/${f}`, import.meta.url)), bandera = `${lee('bandera.svg')}`
+  const { encargo, reglas } = await import('../src/lib/comun/bases.js'), { LADO } = await import('../src/lib/comun/imagenes.js'), lee = f => readFileSync(new URL(`../public/${f}`, import.meta.url)), bandera = `${lee('bandera.svg')}`, { LLAVES, CORONA, CAMPO, PUERTA, RED, NODOS, GRUESO } = await import('../src/lib/comun/escudo.js')
   for (const c of DE_VERDAD) {
     const t = encargo(c); assert.doesNotMatch(t, /undefined|null|NaN|\[object|false/)
     for (const dice of [c.titulo, c.pide, `de ${c.largo.min} a ${c.largo.max} caracteres`, `${PORQUE.max} caracteres como mucho`, `${cierra(c)} de ${c.hasta.slice(0, 4)}`, `/concursos/${c.id}`, ...c.encargo, ...reglas(c), ...c.imagenes ? [`${c.imagenes} como mucho`, `${LADO} px`] : []]) assert.ok(t.includes(dice), `el encargo de ${c.id} no dice «${dice}»`)
@@ -193,7 +193,7 @@ test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son c
     for (const { id, mide } of c.plantillas ?? []) {
       const svg = `${lee(`plantillas/${id}.svg`)}`, png = await loadImage(lee(`plantillas/${id}.png`)); assert.ok(Math.max(...mide) <= LADO && t.includes(`/plantillas/${id}.svg`) && t.includes(`/plantillas/${id}.png`))
       assert.ok(svg.includes(`width="${mide[0]}" height="${mide[1]}" viewBox="0 0 ${mide.join(' ')}"`), `${id}.svg no mide ${mide}`); assert.deepEqual([png.width, png.height], mide, `${id}.png no mide lo mismo que su SVG: pasa «npm run plantillas»`)
-      if (id === 'escudo') for (const [, d] of bandera.matchAll(/ d="(M(?:50|68|100) [^"]+)"/g)) assert.ok(svg.includes(d), 'no es el escudo de la bandera'); else assert.match(svg, /<g id="guias">/)
+      if (id === 'escudo') for (const d of [LLAVES, CORONA, CAMPO, PUERTA, RED, NODOS, GRUESO]) assert.ok(svg.includes(`"${d}"`) && bandera.includes(`"${d}"`), 'no es el escudo de la bandera'); else assert.match(svg, /<g id="guias">/)
       assert.doesNotMatch(svg.replace('http://www.w3.org/2000/svg', ''), /<script|<image|https?:/, `${id}.svg carga algo de fuera`)
     }
     for (const { id, mide } of c.ejemplo ?? []) { const f = await loadImage(lee(`plantillas/${id}.webp`)); assert.deepEqual([f.width, f.height], mide, id); assert.ok(t.includes(`/plantillas/${id}.webp`)) }

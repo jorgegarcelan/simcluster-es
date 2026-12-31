@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
+import { PIEZAS } from '../src/lib/comun/escudo.js'
 import { DEMAS, PRINCIPALES, TELA } from '../src/componentes/marca/tintas.js'
 import { eje, orillas, radio, raya, tensa, traza } from '../src/componentes/marca/trazo.js'
 
@@ -19,6 +20,10 @@ test('la carta de tintas y BRAND.md llevan los colores de la web, y la tela, los
   assert.equal([...GUIA.matchAll(/^\| .+ \| `--[\w-]+` \| `#/gm)].length, PRINCIPALES.length + DEMAS.length, 'en BRAND.md sobra o falta un color')
   for (const [, nombre, hex] of TELA) { assert.ok(bandera.includes(hex), `la bandera no lleva ${hex}`); assert.ok(GUIA.includes(`| ${nombre} | \`${hex}\` |`)) }
   for (const [h] of GUIA.split('```')[1].matchAll(/#[0-9a-f]{6}/g)) assert.ok(PRINCIPALES.some(([, , x]) => x === h), `el encargo lleva ${h}, que no es de los principales`)
+})
+
+test('BRAND.md cuenta lo mismo de cada pieza del escudo que la página', () => {
+  for (const { nombre, dice } of PIEZAS) assert.ok(GUIA.includes(`| ${nombre} | ${dice.slice(0, -1)} |`), nombre)
 })
 
 test('los siete cortes de la página son los de BRAND.md, y sus ficheros están', () => {

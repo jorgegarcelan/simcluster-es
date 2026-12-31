@@ -1,6 +1,7 @@
 // El dibujo de la moneda y del billete. Qué lleva cada diseño lo explica disenos.js
 import { delBillete, VALORES } from './disenos.js'
 import { escudo } from './dnia.js'
+import { CAMPO, CORONA, LLAVES, NODOS, PUERTA, RED } from './escudo.js'
 import { grabado, lienzo, semilla } from './grabado.js'
 
 const TITULAR = '"Special Gothic Expanded One", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif', MONO = '"Chivo Mono", ui-monospace, monospace', TAU = Math.PI * 2
@@ -18,10 +19,7 @@ const raya = (x, v, g, d) => { x.strokeStyle = gris(v); x.lineWidth = g; x.strok
 export const DIBUJOS = {
   escudo(x) {
     x.save(); x.translate(MEDIO - 128, MEDIO - 130); x.scale(1.28, 1.28)
-    raya(x, .8, 10, 'M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162')
-    pinta(x, .8, 'M68 50V32H79V40H91V26H109V40H121V32H132V50Z'); pinta(x, .75, 'M66 58H134V108C134 136 116 152 100 160C84 152 66 136 66 108Z')
-    raya(x, .1, 4.5, 'M100 106L100 76M100 106L79 88M100 106L121 88M100 106L84 126M100 106L117 124M79 88L100 76L121 88M84 126L100 143L117 124')
-    x.fillStyle = gris(1); for (const [a, b, r] of [[100, 106, 9], [100, 76, 6], [79, 88, 6], [121, 88, 6], [84, 126, 6], [117, 124, 6], [100, 143, 5]]) redondo(x, a, b, r)
+    pinta(x, .8, LLAVES); pinta(x, .8, CORONA); pinta(x, .75, CAMPO); pinta(x, .1, PUERTA); raya(x, .1, 4.5, RED); pinta(x, 1, NODOS)
     x.restore()
   },
   columnas(x) { // las de Hércules, que aquí son dos armarios de servidores

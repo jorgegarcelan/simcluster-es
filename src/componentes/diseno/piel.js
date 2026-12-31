@@ -1,15 +1,16 @@
+import { CAMPO, CORONA, GRUESO, LLAVES, NODOS, PUERTA, RED } from '../../lib/comun/escudo.js'
 import { color } from './color.js'
 
 // Una tapa de piel con grano y los hierros dorados encima, o la chapa de una embajada. Primero se dibuja lo que va en oro, en blanco sobre nada, y con ese dibujo se calcula dónde está hundida la piel, o dónde sobresale el metal, y cómo le da la luz
 
 export const ANCHO = 1000 // el dibujo mide mil de ancho, y de alto lo que haga falta
-const ESCUDO = ['M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162', 'M68 50V32H79V40H91V26H109V40H121V32H132V50ZM66 58H134V108C134 136 116 152 100 160C84 152 66 136 66 108Z', 'M100 106L100 76M100 106L79 88M100 106L121 88M100 106L84 126M100 106L117 124M79 88L100 76L121 88M84 126L100 143L117 124']
 export const letra = n => getComputedStyle(document.documentElement).getPropertyValue(n) || 'serif'
 export const letras = l => Promise.all(l.map(n => document.fonts.load(`40px ${letra(n)}`, 'aÑ')))
 export const quita = (x, f) => { x.save(); x.globalCompositeOperation = 'destination-out'; f(); x.restore() }
 // El escudo, con el centro en a, b. e: a qué escala, si sin escalar mide 200
 export function doraEscudo(x, a, b, e) {
-  x.save(); x.translate(a - 100 * e, b - 100 * e); x.scale(e, e); x.lineWidth = 7; x.lineCap = 'round'; x.stroke(new Path2D(ESCUDO[0])); x.fill(new Path2D(ESCUDO[1])); quita(x, () => { x.lineWidth = 4.6; x.stroke(new Path2D(ESCUDO[2])) }); x.restore()
+  x.save(); x.translate(a - 100 * e, b - 100 * e); x.scale(e, e); for (const d of [LLAVES, CORONA, CAMPO]) x.fill(new Path2D(d))
+  quita(x, () => { x.lineJoin = 'round'; x.lineWidth = GRUESO; x.stroke(new Path2D(RED)); for (const d of [PUERTA, NODOS]) x.fill(new Path2D(d)) }); x.restore()
 }
 
 // ---------- La luz

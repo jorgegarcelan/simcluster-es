@@ -1,8 +1,10 @@
+import Link from 'next/link'
 import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Parte } from '../panel/piezas.jsx'
 import { Abecedario } from './Abecedario.jsx'
+import { Blason, Origen } from './Bandera.jsx'
 import { Familia, Pesos } from './Familia.jsx'
 import { Papeles } from './Papeles.jsx'
 import { Portico } from './Portico.jsx'
@@ -10,7 +12,7 @@ import { Proceso } from './Proceso.jsx'
 import { Tela, Tintas } from './Tintas.jsx'
 import css from './marca.module.css'
 
-const PARTES = [['letra', 'La letra'], ['construccion', 'Cómo se ha hecho'], ['bandera', 'La bandera'], ['colores', 'Los colores'], ['papeles', 'Los papeles'], ['textos', 'Los textos']]
+const PARTES = [['letra', 'La letra'], ['construccion', 'Cómo se ha hecho'], ['bandera', 'La bandera'], ['escudo', 'El escudo'], ['colores', 'Los colores'], ['papeles', 'Los papeles'], ['textos', 'Los textos']]
 const OTRAS = [
   ['deTexto', 'Special Gothic', 'Todo lo que se lee y lo que se pulsa.', 'Entras con X y dices en qué provincia vives.'],
   ['libro', 'Libre Caslon Text', 'Lo impreso en un documento.', 'Toda persona tiene derecho a una pestaña más.'],
@@ -58,27 +60,30 @@ export function Marca() {
         <Proceso />
       </Parte>
 
-      <Parte id="bandera" titulo="La bandera" dice="No se cambia: lo dice la Constitución." clase={css.bandera}>
-        <div className={css.plano}>
-          <svg viewBox="-10 -9.5 74 53.5" role="img" aria-label="La bandera, con sus medidas: tres de ancho por dos de alto, y las dos franjas iguales">
-            <image href="/bandera.svg" width="60" height="40" />
-            <path d="M0-2V-7M60-2V-7M0-4.5H60M-2 0H-7M-2 40H-7M-4.5 0V40" />
-            <text x="30" y="-5.4">3</text><text x="-7.2" y="20.9">2</text>
-          </svg>
-        </div>
+      <Parte id="bandera" titulo="La bandera" dice="Viene de un diff de git, que es como se ve lo que cambia en un código." clase={css.bandera}>
+        <Origen />
         <div className={css.cuenta}>
-          <p>Dos franjas iguales y un escudo entre llaves. La roja lleva un menos, y quita. La verde lleva un más, y añade.</p>
           <Tela />
-          <p>Va siempre entera. El escudo se puede poner solo, de un color liso.</p>
-          <div className={css.bajar}><Bajar a="/bandera.svg">Bajar la bandera</Bajar><Bajar a="/plantillas/escudo.svg">Bajar el escudo</Bajar></div>
+          <p>Va siempre entera y no se cambia: lo dice <Link href="/constitucion#bandera">la Constitución</Link>.</p>
+          <div className={css.bajar}><Bajar a="/bandera.svg">Bajar la bandera</Bajar></div>
+        </div>
+        <ul className={css.escudos}>
+          <li className={css.mal}><img className={css.alReves} src="/bandera.svg" width="60" height="40" alt="" /><p>Al revés, no</p></li>
+          <li className={css.mal}><img className={css.estirada} src="/bandera.svg" width="60" height="40" alt="" /><p>Estirada, no</p></li>
+          <li className={css.mal}><img className={css.conSombra} src="/bandera.svg" width="60" height="40" alt="" /><p>Con borde o sombra, no</p></li>
+        </ul>
+      </Parte>
+
+      <Parte id="escudo" titulo="El escudo" dice="Cuatro piezas, y cada una viene de un sitio." clase={css.bandera}>
+        <Blason />
+        <div className={css.cuenta}>
+          <p>Se puede poner solo, con sus llaves y de un color liso.</p>
+          <div className={css.bajar}><Bajar a="/plantillas/escudo.svg">Bajar el escudo</Bajar></div>
         </div>
         <ul className={css.escudos}>
           <li className="noche"><Escudo /><p>En blanco, de noche</p></li>
           <li className={css.enRojo}><Escudo /><p>En rojo, sobre papel</p></li>
           <li className={css.enPiel}><Escudo /><p>En oro, sobre piel</p></li>
-          <li className={css.mal}><img className={css.alReves} src="/bandera.svg" width="60" height="40" alt="" /><p>Al revés, no</p></li>
-          <li className={css.mal}><img className={css.estirada} src="/bandera.svg" width="60" height="40" alt="" /><p>Estirada, no</p></li>
-          <li className={css.mal}><img className={css.conSombra} src="/bandera.svg" width="60" height="40" alt="" /><p>Con borde o sombra, no</p></li>
         </ul>
       </Parte>
 
