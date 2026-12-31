@@ -113,6 +113,8 @@ Que espere no es que esté cerrado: no ha ganado nadie, y `/api/concursos` conte
 
 **El dinero** que se ve en la web es el que gana ese concurso, con su nombre y su primera imagen. Quien no tiene un diseño hecho lo dibuja en el taller, que le da tres imágenes: los ocho billetes por delante, la moneda por las dos caras y los ocho por detrás. Lo que se puede elegir ahí está en `src/lib/comun/disenos.js`, y el dibujo, en `dinero.js`.
 
+**El retrato para X**, en `/perfil#retrato`, son dos imágenes para ponerse en X: la foto con el aro de la República, grabada o tal cual, y una cabecera con el cargo y dónde vives. Las dibuja el navegador y no se guardan ni se mandan a ningún sitio. Las sube cada cual: la web no puede cambiar nada en X.
+
 **El buzón**, en `/perfil`, reúne lo que te ha pasado y lo que te toca: tu alta y tu nombramiento, quien llega a tu provincia, las firmas de tus ideas, cómo va tu candidatura o que te falta votar. Las cartas no se guardan en ningún sitio: las escribe el navegador con lo que ya contestan `/api/panel`, `/api/ideas` y `/api/concursos`, así que quien estaba de antes encuentra también las suyas. De un voto solo se dice el recuento. Cuáles has abierto se apunta en tu navegador, y las que quedan son el número que sale encima de tu foto en la barra.
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
@@ -180,6 +182,7 @@ Para añadir algo que pueda hacer el equipo:
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx`, que las saca de ahí |
 | El fondo claro y la cabecera de cada página | `src/componentes/diseno/Tela.jsx` y `Cabecera.jsx`, con los grabados en `public/menu` |
 | Lo que sale si una página no existe o se rompe | `src/app/not-found.jsx` y `src/app/error.jsx` |
+| El retrato y la cabecera para X | El dibujo, en `src/lib/comun/perfilDeX.js`; cómo se eligen y se guardan, en `src/componentes/perfil/ParaX.jsx` |
 | El buzón | Qué cartas llegan y qué dicen, en `src/lib/comun/buzon.js`; cuáles has abierto, en `src/componentes/comun/buzon.js`; cómo se ve, en `src/componentes/perfil/Buzon.jsx` |
 | Los avisos de los concursos | `src/lib/comun/avisos.js`; cómo se ven, en `src/componentes/comun/Avisos.jsx` |
 | El mapa | `src/componentes/mapa/Mapa.jsx`; las provincias y sus nombres, en `Territorio.jsx`; las fotos, en `Caras.jsx`; al lado, `Censo.jsx` y `Ficha.jsx` |

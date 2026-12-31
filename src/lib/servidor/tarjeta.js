@@ -15,6 +15,7 @@ import { nivel } from '../../componentes/mapa/provinciasDelMapa.js'
 import { grabado, plancha } from '../comun/grabado.js'
 import { caja, enCartel } from '../comun/provincia.js'
 import { PROVINCIAS } from '../comun/provincias.js'
+import { enRelieve } from '../comun/relieve.js'
 import { foto } from './foto.js'
 import { AMARILLO, BOLI, carne, guarda, hoja, laton, lienzo, pagina, papel, pluma, sobre, sombra, TINTA, VOTO } from './materiales.js'
 
@@ -172,14 +173,8 @@ export async function responde(cual, v, dibuja) {
 // El cartel de una provincia: cuánta gente vive en ella, con quién se pica y su forma, que va a rayas si está por estrenar. n: cuánta gente. d: su derbi. ya: si está estrenada, que puede haberse quedado sin nadie
 export async function cartel(p, n, d, ya) {
   const { cv, x } = await pagina(), blanco = '#fff', [largo, nombre] = PROVINCIAS[p], { x: a, y: b, w, h } = caja(p), k = Math.min(430 / w, 430 / h), forma = new Path2D(GEO[p].d)
-  x.save(); x.translate(920 - (a + w / 2) * k, 300 - (b + h / 2) * k); x.scale(k, k)
-  if (n) { // una pieza de latón amarillo, con su canto y grabada a líneas
-    sombra(x, () => { x.fillStyle = '#7a5410'; x.fill(forma) }); for (let i = 22; i > 0; i--) { x.save(); x.translate(0, i / k); x.fillStyle = i > 20 ? '#4e350a' : '#9a6c16'; x.fill(forma); x.restore() }
-    const g = x.createLinearGradient(a, b, a + w, b + h); for (const [q, c] of [[0, '#ffe08a'], [.4, AMARILLO], [1, '#e9a81c']]) g.addColorStop(q, c); x.fillStyle = g; x.fill(forma)
-    x.save(); x.clip(forma); x.strokeStyle = '#a8720f'; x.globalAlpha = .4; x.lineWidth = 1.6 / k; for (let i = -40; i < h * k + 40; i += 9) { x.beginPath(); for (let u = 0; u <= w * k; u += 10) x[u ? 'lineTo' : 'moveTo'](a + u / k, b + (i + 12 * Math.sin(u / 70 + i / 60)) / k); x.stroke() } x.restore()
-    x.strokeStyle = '#fff0bf'; x.lineWidth = 2.5 / k; x.lineJoin = 'round'; x.stroke(forma)
-  } else { x.fillStyle = '#ffc62e14'; x.fill(forma); x.strokeStyle = AMARILLO; x.lineWidth = 5 / k; x.setLineDash([16 / k, 14 / k]); x.stroke(forma) }
-  x.restore()
+  if (n) enRelieve(x, p, 920, 300, 430)
+  else { x.save(); x.translate(920 - (a + w / 2) * k, 300 - (b + h / 2) * k); x.scale(k, k); x.fillStyle = '#ffc62e14'; x.fill(forma); x.strokeStyle = AMARILLO; x.lineWidth = 5 / k; x.setLineDash([16 / k, 14 / k]); x.stroke(forma); x.restore() }
   const pon = (t, y, mas) => texto(x, t, 64, y, { c: blanco, max: 590, ...mas })
   pon(nombre, 128, { f: TITULAR, p: 400, s: 78 }); pon(largo, 176, { p: 400, s: 32 })
   if (n) { const s = pon(num(n), 392, { ...ENORME, s: 210 }); x.font = `400 ${s}px ${VERSAL}`; texto(x, n === 1 ? 'persona' : 'personas', 64 + x.measureText(num(n)).width + 20, 392, { c: blanco, s: 38 }) }

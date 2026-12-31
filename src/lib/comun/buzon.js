@@ -44,8 +44,9 @@ export function cartas(g, c, concursos = [], ahora = Date.now()) {
   const estrena = c.estrenos.filter(yo).map(({ p, t }) => carta(`estreno:${p}`, `Padrón de ${nombre(p)}`, 'bandera', `Estrenas ${nombre(p)}`, { t, dice: ['Antes de ti no vivía nadie. Queda escrito en su página, también si algún día te vas.'], haz: ['Ver la provincia', rutaDe(p)] }))
   const hitos = HITOS.filter(h => c.gente[h - 1]?.t > alta || c.gente[h - 1] && yo(c.gente[h - 1])).map(h => { const x = c.gente[h - 1]; return carta(`hito:${h}`, 'Instituto de Estadística', 'gente', `Ya somos ${num(h)}`, { t: x.t, gente: [x], dice: [yo(x) ? `La persona número ${num(h)} del país eres tú.` : `Con @${x.a}, el país llega a ${num(h)} personas.`], haz: ['Ver el panel', '/panel'] }) })
 
-  // Las dos primeras que recibe todo el mundo. De cuándo se le dio el cargo a alguien no se guarda nada: va con el día en que llegó, como en el Boletín
+  // Las que recibe todo el mundo. De cuándo se le dio el cargo a alguien no se guarda nada: va con el día en que llegó, como en el Boletín
   const nuevas = [
+    carta('retrato', 'Gabinete de Prensa', 'personas', 'Tu retrato oficial', { dice: ['Está hecho, con el aro de la República. También hay una cabecera con tu cargo y dónde vives.', 'Son para tu perfil de X. Los guardas y los subes tú.'], haz: ['Ver el retrato', '#retrato'] }),
     g.k && carta('cargo', 'Registro Civil', 'paro', 'Tu nombramiento', { v: g.k[0], t: alta, dice: [`Se te nombra ${g.k[0]}. ${g.k[1]}.`, 'El cargo no tiene sueldo ni horario, y no lo lleva nadie más.'], haz: ['Ver los trámites', '#tramites'] }),
     carta('alta', 'Registro Civil', 'personas', 'Ya constas', { t: alta, dice: [`Te corresponde el DNIA número ${num(g.n)}. Vale hasta que se caiga producción.`, `Tu alta sale en el Boletín Oficial, BOS núm. ${num(numero(new Date(alta)))}.`], haz: ['Leer el BOS', `/boletin/${numero(new Date(alta))}`] }),
   ].filter(Boolean)

@@ -99,3 +99,14 @@ test('se dibujan con cualquier cifra', async () => {
   for (const n of [undefined, 0, 1, 99, 100, 249, 1234, 123456]) await mide(T.poblacion(n), `con ${n}`); for (const hay of [undefined, {}, { 28: 1 }, Object.fromEntries(Array.from({ length: 52 }, (_, i) => [`${i + 1}`.padStart(2, '0'), i + 1]))]) await mide(T.censo(hay))
   await mide(T.papeleta()); await mide(T.papeleta({ ...CONCURSOS[0], id: 'otro', titulo: 'El lema del país' }))
 })
+
+test('el retrato y la cabecera para X miden lo que pide X, y dejan libre donde X pone la foto', async () => {
+  const { retrato, cabecera } = await import('../src/lib/comun/perfilDeX.js'), foto = createCanvas(300, 200); foto.getContext('2d').fillRect(0, 0, 150, 200)
+  const hace = (f, d) => { const cv = createCanvas(1, 1); f(cv, d); return cv }, claros = (cv, X, Y, w, h) => { const { data } = cv.getContext('2d').getImageData(X, Y, w, h); let n = 0; for (let i = 0; i < data.length; i += 4) if (data[i] > 150 && data[i + 1] > 120) n++; return n }
+  const caras = [{ arroba: 'demo_ana' }, { arroba: 'demo_ana', foto }, { arroba: 'demo_ana', foto, grabada: false }].map(d => hace(retrato, d)); for (const cv of caras) { assert.deepEqual([cv.width, cv.height], [800, 800]); assert.equal(claros(cv, 0, 0, 110, 110), 0, 'nada fuera del círculo') }
+  assert.equal(new Set(caras.map(cv => createHash('md5').update(cv.toBuffer('image/png')).digest('hex'))).size, 3, 'sin foto, grabada y tal cual son distintas')
+  const largo = 'Subsecretario/a de Reuniones que Podrían Haber Sido un Correo Electrónico Bastante Corto'
+  for (const d of [{ cargo: largo, provincia: '38' }, { cargo: 'Notario/a', provincia: '00', pais: 'PT' }, { cargo: null, provincia: '08' }, {}]) {
+    const cv = hace(cabecera, d); assert.deepEqual([cv.width, cv.height], [1500, 500]); assert.equal(claros(cv, 0, 0, 470, 500), 0, 'ahí va la foto'); assert.ok(claros(cv, 480, 40, 600, 420) > 2000, 'algo dice'); if (d.cargo === largo) assert.equal(claros(cv, 1082, 0, 14, 500), 0, 'no se mete en el mapa')
+  }
+})

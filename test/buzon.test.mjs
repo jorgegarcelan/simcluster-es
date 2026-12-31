@@ -13,7 +13,7 @@ const mira = (g = ana, { concursos = [], ideas = [], gente = GENTE, estrenos = [
 const moneda = (candidaturas, mas) => [{ id: 'moneda', abierto: true, candidaturas, ...mas }]
 
 test('quien acaba de llegar tiene su alta y su nombramiento, y a quien ya estaba no le falta nada', () => {
-  assert.deepEqual(ids({ ...ana, t: hace(0) }), ['cargo', 'alta']); assert.ok(mira()[0].asunto.startsWith('@demo_teo llega')); assert.deepEqual(ids({ ...ana, t: null, k: null }).at(-1), 'alta', 'las primeras personas no tienen fecha')
+  assert.deepEqual(ids({ ...ana, t: hace(0) }), ['retrato', 'cargo', 'alta']); assert.ok(mira()[0].asunto.startsWith('@demo_teo llega')); assert.deepEqual(ids({ ...ana, t: null, k: null }).at(-1), 'alta', 'las primeras personas no tienen fecha')
   const l = mira(); assert.equal(new Set(l.map(x => x.id)).size, l.length); for (const c of l) { assert.ok(c.de && c.icono && c.asunto && c.dice.every(x => typeof x === 'string'), c.id); assert.ok(c.haz[0] && /^[/#]/.test(c.haz[1]), c.id) }
 })
 

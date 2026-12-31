@@ -16,6 +16,7 @@ import { NOTAS, useLista } from '../portada/useLista.jsx'
 import { Buzon } from './Buzon.jsx'
 import { Cifras } from './Cifras.jsx'
 import { Obra } from './Obra.jsx'
+import { ParaX } from './ParaX.jsx'
 import { Pasaporte } from './Pasaporte.jsx'
 import { Tramites } from './Tramites.jsx'
 import { Visados } from './Visados.jsx'
@@ -70,6 +71,7 @@ export function Perfil({ ajena = null }) {
       </div>
       {propio && <div className={css.partes}>
         <div className={c || falla ? undefined : css.contando}>{c && <Cifras g={r} c={c} concursos={todo.concursos} />}</div>
+        <ParaX d={lista.d} />
         <Obra g={g} propio falla={falla} todo={todo} />
         <Tramites lista={lista} />
       </div>}

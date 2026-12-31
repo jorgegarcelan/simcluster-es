@@ -78,7 +78,7 @@
   .mio .cuerpo>section{grid-column:1}
   .mio .libro{grid-column:2}
   .mio .partes{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:var(--sep-1) var(--sep-3)}
-  .mio .partes>:first-child{grid-column:1/-1}
+  .mio .partes>:nth-child(-n+2){grid-column:1/-1}
   .mio .partes>*{display:flex;flex-direction:column}
   .mio .partes>*>:last-child{flex:1}
 }

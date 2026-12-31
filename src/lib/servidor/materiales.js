@@ -2,7 +2,10 @@
 import { join } from 'node:path'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { bandera, MONO, texto } from '../comun/dnia.js'
+import { sombra } from '../comun/relieve.js'
 import { WEB } from '../comun/web.js'
+
+export { sombra }
 
 export const NOCHE = '#03160f', TINTA = '#17141f', BOLI = '#1b2f6e', AMARILLO = '#ffc62e'
 const W = 1200, H = 630
@@ -34,8 +37,6 @@ export function guarda(cv) {
   x.putImageData(d, 0, 0); return cv.encode('png')
 }
 
-// Lo que está encima de la mesa echa dos sombras: la que toca y la que se va
-export const sombra = (x, f) => { for (const [c, b, y] of [['#000000b3', 60, 30], ['#00000080', 8, 3]]) { x.save(); x.shadowColor = c; x.shadowBlur = b; x.shadowOffsetY = y; f(); x.restore() } }
 // Una hoja, con la luz de arriba a la izquierda. tonos: del que le da la luz al que no
 export const HOJA = ['#ffffff', '#fbf9f3', '#d8d1c3'], VOTO = ['#fbe9d3', '#eed3b3', '#c9a881']
 export function hoja(x, X, Y, w, h, tonos = HOJA, r = 4) {
