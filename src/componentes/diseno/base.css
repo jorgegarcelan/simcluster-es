@@ -63,6 +63,9 @@ dialog::backdrop{background:var(--velo)}
 .mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo) url(./signos.svg) 50% 0;color:var(--texto)}
 main.mesa{background:none}
 body:has(>main.mesa){background:var(--verde) url(./signos.svg) 50% 0}
+/* En la portada solo lo es una parte, y se pinta por detrás de Signos.jsx */
+main:not(.mesa)>.mesa{position:relative;background:none}
+main:not(.mesa)>.mesa::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--fondo) url(./signos.svg) 50% 0}
 .hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
 
 .gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}
