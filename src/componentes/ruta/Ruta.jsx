@@ -10,7 +10,7 @@ const PRIMERA = ETAPAS.find(e => e.ahora).n // las de antes ya han pasado
 export function Ruta() {
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Hoja de ruta</h1><p>El país se abre por etapas, en este orden</p></div>
+      <div className={panel.cabeza}><h1 className="oculto">Hoja de ruta</h1><p>El país se abre por etapas, en este orden</p></div>
       <ol className={css.etapas}>
         {ETAPAS.map(({ id, n, ahora, titulo, que, decidir }) => (
           <li key={id} id={id} className={ahora ? css.ahora : n < PRIMERA ? css.hecha : css.falta} aria-current={ahora ? 'step' : undefined}>

@@ -39,7 +39,7 @@ export function Ideas() {
   const cuantasFirmas = todo?.ideas.reduce((n, i) => n + i.firmas, 0)
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Ideas para el país</h1><p>{todo?.ideas.length > 1 && `${todo.ideas.length} ideas, con ${firmas(cuantasFirmas)}`}</p></div>
+      <div className={panel.cabeza}><h1 className="oculto">Ideas para el país</h1><p>{todo?.ideas.length > 1 && `${todo.ideas.length} ideas, con ${firmas(cuantasFirmas)}`}</p></div>
       <div className={css.cuerpo}>
         {g !== undefined && (dentro ? <Proponer key={etapa} yo={g} para={etapa === 'otra' ? '' : etapa === 'enmiendas' ? `articulo:${NUEVO}` : etapa} propone={propone} /> : <section className={`${panel.tarjeta} ${css.entra}`} aria-labelledby="falta">
           <h2 id="falta">¿Qué le falta al país?</h2>

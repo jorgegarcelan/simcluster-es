@@ -21,7 +21,7 @@ export const SECCIONES = [
 const actual = (ruta, r) => ruta === r ? 'page' : ruta.startsWith(`${r}/`) ? 'true' : undefined
 export const seccionDe = ruta => SECCIONES.find(([, , l]) => l.some(([r]) => actual(ruta, r)))
 
-// En todas las páginas: las secciones, como las pestañas de un archivador, y debajo, las páginas de la sección en la que estás. En el móvil, las secciones van abajo, a mano
+// En todas las páginas: la bandera, las secciones y, debajo, las páginas de la sección en la que estás, donde la abierta hace de título. En el móvil, las secciones van abajo, a mano
 export function Barra() {
   const ruta = usePathname(), g = useYo(), dentro = !!g?.j, lista = useRef(null), nuevos = useAvisos()?.filter(x => x.nuevo).length ?? 0
   const [seccion, , paginas] = seccionDe(ruta) ?? []
@@ -34,12 +34,12 @@ export function Barra() {
   return (
     <header className={css.cabecera}>
       <div className={css.barra}>
-        <Link className={css.casa} href={alPanel(g) ? '/panel' : '/'}><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span>República <span>del Simcluster</span></span>}</Link>
-        <nav className={css.secciones} aria-label="Secciones">{SECCIONES.map(([nombre, icono, l]) => <Link key={nombre} href={l[0][0]} aria-current={nombre === seccion ? l.length > 1 ? 'true' : 'page' : undefined} onNavigate={otraVez(l[0][0])}><Icono de={icono} />{nombre}{avisos(l)}</Link>)}</nav>
+        <Link className={css.casa} href={alPanel(g) ? '/panel' : '/'}><img src="/bandera.svg" width="60" height="40" alt={casa ? 'República del Simcluster' : ''} />{!casa && <span className={css.nombre}>República <span>del Simcluster</span></span>}</Link>
+        <nav className={css.secciones} aria-label="Secciones">{SECCIONES.map(([nombre, icono, l]) => <Link key={nombre} href={l[0][0]} aria-current={nombre === seccion ? l.length > 1 ? 'true' : 'page' : undefined} onNavigate={otraVez(l[0][0])}><i><Icono de={icono} /></i>{nombre}{avisos(l)}</Link>)}</nav>
         {g ? <Link className={css.yo} href="/perfil" aria-current={actual(ruta, '/perfil')} aria-label={`Tu perfil, @${g.a}`}><Retrato de={g} width="32" height="40" /><span>@{g.a}</span></Link>
           : g === null && <a className={`boton ${casa ? 'hueco' : ''} ${css.entra}`} href="/api/x">Entrar con X</a>}
       </div>
-      {paginas?.length > 1 && <nav className={`mesa ${css.paginas}`} aria-label={seccion} ref={lista}>{paginas.map(p => <Link key={p[0]} href={p[0]} aria-current={actual(ruta, p[0])} onNavigate={otraVez(p[0])}>{p[1]}{avisos([p])}</Link>)}</nav>}
+      {paginas?.length > 1 && <nav className={css.paginas} aria-label={seccion} ref={lista}>{paginas.map(p => <Link key={p[0]} href={p[0]} aria-current={actual(ruta, p[0])} onNavigate={otraVez(p[0])}>{p[1]}{avisos([p])}</Link>)}</nav>}
     </header>
   )
 }

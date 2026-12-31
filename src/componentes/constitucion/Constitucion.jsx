@@ -49,7 +49,7 @@ export function Constitucion() {
   ]
   return (
     <main className={`mesa ${css.pagina}`}>
-      <div className={`${panel.cabeza} ${css.cabeza}`}><h1>Constitución</h1><p>Se hace entre todos, y se puede enmendar</p></div>
+      <div className={`${panel.cabeza} ${css.cabeza}`}><h1 className="oculto">Constitución</h1><p>Se hace entre todos, y se puede enmendar</p></div>
       <Carpeta pliegos={pliegos} alAbrir={<Estado faltan={faltan} cuantas={ideas?.filter(i => i.articulo).length} />} atajos={<Articulado vota={vota} />} />
     </main>
   )

@@ -1,4 +1,4 @@
-// Dibuja lo que no cambia de los documentos, con los colores de src/componentes/diseno/variables.css: las esquinas de la orla, la roseta de agua del papel y los hitos de la hoja de ruta.
+// Dibuja lo que no cambia de los documentos, con los colores de src/componentes/diseno/variables.css: las esquinas de la orla, la roseta de agua del papel, los hitos de la hoja de ruta y los signos del fondo.
 // Los lados de la orla los traza Orla.jsx, a la medida de cada hoja. Se usa con «npm run orla»
 import { readFileSync, writeFileSync } from 'node:fs'
 const DISENO = new URL('../src/componentes/diseno/', import.meta.url), css = readFileSync(new URL('variables.css', DISENO), 'utf8'), color = n => new RegExp(`--${n}:(#\\w+)`).exec(css)[1]
@@ -16,3 +16,12 @@ for (const [nombre, centro, fuerza] of [['ahora', ROJO, 1], ['hecho', VERDE, 1],
 // La trenza que une los hitos. Mide justo una onda, para poder repetirla
 const hebra = (i, lado) => `M${Array.from({ length: 31 }, (_, j) => { const a = j / 30 * TAU; return `${f(20 + lado * (11 + 4.4 * Math.cos(a)) * Math.sin(a + i / 7 * Math.PI))} ${j * 2}` }).join('L')}`
 writeFileSync(new URL('trenza.svg', DISENO), `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="60">${Array.from({ length: 7 }, (_, i) => linea(hebra(i, 1) + hebra(i, -1), VERDE, .8)).join('')}</svg>`)
+// El fondo: los dos signos de la bandera en una cuadrícula, muy tenues. En unas zonas crece el más, en otras el menos, y entre medias no hay nada. Da la vuelta por los cuatro lados, y por eso se puede repetir
+{
+  const LADO = 1080, CELDA = 15, N = LADO / CELDA, tonos = Array.from({ length: 5 }, () => '')
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = i / N * TAU, b = j / N * TAU, onda = Math.sin(a + 1.6 * Math.sin(b + .4)) * .6 + Math.sin(2 * b - a + 1.2 * Math.sin(a)) * .4, n = Math.floor((Math.abs(onda) - .38) / .13); if (n < 0) continue
+    const x = (i + .5) * CELDA, y = (j + .5) * CELDA, r = 1.5 + Math.min(n, 4) * .35; tonos[Math.min(n, 4)] += `M${f(x - r)} ${y}h${f(2 * r)}${onda > 0 ? `M${x} ${f(y - r)}v${f(2 * r)}` : ''}`
+  }
+  writeFileSync(new URL('signos.svg', DISENO), `<svg xmlns="http://www.w3.org/2000/svg" width="${LADO}" height="${LADO}">${tonos.map((d, n) => linea(d, PAPEL, 1, `stroke-opacity="${(.05 + n * .025).toFixed(3)}"`)).join('')}</svg>`)
+}

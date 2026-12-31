@@ -95,3 +95,8 @@ test('cada concurso tiene su artículo en la Constitución', () => {
   for (const c of CONCURSOS) assert.match(articulos, new RegExp(`concurso: '${c.id}', vota: '.+?', dice: `), `falta el artículo de ${c.id}`)
   for (const [, id] of articulos.matchAll(/concurso: '([\w-]+)'/g)) assert.ok(CONCURSOS.some(c => c.id === id), `el artículo de ${id} no tiene concurso`)
 })
+
+test('los signos que responden al cursor caen encima de los del fondo', () => {
+  const de = f => lee(f).match(/(LADO|CELDA) = \d+/g).sort()
+  assert.deepEqual(de('src/componentes/diseno/Signos.jsx'), de('scripts/orla.mjs'))
+})

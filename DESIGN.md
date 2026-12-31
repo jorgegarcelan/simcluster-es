@@ -43,7 +43,7 @@ En un CSS Module no se escribe ningún color ni ninguna letra: se usa su variabl
 | `--tinta` | `#17141f` | El texto sobre papel y sobre amarillo | 15,3:1 sobre `--papel`, 12,6:1 sobre `--papel-voto`, 11,6:1 sobre `--amarillo` |
 | `--tinta-suave` | `#57505f` | El ejemplo que se ve en un campo vacío y, en el panel, la cifra de antes | 7,7:1 sobre `--blanco` |
 | `--sepia` | `#2a1a10` | El texto de los documentos | 14,2:1 sobre `--papel` |
-| `--verde` | `#0b5a3c` | La mesa, el mar, la pestaña de la página en la que estás y la orla | 7,0:1 sobre `--papel` |
+| `--verde` | `#0b5a3c` | La mesa, el mar y la orla | 7,0:1 sobre `--papel` |
 | `--verde-oscuro` | `#07402b` | La barra, el pie, las provincias donde no vive nadie y la bandera donde le da la sombra | 11,8:1 con `--blanco` |
 | `--verde-bandera` | `#138052` | La franja verde de la bandera grabada. Mezclado con `--papel`, las provincias con gente | |
 | `--rojo` | `#b81c2c` | El lacre y las rosetas | 5,5:1 sobre `--papel`, 6,5:1 con `--blanco` |
@@ -92,7 +92,7 @@ Se cargan en [`letras.js`](src/componentes/diseno/letras.js). No juntes `font:` 
 | `--t-titulo-1` | `clamp(26px,2.5vw,38px)` | 26 | 36 | Las secciones |
 | `--t-firma` | `clamp(22px,1.7vw,25px)` | 22 | 24 | Las firmas |
 
-El título de la página va en `--t-titulo-1`, con su frase a la derecha, o en un `Titular`, que lleva el mismo tamaño y se encoge si no cabe. Lo que llena su caja, como las letras de un sello, se mide en `cqw`. En px solo va el texto de un SVG.
+El título de una página que está en la barra es su propio nombre, en grande y en blanco, en la fila que va debajo: no se repite, y su `h1` va con `class="oculto"`. El de las demás va en `--t-titulo-1`, con su frase a la derecha, o en un `Titular`, que lleva el mismo tamaño y se encoge si no cabe. Lo que llena su caja, como las letras de un sello, se mide en `cqw`. En px solo va el texto de un SVG.
 
 ### 2.4 Separaciones y medidas
 
@@ -114,7 +114,7 @@ El título de la página va en `--t-titulo-1`, con su frase a la derecha, o en u
 | `--toque` | `36px` | El alto mínimo de lo que se pulsa con el ratón. En el móvil y donde se toca con el dedo vale 44 px, y no se baja de ahí |
 | `--boton` | `36px` | El alto de un botón y de un campo. Con el dedo, 44 px |
 | `--trazo` | `1.5px` | Los bordes que se tienen que ver |
-| `--radio` | `10px` | Las esquinas de un campo, de una lista abierta y de una pestaña |
+| `--radio` | `10px` | Las esquinas de un campo y de una lista abierta |
 | `--radio-boton` | `18px` | Las de un botón y las de una opción: la mitad de su alto, así que con el dedo son 22 px |
 | `--radio-tarjeta` | `14px` | Las de una tarjeta de las herramientas: `/administracion`, `/panel`, `/provincias`, `/gente`, `/boletin`, `/concursos`, `/ideas` y `/citaciones`. En las demás páginas no se usa |
 | `--abajo` | `0px` | Lo que ocupan las secciones de la barra, que en el móvil van pegadas abajo: ahí vale 64 px. Lo que se pegue al borde de abajo de la pantalla lleva `bottom:var(--abajo)`, para que no lo tapen |
@@ -138,18 +138,18 @@ El título de la página va en `--t-titulo-1`, con su frase a la derecha, o en u
 | `--curva-golpe` | Lo que cae: un sello, el lacre |
 | `--curva-vuelta` | Lo que se da la vuelta o se posa: una moneda, una tapa, la hoja de una provincia en el móvil, el mapa al acercarse |
 
-- Solo se mueve lo que se movería: la bandera ondea, una firma se escribe, un sello cae, una hoja se pasa. Una sección no entra flotando.
+- Solo se mueve lo que se movería: la bandera ondea, una firma se escribe, un sello cae, una hoja se pasa. Una sección no entra flotando. La mesa es lo único que responde sin ser nada de eso, y tan poco que no se lleva la vista de lo que se lee.
 - Con menos movimiento o sin JavaScript, todo está ya en su sitio. Lo consigue `@media (scripting:enabled) and (prefers-reduced-motion:no-preference)`: dentro va el estado de antes de moverse, y nunca fuera.
 
 ## 3. Piezas
 
 | Pieza | Cómo se usa | Reglas |
 | --- | --- | --- |
-| **Mesa** | `class="mesa"` | El fondo verde. Lo que hay dentro va en blanco |
+| **Mesa** | `class="mesa"` | El fondo verde, con los dos signos de la bandera muy tenues y zonas vacías entre medias: los dibuja `npm run orla` en [`signos.svg`](src/componentes/diseno/signos.svg). Si es la página entera, responde: cerca del cursor los menos se vuelven más, y al pulsar, o de vez en cuando, pasa una onda, que hace [`Signos.jsx`](src/componentes/diseno/Signos.jsx). Lo que hay dentro va en blanco |
 | **Icono** | `<Icono de="gente" />` | Solo en las herramientas, `/administracion`, `/panel`, `/provincias`, `/gente`, `/boletin`, `/concursos`, `/ideas` y `/citaciones`, y en las secciones de la barra. Una caja de 24, trazo de 2 px y el color del texto. Va siempre con su nombre escrito al lado, menos el de contar algo en X, que lleva `aria-label`. Los dibujos están todos en [`Icono.jsx`](src/componentes/diseno/Icono.jsx) |
 | **Hoja** | `class="hoja"` | Un papel suelto encima de la mesa, sin orla: un formulario, una idea |
 | **Documento** | `<Documento>` | Un papel oficial, con orla, roseta y margen. Para lo que tiene peso de ley. Si van varios juntos, `--orla:var(--orla-fina)` |
-| **Titular** | `<Titular>Hoja de ruta</Titular>` | El `h1`, sobre verde. Solo admite texto. En el móvil, si es largo, se parte solo en dos líneas |
+| **Titular** | `<Titular>Hoja de ruta</Titular>` | El `h1` de una página que no está en la barra, sobre verde. Solo admite texto. En el móvil, si es largo, se parte solo en dos líneas |
 | **Botón** | `class="boton"` | Lo principal de cada bloque. Dice lo que hace: «Votar la moneda», no «Enviar» |
 | **Botón hueco** | `class="boton hueco"` | Lo que acompaña al principal, o lo que se repite en una lista |
 | **Enlace** | `<a>` o `class="enlace"` | Siempre subrayado. La clase es para un `button` que hace algo menor, como «Retirar» |
@@ -184,13 +184,12 @@ Una página nueva suele ser esto. En `src/componentes/presupuestos/Presupuestos.
 
 ```jsx
 import { Documento } from '../diseno/Documento.jsx'
-import { Titular } from '../diseno/Titular.jsx'
 import css from './presupuestos.module.css'
 
 export function Presupuestos() {
   return (
     <main className="mesa">
-      <Titular>Presupuestos</Titular>
+      <h1 className="oculto">Presupuestos</h1>
       <Documento className={css.documento}>
         <h2>Partida de cafés</h2>
         <p className="libro">Se aprueba sola cada lunes.</p>
@@ -222,7 +221,7 @@ export default function PaginaDePresupuestos() { return <Presupuestos /> }
 
 La barra y el pie ya salen. Faltan dos cosas:
 
-- Para que salga en la barra, se añade a su sección en `SECCIONES`, en [`Barra.jsx`](src/componentes/comun/Barra.jsx). Las secciones son cinco y no se añaden más: en el móvil van las cinco abajo. Las páginas de una sección tienen que caber en una fila a 375 px.
+- Para que salga en la barra, se añade a su sección en `SECCIONES`, en [`Barra.jsx`](src/componentes/comun/Barra.jsx). Las secciones son cinco y no se añaden más: en el móvil van las cinco abajo. Las páginas de una sección tienen que caber en una fila a 375 px. En esa fila, la que está abierta hace de título. Dentro de algo suyo, como un concurso o una provincia, la fila se hace pequeña, porque ahí el título es otro.
 - La barra solo sabe quién eres si la página lo pregunta al abrirse, con `refresca()`, de [`sesion.js`](src/componentes/comun/sesion.js). Las que usan `useParticipa` ya lo hacen.
 
 En un dibujo hecho en un lienzo no llega el CSS: el color se pide con `color('--verde')`, de [`color.js`](src/componentes/diseno/color.js).

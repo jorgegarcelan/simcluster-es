@@ -11,7 +11,7 @@ function parte(t) {
 export function Titular({ children: t }) {
   const l = parte(t)
   return (
-    <div className={`mesa ${css.titular}`}>
+    <div className={css.titular}>
       <h1 style={{ '--mide': Math.max(6, mide(t)) }}>{l.map((x, i) => <span key={x} style={{ '--mide': mide(x) }}>{x}{i < l.length - 1 && ' '}</span>)}</h1>
     </div>
   )

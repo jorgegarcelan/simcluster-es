@@ -59,8 +59,10 @@ dialog::backdrop{background:var(--velo)}
 /* Solo para quien usa un lector de pantalla */
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* La mesa es verde, y encima hay papeles */
-.mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo);color:var(--texto)}
+/* La mesa es verde, con los dos signos de la bandera muy tenues, y encima hay papeles. Si es la página entera, la pinta el body, para que pasen también por debajo del título */
+.mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo) url(./signos.svg) 50% 0;color:var(--texto)}
+main.mesa{background:none}
+body:has(>main.mesa){background:var(--verde) url(./signos.svg) 50% 0}
 .hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
 
 .gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}

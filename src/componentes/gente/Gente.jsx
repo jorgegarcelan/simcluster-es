@@ -22,7 +22,7 @@ export function Gente({ gente, ahora }) {
   const filtros = [['toda', 'Toda'], ...g?.p ? [['mia', g.p === FUERA ? 'De fuera, como tú' : 'De tu provincia']] : [], ['hoy', 'Ha llegado hoy']]
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Gente</h1><p>{gente.length ? `${personas(gente.length)} y ni un cargo repetido` : 'Todavía no hay nadie'}</p></div>
+      <div className={panel.cabeza}><h1 className="oculto">Gente</h1><p>{gente.length ? `${personas(gente.length)} y ni un cargo repetido` : 'Todavía no hay nadie'}</p></div>
       {dia && <section className={`${css.deldia} ${soy(dia) ? css.tuya : ''}`} aria-labelledby="deldia">
         <Retrato de={dia} width="120" height="150" />
         <div><h2 id="deldia">El cargo del día</h2><p className={css.cargo}>{dia.k}</p><p><Va a={dia.ver}>@{dia.a}</Va>, {dia.p ? <>de {casa(dia)}</> : 'sin provincia todavía'}</p></div>
