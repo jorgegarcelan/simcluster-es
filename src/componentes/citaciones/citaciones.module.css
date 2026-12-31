@@ -8,7 +8,7 @@
 .impreso [role=status]:not(:empty){margin-top:8px;overflow-wrap:anywhere}
 .motivos{margin:0 -12px}
 .motivos legend{margin-left:12px}
-.motivos label{line-height:1.25}
+fieldset.motivos label{line-height:1.25}
 .envia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .envia p{flex:1 1 12em;font-size:var(--t-nota)}
 

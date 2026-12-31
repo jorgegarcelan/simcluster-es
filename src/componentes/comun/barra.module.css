@@ -28,7 +28,6 @@
 .yo>span{overflow:hidden;text-overflow:ellipsis}
 .yo:hover>span,.yo[aria-current]>span{text-decoration:underline;text-underline-offset:4px}
 .yo img{display:block;flex:none;width:28px;height:35px;object-fit:cover;border-radius:6px;background:var(--blanco)}
-.entra{padding:4px 16px}
 
 /* Donde no cabe todo en el renglón, las páginas bajan al siguiente */
 @media(max-width:1199px){

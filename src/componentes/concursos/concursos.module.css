@@ -71,8 +71,8 @@
 .lado{grid-area:2/1;align-self:stretch;display:flex;flex-direction:column}
 .lado>div{position:sticky;top:24px;display:grid;gap:12px}
 .lado:has(>:empty){display:none}
-/* Al lado del formulario no hace falta un botón que lleve a él */
-@media(min-width:861px){.baja{display:none}}
+/* Al lado del formulario no hace falta un botón que lleve a él. Con .botones delante, para que gane siempre al .boton, que al compilar se carga después */
+@media(min-width:861px){.botones .baja{display:none}}
 /* El formulario no cabe entero en un portátil: fijo por arriba, el botón no se vería hasta el final de la lista */
 @media(max-height:1080px){.lado>div:has(form){top:auto;bottom:24px;margin-top:auto}}
 .abajo a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:calc((1.45em - var(--toque))/2)}
