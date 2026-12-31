@@ -14,7 +14,7 @@ export const Origen = () => (
     <li>
       <div className={css.lineas} style={{ '--quita': TELA[0][2], '--pone': TELA[1][2] }} aria-hidden="true"><i /><i /></div>
       <h3>Las dos líneas, solas</h3>
-      <p>Sin lo escrito quedan dos franjas iguales con su signo. La roja quita y la verde añade.</p>
+      <p>Sin lo escrito quedan dos franjas iguales con su signo, el de Buril. La roja quita y la verde añade.</p>
     </li>
     <li>
       <img src="/bandera.svg" width="60" height="40" alt="La bandera: la franja roja con un menos, la verde con un más y el escudo entre llaves" />

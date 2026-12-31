@@ -1,7 +1,7 @@
 // El dibujo del DNIA.
 import { grabado, semilla } from './grabado.js'
 import { FUERA, pais, sitio } from './embajadas.js'
-import { CAMPO, CORONA, GRUESO, LLAVES, NODOS, PUERTA, RED } from './escudo.js'
+import { CAMPO, CORONA, GRUESO, LLAVES, NODOS, PUERTA, RED, SIGNOS } from './escudo.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
 const MONO = '"Chivo Mono", ui-monospace, monospace'
@@ -16,8 +16,7 @@ export function escudo(x, lado, cx, cy, tinta, fondo) {
 export function bandera(x, X, Y, w, h) {
   x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip()
   x.fillStyle = C.rojo; x.fillRect(X, Y, w, h / 2); x.fillStyle = C.hoja; x.fillRect(X, Y + h / 2, w, h / 2)
-  x.fillStyle = '#fff'; const g = h * .09, l = h * .24, cx = X + h * .275
-  x.fillRect(cx - l / 2, Y + h * .25 - g / 2, l, g); x.fillRect(cx - l / 2, Y + h * .75 - g / 2, l, g); x.fillRect(cx - g / 2, Y + h * .75 - l / 2, g, l)
+  x.save(); x.translate(X, Y); x.scale(h / 40, h / 40); x.fillStyle = '#fff'; x.fill(new Path2D(SIGNOS)); x.restore()
   escudo(x, h, X + h * .95, Y + h * .4975, '#fff', C.tinta); x.restore()
 }
 export function texto(x, t, X, Y, { f = TEXTO, p = 700, s = 30, c = C.tinta, max, a = 'left', min = 12 } = {}) {

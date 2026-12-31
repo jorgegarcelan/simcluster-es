@@ -15,8 +15,8 @@
 .lineas i{position:absolute;left:0;right:0;height:34%;background:var(--quita)}
 .lineas i:first-child{bottom:50%}
 .lineas i+i{top:50%;background:var(--pone)}
-.lineas i::before,.lineas i+i::after{content:"";position:absolute;left:18.3%;top:50%;width:16%;height:6cqw;translate:-50% -50%;background:var(--blanco)}
-.lineas i+i::after{rotate:90deg}
+.lineas i::before,.lineas i+i::after{content:"";position:absolute;left:18.3%;top:50%;width:16%;aspect-ratio:3.6;translate:-50% -50%;background:var(--blanco)}
+.lineas i+i::after{width:13.6%;aspect-ratio:3;rotate:90deg}
 @media(prefers-reduced-motion:no-preference){
   .origen li:hover .lineas i{animation:crece .8s var(--curva-vuelta)}
   @keyframes crece{from{height:12.5%}}
