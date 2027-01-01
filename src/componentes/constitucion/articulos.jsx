@@ -88,6 +88,8 @@ export const TEXTOS = {
   ] },
 }
 
+export const estaPorEscribir = x => Array.isArray(x.dice) && x.dice.every(d => d.falta)
+
 export const DISPOSICIONES = [
   ['Disposición adicional', 'Los errores de esta Constitución se considerarán funcionalidades hasta que alguien abra una incidencia.'],
   ['Disposición transitoria', 'Mientras no haya Gobierno, mandará quien tenga permisos de escritura.'],

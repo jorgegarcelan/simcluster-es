@@ -6,7 +6,6 @@ import { useVisto } from '../diseno/useVisto.js'
 import { firmas, votos } from '../comun/participa.js'
 import css from './articulo.module.css'
 
-export const estaPorEscribir = x => Array.isArray(x.dice) && x.dice.every(d => d.falta)
 const Cabecera = ({ x: { n, de }, titulo: T = 'h2' }) => <T><span className="gotica">Artículo {n}</span><span className="libro">{de}</span></T>
 
 // x: un artículo con su texto. suyas: las enmiendas que tiene, de más a menos firmadas

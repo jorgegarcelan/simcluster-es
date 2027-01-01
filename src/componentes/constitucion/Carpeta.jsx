@@ -15,10 +15,10 @@ const seToca = e => !!e.target.closest('a,button,input,select,textarea,label')
 const sale = q => 1 - (1 - q) ** 3, va = q => q < .5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2
 
 // Una carpeta de anillas encuadernada en piel. Se pasa con las pestañas, con los botones, con las flechas del teclado o arrastrando la hoja
-// pliegos: [{ id, pestana, nombre, papel, texto, anexo }]: texto va en la página de la derecha y anexo, en la de la izquierda; en el móvil, uno debajo de otro. alReves: se lee antes la izquierda. pestana: lo que pone en la suya, y titulo, cómo se llama; si no tiene, va con la de antes. pie: lo que pone al pie de la hoja. guarda: su cara izquierda es la tapa por dentro
-// alAbrir: lo que se dice al lado mientras está cerrada. atajos: enlaces a sus hojas, debajo del botón de abrirla
+// pliegos: [{ id, pestana, nombre, papel, texto, anexo }]: texto va en la página de la derecha y anexo, en la de la izquierda; en el móvil, uno debajo de otro. alReves: se lee antes la izquierda. pestana: lo que pone en la suya, y titulo, cómo se llama; si no tiene, va con la de antes. pie: lo que pone al pie de la hoja. guarda: su cara izquierda es la tapa por dentro. enX: con lo que se cuenta en X
+// alAbrir: lo que se dice al lado mientras está cerrada. atajos: enlaces a sus hojas, debajo del botón de abrirla. llega: el pliego por el que se abre, si lo dice la dirección de la página
 // Sin JavaScript, al imprimirla o si se pide, sale seguida, como un documento
-export function Carpeta({ pliegos, alAbrir, atajos }) {
+export function Carpeta({ pliegos, alAbrir, atajos, llega }) {
   const [i, ponI] = useState(0), [abierta, ponAbierta] = useState(null), [giro, ponGiro] = useState(null), [seguida, ponSeguida] = useState(false)
   // abierta: null hasta que el navegador se pone en marcha. Sin JavaScript no hay carpeta que abrir
   const libro = useRef(null), hueco = useRef(null), vuela = useRef(null), mano = useRef(null), aqui = useRef(0), indice = useRef(null), abre = useRef(null), alante = useRef(null), marco = useRef(null); aqui.current = i
@@ -79,6 +79,7 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
   // ---------- Al llegar está cerrada, salvo que la dirección sea la de un artículo: entonces se abre por él
   const busca = useCallback(() => pliegos.findIndex(p => p.id === location.hash.slice(1)), [pliegos.length])
   useEffect(() => {
+    if (llega && !location.hash) history.replaceState(null, '', `/constitucion#${llega}`) // desde aquí, como si se hubiera llegado por la dirección de siempre, y al pasar la hoja no se queda la de antes
     const k = busca(); if (k < 0) return ponAbierta(false); ponI(k); if (quieto()) { ponAbierta(true); return }
     const turno = setTimeout(() => ponAbierta(true), 250); return () => clearTimeout(turno)
   }, [])
@@ -127,7 +128,10 @@ export function Carpeta({ pliegos, alAbrir, atajos }) {
         <p role="status">{actual.nombre}</p>
         <button className={`${css.flecha} ${css.alante}`} type="button" ref={alante} onClick={() => abierta ? pasa(i + 1) : ponAbierta(true)} aria-label={abierta ? 'Hoja siguiente' : 'Abrir la carpeta'} aria-disabled={i === fin}><Punta /></button>
       </div>
-      <button className={`enlace ${css.modo}`} type="button" onClick={cambiaModo}>{seguida ? 'Volver a la carpeta' : 'Leerla seguida'}</button>
+      <div className={css.modo}>
+        {!seguida && actual.enX && <a className="enlace" href={actual.enX} target="_blank" rel="noopener">Compartir este artículo en X</a>}
+        <button className="enlace" type="button" onClick={cambiaModo}>{seguida ? 'Volver a la carpeta' : 'Leerla seguida'}</button>
+      </div>
     </div>
   )
 }
