@@ -90,7 +90,7 @@ Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien s
 - Ninguna pasa de 600 KB, que es lo que admite WhatsApp para enseñarla. Lo mira una prueba.
 - Una ruta de imagen nueva que no se dibuje al publicar se apunta en `outputFileTracingIncludes`, en `next.config.mjs`. Si no, en Vercel sale sin letras y sin fondo.
 
-**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado.
+**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado. Desde él se la puede presentar en X, con `presenta`, de `src/lib/comun/gente.js`: con su cargo, sin mencionarla y solo si sale en el mapa.
 
 **El panel del país**, en `/panel`, es el mismo para todo el mundo, y arriba le propone a cada cual lo que puede hacer. Nada de lo que enseña se guarda: las cuentas las hace `src/lib/comun/panel.js` en el navegador.
 

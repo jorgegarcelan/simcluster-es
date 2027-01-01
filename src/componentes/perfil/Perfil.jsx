@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sitio } from '../../lib/comun/embajadas.js'
+import { presenta } from '../../lib/comun/gente.js'
 import { cuentas } from '../../lib/comun/panel.js'
 import { escribeA } from '../../lib/comun/postales.js'
 import { visados } from '../../lib/comun/visados.js'
@@ -59,7 +60,7 @@ export function Perfil({ ajena = null }) {
           <button className="boton" type="button" onClick={lista.cuenta}>Contarlo en X</button>
           <button className="boton hueco" type="button" onClick={() => guarda(lienzo.current, `dnia-${r.a}`)}>Guardar el DNIA</button>
         </fieldset>}
-        {g && !propio && conocida && <div className={css.acciones}><Link className="boton" href={escribeA(g.a)}>Mandarle una postal</Link></div>}
+        {g && !propio && (conocida || presenta(g)) && <div className={css.acciones}>{conocida && <Link className="boton" href={escribeA(g.a)}>Mandarle una postal</Link>}{presenta(g) && <a className="boton hueco" href={presenta(g)} target="_blank" rel="noopener">Presentar en X</a>}</div>}
         {propio && r.sitio && <div className={css.acciones}><a className="boton" href="#sitio">Decir dónde vives</a></div>}
       </Cabecera>
       <div className={css.cuerpo}>

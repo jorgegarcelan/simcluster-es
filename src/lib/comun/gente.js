@@ -13,6 +13,10 @@ export function cargoDelDia(gente, ahora) {
 }
 export const cuentaCargo = ({ a, k }, mio) => enX(mio ? `Hoy el cargo del día de la República del Simcluster es el mío: ${k}.` : `Hoy el cargo del día de la República del Simcluster es ${k}, de @${a}. Enhorabuena.`, '/gente')
 
+// Lo que se cuenta en X del pasaporte de otra persona. No la menciona: lo puede publicar cualquiera, y le llegaría un aviso cada vez. Quién es ya lo dice la tarjeta del enlace
+// Nada si no tiene cargo o no sale en una provincia: de quien se ha quitado del mapa no llega dónde vive, y la web no ofrece que la enseñen
+export const presenta = g => g.p && g.k ? enX(`En la República del Simcluster ya hay quien se encarga de esto: ${g.k[0]}. Y lo lleva muy bien.`, g.ver) : null
+
 // Dónde se busca. Con arroba delante, solo en las arrobas. De quien vive fuera, su país, porque «Vivo fuera de España» lo diría de cualquiera
 const dice = ({ a, k, p, e }, arroba) => llano((arroba ? [a] : [a, k ?? 'sin cargo', sitio(p, e), p === FUERA ? e && pais(e) : PROVINCIAS[p]?.[0]]).join(' '))
 // Lo que se encuentra. cual: toda, la de la provincia de quien mira o la que ha llegado hoy. Quien acaba de llegar va primero

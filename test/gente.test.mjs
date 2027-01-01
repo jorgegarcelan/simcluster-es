@@ -33,3 +33,9 @@ test('la página, con gente y sin nadie', () => {
   const muchas = pinta(Gente, { gente: Array.from({ length: 61 }, (_, i) => vive(`n${i}`, '08', `Cargo ${i}`)), ahora: HOY }); assert.match(muchas, /Ver más/); assert.ok(!muchas.includes('@n0<') || /El cargo del día.+@n0</.test(muchas))
   const nadie = pinta(Gente, { gente: [], ahora: HOY }); assert.match(nadie, /Todavía no hay nadie/); assert.doesNotMatch(nadie, /type="search"|El cargo del día/)
 })
+
+test('el pasaporte de otra persona se presenta en X con su cargo, sin mencionarla y solo si sale en el mapa', async () => {
+  const { presenta } = await import('../src/lib/comun/gente.js'), g = { a: 'ana', k: ['Notaria de Cafés Pendientes', 'Da fe'], p: '28', ver: '/u/ana-0a1b2c3d?v=1' }, t = new URL(presenta(g)).searchParams.get('text')
+  assert.ok(t.includes(g.k[0]) && t.endsWith(`republicadelsimcluster.tech${g.ver}`), t); assert.doesNotMatch(t, /@|undefined/)
+  assert.equal(presenta({ ...g, k: null }), null); assert.equal(presenta({ ...g, p: null }), null)
+})
