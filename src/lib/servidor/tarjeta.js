@@ -3,11 +3,11 @@ import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
 import { usaLienzo } from '../comun/grabado.js'
 import { MOTIVOS, motivo } from '../comun/citaciones.js'
-import { bandera, dnia, escudo, FIRMA, lineas, LISA, tampon, texto, TITULAR, VERSAL } from '../comun/dnia.js'
+import { bandera, dnia, escudo, FIRMA, lineas, LISA, renglones, tampon, TEXTO, texto, TITULAR, VERSAL } from '../comun/dnia.js'
 import { embajada, enLargo } from '../comun/embajadas.js'
 import { GEO } from '../comun/geo.js'
 import { hito, IDS, num } from '../comun/panel.js'
-import { ARTICULOS } from '../comun/constitucion.js'
+import { aQueVa, ARTICULOS } from '../comun/constitucion.js'
 import { abre, cierra, enFrase, esDinero } from '../comun/concursos.js'
 import { calcada, relieve } from '../comun/dinero.js'
 import { MUESTRA } from '../comun/disenos.js'
@@ -213,10 +213,27 @@ export async function pliego() {
   papel(x, 856, 356, -.08, () => {
     hoja(x, -262, -300, 524, 640); texto(x, 'Pliego de firmas', -218, -238, { ...CHICA, s: 34 }); escudo(x, 62, 190, -248, '#cf2232', '#f3efe6'); x.fillStyle = TINTA; x.fillRect(-218, -206, 436, 3)
     x.fillStyle = '#17141f40'; for (const [i, w] of [436, 436, 250].entries()) x.fillRect(-218, -150 + i * 46, w, 2)
-    for (let i = 0; i < 6; i++) { const X = -218 + i % 2 * 228, Y = 62 + (i >> 1) * 92; if (!i) { x.fillStyle = AMARILLO; x.fillRect(X, Y - 62, 208, 62) } x.fillStyle = TINTA; x.fillRect(X, Y, 208, 2); texto(x, `${i + 1}`, X + 6, Y - 8, { s: 20, p: 400 }) }
-    texto(x, 'tú', -172, 48, { f: FIRMA, p: 400, s: 50, c: BOLI })
+    for (let i = 0; i < 6; i++) renglon(x, i, -218 + i % 2 * 228, 62 + (i >> 1) * 92)
   })
   pluma(x, 742, 420, -.62, 1.15)
+  return guarda(cv)
+}
+// Donde se firma. El primero es el tuyo
+function renglon(x, i, X, Y) {
+  if (!i) { x.fillStyle = AMARILLO; x.fillRect(X, Y - 62, 208, 62) } x.fillStyle = TINTA; x.fillRect(X, Y, 208, 2); texto(x, `${i + 1}`, X + 6, Y - 8, { s: 20, p: 400 })
+  if (!i) texto(x, 'tú', X + 46, Y - 14, { f: FIRMA, p: 400, s: 50, c: BOLI })
+}
+// La de una idea, para quien la cuenta: el mismo pliego, con lo que pide. La letra, todo lo grande que quepa
+export async function pliegoDe({ texto: pide, articulo }) {
+  const { cv, x, pon } = await pagina(), W = 548, H = 356, letra = s => `600 ${s}px ${TEXTO}`; let s = 62, l
+  do { s -= 2; l = renglones(x, pide, W, letra(s)) } while (s > 24 && (l.length * s * 1.24 > H || l.some(t => x.measureText(t).width > W)))
+  for (const [i, t] of ['¿Lo', 'firmas?'].entries()) pon(t, 170 + i * 92, { ...ENORME, s: 84, max: 400 }); for (const [i, t] of renglones(x, articulo ? aQueVa(articulo).replace('artículo ', 'artículo\u00a0') : 'Una idea para el país', 420, `700 38px ${TEXTO}`).entries()) pon(t, 340 + i * 46, { s: 38, max: 420 })
+  papel(x, 836, 340, -.035, () => {
+    hoja(x, -314, -312, 628, 660); texto(x, 'Pliego de firmas', -274, -250, { ...CHICA, s: 34 }); escudo(x, 62, 242, -262, '#cf2232', '#f3efe6'); x.fillStyle = TINTA; x.fillRect(-274, -220, W, 3)
+    for (const [i, t] of l.entries()) texto(x, t, -274, -214 + (i + 1) * s * 1.24, { p: 600, s, max: W })
+    renglon(x, 0, -274, 246)
+  })
+  pluma(x, 700, 566, -.02, 1) // tumbada, para no tapar lo que pide
   return guarda(cv)
 }
 

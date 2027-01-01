@@ -4,11 +4,12 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { sql, todo, vacia } from './base.mjs'
+import { pinta } from './pinta.mjs'
 import * as almacen from '../desarrollo/almacen.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), I = await import('../src/lib/servidor/ideas.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/ideas/route.js')
 const K = await import('../src/lib/comun/concursos.js'), { ETAPAS } = await import('../src/lib/comun/etapas.js'), { limpia, pega } = await import('../src/lib/comun/textoDeIdea.js'), WEB = 'https://ejemplo.test'
-console.error = () => {}
+const X = await import('../src/lib/comun/ideas.js'), { Idea } = await import('../src/componentes/ideas/Idea.jsx'); console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
 const clave = a => createHash('md5').update(a).digest('hex')
@@ -123,4 +124,38 @@ test('las etapas dicen lo mismo en la web y en el README', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8'), filas = [...readme.matchAll(/^\| \*\*(\d+)\. (.+?)\*\*( \(ahora\))? \|/gm)]
   assert.deepEqual(filas.map(f => [+f[1], f[2], !!f[3]]), ETAPAS.map(e => [e.n, e.titulo, !!e.ahora])); assert.deepEqual(ETAPAS.map(e => e.n), ETAPAS.map((_, i) => i + 1))
   assert.ok(readme.includes(`Etapa: ${ETAPAS.find(e => e.ahora).titulo.toLowerCase()}`), 'la insignia'); for (const e of ETAPAS) assert.equal(I.etapa(e.id), e.id)
+})
+
+// Lo que llega a X al pulsar, y lo que ocupa allí, donde el enlace cuenta siempre como 23
+const post = i => new URL(X.cuentaIdea({ id: 'a1b2c3d4e5f6', firmas: 0, texto: TEXTO, ...i })).searchParams.get('text'), ocupa = t => X.pesa(t.replace(/https:\S+$/, 'x'.repeat(23)))
+
+test('el post de una idea dice qué se ha hecho, y su enlace lleva a esa', () => {
+  const casos = { 'De momento solo me convence a mí': { mia: true }, 'lo ve normal una persona': { mia: true, firmas: 1 }, 'lo ven normal 9 personas': { mia: true, firmas: 9 }, 'pero la primera firma sí': { firmada: true, firmas: 1 }, 'pero una de las 9 firmas sí': { firmada: true, firmas: 9 }, 'Quiero cambiar la Constitución del Simcluster, artículo 6, de la capital.': { mia: true, articulo: 'capital' }, 'le falta un artículo. Lo he escrito yo': { mia: true, articulo: 'nuevo' }, 'He firmado para cambiar la Constitución del Simcluster, artículo 6, de la capital.': { firmada: true, firmas: 2, articulo: 'capital' }, 'tenga un artículo más': { firmada: true, firmas: 2, articulo: 'nuevo' }, 'Quiero cambiar la Constitución del Simcluster. No': { mia: true, articulo: 'yanoesta' } }
+  for (const [dice, i] of Object.entries(casos)) { const t = post({ a: 'ana', ...i }); assert.ok(t.includes(dice), t); assert.ok(t.endsWith(`:\n\n«${TEXTO}»\n\nhttps://republicadelsimcluster.tech/ideas/a1b2c3d4e5f6`), t); assert.doesNotMatch(t, /@|\bana\b|undefined/, 'no menciona a nadie') }
+  assert.equal(new Set(Object.values(casos).map(post)).size, 10); assert.ok(post({ mia: true, texto: 'Que diga «viernes» y ya está.' }).includes('«Que diga “viernes” y ya está.»'))
+})
+
+test('por larga que sea la idea, el post cabe en X y se corta donde toca', async () => {
+  const { ARTICULOS, NUEVO } = await import('../src/lib/comun/constitucion.js'), largas = ['palabra, '.repeat(31), 'ñ'.repeat(280), '👩‍💻'.repeat(93), '国'.repeat(280), 'Una… y otra… '.repeat(21)].map(limpia)
+  for (const texto of largas) { for (const articulo of [undefined, NUEVO, ...ARTICULOS.map(x => x.id)]) for (const i of [{ mia: true }, { mia: true, firmas: 12345 }, { firmada: true, firmas: 12345 }]) { const t = post({ ...i, articulo, texto }); assert.ok(ocupa(t) <= 280, `${ocupa(t)}: ${t}`); assert.ok(ocupa(t) > 255, `sobra sitio: ${t}`) } }
+  assert.equal(X.corta('Que haya más cafés, y mejores.', 22), 'Que haya más cafés…', 'sin la coma'); assert.equal(X.corta('Que haya más cafés', 18), 'Que haya más cafés'); assert.equal(X.corta('Que haya más cafés', 17), 'Que haya más…'); assert.equal(X.corta('👩‍💻'.repeat(5), 14), '👩‍💻👩‍💻…', 'los emojis, enteros')
+  // La web no deja poner malo.com, pero sí malo.comunidad: al cortarla no puede quedar lo primero
+  for (const t of ['Mirad lo de malo.comunidad ahora mismo', `${'x'.repeat(20)}.comunidad`]) { assert.equal(pega(t), undefined); for (let n = 5; n < X.pesa(t); n++) assert.doesNotMatch(X.corta(t, n), /\.com…/, `${n}`) }
+})
+
+test('quien la propuso pide firmas, quien la ha firmado lo cuenta, y a los demás solo se les pide que firmen', () => {
+  const de = i => pinta(Idea, { i: { id: 'a1b2c3d4e5f6', a: 'ana', ver: '/u/ana-1', etapa: null, texto: TEXTO, t: '2026-12-28T10:00:00Z', firmas: 2, ultimas: ['berto', 'carla'], ...i }, yo: 'berto' }), enlaces = h => [...h.matchAll(/<a class="([^"]+)" href="https:\/\/x\.com\/intent\/post[^"]+" target="_blank" rel="noopener">([^<]+)</g)].map(m => m.slice(1))
+  assert.deepEqual(enlaces(de({ mia: true })), [['boton hueco', 'Pedir firmas en X']]); assert.deepEqual(enlaces(de({ firmada: true })), [['enlace', 'Contarlo en X']]); assert.match(de({ firmada: true }), />Quitar mi firma</)
+  for (const i of [{}, { modera: true }, { mia: false, firmada: false }]) { assert.doesNotMatch(de(i), /intent/); assert.match(de(i), /<button class="boton hueco"[^>]*>Firmar</) }
+})
+
+test('el enlace de una idea enseña en X lo que pide, y si se retira, lo de siempre', async () => {
+  const { generateMetadata } = await import('../src/app/ideas/[idea]/page.jsx'), { metadata } = await import('../src/app/ideas/page.jsx'), { GET } = await import('../src/app/ideas/[idea]/pliego.png/route.js'), T = await import('../src/lib/servidor/tarjeta.js')
+  const params = idea => ({ params: Promise.resolve({ idea }) }), de = id => generateMetadata(params(id)), saca = async id => { const r = await GET(null, params(id)), b = Buffer.from(await r.arrayBuffer()); assert.equal(r.headers.get('content-type'), 'image/png'); return b }
+  const ana = await dentro('ana'), berto = await dentro('berto'), { id } = await ana('POST', { texto: TEXTO, articulo: 'capital' }), { id: otra } = await berto('POST', { texto: `${TEXTO} Cada mes.` }), m = await de(id)
+  assert.deepEqual([m.openGraph.url, m.openGraph.images[0].url, m.robots], [`/ideas/${id}`, `/ideas/${id}/pliego.png`, { index: false }]); assert.ok(m.openGraph.title.includes(TEXTO)); assert.match(m.openGraph.description, /Enmienda al artículo 6, de la capital/); assert.match((await de(otra)).openGraph.description, /Una idea para el país/)
+  const suya = await saca(id), siempre = await saca('000000000000'); assert.ok(siempre.equals(await T.pliego())); assert.ok(!suya.equals(siempre)); assert.ok(!suya.equals(await saca(otra)))
+  await berto('PUT', { id, firma: true }); assert.deepEqual(await de(id), m, 'las firmas no salen'); assert.doesNotMatch(JSON.stringify(m), /\bana\b|berto/)
+  await ana('DELETE', { id }); assert.equal(await de(id), metadata); assert.ok(siempre.equals(await saca(id)), 'retirada'); for (const no of ['nada', "' or 1=1", '']) assert.equal(await de(no), metadata, no)
+  for (const texto of ['Que haya más cafés.', limpia('palabra, '.repeat(31)), 'ñ'.repeat(280), 'i '.repeat(140).trim()]) for (const articulo of [undefined, 'nuevo', 'contexto']) { const b = Buffer.from(await T.pliegoDe({ texto, articulo })); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630]); assert.ok(b.length < 6e5, `pesa ${b.length}`) }
 })

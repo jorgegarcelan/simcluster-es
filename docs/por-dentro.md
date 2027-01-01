@@ -71,7 +71,7 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
 
-**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada, cada citación y cada postal, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar, la de las postales y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
+**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada, cada citación, cada postal y cada idea, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar, la de las postales y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
 - La de cada concurso sin cerrar es la misma papeleta, con `?de=` y su `id`. Si todavía no se vota, dice desde cuándo.
@@ -129,6 +129,9 @@ Que espere no es que esté cerrado: no ha ganado nadie, y `/api/concursos` conte
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
 **Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y [el equipo](#el-equipo), las de otras personas. Al quitarse alguien de la lista se van sus ideas y sus firmas.
+
+- La tuya y las que has firmado se cuentan en X con el post ya escrito, que hace `cuentaIdea`, en `src/lib/comun/ideas.js`. Si la idea no cabe, se corta entre dos palabras. No dice de quién es, para que no le llegue un aviso por cada firma.
+- El enlace es `/ideas/` y el `id` de la idea: la misma página, con esa la primera y en grande. Si se ha retirado, lo dice y sale la lista. Su imagen, `/ideas/…/pliego.png`, lleva lo que pide, pero no de quién es ni cuántas firmas tiene, porque lo que X ya ha guardado no se puede corregir.
 
 **La lista** está en Postgres, en Supabase, y solo la toca el servidor. `lista.js` es la única puerta, y las ideas y los concursos pasan por ella para cambiar algo: la conexión está en `base.js`, y las tablas, en [`db/migraciones`](../db/migraciones). Si la base no contesta, se dice y se puede probar otra vez. Las fotos y las imágenes de los concursos están en Vercel Blob, y cada noche se guarda ahí una copia de la lista.
 
@@ -200,7 +203,7 @@ Para añadir algo que pueda hacer el equipo:
 | Cómo se ve la Constitución | `src/componentes/constitucion/Constitucion.jsx`; el archivador, en `Carpeta.jsx`; la encuadernación, en `Encuadernado.jsx`; lo dorado de la tapa, en `hierros.js`; la piel, en `src/componentes/diseno/piel.js` |
 | Los fundadores | `src/componentes/fundadores/Fundadores.jsx`, `src/app/api/fundadores/route.js` y `src/lib/servidor/fundadores.js` |
 | Las etapas y lo que falta por decidir | `src/lib/comun/etapas.js`; el dibujo, en `src/componentes/ruta/Ruta.jsx` |
-| Las ideas y las enmiendas | `src/componentes/ideas/Ideas.jsx`, `src/app/api/ideas/route.js` y `src/lib/servidor/ideas.js`; lo que se admite, en `src/lib/comun/textoDeIdea.js` |
+| Las ideas y las enmiendas | `src/componentes/ideas/Ideas.jsx`, `src/app/api/ideas/route.js` y `src/lib/servidor/ideas.js`; lo que se admite, en `src/lib/comun/textoDeIdea.js`; lo que se cuenta de ellas en X, en `src/lib/comun/ideas.js`, y su imagen, en `src/lib/servidor/tarjeta.js` |
 | Abrir un concurso nuevo o cambiar los textos de uno | `src/lib/comun/concursos.js`. La fecha de uno que ya está abierto y lo que ha ganado se cambian en `/administracion/concursos`. Si es nuevo, también su artículo, en los dos ficheros de la Constitución |
 | Aplazar un concurso o decir cuándo empieza | `desde` y `aplazado`, en `src/lib/comun/concursos.js` |
 | Cómo se ven y cómo funcionan los concursos | `src/componentes/concursos/Concurso.jsx` y `Concursos.jsx`, `src/app/api/concursos/route.js` y `src/lib/servidor/concursos.js` |
