@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
-import { esDinero } from '../../lib/comun/concursos.js'
+import { esDinero, rutaDe } from '../../lib/comun/concursos.js'
+import { entraDesde } from '../../lib/comun/vuelta.js'
 import { Dinero } from '../comun/Dinero.jsx'
 import { Retira } from '../comun/Retira.jsx'
 import { Retrato } from '../comun/Retrato.jsx'
@@ -19,7 +20,7 @@ export function Candidatura({ x, c, dentro, cerrado, gana, vota, retira }) {
     <li id={x.id} tabIndex={-1} className={`${css.candidatura} ${x.mia ? css.mia : ''}`}>
       <div>
         {gana && <Lacre className={css.gano} />}
-        {!cerrado && !c.espera && !x.mia && <button className={css.votar} type="button" aria-disabled={ocupado} aria-pressed={!!x.votada} aria-label={`${x.votada ? 'Quitar mi voto a' : 'Votar'} «${x.texto}»`} onClick={() => dentro ? haz(() => vota(x, !x.votada)) : ponDice(<><a href="/api/x">Entra con X</a> para votar.</>)}>
+        {!cerrado && !c.espera && !x.mia && <button className={css.votar} type="button" aria-disabled={ocupado} aria-pressed={!!x.votada} aria-label={`${x.votada ? 'Quitar mi voto a' : 'Votar'} «${x.texto}»`} onClick={() => dentro ? haz(() => vota(x, !x.votada)) : ponDice(<><a href={entraDesde(rutaDe(c, x))}>Entra con X</a> para votar.</>)}>
           {equis}{x.votada ? 'Tu voto' : 'Votar'}
         </button>}
         {c.espera && x.votada && <p className={`${css.votar} ${css.puesto}`}>{equis}Tu voto</p>}

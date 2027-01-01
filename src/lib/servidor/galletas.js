@@ -10,9 +10,9 @@ export const sesion = pet => { const [, a, clave] = lee(pet, /(?:^|;\s*)sesion=(
 export const abrePanel = (a, clave, pet) => pon(pet, 'panel', clave && `${a}.${clave}`, '/administracion', clave ? 34560000 : 0)
 export const panel = pet => { const [, a, clave] = lee(pet, /(?:^|;\s*)panel=(\w{1,15})\.([0-9a-f]{32})(?:;|$)/); return { a, clave } }
 
-// El viaje a X: diez minutos para ir y volver. por: el motivo de la citación, si sale de una
+// El viaje a X: diez minutos para ir y volver. por: el motivo de la citación, si sale de una, o la página a la que hay que volver. Quien lo lee comprueba que es de los que valen
 export const sale = (recuerda, pet, por) => pon(pet, 'x', por ? `${recuerda}.${por}` : recuerda, '/api/x', recuerda ? 600 : 0)
-export const viaje = pet => { const [, estado, secreto, por] = lee(pet, /(?:^|;\s*)x=([0-9a-f]{32})\.([\w-]{43})(?:\.([a-z]{1,20}))?(?:;|$)/); return { estado, secreto, por } }
+export const viaje = pet => { const [, estado, secreto, por] = lee(pet, /(?:^|;\s*)x=([0-9a-f]{32})\.([\w-]{43})(?:\.([a-z]{1,20}|\/[\w/-]{1,60}))?(?:;|$)/); return { estado, secreto, por } }
 
 // Tu bio de X, para sacar el cargo. Va aquí para no guardarla en la lista, y dura una hora. Quien la cambie solo se cambia su propio cargo
 export const conBio = (a, bio, pet) => pon(pet, 'bio', bio && `${a}.${Buffer.from(bio.slice(0, 300)).toString('base64url')}`, '/api', bio ? 3600 : 0)

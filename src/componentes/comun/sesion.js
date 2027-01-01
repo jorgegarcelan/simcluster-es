@@ -41,6 +41,8 @@ export async function pide(metodo, datos) {
 
 // En las páginas que no son la portada: renueva la cookie, y se entera de si la sesión se ha cerrado
 export async function refresca() {
+  // Si acaba de volver de X, lo que recordaba el navegador puede ser de otra cuenta
+  if (location.hash === '#x=bien') { yo(null); history.replaceState(null, '', location.pathname + location.search) }
   const antes = yo()
   // Quien entró antes de que hubiera cookie manda su clave y la recibe ahora, como en la portada
   const [ok, q] = await (antes?.clave ? pide('PUT', { arroba: antes.a }) : pide('GET')).catch(() => [false, {}]); if (yo()?.a !== antes?.a) return

@@ -1,6 +1,7 @@
-// La vuelta de X. Si dice quién es, abre la sesión en este navegador. A la portada se le cuenta cómo ha ido detrás de #x=, que no llega a ningún registro
+// La vuelta de X. Si dice quién es, abre la sesión en este navegador. A la página se le cuenta cómo ha ido detrás de #x=, que no llega a ningún registro. Si ha ido bien se vuelve a donde se estaba; si no, a la portada, que es la que dice qué ha pasado
 import { randomBytes } from 'node:crypto'
 import { esMotivo } from '../../../../lib/comun/citaciones.js'
+import { seVuelve } from '../../../../lib/comun/vuelta.js'
 import { ponFoto } from '../../../../lib/servidor/foto.js'
 import { abre, abrePanel, conBio, sale, sesion, viaje } from '../../../../lib/servidor/galletas.js'
 import { arroba, entra, turnoEntra, turnoVuelve } from '../../../../lib/servidor/lista.js'
@@ -11,7 +12,7 @@ export const maxDuration = 60
 export async function GET(pet) {
   const q = new URL(pet.url).searchParams, { estado, secreto, por } = viaje(pet), ip = pet.headers.get('x-real-ip') ?? 'local'
   const casa = (como, ...cookies) => {
-    const h = new Headers({ location: `/#x=${como}`, 'cache-control': 'no-store' }); h.append('set-cookie', sale('', pet)); for (const c of cookies) h.append('set-cookie', c)
+    const h = new Headers({ location: `${como === 'bien' && seVuelve(por) ? por : '/'}#x=${como}`, 'cache-control': 'no-store' }); h.append('set-cookie', sale('', pet)); for (const c of cookies) h.append('set-cookie', c)
     return new Response(null, { status: 303, headers: h })
   }
   if (q.get('error')) return casa('cancelado')
