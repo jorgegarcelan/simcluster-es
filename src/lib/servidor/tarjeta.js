@@ -127,23 +127,23 @@ export async function papeleta(c) {
   return guarda(cv)
 }
 
-// La de una candidatura, para quien pide el voto: su diseño, en grande, y su casilla ya marcada. b: su primera imagen. Sin ella, la moneda calcada con su nombre o, si no va de dinero, el nombre solo
-export async function papeletaDe(c, { texto: nombre }, b) {
+// La de una candidatura, para quien pide el voto: su diseño, en grande, y su casilla ya marcada. b: su primera imagen. Sin ella, la moneda calcada con su nombre o, si no va de dinero, el nombre solo. ajena: la que enseña otra persona, que no pide el voto y lleva la casilla vacía
+export async function papeletaDe(c, { texto: nombre }, b, ajena) {
   const { cv, x, pon } = await pagina('participa'), tinta = TINTA, W = 624, H = 540, img = b && await loadImage(b), moneda = !img && esDinero(c)
-  pon('Vota', 168, { ...GORDA, s: 124, max: 430 }); for (const [i, t] of lineas(x, enFrase(c), 430).entries()) pon(t, 248 + i * 56, { s: 48, max: 430 })
+  pon(ajena ? 'Concurso' : 'Vota', 168, { ...GORDA, s: 124, max: 430 }); for (const [i, t] of lineas(x, enFrase(c), 430).entries()) pon(t, 248 + i * 56, { s: 48, max: 430 })
   pon(c.espera ? 'Desde el' : 'Hasta el', 430, { s: 40 }); pon(`${c.espera ? abre(c) : cierra(c)}.`, 480, { s: 40, max: 430 })
   enLaUrna(x, .02, () => {
     hoja(x, -W / 2, -H / 2 - 30, W, H + 60, VOTO); x.translate(0, -26)
     if (img) { const k = Math.min(576 / img.width, 404 / img.height), w = img.width * k, h = img.height * k; sombra(x, () => x.drawImage(img, -w / 2, -44 - h / 2, w, h)) }
     if (moneda) { const m = createCanvas(400, 400); calcada(m, MUESTRA, { h: relieve(MUESTRA, true), cruz: true, nombre }); x.drawImage(m, -200, -244) }
-    if (img || moneda) { casilla(x, -288, 178, 68); texto(x, nombre, -196, 230, { ...CHICA, s: 46, c: tinta, max: 484, min: 24 }) }
-    else { casilla(x, -264, -216, 96); for (const [i, t] of lineas(x, nombre, 528, `400 64px ${TITULAR}`).entries()) texto(x, t, -264, 10 + i * 84, { ...GORDA, s: 64, c: tinta, max: 528 }); x.fillStyle = tinta; x.fillRect(-264, 212, 528, 3) }
+    if (img || moneda) { casilla(x, -288, 178, 68, ajena); texto(x, nombre, -196, 230, { ...CHICA, s: 46, c: tinta, max: 484, min: 24 }) }
+    else { casilla(x, -264, -216, 96, ajena); for (const [i, t] of lineas(x, nombre, 528, `400 64px ${TITULAR}`).entries()) texto(x, t, -264, 10 + i * 84, { ...GORDA, s: 64, c: tinta, max: 528 }); x.fillStyle = tinta; x.fillRect(-264, 212, 528, 3) }
   })
   return guarda(cv)
 }
-// La casilla de la papeleta, con la equis
-function casilla(x, X, Y, l) {
-  x.strokeStyle = TINTA; x.lineWidth = 4; x.strokeRect(X, Y, l, l); x.strokeStyle = BOLI; x.lineWidth = 5; x.lineCap = 'round'
+// La casilla de la papeleta, con la equis si no va vacía
+function casilla(x, X, Y, l, vacia) {
+  x.strokeStyle = TINTA; x.lineWidth = 4; x.strokeRect(X, Y, l, l); if (vacia) return; x.strokeStyle = BOLI; x.lineWidth = 5; x.lineCap = 'round'
   papel(x, X - 2, Y - 4, 0, () => { x.scale(l / 52, l / 52); x.stroke(new Path2D('M7 11C20 21 34 36 51 47M48 5C36 18 21 33 6 53')) })
 }
 

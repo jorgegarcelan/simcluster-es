@@ -198,6 +198,7 @@
 .cuenta{grid-column:4;text-align:right}
 .cuenta b{display:block;font:400 var(--t-titulo-2)/.9 var(--letra-titular);letter-spacing:-.02em}
 .manejo{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:0 20px}
+.manejo a{display:inline-flex;align-items:center;min-height:var(--toque)}
 .manejo:empty{display:none}
 .dice{grid-column:2/-1;margin-top:8px;font-weight:700}
 .dice:empty{display:none}

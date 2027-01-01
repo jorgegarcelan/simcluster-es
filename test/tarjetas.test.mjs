@@ -69,10 +69,12 @@ test('quien pide el voto enseña su diseño, y si lo retira sale la papeleta de 
   const [c] = CONCURSOS, { hasta } = c, dia = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), otraVez = s => { c.hasta = `${dia}T12:00:0${s}Z` } // con otra hora se vuelve a dibujar, y se ve lo mismo
   otraVez(0); t.after(() => { c.hasta = hasta }); const { presenta, retira, vota } = await import('../src/lib/servidor/concursos.js'), { generateMetadata } = await import('../src/app/concursos/[concurso]/[candidatura]/page.jsx'), { rutaDe } = await import('../src/lib/comun/concursos.js')
   const pinta = async color => { const cv = createCanvas(300, 140), x = cv.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 300, 140); return (await cv.encode('jpeg')).toString('base64') }, mete = async (a, texto, imagenes) => { await llega(a, '28'); return (await presenta(a, clave(a), { concurso: c.id, texto, imagenes })).id }
-  const de = (id, concurso = c.id) => generateMetadata({ params: Promise.resolve({ concurso, candidatura: id }) }), saca = async u => mide(await l.concursos.GET(new Request(`https://ejemplo.test${u}`))), url = m => m.openGraph.images[0].url
+  const de = (id, concurso = c.id, busca = {}) => generateMetadata({ params: Promise.resolve({ concurso, candidatura: id }), searchParams: Promise.resolve(busca) }), saca = async u => mide(await l.concursos.GET(new Request(`https://ejemplo.test${u}`))), url = m => m.openGraph.images[0].url
   const ana = await mete('ana', 'El duro', [await pinta('#c00'), await pinta('#00c')]), berto = await mete('berto', 'El token', [await pinta('#0c0')]), carla = await mete('carla', 'La perra'), general = await saca(`/concursos/papeleta.png?de=${c.id}`), m = await de(ana)
   assert.equal(url(m), `/concursos/papeleta.png?de=${c.id}&candidatura=${ana}&v=${c.hasta.slice(0, 10)}`); assert.match(m.openGraph.title, /«El duro»/); assert.deepEqual([m.openGraph.url, m.robots], [rutaDe(c, { id: ana }), { index: false }])
   const suya = await saca(url(m)), todas = [general, suya, await saca(url(await de(berto))), await saca(url(await de(carla)))]; assert.equal(new Set(todas.map(b => b.toString('base64'))).size, 4, 'cada una, la suya')
+  const otra = await de(ana, c.id, { ajena: '' }), neutra = await saca(url(otra)); assert.equal(url(otra), url(m).replace('&v=', '&ajena&v=')); assert.equal(otra.openGraph.url, `${rutaDe(c, { id: ana })}?ajena`); assert.match(otra.openGraph.title, /^«El duro», en el concurso «/); assert.doesNotMatch(otra.openGraph.title, /vota/i, 'la enseña otra persona, y no puede parecer su voto')
+  assert.ok(!suya.equals(neutra), 'sin marcar'); assert.ok(suya.equals(await saca(url(m))), 'y la de quien pide el voto sigue como estaba')
   await vota('berto', clave('berto'), ana, true); const con = await de(ana); assert.deepEqual(con, m, 'los votos no salen'); assert.doesNotMatch(JSON.stringify(con), /\bana\b|berto|\bvotos?\b/); otraVez(1); assert.ok(suya.equals(await saca(url(m))), 'ni en la imagen')
   t.mock.method(console, 'error', () => {}); almacen.vacia(); otraVez(2); assert.ok(general.equals(await saca(url(m))), 'si no se puede abrir su diseño')
   await retira('ana', clave('ana'), ana); const sin = await de(ana); assert.equal(url(sin), `/concursos/papeleta.png?de=${c.id}&v=${c.hasta.slice(0, 10)}`); assert.equal(sin.robots, undefined); assert.ok(general.equals(await saca(url(m))), 'retirada')
@@ -81,7 +83,7 @@ test('quien pide el voto enseña su diseño, y si lo retira sale la papeleta de 
 })
 
 test('el nombre de una candidatura cabe en su papeleta, tenga o no imagen', async () => {
-  for (const c of CONCURSOS.concat({ ...CONCURSOS[0], id: 'otro', titulo: 'El diseño del DNIA' })) for (const texto of ['El ñu', 'x'.repeat(c.largo.max), 'palabras '.repeat(20).slice(0, c.largo.max).trim()]) await mide(T.papeletaDe(c, { texto }), texto)
+  for (const c of CONCURSOS.concat({ ...CONCURSOS[0], id: 'otro', titulo: 'El diseño del DNIA' })) for (const texto of ['El ñu', 'x'.repeat(c.largo.max), 'palabras '.repeat(20).slice(0, c.largo.max).trim()]) for (const ajena of [false, true]) await mide(T.papeletaDe(c, { texto }, undefined, ajena), texto)
 })
 
 test('si la base falla o tarda, sale una imagen sin cifras y se guarda poco', async t => {

@@ -10,7 +10,7 @@ import * as almacen from '../desarrollo/almacen.mjs'
 import { pega } from '../desarrollo/pega.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), C = await import('../src/lib/servidor/copia.js'), ruta = await import('../src/app/api/concursos/route.js'), rutaDisenos = await import('../src/app/api/disenos/[nombre]/route.js')
-const { abre, cambiaDibujos, cierra, concurso, CONCURSOS, conOtroNombre, enOrden, pegaEn, pideElVoto, plazo, PORQUE, primera, queEspera, sePresenta } = await import('../src/lib/comun/concursos.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1); delete moneda.desde; delete moneda.aplazado // aquí solo están el de la moneda, sin aplazar, y los inventados
+const { abre, cambiaDibujos, cierra, concurso, CONCURSOS, conOtroNombre, enOrden, laEnsena, pegaEn, pideElVoto, plazo, PORQUE, primera, queEspera, sePresenta } = await import('../src/lib/comun/concursos.js'), { pesa } = await import('../src/lib/comun/ideas.js'), WEB = 'https://ejemplo.test', DE_VERDAD = CONCURSOS.map(c => ({ ...c })), [moneda] = CONCURSOS; CONCURSOS.splice(1); delete moneda.desde; delete moneda.aplazado // aquí solo están el de la moneda, sin aplazar, y los inventados
 const otro = { id: 'otro', titulo: 'Otro', que: '', gana: '', pide: 'Otra cosa', largo: { min: 3, max: 80 } }; CONCURSOS.push(otro) // para ver que cada uno va por su lado, y que no todos llevan imágenes
 console.error = () => {}
 beforeEach(async () => { almacen.vacia(); await vacia(); pega.revisa = pega.revisaTexto = () => true; for (const c of CONCURSOS) { c.hasta = new Date(Date.now() + 864e5).toISOString(); delete c.desde; delete c.aplazado } })
@@ -177,6 +177,14 @@ test('el tuit para pedir el voto lleva la fecha y el enlace, y no menciona a nad
   }
 })
 
+test('una candidatura ajena se enseña en X igual se la haya votado o no, sin mencionar a nadie y mientras se vota', () => {
+  const x = { ...una, id: 'a1b2c3d4e5f6' }, de = (mas, c, todo) => pinta(Candidatura, { x: { ...x, ...mas }, c: { ...moneda, espera: undefined, ...c }, dentro: true, ...todo }).match(/href="(https:\/\/x\.com\/intent[^"]+)"/)?.[1]
+  assert.ok(de()); for (const mas of [{ votada: true }, { votos: 9 }, { modera: true }]) assert.equal(de(mas), de(), 'el voto es secreto'); assert.equal(de({ mia: true }), undefined, 'para la tuya está pedir el voto'); assert.equal(de({}, {}, { cerrado: true }), undefined); assert.equal(de({ modera: true }, {}, { cerrado: true }), undefined)
+  for (const c of DE_VERDAD) for (const espera of c.desde ? [undefined, true] : [undefined]) {
+    const t = new URL(laEnsena({ ...c, espera }, { id: x.id, texto: 'ñ'.repeat(c.largo.max) })).searchParams.get('text'), [dice, enlace] = t.split(/(?=https:)/); assert.doesNotMatch(t, /@|undefined|[Hh]e votado|[Mm]i voto|[Vv]ota(d)? [«a]/, c.id); assert.equal(enlace, `https://republicadelsimcluster.tech/concursos/${c.id}/${x.id}?ajena`); assert.match(t, espera ? /Se vota desde el / : /Se vota hasta el /); assert.ok(pesa(dice) + 23 <= 280, `${pesa(dice) + 23}`)
+  }
+})
+
 test('los concursos están bien puestos', () => {
   for (const c of DE_VERDAD) if (c.gano) assert.ok(!pegaEn(c, c.gano) && new Date(c.hasta) < new Date(), 'gano se apunta al cerrarse')
   for (const c of DE_VERDAD) { assert.match(c.id, /^[a-z]{1,20}$/); assert.ok(c.largo.min >= 3 && c.largo.max <= 80 && (c.imagenes ?? 0) <= 12 && (c.caras?.length ?? 0) <= (c.imagenes ?? 0)); assert.match(c.hasta, /^\d{4}-\d\d-\d\dT23:59:59\+0[12]:00$/); if (c.desde) { assert.match(c.desde, /^\d{4}-\d\d-\d\dT00:00:00\+0[12]:00$/); assert.ok(new Date(c.desde) < new Date(c.hasta)) } else assert.ok(!c.aplazado, 'hay que decir cuándo vuelve') }
@@ -248,7 +256,7 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
 })
 
 test('en la papeleta de uno aplazado no hay casillas, y la tuya sigue marcada', () => {
-  const c = { ...moneda, espera: true, aplazado: true }, de = mas => pinta(Candidatura, { x: { ...una, ...mas }, c, dentro: true }); assert.doesNotMatch(de(), /<button|Votar|Tu voto/); assert.match(de(), /<b>2<\/b> votos/)
+  const c = { ...moneda, espera: true, aplazado: true, desde: '2027-01-18T00:00:00+01:00' }, de = mas => pinta(Candidatura, { x: { ...una, ...mas }, c, dentro: true }); assert.doesNotMatch(de(), /<button|Votar|Tu voto/); assert.match(de(), /<b>2<\/b> votos/)
   assert.match(de({ votada: true }), /<p class="votar puesto">.+Tu voto<\/p>/); assert.doesNotMatch(de({ votada: true }), /<button/); assert.match(de({ mia: true }), /<button.+Retirar/); assert.match(pinta(Candidatura, { x: una, c: { ...c, espera: undefined }, dentro: true }), /<button.+Votar/, 'al volver, sí')
 })
 

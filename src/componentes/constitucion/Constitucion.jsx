@@ -10,9 +10,10 @@ import { Firma } from '../diseno/Firma.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
 import panel from '../panel/panel.module.css'
 import { ANEXOS } from './anexos.jsx'
-import { Articulo, Enmiendas, estaPorEscribir, Hueco } from './Articulo.jsx'
-import { DISPOSICIONES, TEXTOS } from './articulos.jsx'
+import { Articulo, Enmiendas, Hueco } from './Articulo.jsx'
+import { DISPOSICIONES, estaPorEscribir, TEXTOS } from './articulos.jsx'
 import { Carpeta } from './Carpeta.jsx'
+import { comparte } from './comparte.js'
 import { DIBUJOS } from './dibujos.jsx'
 import { Fe, HojaDeFirmas } from './Firmantes.jsx'
 import { reparte } from './reparte.js'
@@ -22,7 +23,8 @@ const PEGADO = { ...ANEXOS, ...DIBUJOS }
 // La hoja en blanco del final: la carpeta está pensada para que se le añadan más
 const FALTA = { id: NUEVO, n: ARTICULOS.length + 1, de: 'De lo que falte', dice: [{ falta: 'Lo escribes tú, y lo firma quien quiera verlo aquí a tinta.' }] }
 
-export function Constitucion() {
+// abre: el artículo por el que se abre, si se llega por su enlace
+export function Constitucion({ abre }) {
   const { g, todo, falla } = useParticipa('concursos'), [gente, ponGente] = useState(null), [sinGente, ponSinGente] = useState(false), [ideas, ponIdeas] = useState(null), [hechos, ponHechos] = useState(null)
   useEffect(() => { trae('mapa').then(r => ponGente(r.gente), () => ponSinGente(true)); trae('ideas').then(r => ponIdeas(r.ideas), () => {}); trae('fundadores').then(r => ponHechos(r.fundadores), () => {}) }, [])
 
@@ -39,7 +41,7 @@ export function Constitucion() {
     ...TITULOS.flatMap(t => t.articulos.map((x, i) => {
       const y = { ...x, ...TEXTOS[x.id] }
       return {
-        id: x.id, suyo: !!y.concurso, pestana: !i && t.corto, titulo: `${t.nombre}${t.de ? `. ${t.de}` : ''}`, nombre: enFrase(x).replace('a', 'A'), papel: vota(x) ? 'voto' : estaPorEscribir(y) ? 'borrador' : 'oficial', pie: t.nombre,
+        id: x.id, suyo: !!y.concurso, pestana: !i && t.corto, titulo: `${t.nombre}${t.de ? `. ${t.de}` : ''}`, nombre: enFrase(x).replace('a', 'A'), papel: vota(x) ? 'voto' : estaPorEscribir(y) ? 'borrador' : 'oficial', pie: t.nombre, enX: comparte(x),
         texto: <div className={css.articulo}>{y.concurso ? <Hueco x={y} todo={todo} falla={falla} /> : <Articulo x={y} suyas={enmiendas[x.id]} />}</div>, anexo: pega(y.anexo),
       }
     })),
@@ -51,7 +53,7 @@ export function Constitucion() {
   return (
     <main className={`mesa ${css.pagina}`}>
       <Cabecera de="estado" titulo="Constitución" dice="Se hace entre todos, y se puede enmendar" />
-      <Carpeta pliegos={pliegos} alAbrir={<Estado faltan={faltan} cuantas={ideas?.filter(i => i.articulo).length} />} atajos={<Articulado vota={vota} />} />
+      <Carpeta pliegos={pliegos} llega={abre} alAbrir={<Estado faltan={faltan} cuantas={ideas?.filter(i => i.articulo).length} />} atajos={<Articulado vota={vota} />} />
     </main>
   )
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
-import { esDinero, rutaDe } from '../../lib/comun/concursos.js'
+import { esDinero, laEnsena, rutaDe } from '../../lib/comun/concursos.js'
 import { entraDesde } from '../../lib/comun/vuelta.js'
 import { Dinero } from '../comun/Dinero.jsx'
 import { Retira } from '../comun/Retira.jsx'
@@ -34,7 +34,7 @@ export function Candidatura({ x, c, dentro, cerrado, gana, vota, retira }) {
       {!x.imagenes && esDinero(c) && <Dinero x={x} className={css.moneda} />}
       <p className={css.cuenta}><b>{x.votos}</b> {x.votos === 1 ? 'voto' : 'votos'}</p>
       {x.imagenes && <div className={css.imagenes}><Galeria x={x} /></div>}
-      {(x.mia && !cerrado || x.modera) && <fieldset className={css.manejo} aria-disabled={ocupado}><Retira retira={() => haz(() => retira(x))}>{x.votos ? `Sí, con ${x.votos === 1 ? 'su voto' : `sus ${x.votos} votos`}` : 'Sí, retirarla'}</Retira></fieldset>}
+      {(!cerrado || x.modera) && <fieldset className={css.manejo} aria-disabled={ocupado}>{!x.mia && !cerrado && <a className="enlace" href={laEnsena(c, x)} target="_blank" rel="noopener" aria-label={`Enseñar «${x.texto}» en X`}>Enseñarla en X</a>}{(x.mia || x.modera) && <Retira retira={() => haz(() => retira(x))}>{x.votos ? `Sí, con ${x.votos === 1 ? 'su voto' : `sus ${x.votos} votos`}` : 'Sí, retirarla'}</Retira>}</fieldset>}
       <p role="status" className={css.dice}>{dice}</p>
     </li>
   )

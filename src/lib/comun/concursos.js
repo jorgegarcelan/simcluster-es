@@ -60,6 +60,10 @@ export const enFrase = c => c.titulo[0].toLowerCase() + c.titulo.slice(1) // «l
 export const rutaDe = (c, x) => `/concursos/${c.id}/${x.id}`
 // El tuit con el que alguien pide el voto para lo suyo. No menciona a nadie: lo mandaría cada cual, y a quien saliera le llegaría uno por candidatura
 export const pideElVoto = (c, x) => `https://x.com/intent/post?${new URLSearchParams({ text: `Me presento al concurso de la República del Simcluster para elegir ${enFrase(c)}:\n\n«${x.texto}»\n\nSe vota ${plazo(c)}: ${WEB}${rutaDe(c, x)}` })}`
+// El mismo enlace, cuando lo cuenta otra persona. X enseña entonces la papeleta sin marcar: con la de siempre, que pide el voto, parecería el de quien lo publica
+export const rutaAjena = (c, x) => `${rutaDe(c, x)}?ajena`
+// El tuit con el que alguien enseña una candidatura que no es la suya. Es el mismo haya votado o no y a quien haya votado, porque el voto es secreto. Tampoco menciona a nadie
+export const laEnsena = (c, x) => `https://x.com/intent/post?${new URLSearchParams({ text: `En la República del Simcluster hay concurso para elegir ${enFrase(c)}, y una de las candidaturas es esta:\n\n«${x.texto}»\n\nEl voto es secreto, pero mirar se puede. Se vota ${plazo(c)}: ${WEB}${rutaAjena(c, x)}` })}`
 // Qué le pasa a lo que se quiere presentar, o nada si vale
 export const pegaEn = (c, texto) => pega(texto, c.largo)
 // Cómo se llama a lo que se presenta en una frase: «El nombre», «Ese texto»
