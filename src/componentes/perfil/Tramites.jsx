@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { domicilio, FUERA } from '../../lib/comun/embajadas.js'
 import { ROLES, SUPERADMIN } from '../../lib/comun/equipo.js'
+import { silencia, useCalla } from '../comun/notificaciones.js'
 import { cierraSesion } from '../comun/sesion.js'
 import { Icono } from '../diseno/Icono.jsx'
 import { Parte } from '../panel/piezas.jsx'
@@ -10,7 +11,7 @@ import css from './perfil.module.css'
 
 // Lo que se puede cambiar, con lo que hay ahora. Los formularios se abren en su renglón
 export function Tramites({ lista }) {
-  const { r, ocupado, abierto } = lista, { k, sitio, p, e } = r, [cerrando, ponCerrando] = useState(''), [desde, ponDesde] = useState(0), pideTuit = !sitio && (abierto === 'cargo' || !k && !r.busca)
+  const { r, ocupado, abierto } = lista, { k, sitio, p, e } = r, [cerrando, ponCerrando] = useState(''), [desde, ponDesde] = useState(0), calla = useCalla(), pideTuit = !sitio && (abierto === 'cargo' || !k && !r.busca)
   const fallo = donde => lista.avisos[donde] && <p className={`mal ${css.ancho}`} role="alert">{lista.avisos[donde].texto}</p>
   const boton = (hace, texto, mas) => <button className="boton hueco" type="button" onClick={hace} {...mas}>{texto}</button>
   const sal = async () => { ponCerrando('Cerrando…'); if (!await cierraSesion()) ponCerrando('No se ha podido cerrar. Prueba otra vez.') }
@@ -41,6 +42,10 @@ export function Tramites({ lista }) {
           <h3><Icono de="equipo" />Equipo</h3><p>{ROLES[r.rol]}</p>
           <div><Link className="boton hueco" href="/administracion" prefetch={false}>Administración</Link></div>
         </div>}
+        <div className={css.tramite}>
+          <h3><Icono de="aviso" />Notificaciones</h3><p role="status">{calla ? 'En silencio en este navegador' : 'Saltan cuando hay algo para ti'}</p>
+          <div>{boton(() => silencia(!calla), calla ? 'Que salten' : 'Silenciarlas')}</div>
+        </div>
         <div className={css.tramite}>
           <h3><Icono de="movil" />Sesión</h3><p role="status">{cerrando || (r.j ? 'Abierta con X en este navegador' : 'Sin sellar')}</p>
           <div>{!r.j && <a className="boton hueco" href="/api/x">Entrar con X</a>}{boton(sal, 'Cerrar sesión')}</div>

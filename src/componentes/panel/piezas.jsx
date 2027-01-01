@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { Icono } from '../diseno/Icono.jsx'
 import css from './panel.module.css'
 
@@ -16,11 +15,7 @@ export const Tarjeta = ({ id, icono, titulo, dice, titular: T = 'h2', className 
     {children}
   </section>
 )
-// Un enlace a donde sea. Los de X y GitHub se abren aparte, para no perder el panel. /api/x va con <a>, porque no es una página
-export function Va({ a, ...mas }) {
-  if (a.startsWith('http')) return <a href={a} target="_blank" rel="noopener" {...mas} />
-  return a[0] === '#' || a.startsWith('/api/') ? <a href={a} {...mas} /> : <Link href={a} prefetch={false} {...mas} />
-}
+export { Va } from '../comun/Va.jsx'
 
 // Una parte de un total, de 0 a 1
 export const Barrita = ({ v, className = '' }) => <i className={`${css.parte} ${className}`} style={{ '--v': v }} aria-hidden="true" />

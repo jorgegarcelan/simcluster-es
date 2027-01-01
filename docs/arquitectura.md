@@ -36,7 +36,7 @@ El panel del país, `/panel`, no guarda nada: hace las cuentas en el navegador c
 
 El Boletín Oficial, `/boletin`, tampoco guarda sus números: los rehace el servidor cada vez con la gente del mapa, sus juras, las embajadas, las ideas y las candidaturas.
 
-La Constitución tampoco: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de la lista, de `/api/concursos` y de `/api/ideas`, igual que los avisos de la barra, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
+La Constitución tampoco: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de la lista, de `/api/concursos` y de `/api/ideas`, igual que los avisos de la barra y las notificaciones, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
 
 `/administracion` es para [quien lleva la web](por-dentro.md#el-equipo) y habla con `/api/administracion/…`. A quien no tiene un rol, la página y sus rutas le contestan 404.
 

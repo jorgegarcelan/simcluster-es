@@ -1,0 +1,42 @@
+/* Una nota de papel que sale de tu foto, arriba a la derecha. Por debajo de la barra, y por encima de la página */
+.sitio{position:fixed;z-index:30;top:calc(var(--barra) + 12px);right:12px;width:min(400px,100vw - 24px);pointer-events:none}
+.sitio>*{pointer-events:auto}
+.nota{--anda:0;position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start;gap:0 16px;padding:0 16px 16px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--papel-claro);color:var(--tinta);font-size:var(--t-texto);line-height:1.35;overflow-wrap:anywhere;box-shadow:var(--sombra-documento)}
+/* Las que quedan, que asoman por debajo */
+.nota[data-detras]::before,.nota[data-detras="2"]::after{content:"";position:absolute;z-index:-1;inset:auto 12px -8px;height:60px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--papel);box-shadow:var(--sombra-documento)}
+.nota[data-detras="2"]::after{z-index:-2;inset:auto 24px -16px;background:color-mix(in srgb,var(--papel) 88%,var(--sepia))}
+.nota header{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:44px;margin-right:-12px;font-size:var(--t-nota);font-weight:600}
+.nota header img{display:block;width:24px;height:16px;border-radius:2px}
+.nota header p{flex:1}
+.quita{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.quita svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.dibujo{container-type:size;position:relative;height:112px;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--verde) 46%,var(--noche));color:var(--blanco)}
+.dice{display:grid;gap:8px}
+.nota h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.1;text-wrap:balance}
+.nota blockquote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;margin:0;overflow:hidden;line-height:1.4}
+.nota>:global(.boton){grid-column:2;justify-self:start;margin-top:12px}
+.nota ul{grid-column:1/-1;margin:12px 0 -8px;padding:0;list-style:none}
+.nota li{border-top:1px solid var(--linea)}
+.nota li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 0;font-weight:600;text-decoration:none}
+.nota li a::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg}
+.nota li a:hover{text-decoration:underline}
+.pestana{display:block;min-height:var(--toque);margin-left:auto;padding:4px 16px;border:0;border-radius:var(--radio-boton);background:var(--amarillo);color:var(--tinta);font:700 var(--t-nota)/1 var(--letra-texto);box-shadow:var(--sombra-documento);cursor:pointer}
+.pestana:hover{background:var(--amarillo-claro)}
+
+/* Lo que se dibuja, que llena su cuadro */
+.caras{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px}
+.caras img{display:block;width:40px;height:50px;object-fit:cover;border-radius:6px;background:var(--papel-claro)}
+.caras[data-n="1"] img{width:72px;height:90px;border-radius:var(--radio)}
+.cartera{position:absolute;inset:0;width:92px;margin:auto}
+.mesa{position:absolute;inset:0;display:grid;place-items:center;rotate:-5deg;font:400 2.15cqw/1.35 var(--letra-texto);color:var(--tinta)}
+
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .nota{--anda:1;transform-origin:calc(100% - 24px) -20px;animation:salta .5s var(--curva-vuelta)}
+  .nota[data-fuera]{opacity:0;transform:translateY(-12px) scale(.96);transition:opacity .2s,transform .2s}
+  .pestana{animation:salta .3s var(--curva-vuelta)}
+  .dibujo>*{animation:anda .7s .35s backwards}
+}
+@keyframes salta{0%{opacity:0;transform:translateY(-28px) scale(.5) rotate(3deg)}60%{opacity:1;transform:translateY(4px) scale(1.02) rotate(-.6deg)}}
+@keyframes anda{0%{--anda:0}}
+@media(max-width:860px){.sitio{top:calc(var(--barra) + 8px)}}
+@media print{.sitio{display:none}}
