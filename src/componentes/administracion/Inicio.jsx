@@ -20,8 +20,8 @@ const TARJETAS = [['altas', 'Personas', 'gente', 'personas'], ['ideas', 'Ideas',
 // Cuánto había cada uno de los últimos 14 días. Solo se sabe cuánto hay hoy y cuánto llegó cada día, así que se va restando hacia atrás
 const curva = ({ total, dias }) => dias.slice(-14).reduceRight((l, n) => [l[0] - n, ...l], [total])
 
-// Hasta dónde llega la gente. [cuál, qué ha hecho una, qué han hecho varias, el filtro de Personas con quienes faltan]. De quién participa no hay lista, porque ahí van los votos
-const PASOS = [['sitio', 'ha puesto su provincia', 'han puesto su provincia', 'sinsitio'], ['cargo', 'tiene cargo', 'tienen cargo', 'sincargo'], ['x', 'ha entrado con X', 'han entrado con X', 'sinx'], ['participa', 'ha participado', 'han participado']]
+// Hasta dónde llega la gente. [cuál, qué ha hecho una, qué han hecho varias, el filtro de Personas con quienes faltan]. De quién participa no hay lista, porque ahí van los votos, y de quién ha jurado tampoco: está en el Boletín
+const PASOS = [['sitio', 'ha puesto su provincia', 'han puesto su provincia', 'sinsitio'], ['cargo', 'tiene cargo', 'tienen cargo', 'sincargo'], ['x', 'ha entrado con X', 'han entrado con X', 'sinx'], ['jura', 'ha jurado el cargo', 'han jurado el cargo'], ['participa', 'ha participado', 'han participado']]
 const Camino = ({ van }) => (
   <section className={`hoja ${css.papel} ${css.ancho}`} aria-labelledby="camino">
     <Titulo id="camino" icono="gente">Hasta dónde llega la gente</Titulo>

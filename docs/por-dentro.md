@@ -28,6 +28,17 @@ Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien s
 
 **La sesión** es una cookie de 400 días que la página no puede leer. Se renueva en cada visita, y con ella abierta `/api/x` no vuelve a mandar a X, que cobra cada vez. Al cerrarla, la clave de ese navegador deja de valer. Valen cinco navegadores por persona: al entrar en el sexto se cierra el más antiguo. Va con el dominio: si cambia, hay que entrar otra vez. El dominio está en `src/lib/comun/web.js`, y también en la app de X y en Vercel.
 
+**La toma de posesión**, en `/jura`, es por donde se entra: cuenta qué es esto mientras se hace. Son cuatro escenas, con una cosa que hacer en cada una: la bandera, el mapa con quien ya vive aquí, donde se dice de dónde se viene, la fórmula con la que se jura y la cartera, que se abre y lleva dentro el DNIA y lo que se puede hacer con el cargo.
+
+- Se puede hacer casi entera sin haber entrado. Lo que se elige se queda en la pestaña mientras se va a X, y al volver sigue sola: pone la provincia, busca el cargo y lo jura. Si algo falla se para ahí y lo dice.
+- Quien vive fuera y dice el país ve la placa de su embajada y, si no estaba abierta, la abre ahí mismo, además de llevarse el cargo. Quien ya estaba y no había dicho el país puede decirlo entonces.
+- Hace falta haber entrado con X y tener cargo. Se jura una vez: consta lo primero que se dijo, aunque después cambie el cargo. Las fórmulas están en `src/lib/comun/jura.js`. Son las que son por lo mismo que los motivos de las citaciones, y su `id` se guarda, así que no se cambia.
+- Deja rastro en el Boletín de ese día, en el pasaporte, con un visado, y en «Mi despacho». La cartera la entrega quien juró antes, y eso no se guarda: sale de las fechas.
+- No hay que pasar por ella. «Ahora no» devuelve a la página de antes, y se puede entrar con X como siempre. Quien ya ha jurado la vuelve a ver cuando quiera.
+- Lo que se puede hacer con un cargo está en `ACTOS`, en `src/componentes/jura/Actos.jsx`, y se rellena con lo que hay ese día. Si sale algo nuevo que se haga a menudo, se añade ahí.
+- Quien llega por un enlace a cualquier otra página ve una tira que lleva a ella, y quien tiene cargo y no lo ha jurado, también. Se quita con la equis, y ese navegador no la vuelve a enseñar por lo mismo.
+- El equipo ve cuánta gente ha jurado en el inicio de `/administracion`.
+
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. Cada provincia es de un verde más claro cuanta más gente vive en ella, y lleva las fotos que quepan. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
 
 **Las embajadas.** Quien marca «Vivo fuera de España» puede decir además en qué país. Su provincia sigue siendo `00`, y el país va aparte, con un código de la lista cerrada de `src/lib/comun/embajadas.js`. Donde saldría Localhost sale entonces su embajada: en el DNIA, en el pasaporte y en la Constitución. En el mapa, la ficha de Localhost lleva a la gente por embajadas, y al final a quien no ha dicho el país.
@@ -73,7 +84,7 @@ Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien s
 - El sello lleva el escudo y no una cara: las caras en los sellos son de los fundadores.
 - El equipo ve cuántas hay y con qué mensaje en `/administracion/postales`. Quién escribe a quién, no.
 
-**El Boletín Oficial del Simcluster, o BOS.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
+**El Boletín Oficial del Simcluster, o BOS.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las tomas de posesión, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
 
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
@@ -90,7 +101,9 @@ Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien s
 - Ninguna pasa de 600 KB, que es lo que admite WhatsApp para enseñarla. Lo mira una prueba.
 - Una ruta de imagen nueva que no se dibuje al publicar se apunta en `outputFileTracingIncludes`, en `next.config.mjs`. Si no, en Vercel sale sin letras y sin fondo.
 
-**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado. Desde él se la puede presentar en X, con `presenta`, de `src/lib/comun/gente.js`: con su cargo, sin mencionarla y solo si sale en el mapa.
+**El perfil**, en `/perfil`, es un pasaporte: el DNIA, un visado por cada cosa que has hecho, lo que has presentado y los trámites, como cambiar de provincia o de país, cerrar la sesión o quitarte de la lista. Los visados no se guardan: salen de la jura, de los concursos, de las ideas y de las embajadas. El enlace de cada DNIA, `/u/…`, enseña el pasaporte de esa persona, sin los trámites y sin decir si ha votado. Desde él se la puede presentar en X, con `presenta`, de `src/lib/comun/gente.js`: con su cargo, sin mencionarla y solo si sale en el mapa.
+
+**Mi despacho**, en `/perfil/despacho`, es la otra página del perfil, y solo la ve cada cual: el cargo en la placa de la puerta, el acta de su toma de posesión, de quién recibió la cartera y a quién se la dio, su embajada y lo que puede hacer con el cargo. La bandeja de asuntos está vacía hasta que haya Gobierno, y lo dice. Las páginas del perfil están en `PAGINAS`, en `src/componentes/perfil/Paginas.jsx`.
 
 **El panel del país**, en `/panel`, es el mismo para todo el mundo, y arriba le propone a cada cual lo que puede hacer. Nada de lo que enseña se guarda: las cuentas las hace `src/lib/comun/panel.js` en el navegador.
 
@@ -197,6 +210,8 @@ Para añadir algo que pueda hacer el equipo:
 | La bandera y el escudo | Los trazos y lo que significa cada pieza, en `src/lib/comun/escudo.js`. `public/bandera.svg` y `public/plantillas/escudo.svg` llevan los mismos, copiados, y hay que cambiarlos a la vez |
 | La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro`, `Ahora`, que es la gente y lo último del BOS, y `EnElMapa` |
 | El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
+| La toma de posesión | Las escenas, en `src/componentes/jura/Jura.jsx`; la cartera, en `Entrega.jsx` y `cartera.js`; las fórmulas y lo que se cuenta en X, en `src/lib/comun/jura.js`; quién puede jurar, en `jura`, en `src/lib/servidor/lista.js`; la tira que lleva a ella, en `Llamada.jsx` |
+| Mi despacho | `src/componentes/perfil/Despacho.jsx`; la placa, en `Puerta.jsx`; las pestañas, en `Paginas.jsx` |
 | El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js`; la tapa, en `tapa.js` |
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx`, que las saca de ahí |
 | El fondo claro y la cabecera de cada página | `src/componentes/diseno/Tela.jsx` y `Cabecera.jsx`, con los grabados en `public/menu` |

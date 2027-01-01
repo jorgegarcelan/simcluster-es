@@ -6,7 +6,7 @@ import { concurso } from '../src/lib/comun/concursos.js'
 import { cuentas } from '../src/lib/comun/panel.js'
 
 const AHORA = +new Date(concurso('moneda').hasta) - 9 * 864e5, hace = d => new Date(AHORA - d * 864e5).toISOString()
-const alguien = (a, d, mas) => ({ a: `demo_${a}`, ver: `/u/demo_${a}`, k: 'Notario/a', j: true, t: hace(d), ...mas }), ana = { a: 'demo_ana', n: 2, t: hace(20), p: '28', k: ['Notario/a de Cables', 'Por los cables'], m: true, j: true, abrio: [] }
+const alguien = (a, d, mas) => ({ a: `demo_${a}`, ver: `/u/demo_${a}`, k: 'Notario/a', j: true, t: hace(d), ...mas }), ana = { a: 'demo_ana', n: 2, t: hace(20), p: '28', k: ['Notario/a de Cables', 'Por los cables'], m: true, j: true, jura: ['juro', hace(20)], abrio: [] }
 const GENTE = [alguien('leo', 30, { p: '28' }), alguien('ana', 20, { p: '28' }), alguien('eva', 10, { p: '28' }), alguien('iker', 10, { p: '28' }), alguien('sol', 3, { p: '08' }), alguien('teo', 1, { p: '28' })]
 const candidatura = (a, texto, votos, mas) => ({ id: `id-${a}`, a: `demo_${a}`, ver: '/u/x', texto, votos, t: hace(5), ...mas }), idea = (a, firmas, mas) => ({ id: `i-${a}`, a: `demo_${a}`, ver: '/u/x', etapa: 'concursos', texto: `Idea de ${a}`, t: hace(4), firmas, ultimas: ['demo_leo'], ...mas })
 const mira = (g = ana, { concursos = [], ideas = [], gente = GENTE, estrenos = [], postales = [] } = {}) => cartas(g, cuentas({ gente, estrenos, concursos, ideas }, AHORA), concursos, AHORA, postales), ids = (...x) => mira(...x).map(c => c.id)

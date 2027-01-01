@@ -4,7 +4,7 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/marca`, `/embajadas`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
+| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/marca`, `/embajadas`, `/jura`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `src/app/api` |
 | Lo que se ve, con una carpeta por página | `src/componentes` |
 | Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |
@@ -26,15 +26,15 @@ flowchart LR
 ```
 
 1. **`/api/x`** manda a X a dar el permiso. Quien ya tiene la sesión abierta no sale de la web.
-2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador. Quien salió de una idea o de un concurso vuelve ahí, y puede poner la provincia después.
-3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
+2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador. Quien salió de una idea o de un concurso vuelve ahí, y puede poner la provincia después. Quien salió de la toma de posesión, `/jura`, vuelve a ella y la acaba.
+3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie. También guarda con qué fórmula se jura el cargo.
 4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia, **`/provincias`**, cada una por separado, **`/gente`**, a toda la que hay, y **`/embajadas`**, a la que vive fuera de España.
 
 Quien ha entrado con X puede además presentarse y votar en `/concursos`, que habla con `/api/concursos`, y proponer ideas y enmiendas a la Constitución y firmar las de otras personas en `/ideas`, que habla con `/api/ideas`. Las imágenes de una candidatura se ven en `/api/disenos/…`. La hoja de ruta enseña la más firmada de cada etapa.
 
 El panel del país, `/panel`, no guarda nada: hace las cuentas en el navegador con lo que contestan `/api/panel`, `/api/concursos`, `/api/ideas` y `/api/fundadores`, que ya es público.
 
-El Boletín Oficial, `/boletin`, tampoco guarda sus números: los rehace el servidor cada vez con la gente del mapa, las embajadas, las ideas y las candidaturas.
+El Boletín Oficial, `/boletin`, tampoco guarda sus números: los rehace el servidor cada vez con la gente del mapa, sus juras, las embajadas, las ideas y las candidaturas.
 
 La Constitución tampoco: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de la lista, de `/api/concursos` y de `/api/ideas`, igual que los avisos de la barra, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
 

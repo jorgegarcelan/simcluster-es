@@ -32,7 +32,7 @@ Request.prototype.json = async function () { const d = await lee.call(this); apu
 pega.tuit = id => { const a = autores.get(id); return a && [a, 'Otro viernes, otro despliegue.'] }
 pega.suyos = a => [apuntaTuit(`https://x.com/${a}/status/${Date.now()}`)]
 
-const { MOTIVOS } = await import('../src/lib/comun/citaciones.js'), { MENSAJES } = await import('../src/lib/comun/postales.js'), { apunta, entra, nombra, situa, todas, vive } = await import('../src/lib/servidor/lista.js'), { firma, propone } = await import('../src/lib/servidor/ideas.js'), { cambia } = await import('../src/lib/servidor/base.js')
+const { MOTIVOS } = await import('../src/lib/comun/citaciones.js'), { MENSAJES } = await import('../src/lib/comun/postales.js'), { FORMULAS } = await import('../src/lib/comun/jura.js'), { apunta, entra, jura, nombra, situa, todas, vive } = await import('../src/lib/servidor/lista.js'), { firma, propone } = await import('../src/lib/servidor/ideas.js'), { cambia } = await import('../src/lib/servidor/base.js')
 const NOMBRES = 'lola pepe marta iker nuria pablo aitana hugo carla dani sofia alex vera marc elsa bruno irene jon paula leo clara unai rocio adri noa saul ines raul emma biel'.split(' '), DONDE = [...'28 28 28 28 08 08 08 46 46 41 41 29 48 15 50 33 44 44 44 00'.split(' '), ...Object.keys(PROVINCIAS)], PAISES = ['PT', 'PT', 'PT', 'MX', 'GB', 'DE', null]
 const IDEAS = [ // [etapa, texto, cuántas firmas]. O, en vez de la etapa, { articulo }: una enmienda a ese artículo
   [{ articulo: 'capital' }, 'La capital será localhost, pero en verano se trasladará a 0.0.0.0 para que la vea todo el mundo.', 12],
@@ -60,7 +60,7 @@ const dentro = [] // quienes pueden proponer y firmar: [arroba, clave]
 if (!(await todas()).length) {
   for (const [i, n] of NOMBRES.entries()) { // al recargar un fichero, la gente sigue
     const a = `demo_${n}`, { clave } = await apunta(a); if (i % 10 !== 5) await (i % 5 === 2 ? situa(a, clave, FUERA, 'p', uno(PAISES)) : situa(a, clave, uno(DONDE))) // tres se quedan sin provincia, y seis viven fuera
-    await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) { await entra(a, null, clave); dentro.push([a, clave]) }
+    await nombra(a, inventa(PUESTOS).map(c => [`${c.puesto} ${c.destino}`, c.porque]), clave); if (i % 3) { await entra(a, null, clave); dentro.push([a, clave]); if (i % 4) await jura(a, clave, uno(Object.keys(FORMULAS))) } // a alguna le falta jurar
   }
   for (const [i, [de, texto, firmas]] of IDEAS.entries()) {
     const { id } = await propone(...dentro[i], { texto, ...(de?.articulo ? de : { etapa: de }) }); for (const quien of dentro.toSpliced(i, 1).toSorted(() => Math.random() - .5).slice(0, firmas)) await firma(...quien, id, true)

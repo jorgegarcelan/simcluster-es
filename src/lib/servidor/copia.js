@@ -49,9 +49,9 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
   const postales = (lista.postales ?? hay.postales).filter(x => esta(x.a) && esta(x.b))
   const textos = await sql`select registro as id, texto as x from republica.registro_textos` // se van con la gente, y hay que volver a ponerlos
   await sql`delete from republica.personas`; await sql`delete from republica.cargos`
-  await sql`insert into republica.personas (arroba, numero, alta, clave, sello, provincia, provincia_x, en_mapa, buscada, cambios, cuenta, rol, pais, pais_desde)
-    select * from jsonb_to_recordset(${json(gente.map(g => ({ arroba: g.a, numero: g.n, alta: g.t, clave: g.c, sello: g.j ? g.j === 1 ? 'x' : String(g.j) : null, provincia: g.p, provincia_x: g.px, en_mapa: !g.x, buscada: !!g.b, cambios: g.v ?? 0, cuenta: g.i, rol: g.r, pais: g.e, pais_desde: g.et })))}::jsonb)
-    as x (arroba text, numero int, alta timestamptz, clave text, sello text, provincia text, provincia_x text, en_mapa boolean, buscada boolean, cambios int, cuenta text, rol text, pais text, pais_desde timestamptz)`
+  await sql`insert into republica.personas (arroba, numero, alta, clave, sello, provincia, provincia_x, en_mapa, buscada, cambios, cuenta, rol, pais, pais_desde, jura, jurada)
+    select * from jsonb_to_recordset(${json(gente.map(g => ({ arroba: g.a, numero: g.n, alta: g.t, clave: g.c, sello: g.j ? g.j === 1 ? 'x' : String(g.j) : null, provincia: g.p, provincia_x: g.px, en_mapa: !g.x, buscada: !!g.b, cambios: g.v ?? 0, cuenta: g.i, rol: g.r, pais: g.e, pais_desde: g.et, jura: g.y?.[0], jurada: g.y?.[1] })))}::jsonb)
+    as x (arroba text, numero int, alta timestamptz, clave text, sello text, provincia text, provincia_x text, en_mapa boolean, buscada boolean, cambios int, cuenta text, rol text, pais text, pais_desde timestamptz, jura text, jurada timestamptz)`
   await sql`delete from republica.embajadas` // las que se acaban de abrir solas al meter a la gente
   await sql`insert into republica.embajadas (pais, numero, abierta, persona) select * from jsonb_to_recordset(${json(embajadas)}::jsonb) as x (e text, n int, t timestamptz, a text)`
   await sql`insert into republica.embajadores (pais, persona, desde) select * from jsonb_to_recordset(${json(embajadas.flatMap(({ e, f }) => f.map(([persona, desde]) => ({ e, persona, desde }))))}::jsonb) as x (e text, persona text, desde timestamptz)`
@@ -84,7 +84,7 @@ export const mete = (lista, conserva) => base.cambia(async sql => {
 export const abre = si => base.cambia(async sql => { await sql`select 1 from republica.estado for update`; await sql`update republica.estado set abierta = ${si}` }) // el «for update» espera a que acaben los cambios a medias
 
 // ---------- Comparar dos listas, persona a persona
-const CAMPOS = { a: 'la arroba', n: 'el número', t: 'la fecha', c: 'la clave de su enlace', k: 'el cargo', o: 'las otras propuestas', v: 'las veces que ha cambiado de cargo', b: 'si se han buscado sus tuits', p: 'la provincia', px: 'la provincia de su perfil', e: 'el país', et: 'desde cuándo está en su embajada', i: 'la cuenta de X', j: 'el sello', s: 'las sesiones', x: 'si sale en el mapa', r: 'el rol' }
+const CAMPOS = { a: 'la arroba', n: 'el número', t: 'la fecha', c: 'la clave de su enlace', k: 'el cargo', o: 'las otras propuestas', v: 'las veces que ha cambiado de cargo', b: 'si se han buscado sus tuits', p: 'la provincia', px: 'la provincia de su perfil', e: 'el país', et: 'desde cuándo está en su embajada', i: 'la cuenta de X', j: 'el sello', s: 'las sesiones', x: 'si sale en el mapa', r: 'el rol', y: 'la jura del cargo' }
 // Que falte un campo es lo mismo que tenerlo vacío, y las fechas se comparan por el momento que dicen
 const valor = (g, c) => JSON.stringify(['t', 'et'].includes(c) && g[c] ? +new Date(g[c]) : Array.isArray(g[c]) && !g[c].length ? null : g[c] || null)
 const iguales = (x, y) => JSON.stringify(ordena(x)) === JSON.stringify(ordena(y)), ordena = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map(k => [k, ordena(o[k])])) : o

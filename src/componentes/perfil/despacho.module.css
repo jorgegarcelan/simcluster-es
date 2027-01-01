@@ -1,0 +1,36 @@
+.pagina{overflow-x:clip;padding-bottom:var(--sep-5)}
+.puerta{width:min(100%,clamp(260px,23vw,360px));margin-left:auto;filter:var(--sombra-objeto)}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:var(--sep-3);align-items:start;padding:0 var(--lado)}
+
+/* El acta, en su carpeta de cartulina verde */
+.carpeta{padding:clamp(8px,1.1vw,16px);border-radius:var(--radio-papel);background:color-mix(in srgb,var(--verde) 24%,var(--papel));box-shadow:var(--sombra-hoja)}
+.papel{--fondo:var(--papel-claro);--texto:var(--sepia);container-type:inline-size;display:grid;grid-template-rows:auto 1fr auto;gap:var(--sep-3);min-height:clamp(340px,28vw,430px);padding:clamp(16px,2vw,32px);border-radius:2px;background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
+.papel header{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--linea)}
+.papel header svg{width:26px;height:26px;flex:none;color:var(--verde)}
+.papel header p:last-child{margin-left:auto;font-weight:700;text-align:right}
+.acta{display:grid;align-content:space-evenly;gap:var(--sep-3)}
+.acta>p:first-child{max-width:34em;font-size:var(--t-entrada);line-height:1.6}
+.dicha{font:400 clamp(26px,6.4cqw,44px)/1.25 var(--letra-lapiz)}
+.dicha span{display:inline-block;padding:0 12px 0 4px;color:var(--boli)}
+.firma{container-type:inline-size;justify-self:end;width:min(100%,260px);padding-bottom:4px;border-bottom:1px solid var(--linea);font-size:var(--t-titulo-1)}
+.firma :global(.lapiz){font-size:var(--t-titulo-3)}
+.nada{display:grid;justify-items:start;align-content:center;gap:12px}
+.nada h2{font-size:var(--t-titulo-1);line-height:1;text-wrap:balance}
+.nada p{max-width:32em;margin-bottom:8px;font-size:var(--t-entrada)}
+.botones{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+
+/* Al lado, un solo tablero con sus casillas */
+.tablero{display:grid;border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--papel-claro);color:var(--tinta);overflow:clip}
+.casilla{display:grid;gap:8px;justify-items:start;padding:var(--sep-3)}
+.casilla+.casilla{border-top:1px solid var(--filo)}
+.casilla h2{display:flex;align-items:center;gap:8px;font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em}
+.casilla h2 svg{flex:none;width:22px;height:22px}
+.casilla>a{display:inline-flex;align-items:center;min-height:var(--toque);margin-block:-8px}
+.mano{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.mano img{flex:none;border-radius:6px;background:var(--blanco);object-fit:cover}
+
+.puedes{padding:var(--sep-4) var(--lado) 0}
+.puedes h2{margin-bottom:var(--sep-2);font-size:var(--t-titulo-2);line-height:1.05}
+.puedes .actos a{border:1px solid var(--filo)}
+@media(min-width:861px){.puedes .actos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.puerta{margin-bottom:calc(var(--toque) + 4px)}.cuerpo{grid-template-columns:minmax(0,1fr);padding:0 12px}}

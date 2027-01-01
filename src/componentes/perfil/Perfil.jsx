@@ -18,13 +18,14 @@ import { NOTAS, useLista } from '../portada/useLista.jsx'
 import { Buzon } from './Buzon.jsx'
 import { Cifras } from './Cifras.jsx'
 import { Obra } from './Obra.jsx'
+import { Paginas } from './Paginas.jsx'
 import { ParaX } from './ParaX.jsx'
 import { Pasaporte } from './Pasaporte.jsx'
 import { Tramites } from './Tramites.jsx'
 import { Visados } from './Visados.jsx'
 import css from './perfil.module.css'
 
-// Tu página: el buzón, el pasaporte, tus cifras, lo que has presentado y los trámites. ajena: la de otra persona, en /u/arroba-código, que es solo su pasaporte y lo que ha presentado
+// Tu página, que es la primera de las tuyas: la otra es el despacho. Lleva el buzón, el pasaporte, tus cifras, lo que has presentado y los trámites. ajena: la de otra persona, en /u/arroba-código, que es solo su pasaporte y lo que ha presentado
 // El pasaporte lleva el DNIA en una página y, en la otra, un visado por cada cosa que se ha hecho
 export function Perfil({ ajena = null }) {
   const lista = useLista(ajena), { r, otra, conocida, sabe } = lista, g = r ?? otra, propio = !!r, lienzo = useRef(null)
@@ -47,7 +48,7 @@ export function Perfil({ ajena = null }) {
   </>
   const solicita = <div className={css.solicita}>
     <h2>{g ? 'Saca el tuyo' : 'Se saca entrando con X'}</h2>
-    <p>Tus tuits deciden tu cargo, y cada cosa que haces en el país deja un sello. En 2027, la gente te dará un ministerio.</p>
+    <p>Tus tuits deciden tu cargo, y cada cosa que haces en el país deja un sello.</p>
     <a id="entra" className="boton" href="/api/x">Entrar con X</a>
     <p role="status" className={lista.avisos.alta?.mal ? 'mal' : ''}>{lista.avisos.alta?.texto}</p>
     <p className={css.nota}>{NOTAS.alta}</p>
@@ -62,6 +63,7 @@ export function Perfil({ ajena = null }) {
         </fieldset>}
         {g && !propio && (conocida || presenta(g, todo.gente)) && <div className={css.acciones}>{conocida && <Link className="boton" href={escribeA(g.a)}>Mandarle una postal</Link>}{presenta(g, todo.gente) && <a className="boton hueco" href={presenta(g, todo.gente)} target="_blank" rel="noopener">Presentar en X</a>}</div>}
         {propio && r.sitio && <div className={css.acciones}><a className="boton" href="#sitio">Decir dónde vives</a></div>}
+        {propio && <Paginas />}
       </Cabecera>
       <div className={css.cuerpo}>
         {propio && <><p role="status" className={css.dicho}>{lista.dicho}</p><HasAbierto e={lista.recien} /><Buzon g={r} falla={falla} pide={pide} /></>}

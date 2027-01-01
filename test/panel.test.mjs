@@ -15,7 +15,7 @@ beforeEach(async () => { almacen.vacia(); await vacia(); pega.github = { commits
 
 const clave = a => createHash('md5').update(a).digest('hex'), pide = async () => { const r = await GET(); return { c: r.status, cache: r.headers.get('cache-control'), ...await r.json() } }
 const HOY = Date.UTC(2026, 11, 30, 12), dia = n => new Date(Date.UTC(2026, 11, n, 12)).toISOString()
-const vive = (a, p, mas) => ({ a, p, k: `Cargo de ${a}`, j: true, t: dia(28), ...mas }), idea = (id, mas) => ({ id, a: 'berto', ver: '/u/berto-x?v=1', texto: 'Que haya siesta.', t: dia(29), firmas: 0, ultimas: [], ...mas })
+const vive = (a, p, mas) => ({ a, p, k: `Cargo de ${a}`, j: true, jura: ['juro', dia(28)], t: dia(28), ...mas }), idea = (id, mas) => ({ id, a: 'berto', ver: '/u/berto-x?v=1', texto: 'Que haya siesta.', t: dia(29), firmas: 0, ultimas: [], ...mas })
 const moneda = (candidaturas = [], mas) => ({ id: 'moneda', abierto: true, hasta: '2027-01-17T23:59:59+01:00', candidaturas, ...mas }), candidata = (texto, votos, mas) => ({ id: `c-${texto}`, a: 'carla', ver: '/u/carla-x?v=1', texto, votos, t: dia(29), ...mas })
 const cuenta = (gente, mas) => cuentas({ gente, ideas: [], concursos: [moneda()], ...mas }, HOY), cual = (c, id) => indicadores(c).find(x => x.id === id), que = (g, c, mias = true) => tareas(g, c, mias).map(x => x.id)
 
@@ -98,6 +98,7 @@ test('las tareas dependen de lo que le falta a cada cual', () => {
   assert.deepEqual(que(null, c), ['entrar', 'mirar', 'estrenar']); assert.deepEqual(que(ana, c), ['votar', 'citar', 'firmar', 'proponer', 'repoblar', 'presentarse'])
   assert.deepEqual(que({ ...ana, j: false, k: undefined, sitio: true, p: undefined }, c, false), ['sellar', 'empadronarse', 'citar', 'repoblar'], 'sin entrar con X no se vota, y sin provincia todavía no hay cargo')
   assert.equal(que({ ...ana, k: undefined }, c)[0], 'cargo'); assert.equal(que({ ...ana, p: '00' }, c)[0], 'pais'); assert.ok(!que({ ...ana, p: '00', e: 'PT' }, c).includes('pais'))
+  const sin = { ...ana, jura: null }, [jurar] = tareas(sin, cuenta([sin, vive('berto', '41')])); assert.deepEqual([jurar.id, jurar.antes, jurar.luego], ['jurar', '1', '0'], 'lo primero, tomar posesión'); for (const falta of [{ j: false }, { k: undefined }, { sitio: true }]) assert.ok(!que({ ...sin, ...falta }, c).includes('jurar'), 'pero con X, cargo y provincia')
   assert.deepEqual(que({ ...ana, m: false, k: undefined }, c).slice(0, 2), ['salir', 'votar'], 'quien no sale en el mapa no mueve el paro')
   assert.deepEqual(que({ ...ana, m: false, j: false }, c, false), ['sellar', 'salir', 'citar', 'repoblar']); assert.ok(!tareas({ ...ana, m: false, j: false }, c)[0].cifra, 'ni la economía sumergida')
 })
@@ -183,13 +184,13 @@ test('con el país vacío o sin parte de los datos, sigue saliendo entero', () =
 
 test('quien tiene el DNIA completo entra por el panel, y a los demás no se les cambia la página', () => {
   const abre = (g, { pathname = '/', hash = '', search = '' } = {}, lista = JSON.stringify(g)) => { let va = null; new Function('location', 'localStorage', SALTA)({ pathname, hash, search, replace: a => { va = a } }, { lista }); return va }
-  const ana = { a: 'ana', j: true, k: ['Notario/a', 'x'], sitio: false }, faltan = [{ ...ana, j: false }, { ...ana, k: undefined }, { ...ana, sitio: true }]
+  const ana = { a: 'ana', j: true, k: ['Notario/a', 'x'], jura: ['juro', dia(28)], sitio: false }, faltan = [{ ...ana, j: false }, { ...ana, k: undefined }, { ...ana, sitio: true }]
   assert.equal(abre(ana), '/panel'); for (const g of faltan) { assert.equal(abre(g), null); assert.equal(alPanel(g), false) }
   for (const l of [{ hash: '#x=bien' }, { search: '?x=1' }, { pathname: '/mapa' }, { pathname: '/panel' }]) assert.equal(abre(ana, l), null)
   for (const roto of [undefined, '', 'null', '{', '{"ya":true}']) assert.equal(abre(null, {}, roto), null)
   const portada = g => pinta(Dentro, { lista: { r: { ...g, n: 1 }, avisos: {} } }); assert.match(portada(ana), /href="\/panel"/); assert.doesNotMatch(portada(ana), /Te falta|\/api\/x/)
   const amarillos = g => [...portada(g).matchAll(/class="boton"[^>]*>([^<]+)/g)].map(m => m[1]), [sinX, sinCargo, sinSitio] = faltan
-  assert.deepEqual(amarillos(ana), ['Contarlo en X']); assert.deepEqual(amarillos(sinX), ['Entrar con X']); assert.match(portada(sinX), /href="\/panel"/); assert.match(portada(sinX), /firmas la Constitución/); assert.doesNotMatch(portada({ ...sinX, m: false }), /Constitución/)
+  assert.deepEqual(amarillos(ana), ['Contarlo en X']); assert.deepEqual(amarillos({ ...ana, jura: null }), ['Jurar el cargo'], 'quien no ha jurado, eso antes'); assert.deepEqual(amarillos(sinX), ['Entrar con X']); assert.match(portada(sinX), /href="\/panel"/); assert.match(portada(sinX), /firmas la Constitución/); assert.doesNotMatch(portada({ ...sinX, m: false }), /Constitución/)
   for (const g of [sinCargo, sinSitio]) assert.doesNotMatch(portada(g), /href="\/panel"/); assert.deepEqual(amarillos({ ...sinX, k: undefined, busca: true }), ['Dame un cargo'], 'el cargo va antes'); assert.deepEqual(amarillos({ ...sinX, sitio: true }), ['Seguir'], 'y la provincia, antes que el cargo')
 })
 

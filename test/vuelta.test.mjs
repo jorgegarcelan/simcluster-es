@@ -1,4 +1,4 @@
-// A dónde se vuelve después de entrar con X: a la idea o a la candidatura de la que se salió, y nunca fuera de la web
+// A dónde se vuelve después de entrar con X: a la idea o a la candidatura de la que se salió, o a la toma de posesión, y nunca fuera de la web
 import test, { beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import * as almacen from '../desarrollo/almacen.mjs'
@@ -10,15 +10,15 @@ const x = await import('../src/app/api/x/route.js'), vuelve = await import('../s
 console.log = () => {}; console.error = () => {} // lo que se gasta y lo que falla
 beforeEach(async () => { almacen.vacia(); await vacia(); Object.assign(pega, { sinRed: false, entradas: 0, perfiles: {}, fichas: {} }) })
 
-const WEB = 'https://ejemplo.test', ID = 'a1b2c3d4e5f6', CLAVE = 'c'.repeat(32), VALEN = ['/ideas', rutaDeIdea(ID), ...CONCURSOS.flatMap(c => [`/concursos/${c.id}`, rutaDe(c, { id: ID })])]
-const NO = ['', '/', '//otro.com', '//otro.com/ideas', '/\\otro.com', 'https://otro.com', `https://otro.com/ideas/${ID}`, 'javascript:alert(1)', 'ideas', '/ideas/', '/ideas//otro.com', `/ideas/${ID}/..`, `/ideas/${ID}//otro.com`, '/ideas/../perfil', '/ideas/%2e%2e', '/ideas@otro.com', '/ideas.otro.com', `/ideas/${ID}\n`, `/ideas/${ID}\r\nSet-Cookie: a=b`, `/ideas/${ID};a=b`, `/ideas/${ID}?a=b`, `/ideas/${ID}#x=bien`, `/ideas/${ID.toUpperCase()}`, `/ideas/${ID}0`, '/concursos', '/concursos/otro', `/concursos/otro/${ID}`, '/administracion', '/perfil', '/api/x']
+const WEB = 'https://ejemplo.test', ID = 'a1b2c3d4e5f6', CLAVE = 'c'.repeat(32), VALEN = ['/jura', '/ideas', rutaDeIdea(ID), ...CONCURSOS.flatMap(c => [`/concursos/${c.id}`, rutaDe(c, { id: ID })])]
+const NO = ['/jura/', `/jura/${ID}`, '/juras', '', '/', '//otro.com', '//otro.com/ideas', '/\\otro.com', 'https://otro.com', `https://otro.com/ideas/${ID}`, 'javascript:alert(1)', 'ideas', '/ideas/', '/ideas//otro.com', `/ideas/${ID}/..`, `/ideas/${ID}//otro.com`, '/ideas/../perfil', '/ideas/%2e%2e', '/ideas@otro.com', '/ideas.otro.com', `/ideas/${ID}\n`, `/ideas/${ID}\r\nSet-Cookie: a=b`, `/ideas/${ID};a=b`, `/ideas/${ID}?a=b`, `/ideas/${ID}#x=bien`, `/ideas/${ID.toUpperCase()}`, `/ideas/${ID}0`, '/concursos', '/concursos/otro', `/concursos/otro/${ID}`, '/administracion', '/perfil', '/api/x']
 
 // Un navegador que sale hacia X y vuelve. galleta: la del viaje
 const va = async (ruta, cookie = '') => { const r = await x.GET(new Request(`${WEB}/api/x${ruta}`, { headers: { host: 'ejemplo.test', cookie } })); return { a: r.headers.get('location'), galleta: r.headers.get('set-cookie')?.split(';')[0] } }
 const llega = async (url, cookie) => { const r = await vuelve.GET(new Request(url, { headers: { host: 'ejemplo.test', cookie } })); return { a: r.headers.get('location'), galletas: r.headers.getSetCookie().map(g => g.split(';')[0]) } }
 const con = ruta => `?de=${encodeURIComponent(ruta)}`, entra = async (quien, ruta) => { const { a, galleta } = await va(ruta); return llega(acepta(a, quien), galleta) }
 
-test('solo se vuelve a las ideas, a un concurso o a una candidatura, y a ninguna otra dirección', () => {
+test('solo se vuelve a la toma de posesión, a las ideas, a un concurso o a una candidatura, y a ninguna otra dirección', () => {
   for (const r of VALEN) { assert.ok(seVuelve(r), r); assert.equal(entraDesde(r), `/api/x?de=${r}`) }
   for (const r of [...NO, null, undefined, ['/ideas']]) { assert.ok(!seVuelve(r), String(r)); assert.equal(entraDesde(r), '/api/x') }
 })

@@ -17,6 +17,7 @@ export function elNumero(n, { gente, embajadas, ideas, concursos }, ahora) {
   return {
     n, t: fechaDe(n), abierto: n === numero(ahora), personas: hasta.length, vacias: IDS.filter(p => !pobladas.has(p)).length,
     altas: gente.filter(suyo).map(({ a, ver, p, e, k }) => ({ a, ver, p, e, k })),
+    juras: gente.filter(g => g.jura && diaDe(g.jura[1]) === dia).sort((x, y) => x.jura[1] < y.jura[1] ? -1 : 1).map(({ a, ver, k, jura: [f] }) => ({ a, ver, k, f })),
     embajadas: porOrden(embajadas).filter(m => m.abrio).map(m => ({ e: m.e, de: de({ a: m.abrio }) })),
     ideas: porOrden(ideas).map(i => ({ id: i.id, texto: i.texto, articulo: i.articulo, de: de(i) })),
     candidaturas: porOrden(concursos.flatMap(c => c.candidaturas.map(x => ({ ...x, concurso: c.id })))).map(x => ({ id: x.id, texto: x.texto, concurso: x.concurso, para: enFrase(concurso(x.concurso)), de: de(x) })),

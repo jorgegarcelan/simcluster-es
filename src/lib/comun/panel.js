@@ -30,7 +30,7 @@ export const enX = (texto, ruta = '/panel') => 'https://x.com/intent/post?' + ne
 export function cuentas({ gente, embajadas = [], estrenos = [], concursos, ideas, avisos }, ahora = Date.now()) {
   const por = Map.groupBy(gente.filter(g => GEO[g.p]), g => g.p), va = concursos && enOrden(concursos.filter(c => c.abierto && !c.espera))[0], cuantos = f => gente.filter(f).length
   return {
-    gente, n: gente.length, por, embajadas, estrenos, estrenadas: new Set(estrenos.map(e => e.p)), ideas, avisos, ahora, conX: cuantos(g => g.j), sinCargo: cuantos(g => !g.k), sinSitio: cuantos(g => !g.p), fuera: cuantos(g => g.p === FUERA), sinPais: cuantos(g => g.p === FUERA && !g.e),
+    gente, n: gente.length, por, embajadas, estrenos, estrenadas: new Set(estrenos.map(e => e.p)), ideas, avisos, ahora, conX: cuantos(g => g.j), sinCargo: cuantos(g => !g.k), sinJurar: cuantos(g => g.k && !g.jura), sinSitio: cuantos(g => !g.p), fuera: cuantos(g => g.p === FUERA), sinPais: cuantos(g => g.p === FUERA && !g.e),
     vacias: IDS.filter(p => !por.has(p)), moneda: dinero(concursos),
     ...va && { concurso: { ...concurso(va.id, concursos), candidaturas: va.candidaturas, votos: va.candidaturas.reduce((s, x) => s + x.votos, 0), quedan: Math.max(0, Math.ceil((new Date(concurso(va.id, concursos).hasta) - ahora) / DIA)) } },
   }
@@ -117,6 +117,7 @@ export function tareas(g, c, mias = false) {
     ...pon(!cuenta && !g.sitio, 'salir', 'mapa', 'Salir en el mapa', 'Te has quitado, y no cuentas en ninguna cifra.', 'Población', mas(n), 'Volver a salir', '/perfil'),
     ...pon(g.sitio, 'empadronarse', 'sitio', 'Empadronarte', 'Falta que digas en qué provincia vives.', 'Sin empadronar', menos(Math.max(1, c.sinSitio)), 'Decirlo', '/perfil#sitio'),
     ...pon(cuenta && !g.sitio && !g.k, 'cargo', 'paro', 'Conseguir un cargo', 'Sale de tus tuits, y no lo lleva nadie más.', 'Paro', [pct(sinCargo, n), pct(sinCargo - 1, n)], 'Dame un cargo', '/perfil'),
+    ...pon(g.j && g.k && !g.sitio && !g.jura, 'jurar', 'firma', 'Jurar el cargo', 'Lo tienes, pero no has tomado posesión.', ...cuenta ? ['Cargos sin jurar', menos(Math.max(1, c.sinJurar))] : ['', []], 'Jurar', '/jura'),
     ...pon(cuenta && g.p === FUERA && !g.e && !g.sitio, 'pais', 'avion', 'Decir en qué país vives', 'Si su embajada no está abierta, la abres tú.', 'Fuera, sin decir dónde', menos(Math.max(1, c.sinPais)), 'Decirlo', '/perfil#sitio'),
     ...pon(mias && otras.length && !l.some(x => x.votada), 'votar', 'voto', `Votar ${v && enFrase(v)}`, `Se cierra el ${v && cierra(v)}. ${comoVa}`, 'Participación', v ? [v.votos, v.votos + 1].map(x => pct(x, Math.max(c.conX, v.votos + 1))) : [], 'Votar', `/concursos/${v?.id}#papeleta`),
     ...pon(true, 'citar', 'gente', 'Citar a alguien', `Eliges el motivo y le llega el papel en X. Faltan ${num(hito(n) - n)} para ser ${num(hito(n))}.`, 'Población', mas(n), 'Citar', '/citaciones'),

@@ -11,8 +11,8 @@ export function Dentro({ lista, baja }) {
   const { r, ocupado } = lista, { k, j, sitio } = r
   // Quien se apuntó antes de que se pidiera la provincia no puede hacer nada más hasta que la ponga
   const pideTuit = !sitio && !k && !r.busca, faltaBuscar = !sitio && !k && r.busca
-  // Un solo botón amarillo a la vez: lo que falte del DNIA, después entrar con X y, si ya está todo, contarlo
-  const antes = sitio || pideTuit || faltaBuscar, sella = !antes && !j
+  // Un solo botón amarillo a la vez: lo que falte del DNIA, después entrar con X, jurar el cargo y, si ya está todo, contarlo
+  const antes = sitio || pideTuit || faltaBuscar, sella = !antes && !j, jura = !antes && j && !r.jura
 
   return (
     <div className={css.dentro}>
@@ -26,8 +26,9 @@ export function Dentro({ lista, baja }) {
       {sella && <p className={css.cabeza}><b>Te falta entrar con X.</b> Así sellas tu DNIA{r.m === false ? '' : ', firmas la Constitución'} y puedes votar y proponer ideas, desde el móvil o el ordenador.</p>}
       <fieldset className={css.acciones} disabled={ocupado}>
         {sella && <a className="boton" href="/api/x">Entrar con X</a>}
+        {jura && <Link className="boton" href="/jura">Jurar el cargo</Link>}
         {faltaBuscar && !lista.buscando && <button className="boton" type="button" onClick={lista.buscaMios}>Dame un cargo</button>}
-        {!sitio && <button className={antes || sella ? 'boton hueco' : 'boton'} type="button" onClick={lista.cuenta}>Contarlo en X</button>}
+        {!sitio && <button className={antes || sella || jura ? 'boton hueco' : 'boton'} type="button" onClick={lista.cuenta}>Contarlo en X</button>}
         {!sitio && <button className="boton hueco" type="button" onClick={baja}>Guardar el DNIA</button>}
         <Link className="boton hueco" href="/perfil">Tu pasaporte</Link>
         {!antes && <Link className="boton hueco" href="/panel">Ver cómo va el país</Link>}

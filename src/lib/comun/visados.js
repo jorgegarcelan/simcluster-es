@@ -5,7 +5,7 @@ import { FUERA } from './embajadas.js'
 const misma = (x, y) => x?.toLowerCase() === y?.toLowerCase()
 export const suyas = (l = [], a) => l.filter(x => misma(x.a, a))
 
-// g: de quién es, { a, n, t, p, e, frente, abrio, j }. propio: si lo mira esa persona. Si ha votado, o qué le falta, solo lo ve ella
+// g: de quién es, { a, n, t, p, e, frente, abrio, j, k, jura }. propio: si lo mira esa persona. Si ha votado, o qué le falta, solo lo ve ella
 // Devuelve [{ id, que, … }]: que dice qué visado es, y los huecos llevan falta y la ruta donde se consigue. De lo que no ha llegado, no dice nada
 export function visados(g, { concursos = [], ideas } = {}, propio = false) {
   const { abrio = [] } = g, falta = (id, que, ruta, de) => propio ? [{ id, que, falta: true, ruta, de }] : [], sus = suyas(ideas, g.a), firmadas = ideas?.filter(i => i.firmada).length
@@ -14,6 +14,7 @@ export function visados(g, { concursos = [], ideas } = {}, propio = false) {
     ...g.frente ? [{ id: 'embajada', que: 'embajada', e: g.e, suya: abrio.some(([e]) => e === g.e) }] : g.p === FUERA && !g.e ? falta('pais', 'pais', '#sitio') : [], // quien ya estaba en Localhost antes de que se preguntara el país
     ...abrio.filter(([e]) => !g.frente || e !== g.e).map(([e, t]) => ({ id: `abrio-${e}`, que: 'abrio', e, t })), // la que abrió, si ya no está al frente
     ...g.j ? [{ id: 'constitucion', que: 'constitucion' }] : falta('constitucion', 'constitucion', '/api/x'),
+    ...g.jura ? [{ id: 'jura', que: 'jura', f: g.jura[0], t: g.jura[1] }] : g.j && g.k ? falta('jura', 'jura', '/jura') : [],
     ...concursos.flatMap(({ id, abierto, espera, candidaturas: l }) => {
       const c = concurso(id, concursos); if (!c) return []
       const [suya] = suyas(l, g.a), ruta = `/concursos/${id}#`, gana = !!suya && !abierto && primera(c, l)?.id === suya.id, de = c.titulo, seVota = abierto && !espera

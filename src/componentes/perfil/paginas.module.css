@@ -1,0 +1,9 @@
+/* Se apoyan en el borde de la cabecera, y el hueco les guarda el sitio */
+.hueco{height:calc(var(--toque) + 4px)}
+.paginas{position:absolute;inset:auto 0 0;display:flex;gap:4px;padding:0 var(--lado)}
+.paginas a{display:flex;align-items:center;min-height:calc(var(--toque) + 4px);padding:4px 20px;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--blanco) 14%,transparent);font-weight:700;text-decoration:none}
+.paginas a:hover{background:color-mix(in srgb,var(--blanco) 26%,transparent)}
+.paginas [aria-current]{background:var(--claro);color:var(--tinta)}
+.paginas a:focus-visible{outline-offset:-4px}
+.paginas [aria-current]:focus-visible{outline-color:var(--tinta)}
+@media(max-width:860px){.hueco{height:calc(var(--toque) - 4px)}.conDibujo{display:none}}

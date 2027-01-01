@@ -20,11 +20,11 @@ export const provincia = v => typeof v === 'string' && Object.hasOwn(PROVINCIAS,
 export const domicilio = (p, e) => !provincia(p) ? { mal: 'provincia' } : !e ? [p, null] : p === FUERA && typeof e === 'string' && Object.hasOwn(EMBAJADAS, e) ? [p, e] : { mal: 'pais' }
 
 // ---------- Cada persona, con las letras que se usan aquí, en las copias y en lista.mjs
-// a: arroba; n: número; t: cuándo se apuntó; c: el resumen de la clave con la que se apuntó; k: el cargo, [cuál, por qué]; o: las otras propuestas; v: las veces que ha pegado otro tuit; b: si ya se han buscado los suyos; p: la provincia que ha elegido, por su código; px: la que pone en su perfil de X, hasta que elija; e: la embajada, que es el país donde vive si es fuera de España y lo ha dicho, por su código; et: desde cuándo; frente: si es quien está al frente de ella, que no va en las copias porque se calcula; abrio: las embajadas que ha abierto, [[cuál, cuándo]…], que en las copias van aparte; i: el número que da X a su cuenta, que no cambia aunque cambie de arroba; j: si ha demostrado que la cuenta es suya, 1 si entró con X o el número del tuit con el que selló el DNIA, que es como se hacía antes; s: los navegadores donde ha entrado; x: si se ha quitado del mapa; r: si es admin o moderador
+// a: arroba; n: número; t: cuándo se apuntó; c: el resumen de la clave con la que se apuntó; k: el cargo, [cuál, por qué]; o: las otras propuestas; v: las veces que ha pegado otro tuit; b: si ya se han buscado los suyos; p: la provincia que ha elegido, por su código; px: la que pone en su perfil de X, hasta que elija; e: la embajada, que es el país donde vive si es fuera de España y lo ha dicho, por su código; et: desde cuándo; frente: si es quien está al frente de ella, que no va en las copias porque se calcula; abrio: las embajadas que ha abierto, [[cuál, cuándo]…], que en las copias van aparte; i: el número que da X a su cuenta, que no cambia aunque cambie de arroba; j: si ha demostrado que la cuenta es suya, 1 si entró con X o el número del tuit con el que selló el DNIA, que es como se hacía antes; s: los navegadores donde ha entrado; x: si se ha quitado del mapa; r: si es admin o moderador; y: la jura del cargo, [fórmula, cuándo]
 export const persona = f => ({
   a: f.arroba, n: f.numero, ...(f.alta && { t: new Date(f.alta).toISOString() }), c: f.clave,
   ...(f.cargos.length && { k: f.cargos[0], o: f.cargos.slice(1) }), ...(f.cambios && { v: f.cambios }), ...(f.buscada && { b: 1 }),
-  ...(f.provincia && { p: f.provincia }), ...(f.provincia_x && { px: f.provincia_x }), ...(f.pais && { e: f.pais, et: new Date(f.pais_desde).toISOString() }), ...(f.al_frente && { frente: true }), ...(f.abrio.length && { abrio: f.abrio }), ...(f.cuenta && { i: f.cuenta }), ...(f.sello && { j: f.sello === 'x' ? 1 : f.sello, s: f.sesiones }), ...(!f.en_mapa && { x: 1 }), ...(f.rol && { r: f.rol }),
+  ...(f.provincia && { p: f.provincia }), ...(f.provincia_x && { px: f.provincia_x }), ...(f.pais && { e: f.pais, et: new Date(f.pais_desde).toISOString() }), ...(f.al_frente && { frente: true }), ...(f.abrio.length && { abrio: f.abrio }), ...(f.cuenta && { i: f.cuenta }), ...(f.sello && { j: f.sello === 'x' ? 1 : f.sello, s: f.sesiones }), ...(!f.en_mapa && { x: 1 }), ...(f.rol && { r: f.rol }), ...(f.jura && { y: [f.jura, new Date(f.jurada).toISOString()] }),
 })
 // El rol que hay que respetarle a alguien, y el que puede usar. Para usarlo tiene que haber entrado con X y tener guardada su cuenta: sin ella, quien se quedara con su arroba entraría con su rol
 export const rango = g => g.n === SUPERADMIN ? 'superadmin' : g.r
@@ -121,9 +121,9 @@ const codigo = g => hash(`ver:${g.c}`).slice(0, 8)
 export const ver = g => `/u/${g.a}-${codigo(g)}?v=${hash(`${g.k?.[0] ?? ''}|${vive(g) ?? ''}|3${g.j ? '|j' : ''}${g.e ? `|${g.e}` : ''}`).slice(0, 4)}`
 export async function compartida(u) { // u: arroba-código
   const [, a, c] = /^(\w{1,15})-([0-9a-f]{8})$/.exec(u) ?? []; if (!a) return null
-  const g = await base.lee(sql => suya(sql, a)); return g && codigo(g) === c ? { a: g.a, n: g.n, t: g.t, k: g.k, p: vive(g), ...(g.e && { e: g.e, frente: !!g.frente }), ...(g.abrio && !g.x && { abrio: g.abrio }), j: !!g.j, ver: ver(g) } : null // de quien se ha quitado del mapa no se cuenta dónde ha vivido
+  const g = await base.lee(sql => suya(sql, a)); return g && codigo(g) === c ? { a: g.a, n: g.n, t: g.t, k: g.k, p: vive(g), ...(g.e && { e: g.e, frente: !!g.frente }), ...(g.abrio && !g.x && { abrio: g.abrio }), j: !!g.j, ...(g.y && { jura: g.y }), ver: ver(g) } : null // de quien se ha quitado del mapa no se cuenta dónde ha vivido
 }
-const vista = g => ({ k: g.k, p: vive(g), e: g.e ?? null, frente: !!g.frente, abrio: g.abrio ?? [], m: !g.x, j: !!g.j, sitio: !g.p, ver: ver(g), otro: !!g.o?.length, quedan: CAMBIOS - (g.v ?? 0), busca: !g.k && !g.b, rol: rolDe(g) ?? null })
+const vista = g => ({ k: g.k, p: vive(g), e: g.e ?? null, frente: !!g.frente, abrio: g.abrio ?? [], m: !g.x, j: !!g.j, jura: g.y ?? null, sitio: !g.p, ver: ver(g), otro: !!g.o?.length, quedan: CAMBIOS - (g.v ?? 0), busca: !g.k && !g.b, rol: rolDe(g) ?? null })
 // Lo que se cambia desde la página pasa por aquí: solo toca lo suyo
 export const toca = (a, clave, f, aunque) => cambia(a, (sql, g, sal) => g && (clave === null || esSuya(g, clave)) ? f(sql, g, sal) : { igual: true, fuera: true }, aunque)
 export const estaCerrada = () => base.lee(async sql => !(await sql`select abierta from republica.estado`)[0].abierta)
@@ -159,6 +159,11 @@ export const rota = (a, clave) => toca(a, clave, async (sql, g) => {
 export const situa = (a, clave, prov, campo = 'p', pais = null) => toca(a, clave, async (sql, g) => {
   await (campo === 'px' ? sql`update republica.personas set provincia_x = ${prov} where id = ${id(a)}` : sql`update republica.personas set provincia = ${prov}, pais = ${pais}::text where id = ${id(a)}`); return { a: g.a, ...vista(await suya(sql, a)) }
 })
+// La toma de posesión: quien ha entrado con X y tiene cargo, y una sola vez. Lo que consta es lo primero que dijo, aunque después cambie de cargo
+export const jura = (a, clave, cual) => toca(a, clave, async (sql, g) => {
+  if (!g.j || !g.k) return { igual: true, falta: true }; if (g.y) return { igual: true, a: g.a, ...vista(g) }
+  const [{ jurada }] = await sql`update republica.personas set jura = ${cual}, jurada = now() where id = ${id(a)} returning jurada`; return { a: g.a, ...vista({ ...g, y: [cual, new Date(jurada).toISOString()] }) }
+})
 export const muestra = (a, clave, si) => toca(a, clave, async (sql, g) => { await sql`update republica.personas set en_mapa = ${!!si} where id = ${id(a)}`; return { a: g.a, ...vista(await suya(sql, a)) } })
 const publica = g => ({ a: g.a, p: vive(g), k: g.k?.[0], ver: ver(g), ...(g.e && { e: g.e }), ...(g.j && { j: true }) }) // j: ha entrado con X, y por eso firma la Constitución
 export const enMapa = async () => (await todas()).filter(g => !g.x).map(publica)
@@ -174,15 +179,15 @@ export const embajadas = async (e = null) => {
     return { e: m.pais, n: m.numero, t: fecha(m.abierta), abrio: abrio ? publica(abrio) : null, frente: frente ? { ...publica(frente), t: antes.findLast(x => x.a === frente.a)?.t ?? frente.et } : null, gente: suya.map(publica), antes }
   })
 }
-// La gente del mapa, por orden de llegada y con cuándo llegó
-export const enOrden = async () => (await todas()).filter(g => !g.x).map(g => ({ ...publica(g), ...(g.t && { t: g.t }) }))
+// La gente del mapa, por orden de llegada, con cuándo llegó y, si ha tomado posesión, su jura
+export const enOrden = async () => (await todas()).filter(g => !g.x).map(g => ({ ...publica(g), ...(g.t && { t: g.t }), ...(g.y && { jura: g.y }) }))
 // Las provincias estrenadas, por orden: [{ p, t: cuándo, a: quién }]. Las primeras no llevan fecha ni nombre, porque ya tenían gente cuando se empezó a apuntar. Tampoco lleva nombre la de quien no sale en el mapa o se ha ido
 export const estrenos = async () => (await base.lee(sql => sql`select e.provincia as p, e.estrenada as t, g.arroba as a from republica.estrenos e left join republica.personas g on g.id = e.persona and g.en_mapa order by e.estrenada nulls first, e.provincia`))
   .map(({ p, t, a }) => ({ p, ...(t && { t: new Date(t).toISOString() }), ...(a && { a }) }))
 // Lo que enseña el panel: esa gente, las embajadas abiertas y las provincias estrenadas
 export const enPanel = async () => {
   const [gente, abiertas, estrenadas] = await Promise.all([enOrden(), embajadas(), estrenos()])
-  return { gente, embajadas: abiertas.map(({ e, t, abrio }) => ({ e, t, ...(abrio && { abrio: abrio.a }) })), estrenos: estrenadas }
+  return { gente, embajadas: abiertas.map(({ e, n, t, abrio }) => ({ e, n, t, ...(abrio && { abrio: abrio.a }) })), estrenos: estrenadas }
 }
 // Uno a mano, a quien ya está en la lista. otra: de quién es, si ya lo lleva otra persona
 export const ponCargo = async (sql, a, k) => {
