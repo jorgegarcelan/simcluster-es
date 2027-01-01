@@ -1,0 +1,9 @@
+/* De la piel de la cartera. En el móvil va por encima de las secciones, que flotan abajo */
+.llamada{position:fixed;z-index:30;right:var(--sep-4);bottom:calc(var(--abajo) + var(--sep-4));display:flex;align-items:center;gap:8px;width:min(480px,100vw - 24px);padding:12px 8px 12px 20px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--piel);color:var(--blanco);line-height:1.3;box-shadow:var(--sombra-documento)}
+.llamada p{flex:1}
+.llamada b{display:block;font:400 var(--t-entrada)/1.15 var(--letra-lisa);letter-spacing:-.02em}
+.quita{display:grid;place-items:center;flex:none;width:var(--toque);height:var(--toque);padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.quita svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.llamada :focus-visible{outline-color:var(--blanco)}
+@media(max-width:860px){.llamada{right:12px;bottom:calc(var(--abajo) + 20px + env(safe-area-inset-bottom))}}
+@media print{.llamada{display:none}}

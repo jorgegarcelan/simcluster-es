@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { useId } from 'react'
 import { embajada, FUERA, ruta, sitio } from '../../lib/comun/embajadas.js'
 import { semilla } from '../../lib/comun/grabado.js'
+import { FORMULAS } from '../../lib/comun/jura.js'
 import { firmas, votos } from '../comun/participa.js'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Lacre } from '../diseno/Lacre.jsx'
@@ -10,7 +11,7 @@ import css from './visados.module.css'
 
 const fecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' })
 // Lo que se puede hacer todavía. de: de qué concurso
-const FALTAN = { pais: () => 'Decir en qué país vives', constitucion: () => 'Firmar la Constitución', voto: de => `Votar en «${de}»`, candidatura: de => `Presentarte a «${de}»`, ideas: () => 'Proponer una idea', firmas: () => 'Firmar una idea' }
+const FALTAN = { pais: () => 'Decir en qué país vives', constitucion: () => 'Firmar la Constitución', jura: () => 'Jurar el cargo', voto: de => `Votar en «${de}»`, candidatura: de => `Presentarte a «${de}»`, ideas: () => 'Proponer una idea', firmas: () => 'Firmar una idea' }
 const Grande = ({ children: t }) => <b style={{ '--mide': mide(t) }}>{t}</b>
 // El nombre de un país puede ser muy largo. Va en las líneas que haga falta, y la palabra más ancha dice a qué tamaño
 const Pais = ({ e }) => <b className={css.pais} style={{ '--mide': Math.max(...embajada(e).split(' ').map(mide)) }}>{embajada(e)}</b>
@@ -58,6 +59,7 @@ function Visado({ v }) {
     entrada: () => <><span className={css.banda}><Escudo hueco="var(--boli)" />{v.e || v.p && v.p !== FUERA ? 'Entrada por' : 'Entrada'}<svg className={css.flecha} viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10H15M10 5L15 10L10 15M13 1H23V19H13" /></svg></span> {v.e ? <Pais e={v.e} /> : <Grande>{v.p && v.p !== FUERA ? sitio(v.p) : 'de fuera'}</Grande>} {cuando}</>,
     embajada: () => <><span>{v.suya ? 'Abre la embajada en' : 'Al frente de la embajada en'}</span> <Pais e={v.e} /></>,
     abrio: () => <><span>Inauguró la embajada en</span> <Pais e={v.e} /> {cuando}</>,
+    jura: () => <><span>Ha tomado posesión</span> <b>«{FORMULAS[v.f]}»</b> {cuando}</>,
     voto: () => <><svg className={css.casilla} viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 1.5H22.5V22.5H1.5ZM6 6L18 18M18 6L6 18" /></svg><span><b>Ha votado</b> {v.de}</span></>,
     candidatura: () => <><span>{v.de}</span> <Grande>{`«${v.dice}»`}</Grande> <span>{votos(v.votos)}</span></>,
     ideas: () => <><span>Ha propuesto</span> <Grande>{v.cuantas === 1 ? 'Una idea' : `${v.cuantas} ideas`}</Grande> <span>{firmas(v.firmas)}</span></>,

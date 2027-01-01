@@ -25,8 +25,8 @@ const novedades = () => base.lee(async sql => (await sql`select x.id, x.que, x.t
 
 export async function porDias() { const hoy = Date.parse(dia.format(Date.now())), dias = Array.from({ length: DIAS }, (_, i) => new Date(hoy - (DIAS - 1 - i) * 864e5).toISOString().slice(0, 10)); return { dias, cifras: await cifras(dias) } }
 
-// Hasta dónde ha llegado la gente: cuánta hay, cuánta ha puesto su provincia, tiene cargo, ha entrado con X y ha hecho algo alguna vez, que es proponer, firmar, presentarse o votar. Solo cuántas: ni quién ha votado ni quién no
-const camino = () => base.lee(async sql => (await sql`select count(*)::int as hay, count(*) filter (where coalesce(provincia, provincia_x) is not null)::int as sitio, count(*) filter (where exists (select from republica.cargos c where c.persona = p.id))::int as cargo, count(*) filter (where sello is not null)::int as x,
+// Hasta dónde ha llegado la gente: cuánta hay, cuánta ha puesto su provincia, tiene cargo, ha entrado con X, ha jurado el cargo y ha hecho algo alguna vez, que es proponer, firmar, presentarse o votar. Solo cuántas: ni quién ha votado ni quién no
+const camino = () => base.lee(async sql => (await sql`select count(*)::int as hay, count(*) filter (where coalesce(provincia, provincia_x) is not null)::int as sitio, count(*) filter (where exists (select from republica.cargos c where c.persona = p.id))::int as cargo, count(*) filter (where sello is not null)::int as x, count(*) filter (where jura is not null)::int as jura,
     count(*) filter (where id in (select de from republica.ideas union select de from republica.firmas union select de from republica.candidaturas union select de from republica.votos))::int as participa from republica.personas p`)[0])
 
 // Lo que ha hecho el equipo solo sale a quien puede ver el registro

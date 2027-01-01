@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { dinero } from '../../lib/comun/concursos.js'
 import { ARTICULOS } from '../../lib/comun/constitucion.js'
@@ -11,7 +12,9 @@ import { Hueco } from '../constitucion/Articulo.jsx'
 import { TEXTOS } from '../constitucion/articulos.jsx'
 import { Bandera } from '../diseno/Bandera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
+import { Piel } from '../diseno/Piel.jsx'
 import { useVisto } from '../diseno/useVisto.js'
+import { LISA } from '../jura/cartera.js'
 import { Ahora } from './Ahora.jsx'
 import { Alta } from './Alta.jsx'
 import { Dentro } from './Dentro.jsx'
@@ -27,6 +30,9 @@ export function Portada() {
   const lista = useLista(null), lienzo = useRef(null), abre = useVisto(), [todo, ponTodo] = useState(null), [falla, ponFalla] = useState(false), [pais, ponPais] = useState(null), [ideas, ponIdeas] = useState(null), [sinPais, ponSinPais] = useState(false)
   // Con trae y no con useParticipa, que también guarda tu sesión: aquí de eso se encarga useLista, y al volver de X se estorbarían
   useEffect(() => { trae('concursos').then(ponTodo, () => ponFalla(true)); trae('panel').then(ponPais, () => ponSinPais(true)); trae('ideas').then(r => ponIdeas(r.ideas), () => ponIdeas([])) }, [])
+  // A quien acaba de entrar con X y no ha dicho dónde vive se le lleva a la toma de posesión, que se lo pide y le da el cargo. Solo al llegar: si dice que ahora no, aquí está lo que le falta
+  const [viene, ponViene] = useState(false), { replace } = useRouter(), alla = viene && !!lista.r?.sitio
+  useEffect(() => { if (lista.entrando) ponViene(true) }, [lista.entrando]); useEffect(() => { if (alla) replace('/jura') }, [alla])
   const va = dinero(todo?.concursos)
 
   return (
@@ -34,9 +40,9 @@ export function Portada() {
       <section className={`noche ${css.estado} ${lista.d.numero ? css.conDnia : ''}`}><div className={css.lienzo}>
         <h1>República <span>del&nbsp;Simcluster</span></h1>
         <Bandera className={css.bandera} caja={tela} />
-        <div className={css.dnia} {...inclina}><div><Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /></div></div>
+        <div className={`${css.dnia} ${lista.r ? '' : css.anonima}`} {...inclina}><div>{lista.r ? <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /> : <Link className={css.cartera} href="/jura" aria-label="Tomar posesión: tu cartera está sin nombre"><Piel tapa={LISA} cerrada className={css.piel} /></Link>}</div></div>
         <div className={css.lista}>
-          {lista.r ? <Dentro key={lista.r.a} lista={lista} baja={() => guarda(lienzo.current, `dnia-${lista.r.a}`)} /> : <Alta lista={lista} />}
+          {lista.r && !alla ? <Dentro key={lista.r.a} lista={lista} baja={() => guarda(lienzo.current, `dnia-${lista.r.a}`)} /> : <Alta lista={alla ? { ...lista, entrando: true } : lista} />}
         </div>
       </div></section>
       {!sinPais && <Ahora pais={pais} ideas={ideas} concursos={todo?.concursos ?? (falla ? [] : null)} g={lista.r} />}

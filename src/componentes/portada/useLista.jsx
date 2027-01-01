@@ -29,7 +29,7 @@ const PRIMER_DIA = Date.UTC(2026, 11, 27, 12) // quien se apuntó ese día no ti
 // ajena: el DNIA de otra persona, si se llega desde el enlace de su tuit
 export function useLista(ajena) {
   // r: lo último que ha dicho el servidor de ti. Sin r, este navegador no sabe quién eres.
-  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, e: país, si vive fuera y lo ha dicho, frente: si es quien está al frente de la embajada de ese país, abrio: las que ha abierto, [[país, cuándo]…], m: sale en el mapa, j: ha entrado con X,
+  // { a: arroba, n: número, t: cuándo, k: [cargo, por qué], p: provincia, e: país, si vive fuera y lo ha dicho, frente: si es quien está al frente de la embajada de ese país, abrio: las que ha abierto, [[país, cuándo]…], m: sale en el mapa, j: ha entrado con X, jura: [fórmula, cuándo],
   //   sitio: le falta la provincia, ver: su enlace, otro: hay más propuestas, quedan: tuits que puede pegar, busca: faltan por buscar los suyos }
   const [r, ponR] = useState(null), actual = useRef(null)
   const [otra, ponOtra] = useState(ajena), [conocida, ponConocida] = useState(false) // conocida: miras el DNIA de otra persona y ya tienes el tuyo
@@ -96,6 +96,7 @@ export function useLista(ajena) {
       lleva(q); ponRecien(q.abrio?.some(([e]) => e === q.e) && !antes.some(([e]) => e === q.e) ? q.e : ''); enfoca({ id: 'puesto', mira: true }); if (q.busca) return buscaMios()
     })
   }
+  const jura = cual => { avisa('jura'); return espera('PUT', { jura: cual }, (ok, q) => ok ? lleva(q) : avisa('jura', fallo(q), true)) }
   const muestra = mapa => espera('PUT', { mapa }, (ok, q) => ok ? lleva(q) : avisa('mapa', fallo(q), true))
   const quita = () => espera('DELETE', {}, (ok, q) => q.quitada ? sale('Ya no estás en la lista.') : avisa('quita', dice(q, 'No se ha podido quitar. Recarga la página y prueba otra vez.'), true))
   // Abre X con el tuit escrito. El enlace es el de esa persona, así que debajo sale su DNIA sin adjuntar nada
@@ -152,6 +153,6 @@ export function useLista(ajena) {
   return {
     r, otra, conocida, entrando, sabe, d, golpe, foco, ocupado, avisos, cabeza, dicho, abierto, recien, buscando: !!borrador.cargo,
     escribe: ponBorrador, abre: que => { abre(que); enfoca({ id: ENFOCA[que], baja: true }) },
-    buscaMios, leeTuit, otroCargo, situa, muestra, quita, cuenta,
+    buscaMios, leeTuit, otroCargo, situa, jura, muestra, quita, cuenta,
   }
 }

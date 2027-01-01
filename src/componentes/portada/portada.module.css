@@ -9,6 +9,10 @@
 .dnia{position:relative;z-index:3;grid-area:3/1;width:32cqw;margin:1.6cqw 0 2.6cqw .4cqw;perspective:1200px}
 .dnia>div{rotate:-3deg;transition:transform .25s ease-out}
 .dnia canvas{display:block;width:100%;height:auto;filter:var(--sombra-objeto)}
+/* Quien no ha entrado ve su cartera, sin nombre */
+.cartera{display:block;position:relative;aspect-ratio:1000/680;border-radius:1.6cqw;background:var(--piel);filter:var(--sombra-objeto)}
+.piel{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.piel canvas{width:100%;height:100%;filter:none}
 .que{font-size:var(--t-lectura);line-height:1.35;margin:1.2cqw 0 1.1cqw}
 .alta h2{font-size:4cqw;line-height:.96;text-wrap:balance}
 .aviso{margin-top:8px}
@@ -60,6 +64,7 @@
   .lienzo{display:flex;flex-direction:column;min-height:0}
   .bandera{position:relative;left:auto;top:auto;width:calc(100% + 2*var(--lado));height:92cqw;margin:-3.4cqw calc(-1*var(--lado)) 0}
   .dnia,.conDnia .dnia{position:relative;left:auto;top:auto;width:92%;margin:-17cqw auto 0}
+  .dnia.anonima{width:62%;margin-top:-52cqw} /* que los botones se vean sin bajar */
   .lista{margin-top:calc(16px + 2.4cqw);padding-bottom:36px} /* el DNIA va girado: cuanto más ancho es, más baja su esquina */
   .que{margin:12px 0 16px}
   .alta h2,.dentro h2{font-size:min(var(--t-titulo-1),100cqw/var(--mide,1))}

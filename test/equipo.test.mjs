@@ -352,9 +352,9 @@ test('el inicio cuenta lo de cada día y de los votos solo dice cuántos hay', a
 })
 
 test('el inicio dice cuánta gente ha llegado a cada paso, y de participar solo cuánta', async () => {
-  const q = await equipo(), camino = async quien => (await quien('GET', 'administracion/inicio')).camino; await L.apunta('carla'); await L.situa('ana', null, '28'); await L.situa('carla', null, '28', 'px'); await L.pon('ana', ['Notaria de Cafés', 'Por tomar cinco']); assert.deepEqual(await camino(q.mara), { hay: 8, sitio: 2, cargo: 1, x: 7, participa: 0 })
+  const q = await equipo(), camino = async quien => (await quien('GET', 'administracion/inicio')).camino; await L.apunta('carla'); await L.situa('ana', null, '28'); await L.situa('carla', null, '28', 'px'); await L.pon('ana', ['Notaria de Cafés', 'Por tomar cinco']); assert.deepEqual(await camino(q.mara), { hay: 8, sitio: 2, cargo: 1, x: 7, jura: 0, participa: 0 }); await L.jura('ana', null, 'juro')
   const id = await idea(q.ana); await q.berto('PUT', 'ideas', { id, firma: true }); await sql`insert into republica.candidaturas (id, concurso, de, texto) values ('aaaaaaaaaaaa', 'moneda', 'ana', 'El duro')`; for (const de of ['berto', 'milo']) await sql`insert into republica.votos (concurso, candidatura, de) values ('moneda', 'aaaaaaaaaaaa', ${de})`
-  for (const a of ['mara', 'jefa']) assert.deepEqual(await camino(q[a]), { hay: 8, sitio: 2, cargo: 1, x: 7, participa: 3 }, 'cada persona, una vez, haga lo que haga, y sin decir quién')
+  for (const a of ['mara', 'jefa']) assert.deepEqual(await camino(q[a]), { hay: 8, sitio: 2, cargo: 1, x: 7, jura: 1, participa: 3 }, 'cada persona, una vez, haga lo que haga, y sin decir quién')
 })
 
 test('lo que espera: lo que ha llegado, sin lo de quien mira, y lo que hay que hacer, solo a quien puede', async t => {

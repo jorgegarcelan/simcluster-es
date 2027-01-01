@@ -12,7 +12,7 @@ const lista = l => new Intl.ListFormat('es').format(l), arrobas = (l, max = 6) =
 const nombre = p => PROVINCIAS[p][1], personas = n => n === 1 ? 'una persona' : `${num(n)} personas`
 
 // Lo que está pendiente sale de las tareas del panel: quién lo manda y, si hace falta, otro asunto
-const MANDA = { sellar: ['Registro Civil', 'sello', 'Tu DNIA está sin sellar'], salir: ['Padrón Municipal', 'mapa', 'No sales en el mapa'], empadronarse: ['Padrón Municipal', 'sitio', 'Falta tu provincia'], cargo: ['Oficina de Empleo', 'paro', 'Sigues sin cargo'], pais: ['Cuerpo Diplomático', 'avion', 'Falta decir en qué país vives'], votar: ['Junta Electoral', 'voto', 'Te falta votar'] }
+const MANDA = { sellar: ['Registro Civil', 'sello', 'Tu DNIA está sin sellar'], salir: ['Padrón Municipal', 'mapa', 'No sales en el mapa'], empadronarse: ['Padrón Municipal', 'sitio', 'Falta tu provincia'], cargo: ['Oficina de Empleo', 'paro', 'Sigues sin cargo'], jurar: ['Oficina de Protocolo', 'firma', 'Te falta jurar el cargo'], pais: ['Cuerpo Diplomático', 'avion', 'Falta decir en qué país vives'], votar: ['Junta Electoral', 'voto', 'Te falta votar'] }
 
 // g: quién eres, como lo dice /api/lista. c: lo que da cuentas(), con concursos e ideas pedidos con ?mias. concursos: los que contesta /api/concursos. postales: las que te han mandado, que sí se guardan
 // Cada carta: { id, v, de, icono, asunto, t, dice, cita, gente, haz, pendiente }. v cambia cuando cambia lo que cuenta, y entonces vuelve a estar sin abrir. t: cuándo pasó, si se sabe. dice: sus párrafos. haz: [qué se puede hacer, dónde]. pendiente: te pide algo, y sigue ahí hasta que lo haces. postal: es una postal, y va sin sobre

@@ -1,0 +1,13 @@
+.actos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.actos li{container-type:inline-size}
+.actos a{--anda:0;display:grid;align-content:start;gap:4px;height:100%;padding:8px 8px 12px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--papel-claro);color:var(--tinta);font-size:var(--t-nota);line-height:1.3;text-decoration:none}
+.actos a:hover{background:var(--blanco)}
+.actos a>*{padding:0 8px}
+.actos b{margin-top:4px;font:400 min(var(--t-titulo-3),9.6cqw)/1.1 var(--letra-lisa);letter-spacing:-.02em;text-wrap:balance}
+/* El dibujo es el del menú, y se mueve igual al pasar por encima */
+.actos .cuadro{container-type:size;position:relative;display:block;height:104px;padding:0;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--verde) 46%,var(--noche));color:var(--blanco)}
+.hecho{font-weight:700;color:var(--boli)}
+@media (prefers-reduced-motion:no-preference){
+  .actos a:focus-visible{--anda:1}
+  @media (hover:hover){.actos a:hover{--anda:1}}
+}
