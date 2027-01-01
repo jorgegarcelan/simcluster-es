@@ -30,7 +30,7 @@
 
 /* Cada idea es un pliego: qué pide, quién y un renglón con las últimas firmas y sitio para la siguiente. La tuya, en amarillo */
 .ideas{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
-.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;background:var(--fondo);color:var(--texto);scroll-margin:calc(var(--barra) + 16px)}
+.idea{--fondo:var(--papel-claro);--texto:var(--tinta);display:grid;background:var(--fondo);color:var(--texto)}
 .idea:focus{outline:none}
 .dentro{display:flex;flex-direction:column;gap:12px;min-width:0;padding:var(--sep-3)}
 .mia{--fondo:var(--amarillo)}
@@ -57,9 +57,10 @@
 .grande .texto{font-size:var(--t-titulo-2);line-height:1.3}
 .grande .pie p b{font-size:calc(1.3*var(--t-titulo-1))}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--boton)}
-.pie p{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.pie p{display:flex;flex:none;align-items:baseline;gap:8px;white-space:nowrap}
 .pie p b{font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
 .pie fieldset{display:flex;flex-wrap:wrap;align-items:center;justify-content:end;gap:4px 20px}
+.pie a{display:inline-flex;align-items:center}
 .dice{font-weight:700}
 .dice:empty{display:none}
 
@@ -82,6 +83,8 @@
   .dentro,.grande .dentro{padding:16px}
   .grande{grid-template-columns:minmax(0,1fr)}
   .vitrina{min-height:264px}
+  /* Quien llega por un post ya ha visto el pliego en X: aquí, lo que dice y el botón de firmar, sin bajar */
+  .abierta .vitrina{display:none}
   .entra{grid-template-columns:minmax(0,1fr);gap:12px}
   .entra :global(.boton){grid-area:auto;justify-self:start}
   .envia{flex-wrap:wrap}

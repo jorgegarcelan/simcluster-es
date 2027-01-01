@@ -27,6 +27,9 @@ export const ideas = (yo, rol, de) => base.lee(async sql => {
   return l.filter(i => gente.has(i.de)).map(i => ({ id: i.id, ...gente.get(i.de), etapa: i.etapa, ...(i.articulo && { articulo: i.articulo }), texto: i.texto, t: new Date(i.cuando).toISOString(), firmas: i.firmas, ultimas: i.ultimas, ...(yo && { mia: i.de === id(yo), firmada: i.firmada }) }))
 })
 
+// Una, para lo que enseña X de su enlace. Nada si se ha retirado. No dice de quién es ni cuántas firmas lleva
+export const laDeX = async cual => /^[0-9a-f]{12}$/.test(cual) ? base.lee(async sql => (await sql`select id, texto, articulo from republica.ideas where id = ${cual} and de in (select id from republica.gente)`)[0]) : undefined
+
 // articulo: el que enmienda, si es una enmienda a la Constitución. Las enmiendas son siempre del proceso constituyente
 export function propone(a, clave, { texto, etapa: e, articulo = null }, ip) {
   const t = limpia(texto), mal = pega(t); if (mal) return { mal }
