@@ -7,13 +7,13 @@ import { RAICES } from './certificado.js'
 // Con ssl se comprueban el certificado y el nombre del servidor. Lo que ponga la dirección, como ?sslmode=disable, no lo cambia
 const abre = () => {
   const url = process.env.DATABASE_URL; if (!url) throw new Error('Falta DATABASE_URL')
-  return postgres(url, { max: 1, prepare: false, fetch_types: false, max_pipeline: 1, ssl: /^(localhost|127\.0\.0\.1)$/.test(new URL(url).hostname) ? false : { ca: RAICES }, connect_timeout: 5, query_timeout: 5, queue_timeout: 10, cancel_timeout: 1, idle_timeout: 10, unref_sockets: true, onnotice: () => {} })
+  return postgres(url, { max: 1, prepare: false, fetch_types: false, max_pipeline: 1, ssl: /^(localhost|127\.0\.0\.1)$/.test(new URL(url).hostname) ? false : { ca: RAICES }, connect_timeout: 5, query_timeout: 5, queue_timeout: 10, cancel_timeout: 1, unref_sockets: true, onnotice: () => {} })
 }
-let sql, usos = 0, ultimo = 0
-// Vercel congela el servidor entre visitas y la conexión puede haberse cortado sin que se entere nadie. Si lleva diez segundos quieta, se abre otra
+let sql, usos = 0
+// Vercel congela el servidor entre visitas, con el reloj parado: si la conexión se deja abierta para luego, no la cierra nadie. El pooler admite 200, y con 200 servidores congelados no entra nadie más
+// Por eso la cierra quien acaba el último, antes de contestar
 async function usa(f) {
-  if (sql && !usos && Date.now() - ultimo > 10_000) { sql.end({ timeout: 0 }).catch(() => {}); sql = null }
-  usos++; try { return await f(sql ??= abre()) } finally { usos--; ultimo = Date.now() }
+  usos++; try { return await f(sql ??= abre()) } finally { if (!--usos) { const s = sql; sql = null; await s?.end({ timeout: 0 }).catch(() => {}) } }
 }
 // Cada valor va con su tipo. Si no, el paquete se lo pregunta antes a la base, y cada consulta son dos viajes en vez de uno. Por eso las fechas llevan ::date
 const TIPOS = { string: 25, number: 23, boolean: 16 }
