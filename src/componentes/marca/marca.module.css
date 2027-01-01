@@ -1,115 +1,144 @@
 .pagina{padding-bottom:var(--sep-5);overflow-x:clip}
-.pagina section{padding:var(--sep-5) var(--lado) 0;scroll-margin-top:0}
-.pagina section h2{font-size:var(--t-titulo-1);line-height:.95}
-.pagina section>h2+p{max-width:var(--renglon);margin:var(--sep-1) 0 var(--sep-3);font-size:var(--t-lectura);line-height:1.5}
+.pagina>section{padding:0 var(--lado);margin-bottom:var(--sep-5)}
+.pagina h3{font:400 var(--t-entrada)/1.1 var(--letra-lisa);letter-spacing:-.02em}
+.pagina :is(.letra,.bandera,.piezas,.textos,.colores){grid-template-columns:repeat(12,minmax(0,1fr))}
 
-.arriba{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--sep-2) var(--sep-3);align-items:end;padding:var(--sep-2) var(--lado) 0}
-.entrada{max-width:30em;font-size:var(--t-entrada);line-height:1.35}
-.arriba ul{display:flex;flex-wrap:wrap;gap:0 24px;list-style:none;margin:0;padding:0}
-.arriba li a{display:inline-flex;align-items:center;min-height:var(--toque)}
-.bajar{display:flex;flex-wrap:wrap;align-items:center;gap:12px var(--sep-2)}
-.bajar p{max-width:24em}
+/* El grabado ocupa toda la cabecera y se pierde por la izquierda, donde va lo escrito */
+.portico{position:absolute;inset:0;z-index:-1;width:100%;height:100%;mask:linear-gradient(to right,transparent 22%,#000 48%)}
+.pagina>:first-child{min-height:clamp(300px,25vw,400px)}
+.pagina>:first-child>:last-child>div+div{max-width:calc(26em + 2*var(--lado))} /* la entradilla, sin llegar a la letra */
+.indice{padding:var(--sep-2) var(--lado) 0}
+.indice ul{display:flex;flex-wrap:wrap;gap:0 20px;max-width:30em;list-style:none;margin:0;padding:0}
+.indice a{display:inline-flex;align-items:center;min-height:var(--toque)}
 
-/* La bandera, como en el plano de quien la cose */
-.bandera{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--sep-3);align-items:center}
-.bandera>div:last-child>p{margin:var(--sep-1) 0 var(--sep-2);font-size:var(--t-lectura);line-height:1.5}
-.plano{padding:var(--sep-1)}
-.plano svg{display:block;width:100%}
-.plano path{fill:none;stroke:var(--tinta);stroke-width:1px;vector-effect:non-scaling-stroke}
-.plano text{fill:var(--tinta);font:400 2.6px var(--letra-lisa);text-anchor:middle}
-
-.fichas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sep-1);list-style:none;margin:0;padding:0}
-.principales{grid-template-columns:3fr 2.4fr 1.6fr 1.6fr 1.6fr;margin-bottom:0}
-.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ficha{padding:8px 8px 16px}
-.ficha button{display:grid;width:100%;padding:0;border:0;background:none;color:inherit;font:var(--t-texto)/1.4 var(--letra-texto);text-align:left;font-variant-numeric:tabular-nums;cursor:pointer}
-.ficha i{display:block;height:clamp(96px,9vw,160px);margin-bottom:12px;box-shadow:inset 0 0 0 1px var(--linea)}
-.principales .ficha i{height:clamp(120px,17vw,300px)}
-.dos .ficha i{height:clamp(56px,5vw,88px)}
-.ficha :is(b,span),.ficha>p{padding:0 8px}
-.ficha b{font:400 var(--t-lectura)/1.15 var(--letra-lisa);letter-spacing:-.02em;margin-bottom:4px}
-.ficha button:hover b{text-decoration:underline;text-decoration-thickness:var(--trazo);text-underline-offset:3px}
-.ficha>p{margin-top:8px;line-height:1.4}
-.copiado{min-height:1.5em;margin:8px 0;font-weight:700}
-
-/* El nombre de la letra, en la letra */
-.pagina .buril{font-family:var(--letra-versal);font-size:29.6cqw;line-height:.8;margin-left:-.05em}
-.letra{container-type:inline-size}
-.cuenta{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--sep-2) var(--sep-3);align-items:start;margin:var(--sep-3) 0}
-.cuenta>p{max-width:32em;font-size:var(--t-entrada);line-height:1.35}
-.mandos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) auto;gap:var(--sep-2) var(--sep-3);align-items:start;padding:var(--sep-2);border-bottom:1px solid var(--linea)}
+/* La letra, para probarla. El corte elegido se une con lo que hay encima */
+.probador{grid-column:1/-1}
+.mandos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) auto;gap:var(--sep-2) var(--sep-4);align-items:start;padding:var(--sep-3)}
 .mandos label input{margin-top:8px}
-.cortes{list-style:none;margin:0;padding:0 var(--sep-2)}
-.cortes>li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:8px var(--sep-3);align-items:center;padding:var(--sep-2) 0}
-.cortes>li+li{border-top:1px solid var(--linea)}
-.cortes h3,.hoja h3,.piezas h3{font:400 var(--t-titulo-3)/1.05 var(--letra-lisa);letter-spacing:-.02em}
-.cortes h3+p{margin-top:8px}
-.muestra{container-type:inline-size}
-.muestra p{font-size:min(17cqw,calc(98cqw/var(--mide)));line-height:1.1;letter-spacing:-.02em;white-space:nowrap;font-variation-settings:'wght' var(--peso),'slnt' var(--cae)}
+.escena{container-type:inline-size;overflow:clip;padding:var(--sep-4) var(--sep-3) var(--sep-3)}
+.escena p:first-child{width:fit-content;margin-inline:auto;font-size:min(15cqw,calc(92cqw/var(--mide)));line-height:1.2;letter-spacing:-.02em;white-space:nowrap;font-variation-settings:'wght' var(--peso),'slnt' var(--cae)}
+.escena p+p{margin-top:var(--sep-2);text-align:center}
+/* Las líneas entre las que se dibuja una letra: donde se apoya, hasta dónde sube una minúscula y hasta dónde una mayúscula */
+.pauta{position:relative;display:inline-block;width:0;height:0}
+.pauta::before{content:"";position:absolute;left:-100vw;bottom:0;width:300vw;height:.71em;border-block:1px solid var(--filo);background:linear-gradient(var(--filo) 0 0) 0 26%/100% 1px no-repeat;pointer-events:none}
+.cortes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cortes label{container-type:inline-size;position:relative;display:grid;justify-items:center;gap:4px;padding:16px 8px;font-weight:600;cursor:pointer}
+.cortes label+label{border-left:1px solid var(--filo)}
+.cortes label:hover{background:var(--blanco)}
+.cortes label:has(:checked){background:var(--noche);color:var(--blanco)}
+.cortes label:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:-5px}
+.cortes label:has(:checked:focus-visible){outline-color:var(--blanco)}
+.cortes span{font-weight:900;font-size:min(46cqw,2*var(--t-titulo-1));line-height:1.1;letter-spacing:-.02em}
+:is(.cortes,.abecedario) input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 
-.doble{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sep-3);margin-top:var(--sep-3)}
-.hoja{padding:var(--sep-2)}
-.pesos,.uso,.otras,.piezas{list-style:none;margin:0;padding:0}
-.pesos{container-type:inline-size;margin-top:8px}
+.abecedario{grid-column:span 9;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,6fr)}
+.grande{container-type:inline-size;display:grid;place-items:center;overflow:clip;border-right:1px solid var(--filo)}
+.grande p{font-size:62cqw;font-weight:900;line-height:1.2}
+.abecedario fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));align-content:center;padding:var(--sep-2)}
+.abecedario label{position:relative;display:grid;place-items:center;height:44px;border-radius:var(--radio);font-size:calc(1.5*var(--t-lectura));font-weight:900}
+.abecedario label:has(:checked){background:var(--noche);color:var(--blanco)}
+.abecedario label:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:2px}
+
+.lleva{grid-column:span 3;display:flex;flex-direction:column;align-items:start;gap:12px;padding:var(--sep-3);background:var(--amarillo)}
+.lleva h3{font-family:var(--letra-titular);font-size:var(--t-titulo-2);line-height:1}
+.lleva :global(.boton){margin-top:auto;background:var(--tinta);color:var(--blanco)}
+
+.pesan,.usos{grid-column:span 6;container-type:inline-size;padding:var(--sep-3)}
+.pesos,.usos ul,.otras,.escudos,.tira ul{list-style:none;margin:0;padding:0}
+.pesos{margin-top:4px}
 .pesos li{display:grid;grid-template-columns:8.5em repeat(2,minmax(0,1fr));gap:0 var(--sep-1);align-items:baseline;padding:12px 0}
-.pesos li+li,.uso li+li{border-top:1px solid var(--linea)}
+.pesos li+li{border-top:1px solid var(--filo)}
 .pesos li>p:first-child{font-weight:700}
 .pesos span{font-weight:400;font-variant-numeric:tabular-nums}
-.pesos li>p+p{font-size:min(var(--t-titulo-2),5.4cqw);line-height:1.1;letter-spacing:-.02em;font-variation-settings:'wght' var(--peso),'slnt' 0}
+.pesos li>p+p{font-size:min(1.15*var(--t-titulo-2),6cqw);line-height:1.1;letter-spacing:-.02em;font-variation-settings:'wght' var(--peso),'slnt' 0}
 .pesos li>.cursiva{font-variation-settings:'wght' var(--peso),'slnt' -11}
-.uso{margin-top:8px;container-type:inline-size}
-.uso li{padding:16px 0}
-.uso li p:first-child{letter-spacing:-.02em;line-height:1}
-.uso li p+p{margin-top:8px}
-.versal{font-family:var(--letra-versal);font-size:14cqw}
-.raya{font-family:var(--letra-titular);font-size:var(--t-titulo-2)}
+/* Cada corte, donde va: de noche el nombre de la página, y lo demás en papel */
+.usos ul{display:grid;gap:12px;margin-top:12px}
+.usos li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:4px var(--sep-2);align-items:center}
+.usos li p:first-child{display:grid;align-items:center;min-height:72px;padding:12px 16px;border:1px solid var(--filo);border-radius:var(--radio);letter-spacing:-.02em;line-height:1.05}
+.usos b,.otras b{display:block}
+.versal{font-family:var(--letra-versal);font-size:min(var(--t-titulo-1),8cqw)}
+.raya{font-family:var(--letra-titular);font-size:min(var(--t-titulo-2),5cqw)}
 .lisa{font-family:var(--letra-lisa);font-size:var(--t-texto)}
 
-.abecedario{margin-top:12px;font-family:var(--letra-versal);font-size:4cqw;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere}
-.abecedario p{margin:0}
-.entera{margin-top:var(--sep-3)}
+.cuenta{grid-column:span 5;display:flex;flex-direction:column;justify-content:center;gap:var(--sep-2);padding:var(--sep-3)}
+.cuenta>p{max-width:var(--renglon);font-size:var(--t-lectura);line-height:1.5}
+.bajar{display:flex;flex-wrap:wrap;gap:12px}
+.escudos{grid-column:span 7;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.escudos li{display:grid;grid-template-rows:88px auto;place-content:center;place-items:center;gap:12px;padding:var(--sep-3) 12px var(--sep-2);text-align:center}
+.escudos li+li{border-left:1px solid var(--filo)}
+.escudos svg{width:88px}
+.enRojo{color:var(--rojo)}
+.enRojo p,.mal p{color:var(--tinta)}
+.enPiel{--fondo:var(--piel);background:var(--fondo);color:var(--oro)}
+.escudos img{width:96px;height:64px}
+.mal::before{content:"";grid-area:1/1;z-index:1;width:132px;height:88px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--texto) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.mal img{grid-area:1/1}
+.escudos .alReves{rotate:180deg}
+.escudos .estirada{scale:1.36 .7}
+.escudos .conSombra{border:4px solid var(--tinta);border-radius:12px;box-shadow:var(--sombra-documento)}
 
-.construccion h2{margin-bottom:var(--sep-3)}
+/* Los colores, pegados como en la tira de un pliego. El que se señala se abre */
+.colores>.tira{grid-column:1/-1}
+.tira ul{display:flex}
+.tira li{flex:1;display:flex;transition:flex-grow .3s var(--curva-vuelta)}
+.tira li:is(:hover,:focus-within){flex-grow:1.35}
+.tira button{display:flex;flex-direction:column;justify-content:end;width:100%;min-height:clamp(180px,17vw,260px);padding:var(--sep-2);border:0;background:var(--h);color:var(--tinta);font:var(--t-texto)/1.35 var(--letra-texto);text-align:left;font-variant-numeric:tabular-nums;cursor:pointer}
+.tira .enBlanco{color:var(--blanco)}
+.tira button:focus-visible{outline-color:currentColor;outline-offset:-6px}
+.tira b{font:400 var(--t-lectura)/1.15 var(--letra-lisa);letter-spacing:-.02em}
+.tira small{min-height:2.7em;margin-top:8px;font-size:var(--t-nota)}
+.tira>p{padding:12px var(--sep-2);font-weight:700}
+.demas button{min-height:150px}
+.demas small{min-height:4.05em}
+/* En el verde de la tela no se lee ni el blanco ni la tinta: lo escrito va debajo */
+.tira.dos ul{gap:12px}
+.tira.dos button{min-height:0;padding:76px 0 0;border-radius:var(--radio) var(--radio) 0 0;background:linear-gradient(var(--h) 0 0) 0 0/100% 64px no-repeat;color:var(--tinta)}
+.principales li:nth-child(-n+2){flex-grow:1.6}
+.principales li:nth-child(-n+2):is(:hover,:focus-within){flex-grow:1.95}
 
-.documento{--orla:var(--orla-fina)}
-.otras li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:4px var(--sep-3);align-items:baseline;padding:var(--sep-1) 0}
-.otras li+li{border-top:1px solid var(--linea)}
+.documento{--orla:var(--orla-fina);margin:0 var(--lado) var(--sep-5)}
+.otras li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:4px var(--sep-3);align-items:center;padding:12px 0}
+.otras li+li{border-top:1px solid var(--filo)}
 .otras li>p:first-child{font-size:var(--t-titulo-3);line-height:1.2;overflow-wrap:anywhere}
-.otras li>p+p{font-size:var(--t-lectura)}
 .deTexto{font-family:var(--letra-texto)}
 .libro{font-family:var(--letra-libro)}
 .gotica{font-family:var(--letra-gotica)}
 .lapiz{font-family:var(--letra-lapiz);color:var(--lapiz)}
 .maquina{font-family:var(--letra-maquina)}
-.piezas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sep-3);margin-top:var(--sep-4)}
-.piezas li>div{display:grid;place-items:center;height:clamp(180px,16vw,240px);margin-bottom:var(--sep-1);container-type:inline-size}
-.piezas p{margin-top:4px}
-.piezas .papelito p{margin:0}
-.lacre{width:132px}
-.piezas .firma{display:grid;place-items:center;width:100%;font-size:var(--t-titulo-1)}
-.papelito :global(.tampon){font-size:min(var(--t-titulo-3),11cqw)}
-.piezas .sello{display:grid;place-items:center}
-.sello>div{width:116px}
-.escudo{width:160px}
 
-.textos .hoja{margin-top:var(--sep-3)}
-.textos table{width:100%;border-collapse:collapse;font-size:var(--t-lectura);line-height:1.4}
-.textos :is(th,td){padding:12px var(--sep-2) 12px 0;text-align:left;vertical-align:top}
-.textos tbody tr{border-top:1px solid var(--linea)}
-.textos td:first-child{font-weight:700}
-.mas{max-width:var(--renglon);margin-top:var(--sep-3);font-size:var(--t-lectura);line-height:1.5}
+.textos>div{grid-column:span 4;display:flex;flex-direction:column;gap:12px;padding:var(--sep-3)}
+.textos b{display:block;font-size:var(--t-nota)}
+.textos p{font-size:var(--t-lectura);line-height:1.4}
+.textos h3{min-height:2.2em}
+.textos s{color:var(--tinta-suave)}
+.mas{max-width:var(--renglon);padding:0 var(--lado);line-height:1.5}
 
-@media(max-width:860px){
-  .abecedario{font-size:7.4cqw}
-  .arriba,.bandera,.cuenta,.mandos,.doble,.cortes>li,.otras li{grid-template-columns:minmax(0,1fr)}
-  .fichas,.principales,.piezas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .principales li:first-child{grid-column:1/3}
-  .cortes>li{padding:16px 0 20px}
-  .pesos li{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
-  .pesos li>p:first-child{grid-column:1/3}
-  .pesos li>p+p{font-size:7.6cqw}
-  .textos thead{display:none}
-  .textos :is(tr,td){display:block}
-  .textos tr{padding:12px 0}
-  .textos td{padding:4px 0}
+@media(max-width:1060px){
+  .abecedario,.lleva,.pesan,.usos,.escudos,.cuenta{grid-column:1/-1}
 }
+@media(max-width:860px){
+  .portico{position:relative;order:1;height:148px;mask:none}
+  .mandos,.abecedario,.usos li{grid-template-columns:minmax(0,1fr)}
+  .cortes{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cortes label:nth-of-type(5){border-left:0}
+  .cortes label:nth-of-type(n+5){border-top:1px solid var(--filo)}
+  .cortes label:last-child{grid-column:span 2}
+  .grande{border:0;border-bottom:1px solid var(--filo)}
+  .grande p{font-size:44cqw}
+  .pesos li{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+  .pesos li>p:first-child{grid-column:1/-1}
+  .pesos li>p+p{font-size:7.6cqw}
+  .escudos li{grid-template-rows:64px auto;padding-inline:8px}
+  .escudos svg{width:64px}
+  .escudos img{width:60px;height:40px}
+  .mal::before{width:84px;height:56px}
+  .tira ul{flex-direction:column}
+  .tira button{min-height:88px}
+  .tira small,.demas small{min-height:0;margin-top:4px}
+  .dos ul{flex-direction:row}
+  .otras li{grid-template-columns:minmax(0,1fr)}
+  .textos>div{grid-column:1/-1}
+  .textos h3{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){.tira li{transition:none}}

@@ -1,19 +1,22 @@
 /* Un impreso oficial: lo impreso va en tinta, y lo que rellena una persona, a boli */
-.cedula{--fondo:var(--papel);--texto:var(--tinta);container-type:inline-size;position:relative;padding:var(--sep-3);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento)}
+.cedula{--fondo:var(--papel-claro);--texto:var(--tinta);container-type:inline-size;position:relative;display:flex;flex-direction:column;padding:var(--sep-3) var(--sep-3) calc(var(--sep-3) + 12px);font-size:var(--t-texto)}
+/* El sobre manda en sus medidas: van en em */
+.sobre{width:100%;font:400 min(calc(var(--t-nota)*.85),2.6vw)/1.35 var(--letra-texto)}
 .membrete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding-bottom:16px;border-bottom:var(--trazo) solid}
 .membrete img{display:block}
 .membrete b,.membrete span{display:block;line-height:1.25}
 .que{font:400 min(var(--t-titulo-2),7cqw)/1 var(--letra-titular);letter-spacing:-.02em}
-.quien{display:grid;gap:4px;padding:var(--sep-2) 0;font:700 var(--t-entrada)/1.2 var(--letra-texto);letter-spacing:0}
-.quien b{font:400 min(var(--t-titulo-1),99cqw/var(--mide,8))/1.1 var(--letra-titular);letter-spacing:-.02em;white-space:nowrap}
-.quien b:global(.lapiz){font:400 min(10cqw,var(--t-titulo-1))/1.2 var(--letra-lapiz);letter-spacing:0}
+.quien{display:grid;gap:4px;padding:var(--sep-3) 0;font:700 var(--t-entrada)/1.2 var(--letra-texto);letter-spacing:0}
+.quien b{font:400 min(1.25*var(--t-titulo-1),99cqw/var(--mide,8))/1.1 var(--letra-titular);letter-spacing:-.02em;white-space:nowrap}
+.quien b:global(.lapiz){font:400 min(10cqw,1.25*var(--t-titulo-1))/1.2 var(--letra-lapiz);letter-spacing:0}
 /* A la derecha de los dos datos cortos queda el sitio del tampón */
-.datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 27cqw;gap:12px var(--sep-2);margin:0}
+.datos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 27cqw;gap:var(--sep-3) var(--sep-2);margin:0}
 .datos>div{padding-bottom:4px;border-bottom:1px solid var(--linea)}
 .datos dt{font-weight:700}
 .datos dd{margin:0;font-size:var(--t-lectura);line-height:1.35}
 .datos>.motivo{grid-column:1/-1}
-.motivo dd{color:var(--boli);font:400 max(var(--t-titulo-3),3.8cqw)/1.3 var(--letra-lapiz);text-wrap:balance}
-.cuerpo{position:relative}
+.motivo dd{color:var(--boli);font:400 max(var(--t-titulo-3),4.4cqw)/1.35 var(--letra-lapiz);text-wrap:balance}
+.cuerpo{position:relative;margin-block:auto}
 .sello{position:absolute;right:calc(-1*var(--sep-1));bottom:0}
-.norma{margin-top:var(--sep-2);font-size:var(--t-nota);line-height:1.5}
+.norma{margin-top:var(--sep-3);font-size:var(--t-nota);line-height:1.5}
+@container (max-width:360px){.membrete{column-gap:12px;font-size:var(--t-nota)}.membrete img{width:42px;height:28px}}

@@ -1,0 +1,2 @@
+/* Donde se enseña una cosa: hundida y con la luz de arriba, como en un museo. Cada página le pone el tamaño y las esquinas */
+.vitrina{--fondo:var(--verde-oscuro);--texto:var(--blanco);position:relative;display:grid;place-items:center;background:radial-gradient(74% 90% at 50% 0,color-mix(in srgb,var(--verde-bandera) 62%,transparent),transparent),radial-gradient(60% 26% at 50% 92%,color-mix(in srgb,var(--noche) 70%,transparent),transparent),var(--fondo);box-shadow:inset 0 4px 14px -4px var(--noche);color:var(--texto)}

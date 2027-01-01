@@ -1,7 +1,29 @@
-.pie{--texto:var(--blanco);position:relative;padding:var(--sep-3) var(--lado) calc(var(--sep-3) + var(--abajo));background:var(--verde-oscuro);color:var(--texto)}
-/* Las dos líneas de máquina, como las del DNIA, van de lado a lado. El ancho se redondea a letras enteras, para que la última no salga cortada */
-.maquina{container-type:inline-size;font-family:var(--letra-maquina);font-weight:500;line-height:1.5}
-.maquina p{width:round(down,100%,1.5ch);overflow:hidden;font-size:min(var(--t-nota),3.4cqw);letter-spacing:.5ch;white-space:nowrap}
-.letra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px var(--sep-4);margin-top:24px;font-size:var(--t-nota)}
+.pie{container-type:inline-size;position:relative;overflow:clip;padding:var(--sep-4) 0 calc(var(--sep-2) + var(--abajo))}
+.pie>div{padding-inline:var(--lado)}
+.arriba{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:var(--sep-3) var(--sep-5)}
+.casa img{display:block;width:60px;height:40px;border-radius:4px}
+.casa p{max-width:20em;margin-top:12px;font-size:var(--t-nota)}
+.casa .nombre{font:400 var(--t-lectura)/1.1 var(--letra-lisa);letter-spacing:-.02em}
+.nombre span{display:block}
+.indice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sep-3)}
+.indice h2{font:400 var(--t-texto)/1.2 var(--letra-lisa);letter-spacing:-.02em}
+.indice ul{list-style:none;margin:4px 0 0;padding:0}
+.indice a{display:inline-flex;align-items:center;min-height:28px;color:color-mix(in srgb,var(--texto) 82%,transparent);text-decoration:none}
+.indice a:is(:hover,[aria-current]){color:var(--texto);text-decoration:underline;text-decoration-thickness:1px}
+.letra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px var(--sep-5);margin-top:var(--sep-4);color:color-mix(in srgb,var(--texto) 72%,transparent);font-size:var(--t-nota)}
+/* El nombre del país, grabado de lado a lado. La altura es la de la letra, con aire para que las líneas se pierdan */
+.rotulo{display:block;width:100%;height:14cqw;margin-top:var(--sep-2);mask:linear-gradient(transparent,#000 16%)}
+/* Las dos líneas de máquina, como al pie de un DNI. El ancho se redondea a letras enteras, para que la última no salga cortada */
+.maquina{margin-top:var(--sep-2);font-family:var(--letra-maquina);font-weight:500;line-height:1.5}
+.maquina p{width:round(down,100%,1.5ch);overflow:hidden;font-size:min(var(--t-nota),3.2cqw);letter-spacing:.5ch;white-space:nowrap}
 
-@media(max-width:620px){.letra{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px),(pointer:coarse){.indice a{min-height:var(--toque)}}
+@media(max-width:1060px){.arriba{grid-template-columns:minmax(0,1fr)}.indice{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+/* En el móvil, los enlaces de cada sección van seguidos: uno por renglón serían dos pantallas */
+@media(max-width:620px){
+  .indice{grid-template-columns:minmax(0,1fr);gap:8px}
+  .indice ul{display:flex;flex-wrap:wrap;gap:0 16px;margin:0}
+  .letra{grid-template-columns:minmax(0,1fr)}
+  .rotulo{height:18cqw}
+}
+@media print{.arriba,.rotulo{display:none}}

@@ -192,3 +192,10 @@ test('quien tiene el DNIA completo entra por el panel, y a los demás no se les 
   assert.deepEqual(amarillos(ana), ['Contarlo en X']); assert.deepEqual(amarillos(sinX), ['Entrar con X']); assert.match(portada(sinX), /href="\/panel"/); assert.match(portada(sinX), /firmas la Constitución/); assert.doesNotMatch(portada({ ...sinX, m: false }), /Constitución/)
   for (const g of [sinCargo, sinSitio]) assert.doesNotMatch(portada(g), /href="\/panel"/); assert.deepEqual(amarillos({ ...sinX, k: undefined, busca: true }), ['Dame un cargo'], 'el cargo va antes'); assert.deepEqual(amarillos({ ...sinX, sitio: true }), ['Seguir'], 'y la provincia, antes que el cargo')
 })
+
+test('en el móvil, cada parte del panel tiene su pestaña y su regla: si falta alguna, no se ve', async () => {
+  const { readFileSync, globSync } = await import('node:fs'), lee = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), carpeta = 'src/componentes/panel'
+  const partes = globSync(`${carpeta}/*.jsx`, { cwd: new URL('..', import.meta.url) }).flatMap(f => [...lee(f).matchAll(/<Parte id="(\w+)"/g)].map(m => m[1])).sort(), panel = lee(`${carpeta}/Panel.jsx`), css = lee(`${carpeta}/panel.module.css`)
+  const [, l] = /const PARTES = (\[\[.+\]\])/.exec(panel); assert.deepEqual([...l.matchAll(/\['(\w+)'/g)].map(m => m[1]).sort(), partes)
+  for (const id of partes) assert.ok(css.includes(`[data-parte=${id}]>[aria-labelledby=${id}]`), id)
+})

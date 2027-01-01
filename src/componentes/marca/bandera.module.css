@@ -1,0 +1,54 @@
+/* De dónde sale la bandera: tres cuadros iguales, de tres por dos, como ella */
+.origen{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sep-3);list-style:none;margin:0;padding:var(--sep-3)}
+.origen li{container-type:inline-size;min-width:0}
+.origen :is(.diff,.lineas,img){width:100%;height:auto;aspect-ratio:3/2;border-radius:var(--radio)}
+.origen img{display:block}
+.origen h3{margin:16px 0 8px}
+.origen p{line-height:1.5}
+.diff{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));margin:0;padding:0;overflow:hidden;background:var(--noche);color:var(--blanco);font:500 4.4cqw/1 var(--letra-maquina)}
+.diff span{display:grid;align-items:center;padding:0 5cqw;white-space:pre}
+.diff .cabeza{color:color-mix(in srgb,var(--blanco) 64%,var(--noche))}
+.diff .quita{background:var(--rojo-bandera)}
+.diff .pone{background:var(--verde-bandera)}
+/* La misma pareja de líneas, ya sin letra. Al pasar crecen desde lo que medían */
+.lineas{position:relative;overflow:hidden;background:var(--noche)}
+.lineas i{position:absolute;left:0;right:0;height:34%;background:var(--quita)}
+.lineas i:first-child{bottom:50%}
+.lineas i+i{top:50%;background:var(--pone)}
+.lineas i::before,.lineas i+i::after{content:"";position:absolute;left:18.3%;top:50%;width:16%;aspect-ratio:3.6;translate:-50% -50%;background:var(--blanco)}
+.lineas i+i::after{width:13.6%;aspect-ratio:3;rotate:90deg}
+@media(prefers-reduced-motion:no-preference){
+  .origen li:hover .lineas i{animation:crece .8s var(--curva-vuelta)}
+  @keyframes crece{from{height:12.5%}}
+}
+
+/* El escudo, en grande, y sus piezas */
+.blason{grid-column:span 5;display:grid;place-items:center;padding:var(--sep-4) var(--sep-3)}
+.blason svg{display:block;width:100%;max-width:420px}
+.blason [data-pieza],.partes path{fill:currentColor}
+.blason [data-pieza]{transition:opacity .2s}
+.blason :is(.hueco,[data-pieza=red] path){fill:var(--fondo)}
+.partes .hueco{fill:var(--papel-claro)}
+.blason .hilos.hilos,.partes .hilos{fill:none;stroke:currentColor;stroke-linejoin:round}
+.blason .hilos.hilos{stroke:var(--fondo)}
+.partes{grid-column:span 7;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.partes li{display:grid;grid-template-rows:88px 1fr;gap:var(--sep-2);padding:var(--sep-3);border:0 solid var(--filo)}
+.partes li:nth-child(even){border-left-width:1px}
+.partes li:nth-child(n+3){border-top-width:1px}
+.partes li:hover{background:var(--blanco)}
+.partes svg{display:block;width:auto;height:88px;color:var(--verde)}
+.partes p{margin-top:8px;max-width:var(--renglon);line-height:1.5}
+.blason:has(+.partes li:nth-child(1):hover) [data-pieza]:not([data-pieza=llaves]),
+.blason:has(+.partes li:nth-child(2):hover) [data-pieza]:not([data-pieza=corona]),
+.blason:has(+.partes li:nth-child(3):hover) [data-pieza]:not([data-pieza=campo]),
+.blason:has(+.partes li:nth-child(4):hover) [data-pieza]:is([data-pieza=llaves],[data-pieza=corona]){opacity:.2}
+
+@media(max-width:1060px){.blason,.partes{grid-column:1/-1}.blason svg{max-width:300px}}
+@media(max-width:860px){
+  .origen{grid-template-columns:minmax(0,1fr)}
+  .partes{grid-template-columns:minmax(0,1fr)}
+  .partes li{grid-template:auto/72px minmax(0,1fr);align-items:center}
+  .partes li:nth-child(even){border-left-width:0}
+  .partes li+li{border-top-width:1px}
+  .partes svg{width:72px;height:64px}
+}

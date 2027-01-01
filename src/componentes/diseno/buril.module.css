@@ -1,0 +1,23 @@
+/* Los materiales del buril. Son mezclas de las tintas de la guía: el acero sale del lápiz, el latón, del oro, y la madera, de la piel */
+.brillo{stop-color:var(--blanco)}
+.claro{stop-color:color-mix(in srgb,var(--lapiz) 26%,var(--blanco))}
+.acero{stop-color:color-mix(in srgb,var(--lapiz) 74%,var(--blanco))}
+.hondo{stop-color:color-mix(in srgb,var(--lapiz) 62%,var(--tinta))}
+.oro{stop-color:var(--oro)}
+.reflejo{stop-color:color-mix(in srgb,var(--oro) 34%,var(--blanco))}
+.bronce{stop-color:color-mix(in srgb,var(--oro) 42%,var(--sepia))}
+.canela{stop-color:color-mix(in srgb,var(--papel-voto) 46%,var(--piel))}
+.veta{stop-color:color-mix(in srgb,var(--oro) 30%,var(--piel))}
+.caoba{stop-color:color-mix(in srgb,var(--piel) 82%,var(--sepia))}
+.sombra{stop-color:color-mix(in srgb,var(--piel) 36%,var(--sepia))}
+.cae{fill:var(--noche);opacity:.34;filter:blur(9px)}
+.corte{fill:var(--blanco)}
+.raja{fill:none;stroke:color-mix(in srgb,var(--lapiz) 50%,var(--blanco));stroke-width:1.2px}
+.arista{fill:none;stroke:var(--blanco);stroke-width:1.6px;opacity:.7}
+.vetas{fill:none;stroke:var(--sepia);stroke-width:2px;stroke-linecap:round;opacity:.3}
+.barniz{fill:none;stroke:var(--papel-claro);stroke-width:7px;stroke-linecap:round;opacity:.42}
+.aros{fill:none;stroke:color-mix(in srgb,var(--oro) 40%,var(--sepia));stroke-width:2px}
+/* La viruta: su sombra, la cinta y el pliegue por donde le da la luz */
+.viruta path{fill:color-mix(in srgb,var(--sepia) 26%,transparent)}
+.viruta path:nth-child(2){fill:color-mix(in srgb,var(--papel-voto) 34%,var(--papel-claro));stroke:color-mix(in srgb,var(--sepia) 46%,var(--papel-voto));stroke-width:1.4px;stroke-linejoin:round}
+.viruta path:last-child{fill:none;stroke:var(--blanco);stroke-width:1.6px}

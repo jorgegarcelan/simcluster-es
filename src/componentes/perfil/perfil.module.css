@@ -1,12 +1,8 @@
-.pagina{--lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope-papel))/2));padding-bottom:var(--sep-5);overflow-x:clip}
-/* El nombre y, a la derecha, lo que se hace con el DNIA */
-.cabeza{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.acciones{display:flex;flex-wrap:wrap;gap:8px;padding-right:var(--lado)}
-.cuerpo{position:relative;padding:var(--sep-1) var(--lado) 0}
+.pagina{padding-bottom:var(--sep-5);overflow-x:clip}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;padding:var(--sep-1) var(--lado) 0}
+.cuerpo{position:relative;padding:0 var(--lado)}
 .dicho{margin-bottom:12px}
 .dicho:empty{display:none}
-/* Las notas asoman por encima del pasaporte, sin taparlo */
-.cuerpo ul.avisos{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:end;margin-bottom:-4px}
 
 /* La página del titular */
 .dnia{perspective:1200px;margin:0 0 var(--sep-3)}
@@ -28,44 +24,81 @@
 .cuerpo .solicita p{margin:0}
 .solicita p:empty{display:none}
 .solicita .nota{font-size:var(--t-nota);line-height:1.4}
-.pide{margin-top:var(--sep-3);padding:var(--sep-3)}
+/* A quien llega por el enlace de otra persona se le pide que saque el suyo: es la tarjeta amarilla de esa página */
+.pide{--fondo:var(--amarillo);--texto:var(--tinta);margin-top:var(--sep-3);padding:var(--sep-3);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto)}
+.pide .solicita :global(.boton){background:var(--tinta);color:var(--blanco)}
 .falla{margin-top:16px;font-weight:700}
 .falla button{margin-block:calc((1.45em - var(--toque))/2)}
 
-/* Lo que ha presentado: cada cosa como es */
-.obra{padding:var(--sep-5) var(--lado) 0}
-.obra h2,.tramites h2{font-size:var(--t-titulo-2);line-height:1}
-.obra ul{list-style:none;margin:var(--sep-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--sep-3);align-items:start}
-.obra a{display:grid;gap:8px;text-decoration:none}
-.obra a:hover b{text-decoration:underline}
-.obra span b{display:block;font-size:var(--t-lectura)}
-.dinero{flex:0 1 auto;max-width:240px}
-.dinero img{width:auto;max-width:100%;max-height:120px;box-shadow:var(--sombra-hoja)}
-.nombre{flex:0 1 180px}
-.nombre canvas{width:104px}
-.idea{flex:1 1 220px;max-width:280px}
-.idea a{padding:var(--sep-2);gap:20px}
-.idea span{font-size:var(--t-lectura);line-height:1.4}
+/* Debajo, en partes como las del panel: tus cifras, lo presentado y los trámites */
+.partes{display:grid;gap:var(--sep-1);padding:0 var(--lado)}
+.partes .cifras{grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;margin:0;padding:0}
+
+/* Mientras se cuentan, el sitio que van a ocupar */
+.contando{min-height:190px}
+
+/* Lo que ha presentado: cada cosa como es, en su casilla */
+.obra{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-content:start}
+.obra>.nada{grid-column:1/-1;display:flex;flex-direction:column;align-items:start;gap:8px;padding:var(--sep-3)}
+.nada svg{width:16px;height:16px}
+.nada a{display:inline-flex;align-items:center;gap:8px;min-height:var(--toque);font-weight:700;text-decoration:none}
+.nada a:hover{text-decoration:underline}
+.obra>a{display:flex;flex-direction:column;gap:12px;padding:var(--sep-3);text-decoration:none}
+.obra>a:hover{background:color-mix(in srgb,var(--tinta) 5%,var(--papel-claro))}
+.obra>a:focus-visible{outline-offset:-4px}
+.obra b{font:400 var(--t-titulo-3)/1.1 var(--letra-lisa);letter-spacing:-.02em;overflow-wrap:anywhere}
+.obra :global(.libro){font-size:var(--t-entrada);line-height:1.45;overflow-wrap:anywhere}
+.obra img{width:auto;max-width:100%;max-height:120px;border-radius:4px;box-shadow:var(--sombra-hoja)}
+.obra canvas{width:104px}
+.apoyos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:auto;padding-top:12px;font-size:var(--t-nota)}
 
 /* Los trámites */
-.tramites{max-width:var(--tope-papel);margin:var(--sep-5) auto 0;padding:var(--sep-3)}
-.tramites h2{margin-bottom:var(--sep-2)}
-.tramite{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;padding:12px 0;border-top:1px solid var(--linea)}
-.tramite h3{font-size:var(--t-texto)}
-.tramite>p{font-size:var(--t-lectura);line-height:1.3}
+.tramites{min-width:0;margin:0;padding:0;border:0}
+.tramite{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:8px var(--sep-2);align-items:center;min-height:60px;padding:8px var(--sep-3)}
+.tramite+.tramite{border-top:1px solid color-mix(in srgb,var(--tinta) 14%,transparent)}
+.tramite h3{display:flex;align-items:center;gap:12px;font:700 var(--t-texto)/1.2 var(--letra-texto)}
+.tramite h3 svg{color:var(--verde)}
+.tramite>p{line-height:1.3}
 .tramite>div{display:flex;flex-wrap:wrap;justify-content:end;gap:8px}
 .tramite form,.tramite .ancho{grid-column:2/-1}
 .tramite form{display:grid;gap:8px;max-width:32em;padding:8px 0 12px}
 .tramite form p{font-size:var(--t-nota)}
 .tramite .seguro{justify-content:start;gap:12px;padding-bottom:12px}
-.seguro p{flex:none;width:100%;padding-right:max(0px,100% - 36em);font-size:var(--t-lectura);line-height:1.35}
+.seguro p{flex:none;width:100%;padding-right:max(0px,100% - 36em);line-height:1.35}
 .seguro p:focus{outline:none}
-@media(min-width:861px){.tramites{width:calc(100% - 2*var(--lado))}}
+/* El tuyo, en ancho: a un lado el buzón y al otro el pasaporte, a la misma altura */
+@media(min-width:1100px){
+  .otra .cuerpo{display:flex;gap:var(--sep-3);align-items:start;padding-top:var(--sep-3)}
+  .otra .libro{flex:1 1 0;max-width:1040px;margin-inline:auto}
+  .aparte{flex:0 0 min(30%,440px)}
+  .aparte:empty{display:none}
+  .aparte>:first-child{margin-top:0}
+  .mio .cuerpo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:0 var(--sep-3);align-items:stretch;padding-top:var(--sep-3)}
+  .mio .cuerpo>*{grid-column:1/-1}
+  .mio .cuerpo>section{grid-column:1}
+  .mio .libro{grid-column:2}
+  .mio .partes{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:var(--sep-1) var(--sep-3)}
+  .mio .partes>:nth-child(-n+2){grid-column:1/-1}
+  .mio .partes>*{display:flex;flex-direction:column}
+  .mio .partes>*>:last-child{flex:1}
+}
+@media(max-width:1099.98px){
+  .mio .cuerpo{padding-top:var(--sep-1)}
+  .mio .libro{margin-top:var(--sep-3)}
+}
+/* Cinco en dos filas: tres y dos */
+@media(min-width:860.02px) and (max-width:1099.98px){
+  .partes .cifras{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .partes .cifras>*{grid-column:span 2}
+  .partes .cifras>:nth-child(n+4){grid-column:span 3}
+}
+@media(min-width:861px){.sin .cuerpo{margin-top:calc(-1*clamp(112px,9vw,140px))}}
 @media(max-width:860px){
-  .cabeza{grid-template-columns:minmax(0,1fr)}
-  .acciones{padding:4px var(--lado) 8px}
-  .tramites{padding-inline:16px}
-  .tramite{grid-template-columns:minmax(0,1fr);gap:4px;padding:16px 0}
-  .tramite>div{justify-content:start;margin-top:8px}
-  .tramite form,.tramite .ancho{grid-column:1}
+  .partes .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .partes .cifras>:first-child{grid-column:1/-1}
+  /* El dato a la izquierda y sus botones a la derecha, uno encima de otro */
+  .tramite{grid-template:auto 1fr/minmax(0,1fr) auto;align-items:start;gap:4px 12px;padding:12px 16px}
+  .tramite>p{grid-column:1}
+  .tramite>div:not(.ancho){grid-area:1/2/3/3;flex-direction:column}
+  .tramite form,.tramite .ancho{grid-column:1/-1}
 }

@@ -6,7 +6,7 @@ Si vas a tocar la web, la guía es [DESIGN.md](DESIGN.md), que manda si las dos 
 
 ## Cómo tiene que verse
 
-Como la presidencia de un país que se toma en serio una broma. Papeles oficiales sobre una mesa verde, tinta plana y una bandera grande. El humor está en lo que se dice, no en el dibujo.
+Como la presidencia de un país que se toma en serio una broma. Arriba, un grabado de noche, como los de un billete; debajo, papeles oficiales sobre un fondo claro. El humor está en lo que se dice, no en el dibujo.
 
 ## Nombre
 
@@ -15,8 +15,10 @@ Como la presidencia de un país que se toma en serio una broma. Papeles oficiale
 
 ## Bandera y escudo
 
-- Dos franjas iguales: la roja lleva un menos, y quita; la verde lleva un más, y añade. El escudo va entre llaves. Mide 3 de ancho por 2 de alto.
-- La bandera va siempre entera, sin sombra ni borde, y nunca al revés. No se cambia: es [un artículo de la Constitución](https://republicadelsimcluster.tech/constitucion).
+La bandera viene de un diff de git, que es como se ve lo que cambia en un código: en rojo y con un menos, la línea que se quita; en verde y con un más, la que entra en su sitio.
+
+- Dos franjas iguales, la roja arriba y la verde abajo, cada una con su signo, que es el de Buril. El escudo va encima, entre llaves. Mide 3 de ancho por 2 de alto.
+- La bandera va siempre entera, sin sombra ni borde, y nunca al revés. No se cambia: es [un artículo de la Constitución](https://republicadelsimcluster.tech/constitucion#bandera), y el escudo, [otro](https://republicadelsimcluster.tech/constitucion#escudo).
 - El escudo se puede poner solo, con sus llaves y de un color liso.
 - Una bandera por pieza, y grande. Repetida o de relleno, no.
 
@@ -24,6 +26,15 @@ Como la presidencia de un país que se toma en serio una broma. Papeles oficiale
 | --- | --- |
 | Rojo | `#cf2232` |
 | Verde | `#1a8f5a` |
+
+El escudo tiene cuatro piezas:
+
+| Pieza | Qué es |
+| --- | --- |
+| Las llaves | Son las de programar: lo que va dentro es un solo bloque. Salen de Buril, la letra del país, y su punta marca en la bandera dónde acaba el rojo y empieza el verde. Están donde el escudo de España lleva las columnas de Hércules |
+| La corona | Es mural, de ciudad: una muralla con almenas y su puerta, en vez de joyas. No es la de ningún rey |
+| El campo | Recto por arriba y redondo por abajo, como se dibujan los escudos en España |
+| La red | Es un cluster, el que da nombre al país: siete nodos enlazados, con uno en el centro |
 
 Se bajan de [`bandera.svg`](public/bandera.svg) y [`escudo.svg`](public/plantillas/escudo.svg).
 
@@ -33,13 +44,14 @@ Planos. Sin degradados, brillos ni transparencias.
 
 | Color | Variable | Hex | Para qué |
 | --- | --- | --- | --- |
-| Verde mesa | `--verde` | `#0b5a3c` | El fondo de la web. Encima van los papeles |
-| Papel | `--papel` | `#f1ecd9` | Los documentos y la portada |
+| Noche | `--noche` | `#03160f` | Lo oscuro: la cabecera, la barra y el pie |
+| Claro | `--claro` | `#fbf9f3` | El fondo de la web |
 | Tinta | `--tinta` | `#17141f` | El texto |
+| Verde | `--verde` | `#0b5a3c` | Las orlas, las barras y los iconos |
 | Amarillo | `--amarillo` | `#ffc62e` | Lo que se pulsa y lo que es tuyo. Nada más |
 | Rojo lacre | `--rojo` | `#b81c2c` | Lo que ya está cerrado |
-| Verde oscuro | `--verde-oscuro` | `#07402b` | El pie y la barra del móvil |
-| Papel claro | `--papel-claro` | `#faf7ec` | Las hojas sueltas |
+| Papel | `--papel` | `#f7f4ea` | Los documentos |
+| Papel claro | `--papel-claro` | `#fffefb` | Las hojas sueltas |
 | Papel de voto | `--papel-voto` | `#eed3b3` | Las papeletas |
 | Sepia | `--sepia` | `#2a1a10` | Lo impreso en un documento |
 | Boli | `--boli` | `#1b2f6e` | Las firmas y los tampones |
@@ -100,7 +112,7 @@ Están todas en Google Fonts.
 
 - Si algo existe en papel, se dibuja como ese papel: una papeleta, un pliego de firmas, un sello de correos.
 - La tinta dice cómo está algo. Lo decidido va impreso; lo que está por hablar, a lápiz; lo que firma alguien, a boli; lo que se cierra lleva lacre, y lo que está en trámite, un tampón.
-- El papel se corta recto. Solo van redondeados los botones y lo que lo es de verdad, como el DNIA.
+- Las esquinas van redondeadas: mucho las de una tarjeta y poco las de un documento.
 
 ## Textos
 
@@ -114,7 +126,7 @@ Están todas en Google Fonts.
 
 ```
 Diseña para la República del Simcluster, un país ficticio de la gente de tech e IA de España.
-Tiene que parecer la papelería oficial de una presidencia: papeles #f1ecd9 sobre una mesa #0b5a3c, con el texto en #17141f.
+Tiene que parecer la papelería oficial de una presidencia: una cabecera oscura #03160f con un grabado a líneas y, debajo, papeles sobre un fondo #fbf9f3, con el texto en #17141f. El verde #0b5a3c, para orlas, barras e iconos.
 Amarillo #ffc62e solo en lo que se pulsa. Rojo #b81c2c solo en el lacre. Colores planos, sin degradados, brillos, iconos de relleno ni letreros en mayúsculas encima de los títulos.
 Titulares en Buril (https://republicadelsimcluster.tech/marca/buril.zip): Versal para el título grande, Raya para los demás y Lisa por debajo de 20 px. El texto, en Special Gothic.
 La bandera es https://republicadelsimcluster.tech/bandera.svg: una vez, grande y sin cambiarla.

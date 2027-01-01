@@ -1,0 +1,6 @@
+.relieve{display:block;overflow:visible;filter:var(--sombra-objeto)}
+.canto{fill:color-mix(in srgb,var(--amarillo) 60%,var(--tinta))}
+.canto>:first-child{fill:color-mix(in srgb,var(--amarillo) 32%,var(--tinta))}
+.cara{fill:var(--amarillo)}
+.rayas{fill:none;stroke:color-mix(in srgb,var(--amarillo) 62%,var(--tinta));opacity:.45}
+.filo{fill:none;stroke:color-mix(in oklab,var(--amarillo) 35%,var(--blanco));stroke-linejoin:round}

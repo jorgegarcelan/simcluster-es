@@ -1,11 +1,20 @@
-.sello{container-type:inline-size;filter:var(--sombra-objeto)}
+.sello{container-type:inline-size;filter:var(--sombra-sello)}
 /* El dentado: a cada lado, medios círculos sin papel. El agujero mide lo mismo en todos los sellos, como en los de verdad */
-.papel{--d:8px;overflow:clip;padding:max(var(--d)*1.05,4cqw);background:var(--papel-claro);mask:radial-gradient(50% 50%,#0000 60%,#000 64%) round calc(var(--d)/-2) calc(var(--d)/-2)/var(--d) var(--d),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - var(--d)) calc(100% - var(--d))}
-.marco{display:grid;border:1px solid var(--impreso);color:var(--impreso)}
-.correos{padding:.42em 0 .34em;text-align:center;border-bottom:1px solid var(--impreso);font:400 9.4cqw/1 var(--letra-lisa);letter-spacing:-.02em}
-.retrato{aspect-ratio:36/40;overflow:clip}
-.retrato canvas{display:block;width:100%;height:100%;object-fit:cover}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:4px;height:19cqw;padding:0 3cqw;border-top:1px solid var(--impreso);font-size:12cqw}
-.pie b{flex:none;font:400 15cqw/1 var(--letra-lisa);letter-spacing:-.03em}
+.papel{--d:7px;overflow:clip;padding:max(var(--d)*.95,5cqw);background:var(--blanco);mask:radial-gradient(50% 50%,#0000 60%,#000 64%) round calc(var(--d)/-2) calc(var(--d)/-2)/var(--d) var(--d),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - var(--d)) calc(100% - var(--d))}
+/* El marco va lleno de tinta, y lo que dice, en el blanco del papel */
+.marco{position:relative;display:grid;background:var(--marco);color:var(--blanco)}
+.marco::after{content:"";position:absolute;inset:1.6cqw;border:.7px solid var(--blanco);pointer-events:none}
+.correos{padding:5.4cqw 0 1cqw;text-align:center;font:400 10cqw/1 var(--letra-lisa);letter-spacing:-.02em}
+.retrato{aspect-ratio:100/104;overflow:clip}
+.retrato canvas{display:block;width:100%;height:100%}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:4px;height:19cqw;padding:0 6.5cqw 3.4cqw 5.5cqw;font-size:11cqw}
+.pie b{flex:none;font:400 14cqw/1 var(--letra-lisa);letter-spacing:-.03em}
 .nombre{flex:1;container-type:inline-size;text-align:right}
-.nombre .firma{color:var(--impreso)}
+.nombre .firma{color:var(--blanco)}
+
+/* En px, porque la fecha se lee */
+.mata{display:block;width:132px;color:var(--tinta);mix-blend-mode:multiply;rotate:var(--gira)}
+.mata svg{display:block;width:132px;height:88px;fill:none;stroke:currentColor;stroke-width:1px}
+.mata text{fill:currentColor;stroke:none;font:700 13px var(--letra-maquina);text-anchor:middle;text-transform:uppercase}
+/* En el móvil no caben las ondas, y se queda la rueda */
+@media(max-width:620px){.mata{width:88px;overflow:clip}.mata .ondas{display:none}}

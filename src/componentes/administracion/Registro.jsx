@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { trae } from '../comun/participa.js'
 import { Tramos } from '../diseno/Tramos.jsx'
+import { Cabeza } from './Cabeza.jsx'
 import { Filtros, Titulo, useHaz } from './Cosa.jsx'
 import { Hechos, hora } from './Hecho.jsx'
 import { Estado } from './useTrae.jsx'
@@ -21,17 +22,17 @@ export function Registro() {
   const [recupera, aviso] = useHaz('administracion/ideas', 'PUT', () => pide())
   const dias = Object.entries(Object.groupBy(r?.hechos ?? [], h => DIA.format(new Date(h.t))))
   return <>
-    <h1>Registro</h1>
+    <Cabeza de="estado" titulo="Registro" />
     <Filtros nombre="Arroba o número del DNIA" busca={busca} pon={ponBusca}>
       <Tramos nombre="Qué se ve" opciones={TIPOS} vale={tipo} pon={ponTipo} />
     </Filtros>
     {aviso}
     <section aria-label="Lo que ha pasado">
-      {dias.map(([dia, l]) => <div key={dia} className={`hoja ${css.papel} ${css.dia}`}>
+      <div className={css.tablero}>{dias.map(([dia, l]) => <div key={dia} className={`hoja ${css.papel} ${css.todo} ${css.dia}`}>
         <Titulo icono="dia">{dia.replace(',', '')}</Titulo>
         <Hechos l={l} cuando={hora} recupera={recupera} />
       </div>)}
-      {(falla || !dias.length) && <div className={`hoja ${css.papel}`}><Estado falla={falla} r={r} pide={() => pide()} nada={busca.trim() || tipo ? 'No hay nada así en el registro.' : 'No hay nada apuntado todavía.'} /></div>}
+      {(falla || !dias.length) && <div className={`hoja ${css.papel} ${css.todo}`}><Estado falla={falla} r={r} pide={() => pide()} nada={busca.trim() || tipo ? 'No hay nada así en el registro.' : 'No hay nada apuntado todavía.'} /></div>}</div>
       {r?.mas && !falla && <p className={css.acciones}><button className="boton hueco" type="button" onClick={() => pide(r.hechos.at(-1).id)}>Ver más</button></p>}
     </section>
   </>

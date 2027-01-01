@@ -1,5 +1,6 @@
-/* Todo pasa sobre la mesa. El mapa ocupa lo que puede, y cuando se acerca llega hasta los bordes, por debajo de los papeles */
-.pagina{overflow:clip}
+/* Todo pasa de noche, que es como mejor se ve dónde hay gente. El mapa ocupa lo que puede, y cuando se acerca llega hasta los bordes, por debajo de los papeles */
+.pagina{margin-top:calc(-1*var(--barra));padding-top:calc(var(--barra) + var(--sep-3));overflow:clip}
+.pagina:global(.noche){background:radial-gradient(48% 62% at 66% 46%,color-mix(in srgb,var(--verde) 46%,var(--noche)),var(--noche))}
 .tablero{display:grid;grid-template-columns:minmax(270px,310px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px var(--sep-3);align-items:start;padding:var(--sep-1) var(--lado) var(--sep-4)}
 .lista{padding:16px 20px 8px}
 .lista>:global(.boton){margin-top:16px}
@@ -7,15 +8,15 @@
 .lleva a{display:inline-flex;align-items:center;min-height:var(--toque)}
 .lista ol{margin-top:16px;border-top:var(--trazo) solid var(--tinta)}
 
-.marco{grid-area:1/2/3/2;position:sticky;top:12px;margin-right:calc(-.5*var(--lado))}
+.marco{grid-area:1/2/3/2;position:sticky;top:calc(var(--barra) + 12px);margin-right:calc(-.5*var(--lado))}
 .vuelo{position:relative;width:min(100%,max(720px,calc((100svh - 220px)*1.468)));margin-left:auto;transform-origin:0 0}
-.vuelo svg{display:block;width:100%;height:auto;overflow:visible}
 
 .caras{cursor:pointer}
 .caras rect{fill:var(--blanco)}
 .caras .tuya{fill:var(--tinta)}
 .caras text{font:700 calc(11.5px*var(--menos)) var(--letra-texto);text-anchor:middle;fill:var(--tinta)}
 .cerca text{font-size:calc(7px*var(--menos))}
+.entera text{font-size:calc(18px*var(--menos))}
 
 /* La nota de quien acaba de llegar */
 .llega{position:absolute;z-index:2;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:var(--amarillo);color:var(--tinta);box-shadow:var(--sombra-documento);rotate:-.8deg}
@@ -40,10 +41,10 @@
 @keyframes aparece{0%{opacity:0}}
 @keyframes cae{0%{opacity:0;translate:-50% -40px}}
 
-/* En el móvil, el buscador arriba, el mapa a lo ancho y la lista debajo. El mapa es más ancho que la pantalla, para que se lean los nombres, y se arrastra. La hoja de una provincia sube desde abajo, y el mapa se queda detrás */
+/* En el móvil, el buscador arriba, España entera a lo ancho y la lista debajo. Al elegir una provincia el mapa se acerca a ella, sin salirse de su sitio. La hoja de una provincia sube desde abajo, y el mapa se queda detrás */
 @media(max-width:860px){
   .tablero{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:0;padding-bottom:0}
-  .marco{grid-area:auto;position:relative;top:0;margin:16px calc(-1*var(--lado));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
-  .vuelo{width:max(100%,980px);margin:0;overflow:hidden}
-  .tablero .lista{margin:0 calc(-1*var(--lado));padding:24px var(--lado) var(--sep-4);box-shadow:none}
+  .marco{grid-area:auto;position:relative;top:0;margin:16px calc(-1*var(--lado));overflow:clip}
+  .marco .vuelo{width:100%;margin:0;overflow:visible}
+  .tablero .lista{margin:0 calc(-1*var(--lado));padding:24px var(--lado) var(--sep-4);border-radius:0;box-shadow:none}
 }

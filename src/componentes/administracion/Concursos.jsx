@@ -5,6 +5,7 @@ import { puede } from '../../lib/comun/equipo.js'
 import { votos } from '../comun/participa.js'
 import { Galeria } from '../concursos/Galeria.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
+import { Cabeza } from './Cabeza.jsx'
 import { Cosa, esta, Filtros, nuevas, Titulo, useRetira } from './Cosa.jsx'
 import { Pregunta } from './Pregunta.jsx'
 import { alMandar, useRenglones } from './useRenglones.jsx'
@@ -18,7 +19,7 @@ const candidaturas = n => n === 1 ? '1 candidatura' : `${n} candidaturas`
 export function Concursos({ yo, ahora, nuevo }) {
   const { r, falla, pide } = useTrae('concursos'), [busca, ponBusca] = useState(''), [orden, ponOrden] = useState('votos'), [retira, aviso] = useRetira('concursos', pide)
   return <>
-    <h1>Concursos</h1>
+    <Cabeza de="participa" titulo="Concursos" />
     <Filtros busca={busca} pon={ponBusca}><Tramos nombre="Orden" opciones={[['votos', 'Más votadas'], ['nuevas', 'Más nuevas']]} vale={orden} pon={ponOrden} /></Filtros>
     {aviso}
     {!r || falla ? <section className={`hoja ${css.papel}`} aria-label="Candidaturas"><Estado falla={falla} r={r} pide={pide} /></section>
@@ -42,12 +43,14 @@ function Uno({ yo, ahora, de, pide, busca, orden, esNueva, retira }) {
   const c = concurso(de.id, [de]), todas = de.candidaturas, gana = !de.abierto && primera(c, todas)?.id, suyos = todas.reduce((s, x) => s + x.votos, 0)
   const l = todas.filter(x => esta(busca, x.a, x.texto, x.porque)), vista = orden === 'votos' ? l : l.toSorted(nuevas)
   return (
-    <section aria-labelledby={`concurso-${c.id}`}>
-      <div className={`hoja ${css.papel} ${css.voto}`}>
-        <Titulo id={`concurso-${c.id}`} icono="concursos">{c.titulo}</Titulo>
-        <p>{todas.length > 0 && `${de.abierto ? 'Hay' : 'Hubo'} ${candidaturas(todas.length)} y ${votos(suyos)}. `}<Link href={`/concursos/${c.id}`}>Ver su página</Link></p>
+    <section className={css.tablero} aria-labelledby={`concurso-${c.id}`}>
+      <div className={`hoja ${css.papel} ${css.todo} ${css.concurso}`}>
+        <div>
+          <Titulo id={`concurso-${c.id}`} icono="concursos">{c.titulo}</Titulo>
+          <p>{todas.length > 0 && `${de.abierto ? 'Hay' : 'Hubo'} ${candidaturas(todas.length)} y ${votos(suyos)}. `}<Link href={`/concursos/${c.id}`}>Ver su página</Link></p>
+          {!vista.length && <p role="status">{todas.length ? 'No hay ninguna así.' : de.abierto ? 'No se ha presentado nadie todavía.' : 'No se presentó nadie.'}</p>}
+        </div>
         <Plazo c={c} de={de} va={primera(c, todas)} lleva={puede(yo.rol, 'concursos')} ahora={ahora} pide={pide} />
-        {!vista.length && <p role="status">{todas.length ? 'No hay ninguna así.' : de.abierto ? 'No se ha presentado nadie todavía.' : 'No se presentó nadie.'}</p>}
       </div>
       {vista.length > 0 && <ul className={css.cosas}>{vista.map(x => <Candidatura key={x.id} x={x} abierto={de.abierto} gana={x.id === gana} nueva={esNueva(x)} retira={retira} />)}</ul>}
     </section>
@@ -66,7 +69,7 @@ function Plazo({ c, de, va, lleva, ahora, pide }) {
     </form>
   )
   return (
-    <fieldset className={css.plazo} aria-disabled={ocupado}>
+    <fieldset aria-disabled={ocupado}>
       {c.espera && fila('empieza', c.aplazado ? 'Aplazado' : 'Empieza', <>{`${c.aplazado ? 'Se vuelve a votar' : 'Se vota desde'} el ${abre(c)}`}{c.aplazado && sePresenta(c) && <span>Mientras tanto se puede presentar y retirar lo propio, pero no votar.</span>}</>)}
       {fila('cierre', 'Cierre', de.abierto ? `El ${cierra(c)}, a las 23:59` : `Se cerró el ${cierra(c)}`, lleva && (de.abierto ? <>{boton('fecha', 'Cambiar la fecha')}{!c.espera && boton('ya', 'Cerrarlo ahora')}</> : boton('fecha', 'Volver a abrirlo')),
         abierto === 'fecha' ? dia : abierto === 'ya' && <Pregunta si="Sí, cerrarlo" haz={() => pon('cierre', { cierra: true }, 'Concurso cerrado.')} no={deja}>

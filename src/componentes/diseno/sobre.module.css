@@ -1,0 +1,20 @@
+/* Todo va en em, así que en pequeño se ve lo mismo y no menos cosas */
+.envio{--papel-bueno:linear-gradient(112deg,var(--blanco),var(--papel-claro) 34%,color-mix(in srgb,var(--papel) 86%,var(--sepia)));position:relative;width:39em;height:20em;color:var(--tinta);line-height:1.35}
+.frente p{margin:0}
+.solapa{position:absolute;inset:auto 0 100%;height:9em;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--boli) 46%,var(--papel)) 0 .16em,color-mix(in srgb,var(--boli) 14%,var(--papel)) .16em .5em);clip-path:polygon(0 100%,9% 12%,12% 0,88% 0,91% 12%,100% 100%)}
+.carta{position:absolute;inset:0 1.4em;background:var(--papel-bueno);box-shadow:0 0 1.2em color-mix(in srgb,var(--noche) 50%,transparent);translate:0 calc(-5.4em - 4.2em*var(--sale,0));transition:translate .7s var(--curva-vuelta)}
+.frente{position:absolute;inset:0;padding:1.7em 2em;border-radius:0 0 .4em .4em;background:var(--papel-bueno);box-shadow:0 .1em .1em color-mix(in srgb,var(--sepia) 40%,transparent),1em 2em 2.6em -.4em var(--noche)}
+.remite{display:flex;align-items:center;gap:1em;font-size:1.05em;line-height:1.25}
+.remite img{display:block;width:3em;height:2em;border-radius:.15em;background:none}
+/* La ventanilla: un plástico, con el papel detrás */
+.frente .ventanilla{position:absolute;left:2em;bottom:2.2em;width:19em;padding:1.2em 1.4em;border-radius:.7em;background:linear-gradient(118deg,color-mix(in srgb,var(--blanco) 70%,transparent) 22%,transparent 23% 40%,color-mix(in srgb,var(--blanco) 60%,transparent) 41% 47%,transparent 48%),color-mix(in srgb,var(--papel) 88%,var(--sepia));box-shadow:inset .12em .16em .3em color-mix(in srgb,var(--sepia) 50%,transparent);font:400 1.15em/1.4 var(--letra-maquina);white-space:nowrap;overflow:clip;text-overflow:ellipsis}
+.frente>span{position:absolute;right:1.6em;top:1.5em;padding:.6em .8em;font-size:1.5em;outline-offset:-.35em}
+
+/* Para leer la carta: sale entera por arriba, y de lo de delante solo se ve una tira */
+.abierto{display:grid;width:auto;height:auto;padding-top:1.4em}
+.abierto .carta{position:relative;inset:auto;margin:0 2.4em;translate:none;box-shadow:0 0 2em -.4em color-mix(in srgb,var(--noche) 70%,transparent)}
+.abierto .frente{position:relative;inset:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1em 2em;margin-top:-1.2em;padding:1.8em 2em 2em;box-shadow:0 -.1em 1.2em -.2em color-mix(in srgb,var(--noche) 60%,transparent),0 1em 2.6em -.6em var(--noche)}
+.abierto .frente .ventanilla{position:static;width:auto;min-width:min(19em,100%);max-width:100%}
+.abierto .frente>span{position:static}
+.abierto .solapa{inset:auto 0 0;height:18em;clip-path:polygon(0 100%,0 52%,7% 8%,9% 0,91% 0,93% 8%,100% 52%,100% 100%)}
+@media(max-width:620px){.abierto .carta{margin:0 1.4em}}

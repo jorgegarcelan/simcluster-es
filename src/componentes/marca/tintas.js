@@ -1,14 +1,15 @@
 // La carta de tintas: [variable, cómo se llama, su valor, para qué]. Una prueba mira que los valores sean los de variables.css
 export const PRINCIPALES = [
-  ['verde', 'Verde mesa', '#0b5a3c', 'El fondo de la web. Encima van los papeles.'],
-  ['papel', 'Papel', '#f1ecd9', 'Los documentos y la portada.'],
+  ['noche', 'Noche', '#03160f', 'Lo oscuro: la cabecera, la barra y el pie.'],
+  ['claro', 'Claro', '#fbf9f3', 'El fondo de la web.'],
   ['tinta', 'Tinta', '#17141f', 'El texto.'],
+  ['verde', 'Verde', '#0b5a3c', 'Las orlas, las barras y los iconos.'],
   ['amarillo', 'Amarillo', '#ffc62e', 'Lo que se pulsa y lo que es tuyo. Nada más.'],
   ['rojo', 'Rojo lacre', '#b81c2c', 'Lo que ya está cerrado.'],
 ]
 export const DEMAS = [
-  ['verde-oscuro', 'Verde oscuro', '#07402b', 'El pie y la barra del móvil.'],
-  ['papel-claro', 'Papel claro', '#faf7ec', 'Las hojas sueltas.'],
+  ['papel', 'Papel', '#f7f4ea', 'Los documentos.'],
+  ['papel-claro', 'Papel claro', '#fffefb', 'Las hojas sueltas.'],
   ['papel-voto', 'Papel de voto', '#eed3b3', 'Las papeletas.'],
   ['sepia', 'Sepia', '#2a1a10', 'Lo impreso en un documento.'],
   ['boli', 'Boli', '#1b2f6e', 'Las firmas y los tampones.'],

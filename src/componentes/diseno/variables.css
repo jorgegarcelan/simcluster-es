@@ -2,8 +2,9 @@
    Para qué es cada una lo dice DESIGN.md, y una prueba mira que los dos digan lo mismo */
 :root{
   /* Papel y tinta */
-  --papel:#f1ecd9;
-  --papel-claro:#faf7ec;
+  --claro:#fbf9f3;
+  --papel:#f7f4ea;
+  --papel-claro:#fffefb;
   --papel-voto:#eed3b3;
   --blanco:#fff;
   --tinta:#17141f;
@@ -11,6 +12,7 @@
   --sepia:#2a1a10;
 
   /* Las tintas de la bandera */
+  --noche:#03160f;
   --verde:#0b5a3c;
   --verde-oscuro:#07402b;
   --verde-bandera:#138052;
@@ -34,6 +36,7 @@
   --fondo:var(--papel);
   --texto:var(--tinta);
   --linea:color-mix(in srgb,currentColor 28%,transparent);
+  --filo:color-mix(in srgb,currentColor 14%,transparent);
 
   /* Letras */
   --letra-versal:"Buril Versal","Arial Black",sans-serif;
@@ -67,24 +70,28 @@
 
   /* Medidas */
   --tope:1120px;
-  --tope-papel:880px;
-  --lado:max(clamp(16px,2.8vw,44px),calc((100vw - var(--tope))/2));
+  --barra:66px;
+  --lado:clamp(16px,2.4vw,40px);
   --renglon:36em;
   --toque:36px;
   --boton:36px;
   --trazo:1.5px;
   --radio:10px;
   --radio-boton:18px;
-  --radio-tarjeta:14px;
+  --radio-tarjeta:16px;
+  --radio-marco:28px;
+  --radio-papel:8px;
+  --esquina:round;
   --orla:round(clamp(30px,3.8vw,56px),1px);
   --orla-fina:round(clamp(24px,2.5vw,36px),1px);
   --margen:clamp(4px,1.2vw,20px);
   --abajo:0px;
 
-  /* Sombras: la de un papel sobre la mesa, la de un documento, la de una cosa que se puede coger y la del lacre. Las dos últimas son para filter */
+  /* Sombras: la de un papel sobre la mesa, la de un documento, la de una cosa que se puede coger, la de lo que va pegado y la del lacre. Las tres últimas son para filter */
   --sombra-hoja:0 1px 1px #02190f59,0 10px 20px -10px #02190f8c;
   --sombra-documento:0 2px 0 #06382533,0 18px 40px -12px #02190f99;
   --sombra-objeto:drop-shadow(0 1px 1px #17141f66) drop-shadow(0 14px 18px #17141f59);
+  --sombra-sello:drop-shadow(0 0 .5px #17141f8c) drop-shadow(0 1px 1px #17141f4d);
   --sombra-lacre:drop-shadow(0 2px 2px #2a1a1080);
   --velo:#02190f99;
 

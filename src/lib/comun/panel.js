@@ -15,6 +15,8 @@ const nombre = p => PROVINCIAS[p][1], largo = p => PROVINCIAS[p][0], misma = (x,
 const cifra = new Intl.NumberFormat('es', { maximumFractionDigits: 1 }), enMadrid = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Madrid' }) // en sueco, la fecha es AAAA-MM-DD
 export const num = n => cifra.format(n)
 export const diaDe = t => enMadrid.format(new Date(t ?? FUNDACION)) // el día de aquí, como AAAA-MM-DD
+const enPalabras = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
+export const cuando = (t, ahora) => { const d = diaDe(t); return d === diaDe(ahora) ? 'Hoy' : d === diaDe(ahora - DIA) ? 'Ayer' : enPalabras.format(new Date(t)) }
 export const parte = (x, total) => total ? x / total : 0
 export const pct = (x, total) => `${num(100 * parte(x, total))}\u00a0%`
 const mayuscula = t => t[0].toUpperCase() + t.slice(1)
@@ -39,7 +41,7 @@ const votantes = c => Math.max(c.conX, c.concurso.votos)
 // Cuántos había al acabar cada día, hasta hoy. Lo que no tiene fecha es del primero
 export function curva(fechas, ahora) {
   const hoy = enMadrid.format(ahora), dias = []; for (let t = FUNDACION; ; t += DIA) { dias.push(enMadrid.format(t)); if (dias.at(-1) >= hoy) break }
-  const cuando = fechas.map(diaDe); return dias.slice(-CURVA).map(d => cuando.filter(x => x <= d).length)
+  const suyos = fechas.map(diaDe); return dias.slice(-CURVA).map(d => suyos.filter(x => x <= d).length)
 }
 // Cuánto han crecido los cargos: lo que miden los diez últimos frente a los de antes. Con pocos no dice nada
 export function inflacion(cargos) {
@@ -144,7 +146,7 @@ export function boletin({ gente, embajadas, ideas }, concursos = [], cuantos = 6
     ...gente.filter(g => g.t).map(g => ({ id: `alta-${g.a}`, que: 'alta', t: g.t, quien: g })),
     ...embajadas.filter(m => m.abrio).map(m => ({ id: `embajada-${m.e}`, que: 'embajada', t: m.t, quien: busca({ a: m.abrio }), e: m.e })),
     ...concursos.flatMap(({ id, candidaturas }) => candidaturas.map(x => ({ id: x.id, que: 'candidatura', t: x.t, quien: busca(x), concurso: id, texto: x.texto }))),
-    ...(ideas ?? []).map(i => ({ id: i.id, que: 'idea', t: i.t, quien: busca(i), articulo: i.articulo })),
+    ...(ideas ?? []).map(i => ({ id: i.id, que: 'idea', t: i.t, quien: busca(i), articulo: i.articulo, texto: i.texto })),
   ].sort((x, y) => x.t < y.t ? 1 : -1).slice(0, cuantos)
 }
 export const numero = ahora => Math.max(1, 1 + Math.round((Date.parse(enMadrid.format(ahora)) - Date.parse(enMadrid.format(FUNDACION))) / DIA)) // sale uno al día desde la fundación

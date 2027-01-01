@@ -1,0 +1,17 @@
+/* Empieza por debajo de la barra, que es de cristal. El grabado va entero y a la derecha: lo que sobra a la izquierda se pierde en la noche */
+.cabecera{position:relative;z-index:0;overflow:clip;display:grid;align-content:end;min-height:clamp(232px,19vw,300px);margin-block:calc(-1*var(--barra)) var(--sep-3);padding:calc(var(--barra) + var(--sep-3)) 0 var(--sep-3)}
+.cabecera::before{content:"";position:absolute;inset:0 0 0 auto;z-index:-1;aspect-ratio:2160/600;background:linear-gradient(to right,var(--noche),transparent 46%),var(--grabado,none) 50%/cover}
+.dice{max-width:var(--renglon);padding:0 var(--lado);font-size:var(--t-entrada);line-height:1.35}
+/* Lo que hay detrás de un papel que ya lleva el título: el papel sube y la pisa */
+.sola{z-index:-1;--alta:clamp(200px,15.5vw,250px);min-height:var(--alta);margin-bottom:calc(var(--barra) + var(--sep-3) - var(--alta))}
+/* Con dibujo propio, a dos partes */
+.cabecera:has(>.dibujo){grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:0 var(--sep-4);overflow:clip visible;z-index:1}
+.dibujo{padding-right:var(--lado)}
+
+@media(max-width:860px){
+  .cabecera{min-height:204px;margin-bottom:var(--sep-2);padding-bottom:20px}
+  .cabecera::before{right:-48px;background:linear-gradient(to top,color-mix(in srgb,var(--noche) 88%,transparent) 24%,transparent),var(--grabado,none) 50%/cover}
+  .cabecera:has(>.dibujo){grid-template-columns:minmax(0,1fr)}
+  .cabecera:has(>.dibujo)::before{opacity:.4} /* es más alta, y el título cae en lo claro del grabado */
+  .dibujo{padding:20px var(--lado) 0}
+}

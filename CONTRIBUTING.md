@@ -83,7 +83,7 @@ Si la pantalla es nueva, basta con el después. Si cambias una animación, arras
 
 ## Diseño
 
-Papeles oficiales sobre una mesa verde: documentos, papeletas, sellos y firmas. Las variables, las piezas ya hechas y el tono de los textos están en [DESIGN.md](DESIGN.md), con un ejemplo de página nueva para copiar. Si te falta algo, se añade ahí primero.
+Papeles oficiales sobre una mesa clara, con la cabecera oscura: documentos, papeletas, sellos y firmas. Las variables, las piezas ya hechas y el tono de los textos están en [DESIGN.md](DESIGN.md), con un ejemplo de página nueva para copiar. Si te falta algo, se añade ahí primero.
 
 ## Bromas y personas
 

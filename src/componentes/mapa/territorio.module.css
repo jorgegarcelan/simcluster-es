@@ -18,11 +18,25 @@
 /* El borde de la letra es del color de su provincia: solo se nota cuando el nombre se sale de ella */
 .letras{pointer-events:none}
 .letras text{font:700 13.5px var(--letra-texto);text-anchor:middle;fill:var(--letra,var(--tinta));stroke:var(--tono,var(--verde));stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
-.letras g:not([class]) text,.letras [class=""] text{fill:var(--papel)}
+.letras .mar text{fill:var(--papel)}
 .letras path{fill:none;stroke:var(--papel);stroke-width:1.2}
 .cerca path{stroke-width:.6}
 /* De cerca, la letra encoge para que quepan más fotos: 13,5 × .6 */
 .cerca text{font-size:8.1px;stroke-width:2px}
+
+/* En una pantalla estrecha se ve España entera, sin arrastrar: el dibujo se recorta por donde solo hay mar, Canarias se arrima a la Península, como en los mapas del tiempo, y las fichas de quien no vive en España van al este. Los números son los de ESTRECHA y mueve(), en provinciasDelMapa.js */
+.lienzo svg{display:block;width:100%;height:auto;overflow:visible}
+.grandes{display:none}
+@media(max-width:700px){
+  .lienzo{overflow:clip}
+  .lienzo svg{width:calc(100%*1004/756);margin:calc(-100%*28/756) 0 calc(100%*76/756) calc(-100%*244/756)}
+  .islas{transform:translate(230px,92px)}
+  .raros{transform:translate(765px,265px) scale(1.2)}
+  .todas{display:none}
+  .grandes{display:block}
+  .grandes text{font-size:24px;stroke-width:5px}
+  .grandes .raros text{font-size:18px;stroke-width:0}
+}
 
 /* Al llegar, las provincias se van llenando en el orden en que se fue apuntando la gente. Dentro de .alVer esperan a que se vea */
 @media (scripting:enabled) and (prefers-reduced-motion:no-preference){

@@ -3,7 +3,7 @@ import { enFrase, NUEVO, TITULOS } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
 import { cuenta, LARGO, limpia, pega } from '../../lib/comun/textoDeIdea.js'
 import { useBorrador } from '../comun/participa.js'
-import { Retrato } from '../comun/Retrato.jsx'
+import { Firma } from '../diseno/Firma.jsx'
 import panel from '../panel/panel.module.css'
 import css from './ideas.module.css'
 
@@ -18,10 +18,9 @@ export function Proponer({ yo, para, propone }) {
   }
   return (
     <form className={`${panel.tarjeta} ${css.proponer}`} noValidate onSubmit={manda}>
-      <Retrato de={yo} width="64" height="80" />
       <div>
         <label htmlFor="idea">{!articulo ? '¿Qué le falta al país?' : articulo === NUEVO ? '¿Qué diría el artículo?' : '¿Cómo quedaría, o qué le cambiarías?'}</label>
-        <textarea id="idea" className="libro" ref={caja} rows={2} value={texto} aria-describedby="cabe" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
+        <textarea id="idea" className={css.renglon} ref={caja} rows={3} value={texto} aria-describedby="cabe" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
       </div>
       <div className={css.envia}>
         <label htmlFor="de">Para</label>
@@ -33,6 +32,7 @@ export function Proponer({ yo, para, propone }) {
             {TITULOS.flatMap(t => t.articulos).filter(x => !x.fijo).map(x => <option key={x.id} value={`articulo:${x.id}`}>{enFrase(x).replace('a', 'A')}</option>)}
           </optgroup>
         </select>
+        <p className={css.firma} aria-hidden="true"><Firma a={yo.a} /></p>
         <button className="boton" disabled={ocupado}>{articulo ? 'Presentar la enmienda' : 'Proponer'}</button>
       </div>
       <p id="cabe" role="status" className={mal ? 'mal' : ''}>{mal || (quedan < 0 ? `Sobran ${-quedan} caracteres.` : texto ? `Quedan ${quedan} caracteres.` : 'Sale con tu arroba. Sin enlaces ni menciones, y tres al día como mucho.')}</p>

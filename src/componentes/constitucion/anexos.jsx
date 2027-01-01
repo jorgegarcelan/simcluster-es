@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { cierra, concurso, dinero, primera } from '../../lib/comun/concursos.js'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { MUESTRA } from '../../lib/comun/disenos.js'
+import { CAMPO, CORONA, DIFF, GRUESO, LLAVES, NODOS, PUERTA, RED } from '../../lib/comun/escudo.js'
 import { GEO } from '../../lib/comun/geo.js'
 import { semilla } from '../../lib/comun/grabado.js'
 import { imagen } from '../../lib/comun/imagenes.js'
@@ -13,6 +14,7 @@ import { mismaArroba } from '../comun/sesion.js'
 import { Cantoneras, Celo, Clip, Grapa } from '../diseno/Pegado.jsx'
 import { Escudo } from '../diseno/Escudo.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
+import { PRINCIPALES } from '../marca/tintas.js'
 import { caben } from './dibujos.jsx'
 import css from './anexos.module.css'
 
@@ -54,10 +56,28 @@ function Mapa({ g, gente }) {
   return <Link className={css.mapa} href="/mapa" aria-label="El mapa de la República"><svg viewBox="-10 84 1020 656" aria-hidden="true">{Object.entries(GEO).map(([id, { d }]) => <path key={id} d={d} style={{ fill: tinta(id) }} />)}</svg><Celo /></Link>
 }
 
-// Una muestra de la tela de la bandera, cortada con tijeras de picos
+// El diff del que sale la bandera, impreso, y una muestra de su tela, cortada con tijeras de picos
 const picos = (n, m, p) => [...Array.from({ length: n * 2 }, (_, i) => [i / n / 2 * 100, i % 2 ? 0 : p]), ...Array.from({ length: m * 2 }, (_, i) => [i % 2 ? 100 : 100 - p * .7, i / m / 2 * 100]), ...Array.from({ length: n * 2 }, (_, i) => [100 - i / n / 2 * 100, i % 2 ? 100 : 100 - p]), ...Array.from({ length: m * 2 }, (_, i) => [i % 2 ? 0 : p * .7, 100 - i / m / 2 * 100])].map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(',')
 const CORTE = `polygon(${picos(30, 20, 2.4)})`
-const Tela = () => <div className={css.tela}><div className={css.muestra}><div style={{ clipPath: CORTE }}><img src="/bandera.svg" alt="La bandera de la República" /></div><Grapa /></div><p className="lapiz"><span>#cf2232</span><span>#1a8f5a</span></p></div>
+const Tela = () => <div className={css.tela}><pre className={css.diff}>{DIFF.map(([s, t]) => <span key={t} className={{ '-': css.quita, '+': css.pone }[s]}>{s}{t}{'\n'}</span>)}</pre><div className={css.muestra}><div style={{ clipPath: CORTE }}><img src="/bandera.svg" alt="La bandera de la República" /></div><Grapa /></div><p className="lapiz"><span>#cf2232</span><span>#1a8f5a</span></p></div>
+
+// La lámina del escudo, desmontado, con el nombre de cada pieza
+const [LLAVE, OTRA] = LLAVES.split(/(?<=Z)/), Pieza = ({ d }) => <><path className={css.sombra} d={d} transform="translate(4 4)" /><path d={d} /></>
+const Blason = () => (
+  <svg className={css.blason} viewBox="0 0 400 400" role="img" aria-label="El escudo, desmontado: la corona mural, el campo con un cluster de siete nodos y una llave a cada lado">
+    <defs><pattern id="buril" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 1.5H3" /></pattern></defs>
+    <path className={css.recuadro} d="M6 6H394V394H6ZM13 13H387V387H13Z" />
+    <g className={css.piezas} transform="translate(50 76) scale(1.5)">
+      <g transform="translate(0 -11)"><Pieza d={CORONA} /><path className={css.tinta} d={PUERTA} /></g>
+      <Pieza d={CAMPO} /><path strokeWidth={GRUESO} d={RED} /><path className={css.tinta} d={NODOS} />
+      <g transform="translate(-16 0)"><Pieza d={LLAVE} /></g><g transform="translate(16 0)"><Pieza d={OTRA} /></g>
+    </g>
+    <g className={css.nombres}><text x="200" y="70">Corona mural</text><text x="82" y="362">Llave</text><text x="318" y="362">Llave</text><text x="200" y="362">Cluster</text></g>
+  </svg>
+)
+
+// Las tintas de la marca, en un abanico de muestras
+const Tintas = () => <div className={css.tintas}><ul>{PRINCIPALES.map(([id, nombre, hex], i) => <li key={id} style={{ '--i': i, '--h': `var(--${id})` }}><p><b>{nombre}</b>{hex}</p></li>)}</ul><p className="lapiz">el amarillo, con cuidado</p></div>
 
 // El dinero, como va. Mientras se vota, si lo que va primero no lleva imágenes, la moneda está calcada a lápiz
 function LaMoneda({ todo }) {
@@ -74,9 +94,8 @@ function ElDiseno({ todo }) {
 // El escudo con la cinta en blanco, donde irá el lema
 const Lema = () => (
   <svg className={css.lema} viewBox="0 0 320 330" role="img" aria-label="El escudo, a lápiz, con la cinta del lema en blanco">
-    <path className={css.guias} d="M160 -12V322M14 72H306M94 8V186M226 8V186" />
+    <path className={css.guias} d="M160 -12V322M14 72H306M83 8V194M237 8V194" />
     <Escudo x="50" y="0" width="220" height="220" />
-    {[[100, 106], [100, 76], [79, 88], [121, 88], [84, 126], [117, 124], [100, 143]].map(([x, y]) => <circle key={x + y} cx={50 + 1.1 * x} cy={1.1 * y} r="4.5" />)}
     <path d="M22 238C80 262 240 262 298 238L304 280C240 306 80 306 16 280ZM22 238L4 262L16 280M298 238L316 262L304 280M22 238L40 270L16 280M298 238L280 270L304 280" />
     <path d="M60 277l4 1M88 282l6 1M120 285h7M154 286h8M190 285l7-.5M226 281l6-1M256 277l5-1" />
   </svg>
@@ -104,4 +123,4 @@ function Enmiendas({ ideas }) {
   </div>
 }
 
-export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, diseno: ElDiseno, mapa: Mapa, tela: Tela, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmiendas: Enmiendas }
+export const ANEXOS = { fotos: Fotos, cargos: Cargos, dnia: MiDnia, diseno: ElDiseno, mapa: Mapa, tela: Tela, blason: Blason, tintas: Tintas, moneda: LaMoneda, lema: Lema, prensa: Prensa, gobierno: Gobierno, enmiendas: Enmiendas }

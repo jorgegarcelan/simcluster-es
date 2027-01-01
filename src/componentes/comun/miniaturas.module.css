@@ -1,0 +1,122 @@
+/* Las miniaturas del menú. Cada una llena su cuadro, que es el contenedor con el que se miden, y se corta donde acaba. --anda vale 1 con el cursor encima, y --i es el turno de cada pieza */
+.mapa{position:absolute;left:50%;top:50%;width:min(94cqw,(100cqh - 16px)*1.31);aspect-ratio:760/580;translate:-50% -50%}
+.mapa svg{display:block;width:100%;height:100%}
+.mapa path{fill:color-mix(in srgb,var(--verde-bandera) 40%,transparent);stroke:var(--noche);stroke-width:1.6}
+.mapa [data-n="1"]{fill:color-mix(in srgb,var(--papel) 42%,var(--verde-bandera))}
+.mapa [data-n="2"]{fill:color-mix(in srgb,var(--papel) 74%,var(--verde-bandera))}
+.mapa :is([data-n="3"],[data-n="4"]){fill:var(--papel)}
+.mapa img{position:absolute;width:max(16px,8.4cqw);height:auto;aspect-ratio:4/5;object-fit:cover;translate:-50% -50%;border:1.5px solid var(--blanco);border-radius:5px;background:var(--blanco);box-shadow:0 3px 6px -1px var(--noche)}
+
+.carteles{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:5cqh;margin:0;padding:0;list-style:none;perspective:700px}
+.carteles::before{content:"";position:absolute;inset:4cqh auto 0 50%;width:8px;translate:-50%;border-radius:4px 4px 0 0;background:linear-gradient(to right,var(--lapiz),color-mix(in srgb,var(--lapiz) 40%,var(--blanco)) 40%,var(--lapiz))}
+.carteles li{display:grid;transform-style:preserve-3d;transform:rotateX(calc(var(--anda)*180deg));transition:transform .55s var(--curva-vuelta) calc(var(--i)*70ms)}
+.carteles span{position:relative;grid-area:1/1;display:grid;place-items:center;min-height:20cqh;padding:4px 12px;border:3px solid var(--rojo-bandera);border-radius:7px;background:var(--blanco);color:var(--tinta);font:400 min(var(--t-titulo-3),calc(70cqw/var(--mide)))/1 var(--letra-lisa);letter-spacing:-.02em;white-space:nowrap;backface-visibility:hidden;box-shadow:0 0 0 1.5px var(--blanco),0 8px 14px -4px var(--noche)}
+/* La señal de salida de poblado lleva una banda roja por encima del nombre */
+.carteles span+span{transform:rotateX(180deg)}
+.carteles span+span::after{content:"";position:absolute;inset:0;background:linear-gradient(to right bottom,transparent calc(50% - 2.5px),var(--rojo-bandera) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2.5px))}
+
+.placas{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0;list-style:none}
+/* La última que se ha abierto, delante, y de las otras se ve el canto. Al pasar se reparten y se leen todas */
+.placas li{grid-area:1/1;position:relative;width:min(78cqw,86cqh);aspect-ratio:1000/340;overflow:clip;border-radius:7px;background:var(--rojo-oscuro);box-shadow:0 1px 0 var(--sepia),0 10px 18px -8px var(--noche);translate:0 calc((var(--medio) - var(--i))*(17% + 92%*var(--anda)));scale:calc(1 - var(--i)*.07*(1 - var(--anda)));filter:brightness(calc(1 - var(--i)*.28*(1 - var(--anda))));transition:translate .5s var(--curva-vuelta),scale .5s var(--curva-vuelta),filter .5s}
+.metal,.metal canvas{position:absolute;inset:0;width:100%;height:100%}
+
+.caras{position:absolute;inset:0;display:grid;align-content:center;gap:2.6cqw;rotate:-5deg}
+.caras p{display:flex;justify-content:center;gap:2.6cqw;translate:calc((var(--anda) - .5)*11cqw);transition:translate .9s var(--curva-vuelta)}
+.caras p:nth-child(2){translate:calc((.5 - var(--anda))*13cqw)}
+.caras img{flex:none;display:block;width:max(26px,16cqw);height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--papel-claro);box-shadow:0 4px 8px -3px var(--noche)}
+
+.abanico{position:absolute;inset:0;display:grid;place-items:center}
+.abanico>*{--lado-a:0;grid-area:1/1;z-index:calc(3 - var(--i));width:min(58cqw,72cqh*var(--forma,1.47));height:auto;aspect-ratio:var(--forma,1.47);object-fit:cover;border-radius:6px;box-shadow:0 12px 24px -8px var(--noche);translate:calc(var(--lado-a)*(20% + 15%*var(--anda))) calc(var(--i)*2% - 3%*var(--anda));rotate:calc(-2deg + var(--lado-a)*(5deg + 6deg*var(--anda)));scale:calc(1 - .08*min(var(--i),1));transition:translate .5s var(--curva-vuelta),rotate .5s var(--curva-vuelta)}
+.abanico>:nth-child(2){--lado-a:1}
+.abanico>:nth-child(3){--lado-a:-1}
+/* Si nadie se ha presentado, el sitio de quien falta */
+.abanico i{border:var(--trazo) dashed color-mix(in srgb,var(--blanco) 50%,transparent);background:color-mix(in srgb,var(--verde) 50%,var(--noche));box-shadow:none}
+
+/* Tres papeles sobre una mesa, vistos desde el borde. Todo va en em, así que en un cuadro pequeño se ve lo mismo y no menos cosas. Al pasar se levantan hacia quien mira */
+.mesita{position:absolute;inset:0;display:grid;place-items:center;perspective:110em;font:400 min(2.7cqw,3.9cqh)/1.35 var(--letra-texto);color:var(--tinta)}
+.papel{position:relative;background:linear-gradient(112deg,var(--blanco),var(--papel-claro) 34%,color-mix(in srgb,var(--papel) 86%,var(--sepia)))}
+:is(.pliego,.envio,.gaceta){transform:rotateX(calc(38deg - 22deg*var(--anda))) rotateZ(calc(var(--cae)*(1 - .55*var(--anda)))) translateY(calc(-1em*var(--anda)));transition:transform .6s var(--curva-vuelta)}
+.mesita p{margin:0}
+.mesita img{display:block;width:3em;height:2em;border-radius:.15em}
+.pliego{--cae:-13deg;margin-top:1em;font-size:.88em}
+.envio{--cae:-9deg;--sale:var(--anda);margin-top:7em;font-size:.8em}
+.citacion{padding:1.6em 2em}
+.citacion p:first-child{display:flex;align-items:center;gap:1em;padding-bottom:1em;border-bottom:.12em solid;font-size:1.05em;line-height:1.25}
+.citacion p:first-child b{margin-left:auto;font:400 2.3em/1 var(--letra-lisa);letter-spacing:-.02em}
+.citacion p+p{padding:.9em 0;font-size:1.3em}
+.citacion dl{display:flex;gap:3em;margin:0}
+.citacion dt{color:var(--tinta-suave)}
+.citacion dd{margin:0;font-weight:600}
+
+
+
+/* Lo que ya viene dibujado: sube un poco y le cruza la luz */
+:is(.libro,.carne){position:absolute;left:50%;top:50%;translate:-50% calc(-50% - 5px*var(--anda));transition:translate .6s var(--curva-vuelta),rotate .6s var(--curva-vuelta),scale .6s var(--curva-vuelta);filter:drop-shadow(0 12px 18px var(--noche))}
+:is(.libro,.carne) img{display:block;width:100%;height:auto}
+:is(.libro,.carne)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--blanco) 52%,transparent) 50%,transparent 58%) no-repeat calc(130% - 160%*var(--anda)) 0/260% 100%;mask:var(--figura) 0 0/100% 100%;transition:background-position .9s ease-out}
+.libro{top:calc(50% + 6cqh);width:min(82cqw,104cqh);rotate:calc(-1.5deg*var(--anda))}
+.carne{width:min(90cqw,128cqh);rotate:calc(-3deg*var(--anda));scale:calc(1 + .05*var(--anda))}
+
+/* Dos hojas: al pasar, la de arriba sube y se sigue leyendo */
+.gaceta{--cae:-12deg;width:48em;height:32em;padding:2em 2.4em 0;font-size:.78em;border-radius:.1em .1em .9em .9em;box-shadow:.08em .22em 0 color-mix(in srgb,var(--papel) 84%,var(--sepia)),.12em .34em 0 var(--papel-claro),.16em .56em 0 color-mix(in srgb,var(--papel) 80%,var(--sepia)),.2em .7em 0 var(--papel-claro),.24em .95em .1em color-mix(in srgb,var(--papel) 60%,var(--sepia)),1em 2.8em 3.2em -.6em var(--noche)}
+/* Por abajo da la vuelta, y ahí le entra la sombra */
+.gaceta::after{content:"";position:absolute;inset:auto 0 0;height:7em;border-radius:inherit;background:linear-gradient(transparent,color-mix(in srgb,var(--sepia) 26%,transparent))}
+.gaceta>div:first-child{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.4em;padding-bottom:1.2em;border-bottom:.35em double;line-height:1.25}
+.gaceta>div:first-child>p:first-child{font:400 5.2em/.8 var(--letra-versal);letter-spacing:-.03em}
+.gaceta p>b:first-child{font-weight:600}
+.gaceta p>b:first-child:not(:last-child),.gaceta p>b+b{display:block}
+.gaceta>div:first-child>p:nth-child(2) b{font:400 1.95em/1.08 var(--letra-lisa);letter-spacing:-.02em;white-space:nowrap}
+.gaceta>div:first-child>p:last-child{text-align:right}
+.gaceta>div+div{columns:3;column-gap:2em;column-rule:.08em solid var(--linea);height:22.6em;overflow:hidden;margin-top:1.4em;line-height:1.42}
+.gaceta>div+div p{margin-bottom:.7em;break-inside:avoid}
+
+.ruta{position:absolute;inset:0;display:grid;align-content:center;gap:8px;margin:0;padding:0 16px;list-style:none;font-size:var(--t-nota);line-height:1.2}
+.ruta li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:12px;color:color-mix(in srgb,var(--blanco) 62%,transparent)}
+.ruta li+li::before{content:"";position:absolute;top:-8px;left:13px;width:2px;height:8px;background:color-mix(in srgb,var(--blanco) 24%,transparent)}
+.ruta b{display:grid;place-items:center;width:28px;height:28px;border:1.5px dashed color-mix(in srgb,var(--blanco) 46%,transparent);border-radius:50%;font:400 var(--t-nota)/1 var(--letra-lisa)}
+.ruta [data-ahora]{color:var(--blanco)}
+.ruta [data-ahora] b{border:0;background:var(--amarillo);color:var(--tinta)}
+.ruta [data-ahora]+[data-ahora]::before{background:var(--amarillo)}
+
+.sellos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0;list-style:none}
+.sellos li{--g:0;flex:none;width:min(32cqw,56cqh);margin:0 -2cqw;translate:calc(var(--g)*1.6cqw*var(--anda)) calc(max(var(--g),-1*var(--g))*3cqh - 2cqh*var(--anda));rotate:calc(var(--g)*(7deg + 4deg*var(--anda)));transition:translate .5s var(--curva-vuelta) calc(var(--i)*50ms),rotate .5s var(--curva-vuelta) calc(var(--i)*50ms)}
+.sellos li:first-child{--g:-1}
+.sellos li:last-child{--g:1}
+.sellos li:nth-child(2){--g:0;z-index:1}
+
+.muestra{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) 14cqh}
+.muestra p{position:relative;place-self:center;display:grid;font:400 min(28cqw,44cqh)/1.1 var(--letra-versal);letter-spacing:-.03em}
+.muestra p span{grid-area:1/1}
+.muestra p span+span{font-family:var(--letra-lisa);clip-path:inset(-10% -4% -10% 104%)}
+.muestra svg{position:absolute;left:88%;top:70%;width:min(30cqw,48cqh);aspect-ratio:1;overflow:visible}
+.muestra ul{display:grid;grid-template-columns:3fr 2fr 2fr 1fr 1fr 1fr;margin:0;padding:0;list-style:none}
+.muestra li{transform-origin:50% 100%}
+
+/* Lo que se hace de una vez, y no vuelve atrás al salir */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  a:hover .mapa img{animation:brinca .5s calc(var(--i)*55ms) var(--curva-vuelta)}
+  a:hover .pliego svg{animation:firma 1.1s .3s var(--curva-pluma) backwards}
+  a:hover .ruta li{animation:enciende .7s calc(var(--i)*110ms) ease-out}
+  a:hover .muestra p span+span{animation:borra 1.9s linear}
+  a:hover .muestra svg{animation:graba 1.9s linear}
+  a:hover .muestra li{animation:crece .5s calc(.35s + var(--i)*.24s) ease-out}
+}
+@keyframes brinca{35%{transform:translateY(-9px) scale(1.18)}}
+@keyframes escribe{0%{clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%)}100%{clip-path:polygon(-2% -40%,112% -40%,106% 140%,-8% 140%)}}
+@keyframes firma{0%{transform:translate(-11.4em,-.4em)}25%{transform:translate(-8.4em,-1.6em)}40%{transform:translate(-6.4em,.3em)}60%{transform:translate(-4em,-1.3em)}78%{transform:translate(-2em,.2em)}}
+@keyframes enciende{40%{color:var(--blanco);transform:translateX(5px)}}
+@keyframes borra{0%{clip-path:inset(-10% -4% -10% 104%)}18%,22%{clip-path:inset(-10% -4%)}100%{clip-path:inset(-10% -4% -10% 104%)}}
+@keyframes graba{18%{left:-3%;top:44%}22%{left:-3%;top:56%}40%{top:50%}55%{top:58%}70%{top:50%}85%{top:58%}100%{left:103%;top:54%}}
+@keyframes crece{45%{transform:scaleY(1.5)}}
+
+/* En un cuadro bajo, como el del móvil, cada una enseña menos */
+@container (max-height:160px){
+  .carteles li:nth-child(3){display:none}
+  .carteles span{min-height:30cqh;font-size:min(var(--t-lectura),calc(66cqw/var(--mide)))}
+  .placas{scale:calc(1 - .42*var(--anda));transition:scale .5s var(--curva-vuelta)}
+  .placas li{width:min(80cqw,150cqh)}
+  .caras img{width:min(22cqw,46cqh)}
+  .ruta span,.ruta li+li::before{display:none}
+  .ruta{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 8px}
+  .ruta li{grid-template-columns:28px;justify-content:center}
+}

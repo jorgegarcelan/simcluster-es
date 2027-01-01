@@ -30,12 +30,12 @@ export function Siguiente() {
   return (
     <section id="siguiente" className={css.siguiente} aria-labelledby="cual">
       <div className={panel.rotulo}><h2 id="cual">¿Cuál abrimos después?</h2><p>Para elegir el siguiente se miran las firmas.</p></div>
-      {!todo && <p role="status">{falla ? 'No se han podido cargar los que se piden.' : 'Cargando los que se piden…'} {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}</p>}
-      <ul className={css.pedidos}>
-        {todo && puestos.map(id => l.find(i => i.id === id)).filter(Boolean).map(i => <Pedido key={i.id} i={i} dentro={dentro} firma={firma} retira={retira} />)}
-        {todo && libres.map(d => <Libre key={d} d={d} dentro={dentro} propone={propone} />)}
-        {g !== undefined && <li className={css.otro}>{dentro ? <Pedir propone={propone} /> : <><div><h3>¿Falta alguno?</h3><p role="status">{falta ?? 'Entra con X para pedirlo y para firmar los demás.'}</p></div><a className="boton" href="/api/x">Entrar con X</a></>}</li>}
-      </ul>
+      <div className={css.lista}>
+        {!todo && <p role="status">{falla ? 'No se han podido cargar los que se piden.' : 'Cargando los que se piden…'} {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}</p>}
+        {todo && puestos.length > 0 && <ul className={css.pedidos}>{puestos.map(id => l.find(i => i.id === id)).filter(Boolean).map(i => <Pedido key={i.id} i={i} dentro={dentro} firma={firma} retira={retira} />)}</ul>}
+        {todo && libres.length > 0 && <><p id="libres">{l.length ? 'Estos no los ha pedido nadie todavía:' : 'No se ha pedido ninguno todavía. Se nos ocurren estos:'}</p><ul className={css.libres} aria-labelledby="libres">{libres.map(d => <Libre key={d} d={d} dentro={dentro} propone={propone} />)}</ul></>}
+        {g !== undefined && <div className={css.otro}>{dentro ? <Pedir propone={propone} /> : <><h3>¿Falta alguno?</h3><p role="status">{falta ?? 'Entra con X para pedirlo y para firmar los demás.'}</p><a className="boton" href="/api/x">Entrar con X</a></>}</div>}
+      </div>
     </section>
   )
 }
@@ -73,9 +73,9 @@ export function Pedido({ i, dentro, firma, retira }) {
 function Libre({ d, dentro, propone }) {
   const { ocupado, dice, ponDice, haz } = useHaz()
   return (
-    <li className={css.libre}>
+    <li>
       <Icono de={ICONOS[d] ?? 'concursos'} />
-      <div><h3>{d}</h3><p>No lo ha pedido nadie todavía.</p></div>
+      <h3>{d}</h3>
       <fieldset aria-disabled={ocupado}><button className="boton hueco" type="button" aria-label={`Pedir «${d}»`} onClick={() => dentro ? haz(() => propone(d)) : ponDice(entra('pedirlo'))}>Pedirlo</button></fieldset>
       <p role="status" className={css.dice}>{dice}</p>
     </li>
@@ -90,7 +90,7 @@ function Pedir({ propone }) {
   }
   return (
     <form className={css.pedir} noValidate onSubmit={manda}>
-      <label htmlFor="falta">Un concurso para…</label>
+      <label htmlFor="falta">¿Falta alguno? Un concurso para…</label>
       <input id="falta" type="text" value={texto} placeholder="el himno" autoComplete="off" aria-describedby="falta-dice" onChange={e => { ponTexto(e.target.value); ponMal('') }} />
       <button className="boton" disabled={ocupado}>Pedirlo</button>
       <p id="falta-dice" role="status" className={mal ? 'mal' : ''}>{mal || 'Sale con tu arroba. Cuenta como una de tus tres ideas del día.'}</p>

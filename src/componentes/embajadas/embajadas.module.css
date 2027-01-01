@@ -1,10 +1,8 @@
 .pagina{padding-bottom:var(--sep-5)}
-.entrada{max-width:var(--renglon);padding:var(--sep-1) var(--lado) 0;font-size:var(--t-entrada);line-height:1.35}
-.vuelve{padding:var(--sep-4) var(--lado) 0;font-size:var(--t-lectura)}
-.vuelve a{display:inline-flex;align-items:center;min-height:var(--toque)}
+.vuelve{display:inline-flex;align-items:center;min-height:var(--toque)}
 
 /* Todas: una placa por embajada y, debajo, quién abre la puerta */
-.placas{list-style:none;margin:0;padding:var(--sep-3) var(--lado) 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--sep-4) var(--sep-3)}
+.placas{list-style:none;margin:0;padding:0 var(--lado);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--sep-4) var(--sep-3)}
 .placas>li{display:grid}
 .placas>li:not(.siguiente)>a{display:grid;grid-template-rows:1fr auto;gap:12px;text-decoration:none}
 .puerta{display:flex;gap:12px;align-items:center;min-height:52px}
@@ -12,15 +10,12 @@
 .puerta b{display:block;font-size:var(--t-lectura);line-height:1.2;overflow-wrap:anywhere}
 .placas a:hover .puerta b{text-decoration:underline;text-underline-offset:3px}
 /* El hueco de la que viene, como en el álbum de Fundadores */
-.placas>.siguiente{align-content:center;justify-items:center;gap:12px;padding:var(--sep-3) var(--sep-2);border:var(--trazo) dashed var(--linea);border-radius:12px;text-align:center}
+.placas>.siguiente{align-content:center;justify-items:center;gap:12px;padding:var(--sep-3) var(--sep-2);border:var(--trazo) dashed var(--linea);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);text-align:center}
 .siguiente h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05}
 
-/* Una: la placa arriba, y debajo el libro de la embajada y quién vive allí */
-.una>*{max-width:var(--tope-papel);margin-inline:max(var(--lado),(100% - var(--tope-papel))/2)}
-.una{padding-top:var(--sep-3)}
-.una>.vuelve{padding-inline:0}
-.cuenta{margin-top:var(--sep-2);text-align:center}
-.dentro{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sep-3);align-items:start;margin-top:var(--sep-3)}
+/* Una: a un lado, la placa y quién vive allí, y al otro, el libro de la embajada. Suben hasta pisar la cabecera */
+.dentro{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--sep-3);align-items:start;padding:0 var(--lado)}
+.dentro>div{display:grid;gap:var(--sep-3)}
 .libro{--orla:var(--orla-fina);display:grid;gap:var(--sep-4)}
 .libro h2,.vecinos h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05;text-wrap:balance}
 .frente{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px var(--sep-2);align-items:center;margin-top:var(--sep-1)}
@@ -36,7 +31,9 @@
 .historia p{font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
 
 .vecinos{padding:var(--sep-2)}
-.sola{margin-top:var(--sep-3)}
+/* Es una tarjeta, y no pisa la cabecera: va a la altura del pie de la placa */
+.dentro .sola{--fondo:var(--amarillo);align-self:end}
+.sola :global(.boton:not(.hueco)){background:var(--tinta);color:var(--blanco)}
 .sola p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura)}
 .vecinos ul{list-style:none;margin:var(--sep-2) 0 0;padding:0;display:grid;gap:12px}
 .vecinos li a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;align-items:center;min-height:52px;text-decoration:none}
@@ -45,7 +42,7 @@
 .vecinos li span span{font-size:var(--t-nota)}
 .vecinos li a:hover b{text-decoration:underline;text-underline-offset:3px}
 .tuya b{width:fit-content;padding:0 .25em;margin-left:-.25em;background:var(--amarillo)}
-.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:var(--sep-2)}
 
 /* Recién abierta, en la portada y en el pasaporte */
 .has{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:var(--sep-2);margin:var(--sep-1) 0 var(--sep-2)}

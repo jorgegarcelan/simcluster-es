@@ -4,10 +4,13 @@ import { enLargo } from '../../lib/comun/embajadas.js'
 import { aQuien, avisaSinSellar, buscaGente, cuentaDerbi, cuentaProvincia, num } from '../../lib/comun/panel.js'
 import { cartel, provincia } from '../../lib/comun/provincia.js'
 import { PROVINCIAS, rutaDe } from '../../lib/comun/provincias.js'
+import { inclina } from '../comun/inclina.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Icono } from '../diseno/Icono.jsx'
 import { mide } from '../diseno/mide.js'
+import { Relieve } from '../mapa/Relieve.jsx'
 import { Silueta } from '../mapa/Silueta.jsx'
 import { Barrita, Linea, Tarjeta, Va } from '../panel/piezas.jsx'
 import panel from '../panel/panel.module.css'
@@ -29,9 +32,8 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
   </Tarjeta>
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <section className={`${css.frente} ${n ? '' : css.sin} ${mia ? css.mia : ''}`} aria-labelledby="nombre">
-        <div>
-          <h1 id="nombre" style={{ '--mide': Math.max(...nombre.split(' ').map(mide)) }}>{nombre}</h1>
+      <Cabecera titulo={<div className={css.frente}>
+          <h1 style={{ '--mide': Math.max(...nombre.split(' ').map(mide)) }}>{nombre}</h1>
           <p className={css.real}>{largo !== nombre && `${largo}. `}{frase}</p>
           {estreno?.t && <p className={css.estreno}>{!estreno.g ? 'Se estrenó' : soy(estreno.g) ? 'La estrenaste tú' : <>La estrenó <Va a={estreno.g.ver}>@{estreno.g.a}</Va></>} el {enLargo(estreno.t)}.</p>}
           {n ? <dl>
@@ -44,10 +46,8 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
             <Va a={n ? cuentaProvincia(p, d, mia) : buscaGente(p, !!estreno)} className={`boton ${g === null ? 'hueco' : ''}`}>{!n ? `Buscar a alguien de ${largo}` : mia ? 'Pedir refuerzos en X' : 'Contarlo en X'}</Va>
             {g && muda}
           </p>
-        </div>
-        <Silueta p={p} className={css.silueta} />
-      </section>
-      {!n ? <div className={css.dos}>
+        </div>} dibujo={<div className={css.forma} {...inclina}>{n ? <Relieve p={p} /> : <Silueta p={p} className={css.sin} />}</div>} />
+      {!n ? <div className={`${panel.tablero} ${css.dos}`}>
         <Tarjeta id="encuentras" icono="gente" titulo="Lo que te encuentras al llegar">
           <ul className={panel.plazas}>
             <li><Icono de="sube" /><div><h3>El último puesto</h3><p>Solo se puede subir.</p></div></li>
@@ -56,7 +56,7 @@ export function Provincia({ p, gente, hay, total, estreno, ahora }) {
           </ul>
         </Tarjeta>
         {alLado}
-      </div> : <div className={`${css.columnas} ${n > CABEN ? css.muchas : ''}`}>
+      </div> : <div className={`${panel.tablero} ${css.columnas} ${n > CABEN ? css.muchas : ''}`}>
         <Tarjeta id="censo" icono="gente" titulo="Quién vive aquí" dice={`${num(n)} de ${num(total)}`}>
           <ul className={css.censo}>
             {gente.map(x => <li key={x.a} className={soy(x) ? css.tuya : ''}><Va a={x.ver}><Retrato de={x} width="48" height="60" loading="lazy" /><span><b>@{x.a}</b><span>{x.k ?? 'Sin cargo todavía'}</span></span></Va></li>)}

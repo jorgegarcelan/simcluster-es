@@ -1,0 +1,10 @@
+/* La laca negra, con la luz de arriba, y el dorado */
+.laca{stop-color:var(--tinta)}
+.canto{stop-color:color-mix(in srgb,var(--tinta) 78%,var(--blanco))}
+.brillo{stop-color:color-mix(in srgb,var(--tinta) 22%,var(--blanco))}
+.oro{stop-color:var(--oro)}
+.reflejo{stop-color:color-mix(in srgb,var(--oro) 30%,var(--blanco))}
+.bronce{stop-color:color-mix(in srgb,var(--oro) 48%,var(--sepia))}
+.raja{fill:none;stroke:var(--sepia);stroke-width:1.2}
+.ojo{fill:var(--sepia)}
+.cae{fill:var(--sepia);opacity:.34;filter:blur(5px)}

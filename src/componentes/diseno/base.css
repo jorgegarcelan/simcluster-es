@@ -1,10 +1,16 @@
 /* Lo que es igual en toda la web: letras, campos, botones, enlaces y los dos fondos. Lo de una sola página va en su CSS Module */
 *{box-sizing:border-box;min-width:0}
+/* La barra se queda arriba al bajar: lo que se busca con un enlace para por debajo de ella */
+@media screen and (min-height:480.02px){html{scroll-padding-top:calc(var(--barra) + 12px)}}
 /* En el móvil, las secciones de la barra flotan abajo. El pie deja ese sitio al final, para que no tapen nada */
-@media screen and (max-width:860px){:root{--abajo:64px}html{scroll-padding-bottom:var(--abajo)}}
+@media screen and (max-width:860px){:root{--abajo:64px;--barra:62px}html{scroll-padding-bottom:var(--abajo)}}
 /* Con el dedo hace falta más sitio que con el ratón. Y en un campo, letra de 16 px: con menos, el iPhone amplía la página al escribir */
 @media (max-width:860px),(pointer:coarse){:root{--toque:44px;--boton:44px;--radio-boton:22px}:is(input,select,textarea){font-size:max(16px,var(--t-texto))}}
-body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--papel);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
+/* Donde se sabe, la esquina de una tarjeta entra en curva poco a poco, sin que se note dónde acaba la recta. A igual radio se ve más cerrada, así que lleva más */
+@supports (corner-shape:squircle){:root{--esquina:squircle;--radio-tarjeta:26px;--radio-marco:48px}}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--claro);color:var(--tinta);font:var(--t-texto)/1.45 var(--letra-texto);color-scheme:light;overflow-x:clip}
+/* En columna y no en rejilla: en una rejilla, lo que se queda pegado no sale de su fila, y la barra se iría con ella */
+body>main{flex:1 0 auto}
 h1,h2{font-family:var(--letra-titular);font-weight:400;letter-spacing:-.02em;margin:0}
 h3{margin:0}
 p{margin:0;text-wrap:pretty}
@@ -59,20 +65,18 @@ dialog::backdrop{background:var(--velo)}
 /* Solo para quien usa un lector de pantalla */
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* La mesa es verde, con los dos signos de la bandera muy tenues, y encima hay papeles. Si es la página entera, la pinta el body, para que pasen también por debajo del título */
-.mesa{--fondo:var(--verde);--texto:var(--blanco);background:var(--fondo) url(./signos.svg) 50% 0;color:var(--texto)}
+/* La mesa es clara y encima hay papeles. Detrás va la tela de Tela.jsx, así que la pinta el body */
+.mesa{--fondo:var(--claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto)}
 main.mesa{background:none}
-body:has(>main.mesa){background:var(--verde) url(./signos.svg) 50% 0}
-/* En la portada solo lo es una parte, y se pinta por detrás de Signos.jsx */
-main:not(.mesa)>.mesa{position:relative;background:none}
-main:not(.mesa)>.mesa::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--fondo) url(./signos.svg) 50% 0}
-.hoja{--fondo:var(--papel-claro);--texto:var(--tinta);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
+/* Lo oscuro: la cabecera de cada página, la portada, el pie y el mapa */
+.noche{--fondo:var(--noche);--texto:var(--blanco);background:var(--fondo);color:var(--texto)}
+.hoja{--fondo:var(--papel-claro);--texto:var(--tinta);border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:var(--fondo);color:var(--texto);box-shadow:var(--sombra-hoja)}
 
 .gotica{font-family:var(--letra-gotica);font-weight:400;letter-spacing:0}
 .libro{font-family:var(--letra-libro)}
 .lapiz{font-family:var(--letra-lapiz);color:var(--lapiz)}
-/* El tampón, con la tinta de los sellos del pasaporte. Dónde cae lo dice cada página */
-.tampon{padding:12px 16px;border:2px solid;outline:1px solid;outline-offset:-8px;color:var(--boli);mix-blend-mode:multiply;rotate:-6deg;font:400 min(var(--t-titulo-3),4.4cqw)/1.05 var(--letra-lisa);letter-spacing:-.02em;text-transform:uppercase}
+/* El tampón, con la tinta de los sellos del pasaporte, que no entra igual en todo el papel. Dónde cae lo dice cada página */
+.tampon{padding:12px 16px;border:3px solid;border-radius:6px;outline:1px solid;outline-offset:-8px;mask:url(tinta.svg);color:var(--boli);mix-blend-mode:multiply;rotate:-6deg;font:400 min(var(--t-titulo-3),4.4cqw)/1.05 var(--letra-lisa);letter-spacing:-.02em;text-transform:uppercase}
 
 /* Lo que se escribe a pluma aparece de izquierda a derecha al llegar a la vista. Sin JavaScript, con menos movimiento o impreso, ya está escrito */
 @media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){

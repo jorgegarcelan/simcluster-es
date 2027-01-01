@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ARTICULOS, enFrase, NUEVO, seEnmienda } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import panel from '../panel/panel.module.css'
 import { Tarjeta } from '../panel/piezas.jsx'
@@ -39,7 +40,7 @@ export function Ideas() {
   const cuantasFirmas = todo?.ideas.reduce((n, i) => n + i.firmas, 0)
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Ideas para el país</h1><p>{todo?.ideas.length > 1 && `${todo.ideas.length} ideas, con ${firmas(cuantasFirmas)}`}</p></div>
+      <Cabecera de="participa" titulo="Ideas para el país" dice={todo?.ideas.length > 1 && `${todo.ideas.length} ideas, con ${firmas(cuantasFirmas)}` || ' '} />
       <div className={css.cuerpo}>
         {g !== undefined && (dentro ? <Proponer key={etapa} yo={g} para={etapa === 'otra' ? '' : etapa === 'enmiendas' ? `articulo:${NUEVO}` : etapa} propone={propone} /> : <section className={`${panel.tarjeta} ${css.entra}`} aria-labelledby="falta">
           <h2 id="falta">¿Qué le falta al país?</h2>
@@ -59,7 +60,7 @@ export function Ideas() {
           </div>}
           <p role="status" className={css.estado}>{falla ? 'No se han podido cargar las ideas.' : !todo ? 'Cargando las ideas…' : !l.length ? articulo ? suyo ? 'Nadie ha presentado una enmienda a este artículo todavía.' : 'Nadie ha propuesto un artículo todavía.' : etapa === 'enmiendas' ? 'Nadie ha presentado una enmienda todavía.' : etapa ? 'Nadie ha propuesto nada para esta etapa todavía.' : 'Nadie ha propuesto nada todavía.' : ''}</p>
           {falla && <button className="enlace" type="button" onClick={pide}>Probar otra vez</button>}
-          <ul className={css.ideas}>{l.map(i => <Idea key={i.id} i={i} yo={dentro ? g.a : null} firma={firma} retira={retira} />)}</ul>
+          {l.length > 0 && <ul className={`${panel.tablero} ${css.ideas}`}>{l.map((i, n) => <Idea key={i.id} i={i} grande={!n && orden === 'firmas' && i.firmas > 0 && l.length > 1} yo={dentro ? g.a : null} firma={firma} retira={retira} />)}</ul>}
         </section>
       </div>
     </main>

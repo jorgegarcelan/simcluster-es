@@ -14,8 +14,19 @@ export const TEXTOS = {
     'El spanglish es un patrimonio cultural que será objeto de especial respeto y protección.',
   ] },
   bandera: { anexo: 'tela', dice: [
-    'La bandera de la República está formada por dos franjas horizontales, roja y verde, de igual anchura. La roja lleva un menos, y quita. La verde lleva un más, y añade.',
+    'La bandera de la República viene de un diff de git, que enseña en rojo la línea que se quita y en verde la que entra en su sitio.',
+    'Está formada por dos franjas horizontales, roja y verde, de igual anchura. La roja lleva un menos, y quita. La verde lleva un más, y añade.',
     'Ondeará en los edificios públicos en cuanto los haya.',
+  ] },
+  escudo: { anexo: 'blason', dice: [
+    'El escudo de la República lleva en su campo un cluster de siete nodos, todos enlazados.',
+    'Al timbre, corona mural, que es de ciudad y no de rey.',
+    'Lo sostienen dos llaves de programar, donde otros ponen columnas.',
+  ] },
+  marca: { anexo: 'tintas', dice: [
+    <>Son marca de la República su nombre, su bandera, su escudo, sus colores y la letra Buril, como constan en <Link href="/marca">su página</Link>.</>,
+    'Toda persona podrá usarlos sin pedir permiso, siempre que no los estire.',
+    'Quien los use no se hará pasar por un Gobierno de verdad.',
   ] },
   capital: { anexo: 'postal', dice: [
     'La capital del Estado es localhost.',
@@ -73,7 +84,7 @@ export const TEXTOS = {
     { falta: 'Para aprobar una harán falta tantas firmas como diga una enmienda.' },
   ] },
   intocable: { anexo: 'letra', dice: [
-    'No podrá iniciarse la reforma de la bandera, del mapa ni de la letra de los titulares.',
+    'No podrá iniciarse la reforma de la bandera, del escudo, del mapa ni de la letra de los titulares.',
   ] },
 }
 

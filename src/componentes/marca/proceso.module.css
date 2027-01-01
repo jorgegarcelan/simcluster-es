@@ -1,24 +1,20 @@
 .proceso{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 /* La mesa de quien dibuja la letra: las pautas y, encima, el trazo */
-.plano{position:relative;overflow:clip;min-height:min(46vw,680px);border-right:1px solid var(--linea);background:var(--papel)}
+.plano{position:relative;overflow:clip;min-height:min(36vw,560px);background:radial-gradient(70% 90% at 62% 12%,color-mix(in srgb,var(--verde) 42%,var(--noche)),var(--noche))}
 .plano svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.plano :is(path,circle){vector-effect:non-scaling-stroke}
+.plano :is(.pauta,.letra,.antes,.tirador,.punto,.eje,.circulo){vector-effect:non-scaling-stroke}
 .pauta{fill:none;stroke:var(--linea);stroke-width:1px}
-.letra{fill:var(--tinta);stroke:var(--tinta);stroke-width:1.5px}
-.antes{fill:none;stroke:var(--tinta);stroke-width:1.5px;stroke-dasharray:2 5;stroke-linecap:round}
-.tirador{fill:none;stroke:var(--rojo);stroke-width:1.5px}
-.punto{fill:none;stroke:var(--rojo);stroke-width:7px;stroke-linecap:round}
+.letra{fill:var(--papel-claro);stroke:var(--papel-claro);stroke-width:1.5px}
+.antes{fill:none;stroke:var(--papel-claro);stroke-width:1.5px;stroke-dasharray:2 5;stroke-linecap:round}
+.tirador{fill:none;stroke:var(--oro);stroke-width:1.5px}
+.punto{fill:none;stroke:var(--oro);stroke-width:7px;stroke-linecap:round}
 .eje,.circulo{fill:none;stroke:var(--rojo);stroke-width:2.5px;stroke-linecap:round}
 .circulo{fill:var(--rojo);fill-opacity:.14}
-.raya{fill:var(--papel)}
-.plano text{fill:var(--tinta);font-size:1000px}
-.mango{fill:var(--piel)}
-.anilla{fill:var(--oro)}
-.acero{fill:var(--lapiz)}
-.filo{fill:var(--papel-claro);stroke:var(--lapiz);stroke-width:1.5px}
-.medida{position:absolute;left:calc(var(--sep-2) - 4px);bottom:12px;padding:0 4px;background:var(--papel);font-weight:700;font-variant-numeric:tabular-nums}
+.raya{fill:var(--noche)}
+.plano text{fill:var(--papel-claro);font-size:1000px}
+.medida{position:absolute;left:calc(var(--sep-2) - 4px);bottom:12px;padding:0 4px;font-weight:700;font-variant-numeric:tabular-nums}
 
-.mandos{display:flex;flex-direction:column;padding:var(--sep-2)}
+.mandos{display:flex;flex-direction:column;padding:var(--sep-3)}
 .mandos ol{list-style:none;margin:0;padding:0}
 .mandos li{border-bottom:1px solid var(--linea)}
 .mandos li button{display:block;width:100%;min-height:var(--toque);padding:8px 0;border:0;background:none;color:inherit;text-align:left;font:400 var(--t-titulo-3)/1.1 var(--letra-lisa);letter-spacing:-.02em;cursor:pointer;opacity:.72}
@@ -33,7 +29,7 @@
 
 @media(max-width:860px){
   .proceso{grid-template-columns:minmax(0,1fr)}
-  .plano{min-height:0;aspect-ratio:5/4;border-right:0;border-bottom:1px solid var(--linea)}
+  .plano{min-height:0;aspect-ratio:5/4}
   /* Solo el paso en el que va, para que el dibujo y los mandos se vean a la vez */
   .mandos li:not(.este){display:none}
   .mandos li{border:0}

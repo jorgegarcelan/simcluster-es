@@ -46,16 +46,16 @@ function Visado({ v }) {
   if (v.que === 'constitucion') return (
     <svg className={`${css.sello} ${css.constitucion}`} viewBox="0 0 200 200" role="img" aria-label="Ha firmado la Constitución">
       <defs><path id={aro} d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1 -152 0" /></defs>
-      <g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="97" strokeWidth="3.5" /><circle cx="100" cy="100" r="66" strokeWidth="2" /><circle cx="100" cy="100" r="61" strokeWidth="5" strokeDasharray="1.6 4.8" /></g>
-      <Escudo x="51" y="50" width="98" height="98" hueco="var(--papel-claro)" />
-      <text fill="currentColor"><textPath href={`#${aro}`} textLength="466">Ha firmado la Constitución •</textPath></text>
+      <g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="97" strokeWidth="3.5" /><circle cx="100" cy="100" r="64" strokeWidth="5" strokeDasharray="1.6 4.8" /><circle cx="100" cy="100" r="57" fill="currentColor" stroke="none" /></g>
+      <Escudo x="53" y="52" width="94" height="94" color="var(--papel-claro)" hueco="var(--rojo-oscuro)" />
+      <text fill="currentColor"><textPath href={`#${aro}`} textLength="466">Ha firmado la Constitución ★</textPath></text>
     </svg>
   )
   if (v.que === 'gana') return <div className={css.gana}><Lacre className={css.lacre} /><p>Ha ganado <Grande>{v.dice}</Grande> {v.de}</p></div>
   const cuando = v.t && <time dateTime={v.t}>{fecha.format(new Date(v.t))}</time>
   const sello = <p className={`${css.sello} ${css[v.que]}`}>{{
     // Como el de la aduana: el escudo, por dónde, una flecha que entra y la fecha
-    entrada: () => <><Escudo hueco="var(--papel-claro)" /><span>{v.e || v.p && v.p !== FUERA ? 'Entrada por' : 'Entrada'}</span> <svg className={css.flecha} viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10H15M10 5L15 10L10 15M13 1H23V19H13" /></svg>{v.e ? <Pais e={v.e} /> : <Grande>{v.p && v.p !== FUERA ? sitio(v.p) : 'de fuera'}</Grande>} {cuando}</>,
+    entrada: () => <><span className={css.banda}><Escudo hueco="var(--boli)" />{v.e || v.p && v.p !== FUERA ? 'Entrada por' : 'Entrada'}<svg className={css.flecha} viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10H15M10 5L15 10L10 15M13 1H23V19H13" /></svg></span> {v.e ? <Pais e={v.e} /> : <Grande>{v.p && v.p !== FUERA ? sitio(v.p) : 'de fuera'}</Grande>} {cuando}</>,
     embajada: () => <><span>{v.suya ? 'Abre la embajada en' : 'Al frente de la embajada en'}</span> <Pais e={v.e} /></>,
     abrio: () => <><span>Inauguró la embajada en</span> <Pais e={v.e} /> {cuando}</>,
     voto: () => <><svg className={css.casilla} viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 1.5H22.5V22.5H1.5ZM6 6L18 18M18 6L6 18" /></svg><span><b>Ha votado</b> {v.de}</span></>,

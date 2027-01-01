@@ -1,0 +1,88 @@
+/* El buzón es la tarjeta amarilla de la página, y la única que es un objeto: una caja de chapa pintada, abierta por delante, con las cartas de pie dentro. El labio las tapa por abajo */
+.buzon{--chapa:linear-gradient(var(--amarillo-claro),var(--amarillo));--canto:color-mix(in srgb,var(--sepia) 26%,var(--amarillo));position:relative;display:flex;flex-direction:column;border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--amarillo);color:var(--tinta);overflow:clip;container-type:inline-size}
+.frente{position:relative;padding:20px var(--sep-3) 16px;background:var(--chapa);overflow:clip}
+.frente>:is(h2,p){position:relative}
+.frente h2{font-size:var(--t-titulo-1);line-height:1}
+.frente p{margin-top:8px;font-weight:600}
+/* El escudo va estampado en la chapa: del mismo amarillo, con su canto */
+.escudo{position:absolute;right:12px;top:-20px;width:150px;color:color-mix(in srgb,var(--sepia) 8%,var(--amarillo))}
+
+/* Dentro está oscuro, y la luz entra por arriba */
+.hueco{flex:1;display:flex;flex-direction:column;justify-content:end;min-height:200px;margin:0 12px;padding:20px 8px 0;border-radius:12px 12px 0 0;background:linear-gradient(var(--noche),color-mix(in srgb,var(--noche) 78%,var(--sepia)));box-shadow:0 0 0 2px var(--canto),inset 0 12px 20px -8px var(--noche)}
+.hueco ul{list-style:none;margin:0;padding:0}
+/* Las de atrás se ven un poco más pequeñas. El papel de cada sobre sigue por detrás del siguiente */
+.hueco li{position:relative;margin:0 calc(var(--detras)*4px)}
+.hueco button{position:relative;isolation:isolate;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;min-height:64px;padding:8px 12px 8px 16px;border:0;background:none;color:inherit;font:inherit;line-height:1.3;text-align:left;cursor:pointer;transition:translate .3s var(--curva-vuelta)}
+.hueco button::before{content:"";position:absolute;inset:0 0 -24px;border-radius:3px 3px 0 0;background:linear-gradient(100deg,var(--blanco),var(--papel-claro) 40%,color-mix(in srgb,var(--papel) 88%,var(--sepia)));box-shadow:0 -1px 0 var(--blanco),0 -4px 12px -2px color-mix(in srgb,var(--noche) 55%,transparent)}
+.hueco li:nth-child(odd) button::before{rotate:-.35deg}
+.hueco li:nth-child(3n+2) button::before{rotate:.3deg}
+.hueco button>*{position:relative}
+.hueco button:is(:hover,:focus-visible){translate:0 -12px}
+.hueco button:focus-visible{outline-offset:-4px}
+.hueco button>span>span:first-child{display:block;font-size:var(--t-nota)}
+.hueco b{font-weight:400;overflow-wrap:anywhere}
+.hueco .nueva b{font-weight:700}
+.hueco img{display:block;width:36px;height:24px;border-radius:2px;background:none}
+/* Una ya abierta: por arriba le asoma el forro, y el papel está más tomado */
+.hueco button:not(.nueva){padding-top:16px}
+.hueco button:not(.nueva)::before{top:8px;background:linear-gradient(100deg,var(--papel),color-mix(in srgb,var(--papel) 82%,var(--sepia)));box-shadow:0 -1px 0 color-mix(in srgb,var(--sepia) 30%,var(--papel))}
+.hueco button:not(.nueva)::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:20px;border-radius:3px 3px 0 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--boli) 46%,var(--papel)) 0 2px,color-mix(in srgb,var(--boli) 14%,var(--papel)) 2px 6px)}
+.hueco :is(time,em){font:700 var(--t-nota)/1 var(--letra-maquina);white-space:nowrap}
+.hueco time{display:grid;place-items:center end;color:var(--tinta);filter:url(#tinta-1)}
+.hueco time svg{grid-area:1/1;display:block;width:104px;height:52px;fill:none;stroke:color-mix(in srgb,var(--tinta) 60%,transparent);stroke-width:1.2}
+/* La fecha, dentro del aro: el día y, debajo, el mes */
+.hueco time span{grid-area:1/1;width:52px;padding-inline:8px;text-align:center;white-space:normal}
+.hueco em{padding:8px 12px;border:2px solid currentColor;border-radius:4px;color:var(--boli);font-style:normal;text-transform:uppercase;rotate:-4deg;filter:url(#tinta-1)}
+
+/* El labio, por delante de las cartas, con la placa de quién vive aquí */
+.labio{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px var(--sep-2);min-height:72px;padding:12px var(--sep-3);background:var(--chapa);box-shadow:0 -1px 0 var(--amarillo-claro),0 -2px 0 var(--canto),0 -8px 16px -4px color-mix(in srgb,var(--noche) 70%,transparent)}
+.labio>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sep-2)}
+.labio a{display:flex;align-items:center}
+.placa{max-width:100%;padding:8px 12px;border-radius:4px;background:linear-gradient(118deg,color-mix(in srgb,var(--blanco) 60%,transparent) 30%,transparent 31%),var(--papel);box-shadow:0 0 0 1px var(--canto),inset 0 1px 3px color-mix(in srgb,var(--sepia) 50%,transparent);font:var(--t-nota)/1.3 var(--letra-maquina);overflow-wrap:anywhere}
+
+/* La carta abierta, encima de todo, con el sobre del que sale */
+.buzon .carta{width:min(620px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;background:none;color:var(--tinta);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.carta::backdrop{background:var(--velo)}
+.salida{font:400 min(calc(var(--t-nota)*.85),2.6vw)/1.35 var(--letra-texto)}
+.papel{--fondo:var(--papel-claro);--texto:var(--tinta);display:flex;flex-direction:column;gap:16px;min-height:min(440px,60dvh);padding:var(--sep-4) var(--sep-4) calc(var(--sep-4) + 8px);background:var(--fondo);color:var(--texto);font-size:var(--t-texto)}
+.papel:focus{outline:none}
+.papel header{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:16px;border-bottom:var(--trazo) solid var(--tinta);font-size:var(--t-nota);line-height:1.35}
+.papel header svg{width:44px;color:var(--rojo)}
+.papel header b{display:block;font:400 var(--t-texto)/1.2 var(--letra-lisa);letter-spacing:-.02em}
+.para{font-size:var(--t-nota)}
+.papel h2{margin-top:auto;font-size:var(--t-titulo-1);line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}
+.papel :global(.libro){max-width:var(--renglon);font-size:var(--t-entrada);line-height:1.5;overflow-wrap:anywhere}
+.papel blockquote{margin:0;font-size:var(--t-titulo-3)}
+.papel .mas{width:fit-content;padding:0 8px;background:var(--amarillo);font-weight:700}
+.papel .gente{display:flex;flex-wrap:wrap;gap:8px}
+.papel .gente li{display:flex;align-items:center;gap:12px;border:0;line-height:1.3}
+.gente img{display:block;flex:none;width:40px;height:50px;border-radius:var(--radio);object-fit:cover;background:var(--blanco)}
+.cierre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-top:auto;padding-top:var(--sep-3)}
+.tampon{margin-left:auto;padding:8px 16px;border:2px solid currentColor;border-radius:4px;color:var(--boli);font:700 var(--t-nota)/1.3 var(--letra-maquina);text-align:center;rotate:-5deg;filter:url(#tinta-1)}
+.tampon b{display:block;font-size:var(--t-lectura)}
+/* Una postal va sin sobre, con sus dos caras */
+.postal{padding:12px 4px 0}
+.postal:focus{outline:none}
+.contesta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.contesta :global(.hueco){--fondo:var(--blanco);border-color:transparent;background:var(--blanco);color:var(--tinta)}
+.mandos{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 0 4px}
+.mandos button{--fondo:var(--blanco);border-color:transparent;background:var(--blanco);color:var(--tinta)}
+.mandos svg{width:16px;height:16px;margin-left:8px;stroke-width:2.4}
+
+@media (prefers-reduced-motion:no-preference){
+  .salida>:nth-child(2),.postal{animation:sale .6s var(--curva-vuelta)}
+}
+@keyframes sale{0%{translate:0 180px}}
+@media (prefers-reduced-motion:reduce){.hueco button{transition:none}}
+@media(max-width:860px){
+  .frente,.labio{padding-inline:16px}
+  .hueco{margin-inline:8px;padding-inline:4px}
+  .hueco button{padding-left:12px}
+  /* Del matasellos queda el aro: las ondas le quitan el sitio al asunto */
+  .hueco time{width:52px;overflow:clip}
+  .hueco time svg{margin-left:-52px}
+  .papel{padding:20px 16px}
+  .papel header{grid-template-columns:36px minmax(0,1fr)}
+  .papel header svg{width:36px}
+  .papel header time{grid-column:2}
+}

@@ -1,16 +1,16 @@
-/* Una chapa atornillada por las cuatro esquinas */
-.placa{--fondo:var(--rojo-oscuro);--texto:var(--papel);--tornillo:radial-gradient(circle,var(--papel) 5px,transparent 5.5px);container-type:inline-size;position:relative;display:grid;align-content:center;justify-items:center;padding:36px 28px;border-radius:12px;background:var(--tornillo) 8px 8px/16px 16px no-repeat,var(--tornillo) calc(100% - 8px) 8px/16px 16px no-repeat,var(--tornillo) 8px calc(100% - 8px)/16px 16px no-repeat,var(--tornillo) calc(100% - 8px) calc(100% - 8px)/16px 16px no-repeat,var(--fondo);color:var(--texto);box-shadow:var(--sombra-documento);text-align:center}
-.placa::before{content:"";position:absolute;inset:28px 12px;border:solid currentColor;border-width:0 1px}
-.placa::after{content:"";position:absolute;inset:12px 28px;border:solid currentColor;border-width:1px 0}
-.placa>svg{width:max(64px,11cqw)}
-.placa :is(h1,h2,h3){display:grid;justify-items:center;gap:4px;margin-top:8px;font:700 max(var(--t-texto),2.2cqw)/1.2 var(--letra-texto);letter-spacing:0}
-/* El nombre va en las líneas que haga falta, y la palabra más ancha dice a qué tamaño */
-.placa b{font:400 min(var(--crece,13cqw),92cqw/var(--mide))/1 var(--letra-titular);letter-spacing:-.02em;text-wrap:balance}
-.placa p{margin-top:12px;font-size:max(var(--t-nota),1.8cqw);font-weight:700}
-.larga{--crece:7.6cqw}
-@media(max-width:860px){.placa{--crece:19cqw}.larga{--crece:12cqw}}
+/* Una chapa de latón esmaltada, con un tornillo en cada esquina. Todo se mide en partes de su ancho, igual que en chapa.js, para que nada salte cuando llega el relieve */
+.placa{container-type:inline-size}
+.chapa{--fondo:var(--rojo-oscuro);--texto:var(--papel);position:relative;aspect-ratio:16/10;border-radius:3.4cqw;background:var(--fondo);color:var(--texto);box-shadow:0 1px 0 color-mix(in srgb,var(--oro) 45%,var(--sepia)),0 2px 0 color-mix(in srgb,var(--oro) 30%,var(--sepia)),var(--sombra-documento);overflow:clip}
+.chapa>svg,.chapa b{color:var(--oro)}
+.chapa>svg{position:absolute;top:6.8cqw;left:42cqw;width:16cqw}
+.chapa :is(h1,h2,h3){display:contents;letter-spacing:0}
+.chapa :is(h1,h2,h3)>span,.chapa p{position:absolute;z-index:1;inset:24.4cqw 6cqw auto;font:700 max(var(--t-nota),2.5cqw)/1.2 var(--letra-texto);text-align:center}
+.chapa p{inset:auto 11cqw 5.2cqw;font-size:max(var(--t-nota),2.2cqw)}
+.chapa b{position:absolute;inset:var(--medio) 0 auto;translate:0 -50%;font:400 var(--cuerpo)/.98 var(--letra-titular);letter-spacing:-.02em;text-align:center;white-space:nowrap}
+.chapa b span{display:block}
+.metal,.metal canvas{position:absolute;inset:0;width:100%;height:100%}
 
 /* La que nadie ha abierto todavía está dibujada a lápiz */
-.falta{--fondo:var(--papel-claro);--texto:var(--lapiz);background:var(--fondo);border:var(--trazo) dashed}
-.falta::before,.falta::after{content:none}
-.falta p{font:400 var(--t-titulo-3)/1.2 var(--letra-lapiz)}
+.falta .chapa{--fondo:var(--papel-claro);--texto:var(--lapiz);border:var(--trazo) dashed;box-shadow:var(--sombra-hoja)}
+.falta :is(svg,b){color:inherit}
+.falta p{bottom:3.6cqw;font:400 var(--t-titulo-3)/1.2 var(--letra-lapiz)}

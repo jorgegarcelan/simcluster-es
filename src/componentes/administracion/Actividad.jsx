@@ -3,7 +3,7 @@ import { Tramos } from '../diseno/Tramos.jsx'
 import { Titulo } from './Cosa.jsx'
 import css from './panel.module.css'
 
-const FILAS = [['altas', 'Altas'], ['ideas', 'Ideas'], ['firmas', 'Firmas'], ['candidaturas', 'Candidaturas'], ['votos', 'Votos'], ['citas', 'Citaciones']]
+const FILAS = [['altas', 'Altas'], ['ideas', 'Ideas'], ['firmas', 'Firmas'], ['candidaturas', 'Candidaturas'], ['votos', 'Votos'], ['citas', 'Citaciones'], ['postales', 'Postales']]
 const dia = mas => { const f = new Intl.DateTimeFormat('es', { timeZone: 'UTC', day: 'numeric', ...mas }); return d => f.format(new Date(d)).replace(',', '') }, CORTO = dia({ month: 'short' }), LARGO = dia({ weekday: 'long', month: 'long' })
 
 // Cuánto ha llegado cada día. Cada fila tiene su escala, porque hay muchas más firmas que candidaturas. Al pasar por un día, o con las flechas, los números son los de ese día. dias y cifras: como los da inicio.js. filas: cuáles salen, [cuál, nombre]

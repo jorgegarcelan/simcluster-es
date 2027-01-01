@@ -1,7 +1,7 @@
-/* Como el panel, es una herramienta: fichas redondeadas y sin sombra */
+/* Como el panel, es una herramienta: un tablero con una casilla por persona */
 .deldia,.fichas li{--texto:var(--tinta);--fondo:var(--papel-claro);background:var(--fondo);color:var(--texto)}
-.deldia.tuya,.fichas .tuya{--fondo:var(--amarillo)}
-.deldia{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sep-3);align-items:center;padding:var(--sep-2);border-radius:calc(var(--radio-tarjeta) + 8px)}
+.deldia,.fichas .tuya{--fondo:var(--amarillo)}
+.deldia{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--sep-3);align-items:center;padding:var(--sep-2);border-radius:var(--radio-marco);corner-shape:var(--esquina)}
 .deldia img{width:80px;height:100px;border-radius:8px}
 .deldia h2{font:700 var(--t-texto)/1.2 var(--letra-texto);letter-spacing:0}
 .cargo{margin:8px 0;font:400 var(--t-titulo-2)/1.05 var(--letra-titular);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
@@ -12,20 +12,21 @@
 .busca input[type=search]{width:100%;padding-left:40px;border-radius:var(--radio-boton)}
 
 /* La arroba ocupa toda la ficha, y la provincia queda por encima para poder pulsarla */
-.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:12px}
-.fichas li{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px;border-radius:var(--radio-tarjeta)}
+.fichas{grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr))}
+.fichas li{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:16px var(--sep-2)}
 .fichas li:hover{--fondo:var(--blanco)}
 .fichas .tuya:hover{--fondo:var(--amarillo-claro)}
 .fichas img{width:56px;height:70px;border-radius:8px}
 .fichas h2{margin-bottom:4px;font:700 var(--t-texto)/1.25 var(--letra-texto);letter-spacing:0;overflow-wrap:anywhere}
 .fichas p{line-height:1.4;overflow-wrap:anywhere}
 .quien{text-decoration:none}
-.quien::after{content:'';position:absolute;inset:0;border-radius:var(--radio-tarjeta)}
+.quien::after{content:'';position:absolute;inset:0}
 .quien:focus-visible{outline:none}
 .quien:focus-visible::after{outline:3px solid var(--tinta);outline-offset:-4px}
 .casa a{position:relative}
 
 @media(max-width:860px){
+  .fichas li{padding:12px 16px}
   .deldia{grid-template-columns:auto minmax(0,1fr);gap:16px;padding:16px}
   .deldia>:last-child{grid-column:1/-1;justify-self:start}
   .cargo{font-size:var(--t-entrada);line-height:1.15}

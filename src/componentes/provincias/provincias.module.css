@@ -1,47 +1,47 @@
 /* Como el panel, es una herramienta: tarjetas redondeadas y sin sombra. Lo que es de una provincia lleva su forma */
 .silueta{display:block;fill:var(--verde);overflow:visible}
-.vacia .silueta,.sin .silueta{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:5 5}
+.vacia .silueta{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:5 5}
 .silueta path{vector-effect:non-scaling-stroke}
 
-/* Todas */
-.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.cartas a{--texto:var(--tinta);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;height:100%;min-height:76px;padding:12px 16px;border-radius:var(--radio-tarjeta);background:var(--papel-claro);color:var(--texto);text-decoration:none}
+/* Todas, en dos tableros: donde vive alguien, con su puesto, y las que están por estrenar, con la forma y el nombre */
+.cartas{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.vacias{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cartas a{--texto:var(--tinta);display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;height:100%;min-height:84px;padding:12px var(--sep-2);color:var(--texto);text-decoration:none}
+.cartas a:focus-visible{outline-offset:-4px}
 .cartas a:hover{background:var(--blanco)}
 .cartas .silueta{width:44px;height:52px}
 .cartas b{display:block;font:400 var(--t-lectura)/1.1 var(--letra-lisa);letter-spacing:-.02em;overflow-wrap:anywhere}
 .cartas span span{display:block;margin-top:4px;font-size:var(--t-nota);line-height:1.3}
 .cartas em{align-self:start;font:400 var(--t-lectura)/1.1 var(--letra-lisa)}
-.cartas a.vacia{--texto:var(--blanco);border:1px dashed color-mix(in srgb,var(--blanco) 60%,transparent);background:none}
-.cartas a.vacia:hover{background:var(--verde-oscuro)}
+.vacias a{grid-template-columns:32px minmax(0,1fr);min-height:60px}
+.vacias .silueta{width:32px;height:36px}
 .cartas a.mia{--texto:var(--tinta);background:var(--amarillo)}
 .cartas a.mia:hover{background:var(--amarillo-claro)}
 .cartas .mia .silueta{fill:var(--tinta)}
 
-/* Una. Arriba, su nombre y su forma; en amarillo, si es la tuya */
-.frente{--fondo:var(--verde-oscuro);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--sep-3);align-items:center;padding:var(--sep-3);border-radius:calc(var(--radio-tarjeta) + 8px);background:var(--fondo);color:var(--texto)}
-.frente>div{container-type:inline-size}
-.frente h1{font-family:var(--letra-versal);font-size:min(var(--t-titulo-1),100cqw/var(--mide));line-height:.95}
+/* Una: en la cabecera, su nombre y su forma en relieve, como en su cartel; a rayas, si no vive nadie */
+.frente{container-type:inline-size;padding:0 var(--lado)}
+.frente h1,.nombre{font-family:var(--letra-versal);font-size:min(calc(1.5*var(--t-titulo-1)),100cqw/var(--mide));line-height:.95;letter-spacing:-.03em}
 .frente .real{margin-top:12px;font-size:var(--t-entrada);line-height:1.3}
-.frente .estreno{margin-top:8px}
-.frente>.silueta{width:100%;height:clamp(140px,12.5vw,180px);fill:var(--papel)}
-.sin>.silueta{fill:none;stroke-width:3;stroke-dasharray:10 10}
-.frente dl{display:flex;flex-wrap:wrap;gap:12px var(--sep-3);margin:var(--sep-2) 0 0}
+.frente .estreno{margin-top:4px}
+.frente dl{display:flex;flex-wrap:wrap;gap:12px var(--sep-4);margin:var(--sep-3) 0 0}
 .frente dt{font-weight:700}
 .frente dd{margin:0;font:400 var(--t-titulo-2)/1 var(--letra-titular);letter-spacing:-.03em}
-.frente h2{margin:var(--sep-2) 0 8px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.1}
-.haceres{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--sep-2)}
-.frente.mia{--fondo:var(--amarillo);--texto:var(--tinta)}
-.mia>.silueta{fill:var(--tinta)}
-.mia.sin>.silueta{fill:none}
-.mia :global(.boton):not(:global(.hueco)){background:var(--tinta);color:var(--blanco)}
+.frente h2{margin:var(--sep-3) 0 4px;font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.1}
+.haceres{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--sep-3)}
+.forma{perspective:900px}
+.forma>svg{display:block;width:100%;height:clamp(220px,19vw,300px);transition:transform .3s ease-out}
+.forma .sin{fill:none;stroke:var(--amarillo);stroke-width:2;stroke-dasharray:8 8}
+.sin path{vector-effect:non-scaling-stroke}
 
 /* El censo en una columna y lo demás en otras dos. Con mucha gente, el censo va antes y a lo ancho */
-.columnas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.columnas>div{display:flex;flex-direction:column;gap:12px}
+.columnas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.columnas>div{display:flex;flex-direction:column}
+.columnas>div>*{box-shadow:0 -1px var(--raya)}
 .columnas>div>:last-child{flex:1}
 .muchas{grid-template-columns:repeat(2,minmax(0,1fr))}
 .muchas>:first-child{grid-column:1/-1}
-.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .censo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:0 var(--sep-2)}
 .censo a,.libre{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;min-height:62px;margin:0 -8px;padding:8px;border-radius:var(--radio);text-decoration:none}
 .censo a:hover{background:var(--blanco)}
@@ -68,12 +68,15 @@
   .columnas>:first-child{grid-column:1/-1}
 }
 @media(max-width:860px){
-  .frente,.columnas,.dos{grid-template-columns:minmax(0,1fr)}
-  .frente>.silueta{grid-row:1;height:140px}
+  .columnas,.dos{grid-template-columns:minmax(0,1fr)}
+  .forma .silueta{height:150px}
   .libre~.libre~.libre{display:none}
   .cartas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cartas a{grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start}
-  .cartas a>span{grid-area:2/1/3/3}
-  .cartas .silueta{width:44px;height:44px}
+  .cartas a{padding:12px}
+  .cartas:not(.vacias) a{grid-template-columns:minmax(0,1fr) auto;gap:8px;align-content:start}
+  .cartas:not(.vacias) a>span{grid-area:2/1/3/3}
+  .cartas:not(.vacias) .silueta{width:44px;height:44px}
+  .vacias a{grid-template-columns:28px minmax(0,1fr);gap:8px;min-height:52px;padding:8px}
+  .vacias .silueta{width:28px;height:32px}
 }
 @media(max-width:620px){.cartas b{font-size:var(--t-nota);letter-spacing:-.04em}}

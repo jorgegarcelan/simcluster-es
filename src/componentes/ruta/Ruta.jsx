@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ETAPAS } from '../../lib/comun/etapas.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import panel from '../panel/panel.module.css'
 import { DeConcursos, DeLaGente, Empadronados } from './RutaViva.jsx'
 import css from './ruta.module.css'
@@ -10,7 +11,7 @@ const PRIMERA = ETAPAS.find(e => e.ahora).n // las de antes ya han pasado
 export function Ruta() {
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Hoja de ruta</h1><p>El país se abre por etapas, en este orden</p></div>
+      <Cabecera de="nosotros" titulo="Hoja de ruta" dice="El país se abre por etapas, en este orden" />
       <ol className={css.etapas}>
         {ETAPAS.map(({ id, n, ahora, titulo, que, decidir }) => (
           <li key={id} id={id} className={ahora ? css.ahora : n < PRIMERA ? css.hecha : css.falta} aria-current={ahora ? 'step' : undefined}>

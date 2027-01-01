@@ -1,9 +1,10 @@
 .pagina{padding-bottom:var(--sep-5)}
 
-/* Lo que se rellena, en una tarjeta, y al lado cómo va quedando el papel, que se queda a la vista */
-.citar{display:grid;grid-template-columns:minmax(290px,4fr) minmax(0,8fr);gap:var(--sep-3);align-items:start}
-.citar>:last-child{position:sticky;top:24px}
-.impreso{gap:var(--sep-2)}
+/* Un tablero de dos: lo que se rellena y, al lado, en una vitrina, la carta que le va a llegar */
+.citar{display:grid;grid-template-columns:minmax(290px,4fr) minmax(0,8fr);border:1px solid var(--filo);border-radius:var(--radio-marco);corner-shape:var(--esquina);background:var(--papel-claro);overflow:clip}
+.citar .impreso{gap:var(--sep-2);border:0;border-radius:0;padding:var(--sep-3)}
+.muestra{align-content:center;padding:var(--sep-4)}
+.muestra>*{max-width:760px}
 .impreso label[for]{display:block;margin-bottom:8px}
 .impreso [role=status]:not(:empty){margin-top:8px;overflow-wrap:anywhere}
 .motivos{margin:0 -12px}
@@ -12,13 +13,14 @@ fieldset.motivos label{line-height:1.25}
 .envia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .envia p{flex:1 1 12em;font-size:var(--t-nota)}
 
-/* La que se recibe: el papel y, debajo, qué hacer con él */
-.una>*{max-width:var(--tope-papel);margin-inline:max(var(--lado),(100% - var(--tope-papel))/2)}
-.una{padding-top:var(--sep-3)}
-.toca{margin-top:var(--sep-3);padding:var(--sep-3)}
+/* La que se recibe: el papel y, al lado, qué hacer con él */
+.una{display:grid;grid-template-columns:minmax(0,8fr) minmax(290px,4fr);gap:var(--sep-3);align-items:start;padding:0 var(--lado)}
+.toca{padding:var(--sep-3)}
+.una .toca{--fondo:var(--amarillo)}
+.toca :global(.boton:not(.hueco)){background:var(--tinta);color:var(--blanco)}
 .toca h2{font-family:var(--letra-lisa);font-size:var(--t-titulo-3);line-height:1.05;overflow-wrap:anywhere}
 .toca p{max-width:var(--renglon);margin-top:12px;font-size:var(--t-lectura);line-height:1.4;overflow-wrap:anywhere}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sep-2)}
 
 /* En el móvil el papel va primero: debajo de los diez motivos no lo vería nadie */
-@media(max-width:860px){.citar{grid-template-columns:minmax(0,1fr);gap:var(--sep-2)}.citar>:last-child{position:static;order:-1}.toca{padding:var(--sep-2)}}
+@media(max-width:860px){:is(.citar,.una){grid-template-columns:minmax(0,1fr)}.una{gap:var(--sep-2)}.muestra{order:-1;padding:var(--sep-3) 12px}.toca{padding:var(--sep-2)}}

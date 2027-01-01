@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
+import { PIEZAS, SIGNOS } from '../src/lib/comun/escudo.js'
 import { DEMAS, PRINCIPALES, TELA } from '../src/componentes/marca/tintas.js'
 import { eje, orillas, radio, raya, tensa, traza } from '../src/componentes/marca/trazo.js'
 
@@ -19,6 +20,19 @@ test('la carta de tintas y BRAND.md llevan los colores de la web, y la tela, los
   assert.equal([...GUIA.matchAll(/^\| .+ \| `--[\w-]+` \| `#/gm)].length, PRINCIPALES.length + DEMAS.length, 'en BRAND.md sobra o falta un color')
   for (const [, nombre, hex] of TELA) { assert.ok(bandera.includes(hex), `la bandera no lleva ${hex}`); assert.ok(GUIA.includes(`| ${nombre} | \`${hex}\` |`)) }
   for (const [h] of GUIA.split('```')[1].matchAll(/#[0-9a-f]{6}/g)) assert.ok(PRINCIPALES.some(([, , x]) => x === h), `el encargo lleva ${h}, que no es de los principales`)
+})
+
+test('BRAND.md cuenta lo mismo de cada pieza del escudo que la página', () => {
+  for (const { nombre, dice } of PIEZAS) assert.ok(GUIA.includes(`| ${nombre} | ${dice.slice(0, -1)} |`), nombre)
+})
+
+test('los signos de la bandera son los de Buril', () => {
+  GlobalFonts.registerFromPath(fileURLToPath(new URL('src/lib/comun/letras/lisa.woff2', RAIZ)), 'marca signos')
+  const cv = createCanvas(700, 1100), x = cv.getContext('2d', { willReadFrequently: true }); x.font = '1000px "marca signos"'
+  const [menos, mas] = SIGNOS.split(/(?<=Z)/).map(d => { let X, Y; const P = [...d.matchAll(/([MLHV])([^MLHVZ]*)/g)].map(([, c, n]) => { const v = n.trim().split(' ').map(Number); if (c === 'V') [Y] = v; else [X, Y = Y] = v; return [X, Y] }), [a, b, c, e] = caja([P]); return [b - a, e - c] })
+  const de = s => { x.clearRect(0, 0, 700, 1100); x.fillText(s, 0, 900); const { data } = x.getImageData(0, 0, 700, 1100), P = []; for (let i = 3; i < data.length; i += 4) if (data[i] > 127) P.push([(i >> 2) % 700, Math.floor((i >> 2) / 700)]); const lado = i => { let a = 1e4, b = 0; for (const p of P) { a = Math.min(a, p[i]); b = Math.max(b, p[i]) } return b - a + 1 }; return [lado(0), lado(1)] }, k = de('+')[0] / mas[0]
+  for (const [s, mide] of [['−', menos], ['+', mas]]) for (const i of [0, 1]) assert.ok(Math.abs(de(s)[i] - mide[i] * k) < 4, `el ${s} mide ${de(s)} y en la bandera ${mide.map(v => v * k)}`)
+  assert.ok(lee('public/bandera.svg').includes(`"${SIGNOS}"`), 'public/bandera.svg no lleva los mismos')
 })
 
 test('los siete cortes de la página son los de BRAND.md, y sus ficheros están', () => {

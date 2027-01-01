@@ -47,7 +47,7 @@ test('la página, con gente: el censo con sitios libres, el pique, el cartel y l
 
 test('la página, sin nadie: se busca a la primera persona', () => {
   const h = una('44', varias(2, '28')), t = sinEtiquetas(h); assert.match(t, /404 Teruel Teruel\./); assert.match(t, /Se busca a la primera persona/); assert.match(t, /Buscar a alguien de Teruel/); assert.match(t, /baja de 51 a 50/); assert.doesNotMatch(t, /Quién vive aquí|Así sale en X/)
-  const todas = sinEtiquetas(pinta(Provincias, { hay: { 28: 2 } })); assert.match(todas, /1 con gente y 51 por estrenar/); assert.doesNotMatch(todas, /Sin nadie ahora/); assert.match(todas, /RAMdrid Viven 2 personas Puesto 1/); assert.match(todas, /404 Teruel Se busca a alguien/)
+  const todas = sinEtiquetas(pinta(Provincias, { hay: { 28: 2 } })); assert.match(todas, /1 con gente y 51 por estrenar/); assert.doesNotMatch(todas, /Sin nadie ahora/); assert.match(todas, /RAMdrid Viven 2 personas Puesto 1/); assert.match(todas, /la primera persona que llega\. 404 Teruel/)
   assert.match(sinEtiquetas(pinta(Provincias, { hay: {} })), /Las 52 están por estrenar/); assert.match(sinEtiquetas(pinta(Provincias, { hay: Object.fromEntries(IDS.map(p => [p, 1])) })), /Hay gente en las 52/)
 })
 

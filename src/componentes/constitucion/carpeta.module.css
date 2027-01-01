@@ -31,7 +31,7 @@
 
   /* El papel de cada hoja dice en qué está el artículo: oficial si vale, de papeleta si se vota y cuadriculado si falta por escribir */
   .carpeta .pliego{display:none;padding:0;gap:0}
-  .carpeta [id]{scroll-margin-top:70vh}
+  .carpeta [id]{scroll-margin-top:calc(70vh - var(--barra))}
   .carpeta [data-papel]{--hoja:var(--papel);--fondo:var(--hoja);--texto:var(--sepia);--agujero:color-mix(in srgb,var(--tinta) 78%,var(--verde))}
   .carpeta [data-papel=voto]{--hoja:var(--papel-voto)}
   .carpeta [data-papel=borrador]{--hoja:var(--papel-claro);--texto:var(--lapiz)}
@@ -174,12 +174,16 @@
 
 /* Mientras está cerrada, al lado se dice cómo va y está el botón de abrirla */
 @media screen and (scripting:enabled){
-  .carpeta .alLado{display:grid;justify-items:start;gap:20px;font-size:var(--t-entrada);line-height:1.35}
-  .alLado>div{width:100%}
+  .carpeta .alLado{display:grid;gap:20px;font-size:var(--t-entrada);line-height:1.35}
+  .alLado>:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px}
+  .alLado>:first-child>p{flex:1 1 16em}
+  .cerrada>.modo{display:none} /* está al lado de «Abrir» */
   .abierta .alLado{visibility:hidden;opacity:0}
 }
 @media screen and (scripting:enabled) and (min-width:1000px){
-  .alLado{position:absolute;top:calc(var(--borde) + var(--alto)*.5);left:calc(50% + var(--ancho)*.42);right:-40px;max-width:16em;translate:0 -50%}
+  /* El libro se aparta a la izquierda, y el índice coge lo demás. Los botones de pasar hoja esperan a que se abra */
+  .alLado{position:absolute;top:0;left:calc(50% - 2vw);right:calc(50% - 50vw + var(--lado))}
+  .cerrada .flecha{visibility:hidden}
 }
 @media screen and (scripting:enabled) and (max-width:999.98px){
   .carpeta .alLado{padding:20px 8px}
@@ -220,10 +224,13 @@
   .carpeta.abierta .tapa{opacity:0}
   .cerrada .pliego{clip-path:inset(0 0 calc(100% - var(--alto)) 0);transition:none}
   .cerrada .mandos{visibility:hidden}
+  /* Tumbado ocupa menos de lo que mide, y sube para no dejar un hueco */
+  .carpeta.cerrada>.libro{transform:translateY(-68px) rotateX(36deg) rotateZ(-13deg) scale(.78)}
+  .cerrada .alLado{margin-top:-84px}
 }
 @media screen and (scripting:enabled) and (min-width:1000px){
   .carpeta>.libro{transform-origin:75% 50%}
-  .cerrada>.libro{transform:translateX(-46%) translateY(-6px) rotateX(32deg) rotateZ(-10deg) scale(.92)}
+  .cerrada>.libro{transform:translateX(calc(-46% - 11vw)) translateY(-6px) rotateX(32deg) rotateZ(-10deg) scale(.92)}
 }
 
 /* Al imprimirla, un artículo no se parte entre dos páginas */

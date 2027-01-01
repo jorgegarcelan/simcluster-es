@@ -1,0 +1,43 @@
+/* Cada casilla enseña un papel en una vitrina, como las de /concursos */
+.pieza{grid-column:span 3;padding-bottom:var(--sep-2)}
+.pieza>h3{padding:var(--sep-2) var(--sep-3) 0}
+.pieza>p{margin-top:4px;padding:0 var(--sep-3)}
+.vitrina{container-type:size;position:relative;display:grid;place-items:center;height:clamp(200px,17.5vw,270px);overflow:clip;background:radial-gradient(90% 120% at 30% 0,color-mix(in srgb,var(--verde) 70%,var(--verde-oscuro)),var(--noche))}
+.vitrina>div{position:relative;background:var(--papel);color:var(--tinta);box-shadow:var(--sombra-hoja)}
+
+.vitrina .sobre{width:min(80cqw,112cqh);aspect-ratio:300/190;rotate:-3deg;overflow:clip;border-radius:4px}
+.sobre>svg:first-child{display:block;width:100%;height:100%}
+.dorso{fill:var(--papel)}
+.pliegue{fill:none;stroke:color-mix(in srgb,var(--sepia) 24%,transparent);stroke-width:1.2px}
+.caida{fill:var(--sepia);opacity:.34;filter:blur(3px)}
+.solapa{fill:var(--papel-claro);stroke:color-mix(in srgb,var(--sepia) 12%,transparent);stroke-width:1px}
+.sobre>.lacre{position:absolute;left:50%;top:55%;width:44%;translate:-50% -50%}
+
+.vitrina .expediente{align-self:end;width:76cqw;height:94cqh;margin-bottom:-12cqh;padding:16px;border-radius:4px 4px 0 0;rotate:1.5deg;transform-origin:50% 100%}
+.membrete{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--tinta);font:400 var(--t-nota)/1.1 var(--letra-lisa);letter-spacing:-.02em}
+.membrete img{width:30px;height:20px;border-radius:2px}
+.asunto{margin-top:12px;font-size:var(--t-lectura);line-height:1.3}
+.expediente .tampon{position:absolute;right:8cqw;bottom:26cqh;font-size:min(var(--t-titulo-2),8.4cqw);rotate:-8deg}
+
+.vitrina .pliego{display:grid;align-content:center;gap:4px;width:80cqw;height:66cqh;padding:16px 24px;border-radius:4px;rotate:-1.5deg}
+.renglon{container-type:inline-size;display:flex;align-items:end;justify-content:center;height:30cqh;padding-bottom:4px;border-bottom:1px solid var(--tinta);font-size:min(24cqh,18cqw)}
+.pliego>:last-child{font-size:var(--t-nota)}
+
+.vitrina .carta{width:min(86cqw,118cqh);aspect-ratio:300/190;padding:16px;border-radius:4px;rotate:2deg}
+.senas{position:absolute;left:9%;bottom:12%;color:var(--boli);font:400 var(--t-lectura)/1.5 var(--letra-lapiz)}
+.franqueo{position:absolute;right:5%;top:8%;width:25%}
+.franqueo .mata{position:absolute;right:52%;top:2%;scale:-1 1}
+.franqueo .mata :is(text){transform:scaleX(-1);transform-box:fill-box;transform-origin:50%}
+
+/* Lo que cae, cae; y lo que se escribe, se escribe */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .pieza:hover :is(.lacre,.tampon,.mata){animation:golpe .46s var(--curva-golpe)}
+  .pieza:hover :is(.sobre,.expediente,.carta){animation:tiembla .3s .42s ease-out}
+  .pieza:hover .renglon>span{animation:escribe .9s var(--curva-pluma)}
+}
+@keyframes golpe{0%{opacity:0;transform:scale(1.8)}40%{opacity:.5}}
+@keyframes tiembla{30%{transform:translateY(2px) rotate(-.5deg)}}
+@keyframes escribe{0%{clip-path:polygon(-2% -40%,-2% -40%,-8% 140%,-8% 140%)}100%{clip-path:polygon(-2% -40%,112% -40%,106% 140%,-8% 140%)}}
+
+@media(max-width:1060px){.pieza{grid-column:span 6}}
+@media(max-width:620px){.pieza{grid-column:1/-1}.vitrina{height:210px}}

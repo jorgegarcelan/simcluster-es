@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
 import { Muestra, Saca } from './Muestra.jsx'
 import css from './que-es.module.css'
@@ -9,15 +10,9 @@ const REPO = 'https://github.com/jorgegarcelan/simcluster-es'
 export function QueEs() {
   return (
     <main className={`mesa ${css.pagina}`}>
-      <div className={css.arriba}>
-        <div>
-          <h1>Un país ficticio hecho por la gente de tech e IA de España en X</h1>
-          <p className={css.entrada}>Tiene bandera, 52 provincias rebautizadas y ningún Gobierno. Lo que falta se decide y se hace entre todos.</p>
-          <Saca />
-        </div>
-        <Muestra />
-      </div>
-
+      <Cabecera de="nosotros" titulo={<h1 className={css.titulo}>Un país ficticio hecho por la gente de tech e IA de España en X</h1>} dice="Tiene bandera, 52 provincias rebautizadas y ningún Gobierno. Lo que falta se decide y se hace entre todos." dibujo={<Muestra />}>
+        <Saca />
+      </Cabecera>
       <Documento className={css.documento}><div className={css.texto}>
         <section>
           <h2>Cómo se entra</h2>

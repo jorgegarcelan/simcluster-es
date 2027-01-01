@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { arroba } from '../../lib/comun/arroba.js'
 import { cita, comoEsta, motivo, MOTIVOS } from '../../lib/comun/citaciones.js'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
+import vitrina from '../diseno/vitrina.module.css'
 import panel from '../panel/panel.module.css'
 import { Va } from '../panel/piezas.jsx'
-import { Cedula } from './Cedula.jsx'
+import { EnSuSobre } from './Cedula.jsx'
 import css from './citaciones.module.css'
 
 // Se cuenta que alguien ha citado y con qué motivo, nunca a quién. Si falla da igual: el tuit ya está abierto
@@ -18,7 +20,7 @@ export function Citar({ gente, de }) {
   const a = arroba(texto), soy = !!a && mismaArroba(a, yo?.a), { g, esta } = comoEsta(a, gente), vale = a && !soy && esta !== 'dentro'
   return (
     <main className={`mesa ${panel.pagina}`}>
-      <div className={panel.cabeza}><h1>Cita a quien falta</h1><p>Le llega en X este papel con su nombre</p></div>
+      <Cabecera de="participa" titulo="Cita a quien falta" dice="Le llega en X esta carta con su nombre" />
       <div className={css.citar}>
         <form className={`${panel.tarjeta} ${css.impreso}`} onSubmit={e => { e.preventDefault(); envia.current?.click() }}>
           <div>
@@ -35,7 +37,7 @@ export function Citar({ gente, de }) {
             <p>Lo publicas tú. Aquí no se guarda a quién citas.</p>
           </div>
         </form>
-        <Cedula a={g?.a ?? a} por={por} dentro={esta === 'dentro'} />
+        <div className={`${vitrina.vitrina} ${css.muestra}`}><EnSuSobre a={g?.a ?? a} por={por} dentro={esta === 'dentro'} /></div>
       </div>
     </main>
   )

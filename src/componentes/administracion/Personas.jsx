@@ -6,6 +6,7 @@ import { puede, ROLES } from '../../lib/comun/equipo.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import { Provincias } from '../portada/Provincias.jsx'
+import { Cabeza } from './Cabeza.jsx'
 import { Confirma, Filtros, Nueva, useHaz } from './Cosa.jsx'
 import { Quien } from './Hecho.jsx'
 import { enDireccion, enProvincia, filtra, QUIENES } from './quienes.js'
@@ -22,7 +23,7 @@ export function Personas({ yo, nuevo }) {
   // Al elegir, y no en un efecto: al cargar iría antes que el de Next, le borraría lo que guarda en el historial y «atrás» no repintaría la página
   const pon = c => v => { const x = { ...f, [c]: v }; ponF(x); history.replaceState(null, '', enDireccion(x) || location.pathname) }
   return <>
-    <div className={css.titulo}><h1>Personas</h1>{vetos && <Tramos nombre="Qué se ve" opciones={[['', 'En la lista'], ['vetos', 'Cuentas vetadas']]} vale={f.que} pon={pon('que')} />}</div>
+    <Cabeza de="pais" titulo="Personas">{vetos && <Tramos nombre="Qué se ve" opciones={[['', 'En la lista'], ['vetos', 'Cuentas vetadas']]} vale={f.que} pon={pon('que')} />}</Cabeza>
     {vetos && f.que === 'vetos' ? <Vetos /> : <Lista f={f} pon={pon} esNueva={g => g.n !== yo.n && nuevo.esNuevo(g)} />}
   </>
 }

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { embajada, enLargo } from '../../lib/comun/embajadas.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba, refresca, useYo } from '../comun/sesion.js'
+import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
 import { Firma } from '../diseno/Firma.jsx'
 import { buscaGente, heAbierto } from './cuenta.js'
@@ -26,17 +27,28 @@ export function Embajada({ e, x }) {
     {yo === null && <a className="boton" href="/api/x">Entrar con X</a>}
     {yo && !vivo && <Link className={`boton ${x?.frente ? 'hueco' : ''}`} href="/perfil#sitio">Decir que vives allí</Link>}
     <a className="boton hueco" href={buscaGente(e, !!x)} target="_blank" rel="noopener">Buscarle gente en X</a>
+    <Link className={css.vuelve} href="/embajadas">Todas las embajadas</Link>
   </div>
   return (
-    <main className={`mesa ${css.pagina} ${css.una}`}>
-      <Placa as="h1" e={e} n={x?.n} t={x?.t} />
-      {x && soyYo(x.abrio) && <p className={css.cuenta}><a className="boton" href={heAbierto(e)} target="_blank" rel="noopener">Contar que la has abierto</a></p>}
-      {!x ? <section className={`hoja ${css.vecinos} ${css.sola}`}>
-        <h2>Nadie la ha abierto todavía</h2>
-        <p>La abre la primera persona que diga que vive allí, y se queda al frente. Si eres tú, entra con X y elige «Vivo fuera de España» y tu país.</p>
-        {acciones}
-      </section> : <div className={css.dentro}>
-        <Documento className={css.libro}>
+    <main className={`mesa ${css.pagina}`}>
+      <Cabecera de="pais" />
+      <div className={css.dentro}>
+        <div>
+          <Placa as="h1" e={e} n={x?.n} t={x?.t} />
+          {x && soyYo(x.abrio) && <p><a className="boton" href={heAbierto(e)} target="_blank" rel="noopener">Contar que la has abierto</a></p>}
+          {x && <section className={`hoja ${css.vecinos}`} aria-labelledby="vecinos">
+            <h2 id="vecinos">{x.gente.length ? `${x.gente.length === 1 ? 'Vive' : 'Viven'} allí ${personas(x.gente.length)}` : 'Ahora no vive allí nadie'}</h2>
+            {x.gente.length > 0 && <ul>{x.gente.map(g => <li key={g.a}><Link href={g.ver} prefetch={false} className={soyYo(g) ? css.tuya : ''}>
+              <Retrato de={g} width="48" height="60" loading="lazy" /><span><b>@{g.a}</b>{g.k && <span>{g.k}</span>}</span>
+            </Link></li>)}</ul>}
+            {acciones}
+          </section>}
+        </div>
+        {!x ? <section className={`hoja ${css.vecinos} ${css.sola}`}>
+          <h2>Nadie la ha abierto todavía</h2>
+          <p>La abre la primera persona que diga que vive allí, y se queda al frente. Si eres tú, entra con X y elige «Vivo fuera de España» y tu país.</p>
+          {acciones}
+        </section> : <Documento className={css.libro}>
           <section aria-labelledby="frente">
             <h2 id="frente">Embajador/a</h2>
             {x.frente ? <div className={css.frente}>
@@ -50,16 +62,8 @@ export function Embajada({ e, x }) {
             <h2 id="historia">Historia</h2>
             <ol className={css.historia}>{historia(x).map(([t, g, que], i) => <li key={i}><time dateTime={t}>{enLargo(t)}</time><p className="libro">{g && <><Quien g={g} /> </>}{que}.</p></li>)}</ol>
           </section>
-        </Documento>
-        <section className={`hoja ${css.vecinos}`} aria-labelledby="vecinos">
-          <h2 id="vecinos">{x.gente.length ? `${x.gente.length === 1 ? 'Vive' : 'Viven'} allí ${personas(x.gente.length)}` : 'Ahora no vive allí nadie'}</h2>
-          {x.gente.length > 0 && <ul>{x.gente.map(g => <li key={g.a}><Link href={g.ver} prefetch={false} className={soyYo(g) ? css.tuya : ''}>
-            <Retrato de={g} width="48" height="60" loading="lazy" /><span><b>@{g.a}</b>{g.k && <span>{g.k}</span>}</span>
-          </Link></li>)}</ul>}
-          {acciones}
-        </section>
-      </div>}
-      <p className={css.vuelve}><Link href="/embajadas">Todas las embajadas</Link></p>
+        </Documento>}
+      </div>
     </main>
   )
 }

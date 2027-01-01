@@ -1,0 +1,8 @@
+.dnia{display:block;position:relative}
+/* Todos los colores salen de uno, dando la vuelta entera a la rueda. --luz, --luz-x y --luz-y las pone inclina.js: sin cursor encima queda una marca muy leve, como en un documento de verdad. Sin mix-blend-mode: al girarse, Chrome lo dibujaría todo a la mitad de resolución */
+.holograma{position:absolute;left:39%;top:14%;width:48%;aspect-ratio:1;mask-size:100% 100%;pointer-events:none;opacity:calc(.08 + .37*var(--luz,0));background:linear-gradient(115deg in oklch longer hue,var(--amarillo-claro),var(--amarillo-claro)) calc(100%*var(--luz-x,.5)) calc(100%*var(--luz-y,.5))/140% 140%;transition:opacity .35s ease-out}
+/* Con el dedo no hay cursor: brilla al pasar por el centro de la pantalla */
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){.holograma{animation:luz linear both;animation-timeline:view()}}
+}
+@keyframes luz{0%,100%{opacity:.08}50%{opacity:.45}0%{background-position:0 0}100%{background-position:100% 100%}}

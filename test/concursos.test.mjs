@@ -184,7 +184,7 @@ test('los concursos están bien puestos', () => {
 })
 
 test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son como dicen', async () => {
-  const { encargo, reglas } = await import('../src/lib/comun/bases.js'), { LADO } = await import('../src/lib/comun/imagenes.js'), lee = f => readFileSync(new URL(`../public/${f}`, import.meta.url)), bandera = `${lee('bandera.svg')}`
+  const { encargo, reglas } = await import('../src/lib/comun/bases.js'), { LADO } = await import('../src/lib/comun/imagenes.js'), lee = f => readFileSync(new URL(`../public/${f}`, import.meta.url)), bandera = `${lee('bandera.svg')}`, { LLAVES, CORONA, CAMPO, PUERTA, RED, NODOS, GRUESO } = await import('../src/lib/comun/escudo.js')
   for (const c of DE_VERDAD) {
     const t = encargo(c); assert.doesNotMatch(t, /undefined|null|NaN|\[object|false/)
     for (const dice of [c.titulo, c.pide, `de ${c.largo.min} a ${c.largo.max} caracteres`, `${PORQUE.max} caracteres como mucho`, `${cierra(c)} de ${c.hasta.slice(0, 4)}`, `/concursos/${c.id}`, ...c.encargo, ...reglas(c), ...c.imagenes ? [`${c.imagenes} como mucho`, `${LADO} px`] : []]) assert.ok(t.includes(dice), `el encargo de ${c.id} no dice «${dice}»`)
@@ -193,7 +193,7 @@ test('las bases de un concurso dicen lo que se comprueba, y sus plantillas son c
     for (const { id, mide } of c.plantillas ?? []) {
       const svg = `${lee(`plantillas/${id}.svg`)}`, png = await loadImage(lee(`plantillas/${id}.png`)); assert.ok(Math.max(...mide) <= LADO && t.includes(`/plantillas/${id}.svg`) && t.includes(`/plantillas/${id}.png`))
       assert.ok(svg.includes(`width="${mide[0]}" height="${mide[1]}" viewBox="0 0 ${mide.join(' ')}"`), `${id}.svg no mide ${mide}`); assert.deepEqual([png.width, png.height], mide, `${id}.png no mide lo mismo que su SVG: pasa «npm run plantillas»`)
-      if (id === 'escudo') for (const [, d] of bandera.matchAll(/ d="(M(?:50|68|100) [^"]+)"/g)) assert.ok(svg.includes(d), 'no es el escudo de la bandera'); else assert.match(svg, /<g id="guias">/)
+      if (id === 'escudo') for (const d of [LLAVES, CORONA, CAMPO, PUERTA, RED, NODOS, GRUESO]) assert.ok(svg.includes(`"${d}"`) && bandera.includes(`"${d}"`), 'no es el escudo de la bandera'); else assert.match(svg, /<g id="guias">/)
       assert.doesNotMatch(svg.replace('http://www.w3.org/2000/svg', ''), /<script|<image|https?:/, `${id}.svg carga algo de fuera`)
     }
     for (const { id, mide } of c.ejemplo ?? []) { const f = await loadImage(lee(`plantillas/${id}.webp`)); assert.deepEqual([f.width, f.height], mide, id); assert.ok(t.includes(`/plantillas/${id}.webp`)) }
@@ -240,7 +240,7 @@ test('lo que no lleva imágenes solo se enseña como una moneda en el concurso d
   assert.match(pinta(Candidatura, { x: { ...una, imagenes: [foto1] }, c: cartel }), /\/api\/disenos\//)
 
   CONCURSOS.push(cartel); try {
-    const [, ...carteles] = pinta(Concursos).split('<li class="cartel'); assert.deepEqual(carteles.map(b => b.includes('<canvas')), [true, false, false]); for (const b of carteles) assert.match(b, /<div class="vitrina">(?!<\/div>)/, 'en la lista ninguna vitrina se queda vacía')
+    const [, ...carteles] = pinta(Concursos).split('<li class="cartel'); assert.deepEqual(carteles.map(b => b.includes('<canvas')), [true, false, false]); for (const b of carteles) assert.match(b, /<div class="vitrina[^"]*">(?!<\/div>)/, 'en la lista ninguna vitrina se queda vacía')
     const obra = (id, mas) => pinta(Obra, { g: { a: 'ana' }, todo: { concursos: [{ id, candidaturas: [{ ...una, ...mas }] }] } })
     for (const [id, si] of [['moneda', true], ['otro', false], ['cartel', false]]) { assert.equal(obra(id).includes('<canvas'), si, `el perfil, con ${id}`); assert.match(obra(id), /La cosa.+2 votos/) }
     assert.match(obra('cartel', { imagenes: [foto1] }), /<img[^>]+\/api\/disenos\//)
@@ -257,6 +257,7 @@ test('en el cartel, votar y presentarse son dos botones, y cada uno lleva a su s
   const votar = 'Votar#papeleta', como = 'Ver cómo va#papeleta', presentarse = 'Presentarse#presentarse', mia = { ...una, id: 'x2', mia: true }, luego = { espera: true, desde: '2027-01-18T00:00:00+01:00' }
   assert.deepEqual(de(), [votar, presentarse], 'mientras carga'); assert.deepEqual(de([una]), [votar, presentarse]); assert.deepEqual(de([]), [presentarse], 'sin nadie no hay a quién votar')
   assert.deepEqual(de([{ ...una, votada: true }]), [como, presentarse]); assert.deepEqual(de([una, mia]), [votar]); assert.deepEqual(de([mia]), [como], 'nadie vota la suya'); assert.deepEqual(de([una], {}, false), ['Ver cómo quedó'])
+  for (const [mas, si] of [[{ ...luego, aplazado: true }, true], [luego, false], [{}, false]]) assert.equal(pinta(Cartel, { c: { ...moneda, espera: undefined, aplazado: undefined, ...mas }, de: { id: 'moneda', abierto: true, candidaturas: [una] }, avisos: [] }).includes('data-aplazado'), si, 'solo el aplazado va en gris')
   assert.deepEqual(de([una], { ...luego, aplazado: true }), ['Ver las candidaturas#papeleta']); assert.deepEqual(de([], { ...luego, aplazado: true }), [presentarse]); assert.deepEqual(de([], luego), ['Ver las bases#bases'])
   const pagina = pinta(Concurso, { id: 'moneda' }) + pinta(Presentarse, { c: moneda }); for (const id of ['papeleta', 'presentarse', 'bases']) assert.equal(pagina.split(` id="${id}"`).length, 2, `en la página no está #${id}, o está dos veces`)
 })

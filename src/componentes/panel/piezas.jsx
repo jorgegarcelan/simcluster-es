@@ -2,10 +2,17 @@ import Link from 'next/link'
 import { Icono } from '../diseno/Icono.jsx'
 import css from './panel.module.css'
 
-// Una tarjeta del panel: el icono, el título y lo que lleve. id: para llegar a ella desde un indicador o desde lo que te toca. dice: lo que va al lado del título
-export const Tarjeta = ({ id, icono, titulo, dice, className = '', children }) => (
+// Una parte del panel: su título y un solo tablero, donde cada cosa es una casilla. clase: cómo se reparte
+export const Parte = ({ id, titulo, dice, clase = '', children }) => (
+  <section aria-labelledby={id}>
+    <div className={css.rotulo}><h2 id={id}>{titulo}</h2>{dice && <p>{dice}</p>}</div>
+    <div className={`${css.tablero} ${clase}`}>{children}</div>
+  </section>
+)
+// Una tarjeta: el icono, el título y lo que lleve. id: para llegar a ella desde un indicador o desde lo que te toca. dice: lo que va al lado del título. Dentro de una parte es una casilla, y su título va por debajo del de la parte: titular="h3"
+export const Tarjeta = ({ id, icono, titulo, dice, titular: T = 'h2', className = '', children }) => (
   <section className={`${css.tarjeta} ${className}`} id={id} aria-labelledby={`t-${id}`}>
-    <h2 id={`t-${id}`}><Icono de={icono} /><span>{titulo}</span>{dice && <small>{dice}</small>}</h2>
+    <T id={`t-${id}`} className={css.titulo}><Icono de={icono} /><span>{titulo}</span>{dice && <small>{dice}</small>}</T>
     {children}
   </section>
 )

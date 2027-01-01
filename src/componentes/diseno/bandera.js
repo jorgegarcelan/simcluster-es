@@ -21,7 +21,7 @@ void main() {
 }`
 const TINTA = `#version 300 es
 precision highp float;
-in vec2 uv; in float luz; uniform sampler2D tela; uniform float lineas, trazo; uniform vec3 papel, rojo, rojo2, verde, verde2, negro; out vec4 sale;
+in vec2 uv; in float luz; uniform sampler2D tela; uniform float lineas, trazo, noche; uniform vec3 papel, rojo, rojo2, verde, verde2, negro; out vec4 sale;
 float azar(float n) { return fract(sin(n * 91.7) * 43758.5); }
 // Una trama: lo que cubre la tinta cuando la línea mide «gordo» (0 nada, 1 todo)
 float trama(float c, float gordo) { float d = abs(fract(c) - .5) * 2., a = fwidth(c) * 1.6; return gordo <= .0 ? 0. : mix(smoothstep(gordo + a, gordo - a, d), gordo, smoothstep(.7, 1.6, a)); }
@@ -38,12 +38,20 @@ void main() {
   // Se graba línea a línea, cada una a su aire
   float va = trazo * 1.5 - azar(floor(n)) * .45; cubre *= smoothstep(va, va - .03, uv.x);
   vec3 tinta = mix(mix(verde, verde2, smoothstep(.55, .95, s)), mix(rojo, rojo2, smoothstep(.55, .95, s)), arriba); tinta = mix(tinta, mix(verde2, rojo2, arriba), blanco); tinta = mix(tinta, negro, oscuro);
+  // De noche es al revés: la línea engorda donde da la luz, que entra por la derecha
+  if (noche > .5) {
+    vec2 d = (uv - vec2(.72, .3)) * vec2(1.2, 1.); float foco = exp(-dot(d, d) * 3.4), L = clamp((1. - s) * (.16 + .92 * foco), 0., 1.), g = clamp(.06 + L * 1.02, 0., .94);
+    float c2 = mix(trama(n, g), trama(n, clamp(g + .3, 0., .97)), blanco) * (1. - oscuro) * smoothstep(va, va - .03, uv.x);
+    vec3 oscura = mix(verde2, rojo2 * .8, arriba), media = mix(verde * 1.15, rojo * 1.15, arriba), clara = mix(vec3(.78, .93, .84), vec3(1., .80, .74), arriba);
+    vec3 t2 = L < .5 ? mix(oscura, media, L * 2.) : mix(media, clara, (L - .5) * 2.); t2 = mix(t2, mix(vec3(.45, .5, .45), vec3(1.), smoothstep(.0, .5, L)), blanco);
+    sale = vec4(mix(papel, t2, c2), 1.); return;
+  }
   sale = vec4(mix(papel, tinta, cubre), 1.);
 }`
 const partes = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
 
 // caja: dónde va la tela dentro del lienzo, [x, y, ancho, alto] en partes del lienzo. Devuelve cómo pararla, o null si el navegador no puede
-export function ondea(cv, { caja, quieta, paso = 5.4 }) {
+export function ondea(cv, { caja, quieta, noche, paso = 5.4 }) {
   const gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return null
   const monta = (tipo, texto) => { const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); return s }
   const pr = gl.createProgram(); gl.attachShader(pr, monta(gl.VERTEX_SHADER, VERTICE)); gl.attachShader(pr, monta(gl.FRAGMENT_SHADER, TINTA)); gl.linkProgram(pr)
@@ -55,8 +63,8 @@ export function ondea(cv, { caja, quieta, paso = 5.4 }) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, puntos, gl.STATIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, orden, gl.STATIC_DRAW)
   const p = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0)
-  for (const [n, h] of Object.entries({ papel: '--papel', rojo: '--rojo-bandera', rojo2: '--rojo-oscuro', verde: '--verde-bandera', verde2: '--verde-oscuro', negro: '--tinta' })) gl.uniform3fv(u(n), partes(color(h)))
-  const donde = { lienzo: u('lienzo'), caja: u('caja'), t: u('t'), mano: u('mano'), lineas: u('lineas'), trazo: u('trazo') }
+  for (const [n, h] of Object.entries({ papel: noche ? '--noche' : '--papel', rojo: '--rojo-bandera', rojo2: '--rojo-oscuro', verde: '--verde-bandera', verde2: '--verde-oscuro', negro: '--tinta' })) gl.uniform3fv(u(n), partes(color(h)))
+  const donde = { lienzo: u('lienzo'), caja: u('caja'), t: u('t'), mano: u('mano'), lineas: u('lineas'), trazo: u('trazo') }; gl.uniform1f(u('noche'), +!!noche)
   let vivo = true, turno = 0, lista = false, aLaVista = true, empieza = 0, mano = [0, 0, 0], va = [0, 0, 0], sitio = [0, 0, 1, 1]
   const mide = () => {
     const e = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight; cv.width = w * e; cv.height = h * e; gl.viewport(0, 0, cv.width, cv.height)

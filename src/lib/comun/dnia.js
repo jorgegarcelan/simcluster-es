@@ -1,32 +1,23 @@
 // El dibujo del DNIA.
 import { grabado, semilla } from './grabado.js'
 import { FUERA, pais, sitio } from './embajadas.js'
+import { CAMPO, CORONA, GRUESO, LLAVES, NODOS, PUERTA, RED, SIGNOS } from './escudo.js'
 
 const C = { tinta: '#17141f', gris: '#6b6577', papel: '#ffffff', rojo: '#cf2232', hoja: '#1a8f5a', bosque: '#0b5a3c', hondo: '#062b1e', menta: '#e3f3ea', amarillo: '#ffc62e', boli: '#1b3f8f' }
-const MONO = '"Chivo Mono", ui-monospace, monospace'
+export const MONO = '"Chivo Mono", ui-monospace, monospace'
 export const FIRMA = '"Nothing You Could Do", cursive', VERSAL = '"Buril Versal", "Arial Black", sans-serif', TITULAR = '"Buril Raya", "Arial Black", sans-serif', LISA = '"Buril Lisa", "Arial Black", sans-serif', TEXTO = '"Special Gothic", "Helvetica Neue", sans-serif'
 export const fuentes = () => Promise.all([`40px ${TITULAR}`, `40px ${LISA}`, `700 30px ${TEXTO}`, `600 30px ${TEXTO}`, `400 30px ${TEXTO}`, `500 30px ${MONO}`, `40px ${FIRMA}`].map(f => document.fonts.load(f, 'aÑ<@')))
-const ESCUDO = {
-  llaves: 'M50 40C32 40 40 64 40 80C40 93 34 99 22 101C34 103 40 109 40 122C40 138 32 162 50 162M150 40C168 40 160 64 160 80C160 93 166 99 178 101C166 103 160 109 160 122C160 138 168 162 150 162',
-  campo: 'M66 58H134V108C134 136 116 152 100 160C84 152 66 136 66 108Z',
-  corona: 'M68 50V32H79V40H91V26H109V40H121V32H132V50Z',
-  enlaces: 'M100 106L100 76M100 106L79 88M100 106L121 88M100 106L84 126M100 106L117 124M79 88L100 76L121 88M84 126L100 143L117 124',
-  nodos: [[100, 106, 9], [100, 76, 5.5], [79, 88, 5.5], [121, 88, 5.5], [84, 126, 5.5], [117, 124, 5.5], [100, 143, 4.5]],
-}
 export function escudo(x, lado, cx, cy, tinta, fondo) {
   x.save(); x.translate(cx - lado / 2, cy - lado / 2); x.scale(lado / 200, lado / 200)
-  x.strokeStyle = x.fillStyle = tinta; x.lineJoin = x.lineCap = 'round'
-  x.lineWidth = 9; x.stroke(new Path2D(ESCUDO.llaves)); x.fill(new Path2D(ESCUDO.corona)); x.fill(new Path2D(ESCUDO.campo))
-  x.strokeStyle = x.fillStyle = fondo; x.lineWidth = 3; x.stroke(new Path2D(ESCUDO.enlaces))
-  for (const [a, b, r] of ESCUDO.nodos) { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() }
+  x.fillStyle = tinta; for (const d of [LLAVES, CORONA, CAMPO]) x.fill(new Path2D(d))
+  x.strokeStyle = x.fillStyle = fondo; x.lineJoin = 'round'; x.lineWidth = GRUESO; x.stroke(new Path2D(RED)); for (const d of [PUERTA, NODOS]) x.fill(new Path2D(d))
   x.restore()
 }
 export function bandera(x, X, Y, w, h) {
   x.save(); x.beginPath(); x.rect(X, Y, w, h); x.clip()
   x.fillStyle = C.rojo; x.fillRect(X, Y, w, h / 2); x.fillStyle = C.hoja; x.fillRect(X, Y + h / 2, w, h / 2)
-  x.fillStyle = '#fff'; const g = h * .07, l = h * .2, cx = X + h * .27
-  x.fillRect(cx - l / 2, Y + h * .25 - g / 2, l, g); x.fillRect(cx - l / 2, Y + h * .75 - g / 2, l, g); x.fillRect(cx - g / 2, Y + h * .75 - l / 2, g, l)
-  escudo(x, h * .78, X + w * .6, Y + h / 2, '#fff', C.tinta); x.restore()
+  x.save(); x.translate(X, Y); x.scale(h / 40, h / 40); x.fillStyle = '#fff'; x.fill(new Path2D(SIGNOS)); x.restore()
+  escudo(x, h, X + h * .95, Y + h * .4975, '#fff', C.tinta); x.restore()
 }
 export function texto(x, t, X, Y, { f = TEXTO, p = 700, s = 30, c = C.tinta, max, a = 'left', min = 12 } = {}) {
   x.textAlign = a; x.textBaseline = 'alphabetic'; x.fillStyle = c
@@ -39,6 +30,8 @@ export function lineas(x, t, max, letra = `600 48px ${TEXTO}`) { // una si cabe;
   const n = l.map((_, i) => i).slice(1).sort((a, b) => Math.max(ancho(0, a), ancho(a)) - Math.max(ancho(0, b), ancho(b)))[0]
   return [l.slice(0, n).join(' '), l.slice(n).join(' ')]
 }
+// En los renglones que hagan falta
+export const renglones = (x, t, max, letra) => { x.font = letra; return t.split(' ').reduce((l, p) => { const con = `${l.at(-1)} ${p}`; return x.measureText(con).width <= max ? [...l.slice(0, -1), con] : [...l, p] }, ['']).map(t => t.trim()).filter(Boolean) }
 function roseta(x, cx, cy, R, k, d, color, ancho = 1) {
   x.strokeStyle = color; x.lineWidth = ancho; x.beginPath()
   for (let i = 0; i <= 2400; i++) { const t = i / 2400 * Math.PI * 2 * 7, r = R * (.72 + d * Math.cos(k * t / 7)); x[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(t), cy + r * Math.sin(t)) }

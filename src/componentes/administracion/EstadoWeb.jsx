@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Icono } from '../diseno/Icono.jsx'
 import { Barrita } from '../panel/piezas.jsx'
+import { Cabeza } from './Cabeza.jsx'
 import { Titulo } from './Cosa.jsx'
 import { hora } from './Hecho.jsx'
 import { Pregunta } from './Pregunta.jsx'
@@ -8,7 +9,7 @@ import { useRenglones } from './useRenglones.jsx'
 import { Estado, useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-export const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas' }
+export const TOPES = { busca: 'Búsquedas de tuits', cargos: 'Tuits leídos de un enlace', entradas: 'Entradas con X', ideas: 'Ideas', candidaturas: 'Candidaturas', postales: 'Postales' }
 export const SERVICIOS = { base: 'Base de datos', almacen: 'Fotos y copias', x: 'X', ia: 'IA externa' }
 export const COMO = { bien: 'Responde', mal: 'No responde', sinClave: 'Falta su clave', clave: 'No acepta la clave' }
 const DIA = new Intl.DateTimeFormat('es', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' })
@@ -36,11 +37,11 @@ export function Resumen({ ahora, estado: { r, falla, pide }, fuera }) {
 // Cómo está la web, y las dos cosas que se pueden hacer desde aquí: una copia y parar los cambios
 export function EstadoWeb({ ahora }) {
   const { r, falla, pide } = useTrae('estado'), fuera = useTrae('estado?servicios'), { abierto, ocupado, cierra, haz, boton, fila } = useRenglones('administracion/estado', pide)
-  if (!r || falla) return <><h1>Estado</h1><section className={`hoja ${css.papel}`} aria-label="Estado"><Estado falla={falla} r={r} pide={pide} /></section></>
+  if (!r || falla) return <><Cabeza de="estado" titulo="Estado" /><section className={`hoja ${css.papel}`} aria-label="Estado"><Estado falla={falla} r={r} pide={pide} /></section></>
   const { parados, copias, topes } = r, aCero = new Date(ahora); aCero.setUTCHours(24, 0, 0, 0)
   return <>
-    <h1>Estado</h1>
-    <section className={`hoja ${css.papel}`} aria-label="La web">
+    <Cabeza de="estado" titulo="Estado" />
+    <div className={css.tablero}><section className={`hoja ${css.papel} ${css.todo}`} aria-label="La web">
       <fieldset aria-disabled={ocupado}>
         {fila('cambios', 'Cambios', !parados ? 'Abiertos' : <><b>Parados{parados.t && ` desde ${cuando(parados.t, ahora).replace(/^El/, 'el').replace(/^Hoy/, 'hoy')}`}</b><span>Se puede mirar todo, pero nadie puede entrar con X ni cambiar nada, tampoco el equipo.</span></>,
           parados ? <button className="boton" type="button" onClick={() => haz('cambios', 'PUT', { parados: false }, 'Ya está. Queda apuntado en el registro.')}>Reanudarlos</button> : boton('cambios', 'Pararlos'),
@@ -51,7 +52,7 @@ export function EstadoWeb({ ahora }) {
           <button className="boton hueco" type="button" onClick={() => haz('copia', 'POST', { copia: true }, 'Copia hecha.', { mientras: 'Haciendo la copia…' })}>Hacer una ahora</button>)}
       </fieldset>
     </section>
-    <div className={css.dos}><section className={`hoja ${css.papel}`} aria-labelledby="topes">
+    <section className={`hoja ${css.papel} ${css.ancho}`} aria-labelledby="topes">
       <Titulo id="topes" icono="sube">Topes de hoy</Titulo>
       <p>Son para toda la web. Vuelven a cero a {lasHoras(aCero)}.</p>
       <ul className={css.topes}>{topes.map(t => <li key={t.que}><span>{TOPES[t.que]}</span><Barrita v={Math.min(1, t.van / t.de)} /><b>{cuanto(t)}{t.van >= t.de && ', lleno'}</b></li>)}</ul>
