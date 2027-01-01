@@ -10,7 +10,7 @@ export function reparte(nombre) {
   for (let i = 1; i < p.length; i++) { const uno = p.slice(0, i).join(' '); formas.push([uno, p.slice(i).join(' ')]); for (let j = i + 1; j < p.length; j++) formas.push([uno, p.slice(i, j).join(' '), p.slice(j).join(' ')]) }
   return formas.map(l => ({ l, cuerpo: +Math.min(TOPE, ANCHO / Math.max(...l.map(mide)), ALTO / l.length).toFixed(2) })).reduce((a, b) => b.cuerpo > a.cuerpo ? b : a)
 }
-export const MEDIO = 37.5 // a qué altura va el centro del nombre
+export const medio = l => l.length > 1 ? 41 : 37.5 // a qué altura va el centro del nombre. Con más de un renglón baja, para no pisar lo que lleva encima
 
 const TORNILLO = 55 // del borde al centro de cada tornillo, en milésimas del ancho, como todo lo que sigue
 function hierros({ l, cuerpo }) {
@@ -21,7 +21,7 @@ function hierros({ l, cuerpo }) {
     for (const [u, v, giro] of [[c, c, 0], [w - c, c, 1], [w - c, alto - c, 2], [c, alto - c, 3]]) { const g = Math.atan2(c - a, q); x.arc(u, v, r, Math.PI / 2 + g + giro * Math.PI / 2, -g + giro * Math.PI / 2, true) }
     x.closePath(); x.stroke()
     doraEscudo(x, 500, 148, .8)
-    x.font = `${cuerpo * 10}px ${letra('--letra-titular')}`; l.forEach((t, i) => x.fillText(t, 500, MEDIO * 10 + (i - (l.length - 1) / 2) * cuerpo * 9.8 + cuerpo * .4))
+    x.font = `${cuerpo * 10}px ${letra('--letra-titular')}`; l.forEach((t, i) => x.fillText(t, 500, medio(l) * 10 + (i - (l.length - 1) / 2) * cuerpo * 9.8 + cuerpo * .4))
   }
 }
 
@@ -33,7 +33,8 @@ float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f)
 float M; // cuánto mide una milésima del ancho, en px
 float oroEn(vec2 q, float n) { return textureLod(oro, q / mide, n).a; }
 float borde(vec2 q) { vec2 m = mide * .5, r = vec2(34. * M), d = abs(q - m) - m + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r.x; } // negativo hacia dentro
-vec2 esquina(vec2 q) { return (abs(q - mide * .5) - mide * .5 + ${TORNILLO}. * M) * sign(q - mide * .5); }
+vec2 lados(vec2 q) { return step(mide * .5, q) * 2. - 1.; } // como sign, pero sin dar 0 en el centro, donde saldría un trozo de tornillo
+vec2 esquina(vec2 q) { return (abs(q - mide * .5) - mide * .5 + ${TORNILLO}. * M) * lados(q); }
 // Lo que sobresale: el marco, el dibujo y las cabezas de los tornillos
 float altura(vec2 q) {
   float b = borde(q), marco = smoothstep(-11. * M, -8. * M, b) - smoothstep(-3. * M, 0., b);
@@ -62,7 +63,7 @@ void main() {
   float t = length(esquina(q)) / (25. * M), b = borde(q); float tor = smoothstep(1.03, .97, t), met = max(max(smoothstep(.42, .62, oroEn(q, 1.2)), smoothstep(-12. * M, -11. * M, b)), tor);
   vec3 pan = laton(n, q, l);
   // La ranura de cada tornillo, cada una a su aire
-  vec2 z = esquina(q); float g = azar(sign(q - mide * .5) + 3.) * 3.1; float ranura = tor * smoothstep(3.6 * M, 2.6 * M, abs(z.x * cos(g) + z.y * sin(g))); pan *= 1. - .72 * ranura;
+  vec2 z = esquina(q); float g = azar(lados(q) + 3.) * 3.1; float ranura = tor * smoothstep(3.6 * M, 2.6 * M, abs(z.x * cos(g) + z.y * sin(g))); pan *= 1. - .72 * ranura;
   rojo *= 1. - .6 * smoothstep(1.5, .9, length(z + hacia * 7. * M) / (25. * M));
   sale = vec4(mix(rojo, pan, met), 1.);
 }`

@@ -97,6 +97,12 @@ test('en el mapa, de más gente a menos, y al final quien no ha dicho el país',
   assert.deepEqual(reparte(gente).flat(2).map(([p, l]) => `${p}${l.length}`).sort(), ['002', 'DE1', 'MX2', 'PT1'], 'en la Constitución, cada una por su lado')
 })
 
+test('en la placa, el nombre de ningún país pisa lo que lleva encima ni la fecha', async () => {
+  const { medio, reparte } = await import('../src/componentes/embajadas/chapa.js')
+  // En centésimas del ancho. El rótulo acaba en 29,3 y la fecha empieza en 53,1 en la placa más estrecha, la de 300 px. Una letra con tilde sube .51 de su cuerpo, y una con rabo baja .45
+  for (const e of Object.keys(EMBAJADAS)) { const { l, cuerpo } = reparte(embajada(e)), lejos = (l.length - 1) / 2 * .98; assert.ok(medio(l) + cuerpo * (.04 - lejos - .51) > 30.3, `${embajada(e)}, por arriba`); assert.ok(medio(l) + cuerpo * (.04 + lejos + .45) < 52.1, `${embajada(e)}, por abajo`) }
+})
+
 // Que pasen n días para todo lo que hay
 const pasan = async n => { await sql`update republica.embajadas set abierta = abierta - ${n} * interval '1 day'`; await sql`update republica.embajadores set desde = desde - ${n} * interval '1 day'`; await sql`update republica.personas set pais_desde = pais_desde - ${n} * interval '1 day' where pais is not null` }
 const numeros = async () => (await L.embajadas()).map(x => `${x.n} ${x.e}`), frentesDe = async e => (await L.embajadas(e))[0].antes.map(g => g.a)
