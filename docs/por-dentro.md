@@ -210,7 +210,7 @@ Para añadir algo que pueda hacer el equipo:
 | La bandera y el escudo | Los trazos y lo que significa cada pieza, en `src/lib/comun/escudo.js`. `public/bandera.svg` y `public/plantillas/escudo.svg` llevan los mismos, copiados, y hay que cambiarlos a la vez |
 | La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro`, `Ahora`, que es la gente y lo último del BOS, y `EnElMapa` |
 | El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
-| La toma de posesión | Las escenas, en `src/componentes/jura/Jura.jsx`; la cartera, en `Entrega.jsx` y `cartera.js`; las fórmulas y lo que se cuenta en X, en `src/lib/comun/jura.js`; quién puede jurar, en `jura`, en `src/lib/servidor/lista.js`; la tira que lleva a ella, en `Llamada.jsx` |
+| La toma de posesión | Las escenas, en `src/componentes/jura/Jura.jsx`; la cartera, en `Cartera.jsx` y `cartera.js`, y lo que pasa con ella, en `Entrega.jsx`; las fórmulas y lo que se cuenta en X, en `src/lib/comun/jura.js`; quién puede jurar, en `jura`, en `src/lib/servidor/lista.js`; la tira que lleva a ella, en `Llamada.jsx` |
 | Mi despacho | `src/componentes/perfil/Despacho.jsx`; la placa, en `Puerta.jsx`; las pestañas, en `Paginas.jsx` |
 | El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js`; la tapa, en `tapa.js` |
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx`, que las saca de ahí |

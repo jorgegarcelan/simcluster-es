@@ -1,21 +1,20 @@
 import Link from 'next/link'
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { embajada, ruta } from '../../lib/comun/embajadas.js'
 import { abreEmbajada, cuentaJura, FORMULAS, pasaLaCartera } from '../../lib/comun/jura.js'
 import { numero } from '../../lib/comun/panel.js'
 import { transita } from '../comun/transita.js'
-import { Piel } from '../diseno/Piel.jsx'
 import { Placa } from '../embajadas/Placa.jsx'
 import { Dnia } from '../portada/Dnia.jsx'
 import { PideTuit } from '../portada/Formularios.jsx'
 import { Actos } from './Actos.jsx'
-import { cartera } from './cartera.js'
+import { Cartera } from './Cartera.jsx'
 import { Titulo } from './Titulo.jsx'
 import css from './jura.module.css'
 
 // La cartera: llega sin nombre, se graba el cargo y, al abrirla, dentro está lo que se hace con él. Quien ya ha jurado la encuentra aquí cuando vuelva
 export function Entrega({ lista, d, formula }) {
-  const { r, entrando, avisos, ocupado } = lista, lienzo = useRef(null), [abierta, ponAbierta] = useState(false), k = r?.k?.[0], tapa = useMemo(() => cartera(k), [k]), abre = () => transita(() => ponAbierta(true))
+  const { r, entrando, avisos, ocupado } = lista, lienzo = useRef(null), [abierta, ponAbierta] = useState(false), k = r?.k?.[0], abre = () => transita(() => ponAbierta(true))
   const jura = r?.jura, falta = r && !r.sitio && !k && !r.busca && !ocupado, { de } = jura ? pasaLaCartera(r, d.panel?.gente ?? []) : {}
   const suya = jura && r.e && d.panel && (d.panel.embajadas.find(x => x.e === r.e) ?? { n: d.panel.embajadas.length + 1, t: jura[1] }), abrio = jura && abreEmbajada(r) // si la acaba de abrir, lo público todavía no la trae
   const [titulo, dice] = entrando ? ['Un momento', 'Estamos mirando quién eres.']
@@ -29,13 +28,10 @@ export function Entrega({ lista, d, formula }) {
     <section className={css.entrega} data-abierta={abierta || undefined}>
       <Titulo>{titulo}</Titulo>
       <p role="status">{dice}</p>
-      {falta ? <PideTuit lista={lista} /> : <div className={css.cartera}>
-        {abierta && <div className={css.dentro}>
-          <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} />
-          <Actos d={d} className={css.actos} />
-        </div>}
-        <button type="button" className={css.tapa} data-grabada={!!k || undefined} disabled={!jura || abierta} onClick={abre} aria-label={k ? `Abrir la cartera de ${k}` : 'Tu cartera, sin grabar'} aria-hidden={abierta || undefined}><Piel tapa={tapa} cerrada={!abierta} className={css.piel} /><i className={css.reves} /></button>
-      </div>}
+      {falta ? <PideTuit lista={lista} /> : abierta ? <Cartera cargo={k} className={css.cartera}>
+        <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} />
+        <Actos d={d} className={css.actos} />
+      </Cartera> : <button type="button" className={css.cartera} disabled={!jura} onClick={abre} aria-label={k ? `Abrir la cartera de ${k}` : 'Tu cartera, sin grabar'}><Cartera cargo={k} /></button>}
       {avisos.jura && <button className="boton" type="button" disabled={ocupado} onClick={() => lista.jura(formula)}>Probar otra vez</button>}
       {jura && !abierta && <div className={css.abre}>
         <button className="boton" type="button" disabled={ocupado} onClick={abre}>Abrir la cartera</button>

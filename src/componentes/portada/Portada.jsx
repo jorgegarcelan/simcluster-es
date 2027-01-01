@@ -12,9 +12,8 @@ import { Hueco } from '../constitucion/Articulo.jsx'
 import { TEXTOS } from '../constitucion/articulos.jsx'
 import { Bandera } from '../diseno/Bandera.jsx'
 import { Documento } from '../diseno/Documento.jsx'
-import { Piel } from '../diseno/Piel.jsx'
 import { useVisto } from '../diseno/useVisto.js'
-import { LISA } from '../jura/cartera.js'
+import { Cartera } from '../jura/Cartera.jsx'
 import { Ahora } from './Ahora.jsx'
 import { Alta } from './Alta.jsx'
 import { Dentro } from './Dentro.jsx'
@@ -40,7 +39,7 @@ export function Portada() {
       <section className={`noche ${css.estado} ${lista.d.numero ? css.conDnia : ''}`}><div className={css.lienzo}>
         <h1>República <span>del&nbsp;Simcluster</span></h1>
         <Bandera className={css.bandera} caja={tela} />
-        <div className={`${css.dnia} ${lista.r ? '' : css.anonima}`} {...inclina}><div>{lista.r ? <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /> : <Link className={css.cartera} href="/jura" aria-label="Tomar posesión: tu cartera está sin nombre"><Piel tapa={LISA} cerrada className={css.piel} /></Link>}</div></div>
+        <div className={`${css.dnia} ${lista.r ? '' : css.anonima}`} {...inclina}><div>{lista.r ? <Dnia ref={lienzo} d={lista.d} golpe={lista.golpe} foco={lista.foco} /> : <Link className={css.cartera} href="/jura" aria-label="Tomar posesión: tu cartera está sin nombre"><Cartera /></Link>}</div></div>
         <div className={css.lista}>
           {lista.r && !alla ? <Dentro key={lista.r.a} lista={lista} baja={() => guarda(lienzo.current, `dnia-${lista.r.a}`)} /> : <Alta lista={alla ? { ...lista, entrando: true } : lista} />}
         </div>
