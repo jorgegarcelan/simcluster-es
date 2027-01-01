@@ -29,7 +29,7 @@ import css from './perfil.module.css'
 export function Perfil({ ajena = null }) {
   const lista = useLista(ajena), { r, otra, conocida, sabe } = lista, g = r ?? otra, propio = !!r, lienzo = useRef(null)
   const [todo, ponTodo] = useState({}), [falla, ponFalla] = useState(false), conX = !!r?.j
-  const pide = () => { ponFalla(false); (propio ? pideTodo(conX) : Promise.all(['concursos', 'ideas'].map(que => trae(que))).then(l => Object.assign({}, ...l))).then(ponTodo, () => ponFalla(true)) }
+  const pide = () => { ponFalla(false); (propio ? pideTodo(conX) : Promise.all(['concursos', 'ideas', 'mapa'].map(que => trae(que))).then(l => Object.assign({}, ...l))).then(ponTodo, () => ponFalla(true)) }
   useEffect(() => { if (g && sabe) pide() }, [g?.a, conX, sabe])
   const c = useMemo(() => propio && todo.gente ? cuentas(todo) : null, [propio, todo]); useEffect(() => { if (c) reparte(r, todo) }, [c, r])
 
@@ -60,7 +60,7 @@ export function Perfil({ ajena = null }) {
           <button className="boton" type="button" onClick={lista.cuenta}>Contarlo en X</button>
           <button className="boton hueco" type="button" onClick={() => guarda(lienzo.current, `dnia-${r.a}`)}>Guardar el DNIA</button>
         </fieldset>}
-        {g && !propio && (conocida || presenta(g)) && <div className={css.acciones}>{conocida && <Link className="boton" href={escribeA(g.a)}>Mandarle una postal</Link>}{presenta(g) && <a className="boton hueco" href={presenta(g)} target="_blank" rel="noopener">Presentar en X</a>}</div>}
+        {g && !propio && (conocida || presenta(g, todo.gente)) && <div className={css.acciones}>{conocida && <Link className="boton" href={escribeA(g.a)}>Mandarle una postal</Link>}{presenta(g, todo.gente) && <a className="boton hueco" href={presenta(g, todo.gente)} target="_blank" rel="noopener">Presentar en X</a>}</div>}
         {propio && r.sitio && <div className={css.acciones}><a className="boton" href="#sitio">Decir dónde vives</a></div>}
       </Cabecera>
       <div className={css.cuerpo}>

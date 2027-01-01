@@ -35,7 +35,7 @@ test('la página, con gente y sin nadie', () => {
 })
 
 test('el pasaporte de otra persona se presenta en X con su cargo, sin mencionarla y solo si sale en el mapa', async () => {
-  const { presenta } = await import('../src/lib/comun/gente.js'), g = { a: 'ana', k: ['Notaria de Cafés Pendientes', 'Da fe'], p: '28', ver: '/u/ana-0a1b2c3d?v=1' }, t = new URL(presenta(g)).searchParams.get('text')
+  const { presenta } = await import('../src/lib/comun/gente.js'), g = { a: 'ana', k: ['Notaria de Cafés Pendientes', 'Da fe'], p: '28', ver: '/u/ana-0a1b2c3d?v=1' }, t = new URL(presenta(g, [g])).searchParams.get('text')
   assert.ok(t.includes(g.k[0]) && t.endsWith(`republicadelsimcluster.tech${g.ver}`), t); assert.doesNotMatch(t, /@|undefined/)
-  assert.equal(presenta({ ...g, k: null }), null); assert.equal(presenta({ ...g, p: null }), null)
+  assert.equal(presenta({ ...g, k: null }, [g]), null); assert.equal(presenta(g, [{ a: 'berto' }]), null, 'se ha quitado del mapa'); assert.equal(presenta(g), null, 'todavía no se sabe')
 })
