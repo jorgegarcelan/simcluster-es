@@ -13,6 +13,13 @@ Es lo que hay publicado en [republicadelsimcluster.tech](https://republicadelsim
 
 **Entrar con X** demuestra que la cuenta es tuya. X devuelve un código a `/api/x/vuelve`, con él se le pregunta qué cuenta es, y el permiso se tira. En la misma respuesta vienen la foto, que se guarda en lugar de la que hubiera, y la bio, que va en una cookie de una hora hasta que sale el cargo. X cobra cada entrada, y si contesta 403 es que la app no tiene un plan que lo permita. Antes se demostraba publicando un tuit, y quien lo hizo sigue dentro. A quien apuntó otra persona le basta con entrar para quedarse con su DNIA.
 
+Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien sale de `/ideas`, de una idea, de un concurso o de una candidatura vuelve a esa página, para que pueda firmar o votar:
+
+- El enlace lo hace `entraDesde`, en `src/lib/comun/vuelta.js`, y la página va y vuelve en la cookie del viaje, como el motivo de una citación. Las que valen son una lista cerrada, que se mira en el servidor al salir y al llegar. Con cualquier otra dirección se acaba en la portada.
+- También vuelve quien entra por primera vez. Firmar y votar no piden provincia, y que le falta se lo dicen la portada y su buzón.
+- Si algo falla o se cancela, se acaba en la portada, que es la que explica qué ha pasado.
+- De lo que se estuviera mirando en `/ideas`, como una etapa, no se guarda nada: se vuelve a la lista entera.
+
 **Quién es quién** lo dice el número que da X a cada cuenta, no la arroba, que se puede dejar y la puede coger otra persona. Lo mira `entra`, en `lista.js`:
 
 - Si alguien cambia de arroba en X, al volver a entrar se le cambia aquí y conserva todo lo suyo. Sus enlaces de antes dejan de funcionar, porque llevan la arroba.
@@ -227,7 +234,7 @@ Para añadir algo que pueda hacer el equipo:
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
 | Lo que sale en X al compartir un enlace | `src/lib/servidor/cabeza.js`; las imágenes, en `src/lib/servidor/tarjeta.js` |
 | El tono de los cargos y lo que queda fuera | `ENCARGO`, en `src/lib/servidor/cargo.js` |
-| Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js` |
+| Entrar con X | `src/app/api/x`, `src/lib/servidor/x.js` y `src/lib/servidor/galletas.js`; a qué páginas se vuelve, en `src/lib/comun/vuelta.js` |
 | Provincia, país, cargo, mapa y bajas | `src/app/api/lista/route.js` y `src/lib/servidor/lista.js` |
 | Los roles y lo que puede cada uno | `src/lib/comun/equipo.js` y `src/lib/servidor/equipo.js` |
 | El panel de `/administracion` | `src/componentes/administracion/Panel.jsx` y las secciones que monta; qué secciones hay, en `src/lib/comun/equipo.js`, y sus iconos, en `src/componentes/diseno/Icono.jsx` |

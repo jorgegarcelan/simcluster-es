@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { abre, cierra, concurso, cuandoSeVota, pideElVoto, primera, quedan, sePresenta } from '../../lib/comun/concursos.js'
+import { abre, cierra, concurso, cuandoSeVota, pideElVoto, primera, quedan, rutaDe, sePresenta } from '../../lib/comun/concursos.js'
+import { entraDesde } from '../../lib/comun/vuelta.js'
 import { Avisos } from '../comun/Avisos.jsx'
 import { useAvisosAqui } from '../comun/avisos.js'
 import { useParticipa, votos } from '../comun/participa.js'
@@ -56,7 +57,7 @@ export function Concurso({ id, mira }) {
         : mia ? <section className={`${panel.tarjeta} ${css.tuya}`} aria-label="Tu candidatura"><p>Te has presentado con «{mia.texto}».</p>{enX}</section>
         : g === undefined || !de && (dentro || !falla) || !sePresenta(c) ? null
         : dentro ? <Presentarse c={c} yo={g} presenta={presenta} />
-        : <section id="presentarse" tabIndex={-1} className={`${panel.tarjeta} ${css.tuya}`} aria-label="Entrar"><p role="status">{falta ?? (c.espera ? 'Para presentarte hace falta entrar con X.' : 'Para presentarte y para votar hace falta entrar con X.')}</p><a className="boton" href="/api/x">Entrar con X</a></section>}
+        : <section id="presentarse" tabIndex={-1} className={`${panel.tarjeta} ${css.tuya}`} aria-label="Entrar"><p role="status">{falta ?? (c.espera ? 'Para presentarte hace falta entrar con X.' : 'Para presentarte y para votar hace falta entrar con X.')}</p><a className="boton" href={entraDesde(mira ? rutaDe(c, { id: mira }) : `/concursos/${id}`)}>Entrar con X</a></section>}
     </div></div>
   )
 

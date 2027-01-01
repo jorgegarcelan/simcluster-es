@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { ARTICULOS, enFrase, NUEVO, seEnmienda } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
+import { rutaDeIdea } from '../../lib/comun/ideas.js'
+import { entraDesde } from '../../lib/comun/vuelta.js'
 import { Cabecera } from '../diseno/Cabecera.jsx'
 import { Tramos } from '../diseno/Tramos.jsx'
 import panel from '../panel/panel.module.css'
@@ -47,7 +49,7 @@ export function Ideas({ enlace }) {
         {g !== undefined && (dentro ? <Proponer key={etapa} yo={g} para={etapa === 'otra' ? '' : etapa === 'enmiendas' ? `articulo:${NUEVO}` : etapa} propone={propone} /> : <section className={`${panel.tarjeta} ${css.entra}`} aria-labelledby="falta">
           <h2 id="falta">¿Qué le falta al país?</h2>
           <p role="status">{falta ?? (g ? 'Entra con X para sellar tu DNIA. Después puedes proponer y firmar.' : 'Entra con X para decirlo y para firmar las ideas de los demás.')}</p>
-          <a className="boton" href="/api/x">Entrar con X</a>
+          <a className="boton" href={entraDesde(abierta ? rutaDeIdea(abierta) : '/ideas')}>Entrar con X</a>
         </section>)}
 
         <Tarjeta id="temas" icono="ideas" titulo="Temas" className={css.temas}>

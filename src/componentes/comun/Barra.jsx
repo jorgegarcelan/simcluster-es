@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { entraDesde } from '../../lib/comun/vuelta.js'
 import { Icono } from '../diseno/Icono.jsx'
 import { alPanel } from './alPanel.js'
 import { apunta, useAvisos } from './avisos.js'
@@ -53,7 +54,7 @@ export function Barra() {
           )
         })}</nav>
         {g ? <Link className={css.yo} href="/perfil" aria-current={actual(ruta, '/perfil')} aria-label={`Tu página, @${g.a}${cartas ? cartas === 1 ? ', una carta sin abrir' : `, ${cartas} cartas sin abrir` : ''}`}><i><Retrato de={g} width="32" height="40" />{cartas > 0 && <b aria-hidden="true">{cartas > 99 ? '99+' : cartas}</b>}</i><span>@{g.a}</span></Link>
-          : g === null && <a className={`boton ${css.entra}`} href="/api/x">Entrar con X</a>}
+          : g === null && <a className={`boton ${css.entra}`} href={entraDesde(ruta)}>Entrar con X</a>}
       </div>
     </header>
   )

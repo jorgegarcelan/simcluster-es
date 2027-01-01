@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { aQueVa } from '../../lib/comun/constitucion.js'
 import { ETAPAS, OTRA } from '../../lib/comun/etapas.js'
-import { cuentaIdea } from '../../lib/comun/ideas.js'
+import { cuentaIdea, rutaDeIdea } from '../../lib/comun/ideas.js'
+import { entraDesde } from '../../lib/comun/vuelta.js'
 import { Retira } from '../comun/Retira.jsx'
 import { Retrato } from '../comun/Retrato.jsx'
 import { mismaArroba } from '../comun/sesion.js'
@@ -40,7 +41,7 @@ export function Idea({ i, yo, grande, abierta, firma, retira }) {
             {(i.mia || i.firmada) && <a className={i.mia || recien ? 'boton hueco' : 'enlace'} href={cuentaIdea(i)} target="_blank" rel="noopener">{i.mia ? 'Pedir firmas en X' : 'Contarlo en X'}</a>}
             {!i.mia && (i.firmada
               ? <button className="enlace" type="button" onClick={() => haz(() => firma(i, false))}>Quitar mi firma</button>
-              : <button className="boton hueco" type="button" onClick={() => yo ? haz(() => firma(i, true)).then(ponRecien) : ponDice(<><a href="/api/x">Entra con X</a> para firmar.</>)}>Firmar</button>)}
+              : <button className="boton hueco" type="button" onClick={() => yo ? haz(() => firma(i, true)).then(ponRecien) : ponDice(<><a href={entraDesde(rutaDeIdea(i.id))}>Entra con X</a> para firmar.</>)}>Firmar</button>)}
           </fieldset>
         </div>
         <p role="status" className={css.dice}>{dice}</p>

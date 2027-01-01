@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 1. **`/api/x`** manda a X a dar el permiso. Quien ya tiene la sesión abierta no sale de la web.
-2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador.
+2. **`/api/x/vuelve`** le pregunta a X qué cuenta es, le da número a quien llega por primera vez, guarda la foto y abre la sesión en ese navegador. Quien salió de una idea o de un concurso vuelve ahí, y puede poner la provincia después.
 3. **`/api/lista`** guarda la provincia. Después busca los tuits de esa persona, saca de ellos tres propuestas y se queda con la primera que no tenga nadie.
 4. **`/u/…`** es el enlace para compartir el DNIA y enseña el pasaporte de esa persona. **`/mapa`** enseña a la gente en su provincia, **`/provincias`**, cada una por separado, **`/gente`**, a toda la que hay, y **`/embajadas`**, a la que vive fuera de España.
 
