@@ -1,6 +1,6 @@
 # Diseño
 
-Versión 1.16 · 1-1-2027
+Versión 1.17 · 1-1-2027
 
 Tiene que parecer la web de una presidencia que se toma en serio una broma: bandera, mapa, sellos y papeles oficiales. El humor está en los textos, no en el dibujo.
 
@@ -200,7 +200,7 @@ El título de la página va en la `Cabecera`, en `--t-titulo-1`, y se encoge si 
 | **Relieve** | `<Relieve p="44" />`, en `src/componentes/mapa` | La forma de una provincia, en una pieza de latón amarillo con su canto. Una por página, de noche: la de su provincia y la de la página que no existe |
 | **Actos** | `<Actos d={useDatos()} hechos={['/ideas']} />`, en `src/componentes/jura` | Lo que se puede hacer con un cargo: una ficha por cosa, con la miniatura del menú, un verbo y cómo está hoy. Ahí no se escribe a mano ninguna cifra |
 | **Páginas** | `<Paginas />`, en `src/componentes/perfil` | Las pestañas de lo tuyo, como las de una carpeta, apoyadas en el borde de abajo de la cabecera. La abierta es del color de la mesa. Solo en `/perfil`: para elegir dentro de una página están las opciones a la vista |
-| **Llamada** | `<Llamada />`, en `src/componentes/jura` | La tira de `--piel` que lleva a la toma de posesión. Solo hay una, la pone la web sola y se quita. En el móvil va encima de la barra |
+| **Notificación** | `<Notificaciones />`, en `src/componentes/comun` | Una nota de papel que sale de tu foto, arriba a la derecha: quién la manda, un dibujo del menú, lo que pasa en una frase y un botón. Las pone la web sola, de una en una y tres como mucho por visita, y las que quedan asoman por debajo. No se van solas: se cierran o, al bajar, se recogen en una pestaña amarilla. Lo que se estrena en la web lleva su fecha y solo le sale a quien ya estaba |
 | **Retrato** | `<Retrato de={persona} />` | La foto de carné. Quien no tiene foto lleva una figura grabada |
 | **DNIA** | `<Dnia d={…} />` | Se dibuja en un lienzo. El ancho se lo da la página |
 | **Un dibujo en un lienzo** | `useLienzo(pinta, cambia, letras)` | Lo pinta al acercarse a la pantalla y a la medida a la que se ve, para que no se emborrone. `letras` espera a que lleguen las tipografías que usa |

@@ -36,7 +36,7 @@ Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien s
 - Deja rastro en el Boletín de ese día, en el pasaporte, con un visado, y en «Mi despacho». La cartera la entrega quien juró antes, y eso no se guarda: sale de las fechas.
 - No hay que pasar por ella. «Ahora no» devuelve a la página de antes, y se puede entrar con X como siempre. Quien ya ha jurado la vuelve a ver cuando quiera.
 - Lo que se puede hacer con un cargo está en `ACTOS`, en `src/componentes/jura/Actos.jsx`, y se rellena con lo que hay ese día. Si sale algo nuevo que se haga a menudo, se añade ahí.
-- Quien llega por un enlace a cualquier otra página ve una tira que lleva a ella, y quien tiene cargo y no lo ha jurado, también. Se quita con la equis, y ese navegador no la vuelve a enseñar por lo mismo.
+- A quien llega por un enlace a cualquier otra página le salta una notificación que lleva a ella, y a quien tiene cargo y no lo ha jurado, también.
 - El equipo ve cuánta gente ha jurado en el inicio de `/administracion`.
 
 **El mapa**, en `/mapa`, enseña a toda la lista menos a quien se quita. Cada provincia es de un verde más claro cuanta más gente vive en ella, y lleva las fotos que quepan. A las primeras personas no se les pidió la provincia: se les puso la de su perfil de X y, si no la decía, salen como «Sin empadronar». Al volver a entrar tienen que ponerla.
@@ -148,6 +148,14 @@ Que espere no es que esté cerrado: no ha ganado nadie, y `/api/concursos` conte
 
 **Los avisos**, el número que sale al lado de Concursos, los calcula `src/lib/comun/avisos.js` con lo que contesta `/api/concursos`: que hay un concurso abierto, que te falta votar, que tu candidatura tiene más votos o que alguien ha ganado. Lo que ya has visto se apunta en tu navegador, no en la base.
 
+**Las notificaciones** saltan al entrar, arriba a la derecha, tres como mucho y de una en una: lo tuyo, que es la carta sin abrir que más importa; lo que ha cambiado en el país desde tu última visita, y algo que puedes hacer. Las reglas están en `src/lib/comun/notificaciones.js`.
+
+- Una visita acaba cuando se pasa media hora sin cambiar de página ni volver a la web. La primera vez, los cambios se cuentan desde que llegaste al país.
+- Lo que puedes hacer es una cosa por visita, y la misma no vuelve en cinco días. Va primero lo que te falta, como jurar o votar; luego, lo que se ha estrenado en la web, y si no, una propuesta: firmar una idea, dar la bienvenida a quien acaba de llegar, citar a alguien.
+- Lo que ya ha saltado, cuándo entraste y si las has silenciado, en los trámites de tu página, lo recuerda tu navegador, no la base. No llega nada al móvil con la web cerrada.
+- No saltan en la portada, en la toma de posesión, en tu página ni en la administración. No se van solas: al bajar se recogen en una pestaña, y se cierran con la equis.
+- Si publicas algo que la gente tenga que saber, añade su renglón arriba en `NOVEDADES`, con su fecha. Solo le sale a quien ya estaba.
+
 **Las ideas**, en `/ideas`. Las propone y las firma quien ha entrado con X: tres al día por persona, sin contar las que retire, 280 caracteres, sin enlaces ni menciones. Salen al momento, sin revisión previa. Cada cual puede retirar las suyas, y [el equipo](#el-equipo), las de otras personas. Al quitarse alguien de la lista se van sus ideas y sus firmas.
 
 - La tuya y las que has firmado se cuentan en X con el post ya escrito, que hace `cuentaIdea`, en `src/lib/comun/ideas.js`. Si la idea no cabe, se corta entre dos palabras. No dice de quién es, para que no le llegue un aviso por cada firma.
@@ -210,7 +218,7 @@ Para añadir algo que pueda hacer el equipo:
 | La bandera y el escudo | Los trazos y lo que significa cada pieza, en `src/lib/comun/escudo.js`. `public/bandera.svg` y `public/plantillas/escudo.svg` llevan los mismos, copiados, y hay que cambiarlos a la vez |
 | La portada | `src/componentes/portada/Portada.jsx` y las piezas que monta: `Alta`, `Dentro`, `Ahora`, que es la gente y lo último del BOS, y `EnElMapa` |
 | El panel del país | `src/componentes/panel/Panel.jsx` y las piezas que monta; qué indicadores hay, qué se le propone a cada cual y qué sale en el Boletín, en `src/lib/comun/panel.js`; los datos, en `enPanel`, en `src/lib/servidor/lista.js` |
-| La toma de posesión | Las escenas, en `src/componentes/jura/Jura.jsx`; la cartera, en `Cartera.jsx` y `cartera.js`, y lo que pasa con ella, en `Entrega.jsx`; las fórmulas y lo que se cuenta en X, en `src/lib/comun/jura.js`; quién puede jurar, en `jura`, en `src/lib/servidor/lista.js`; la tira que lleva a ella, en `Llamada.jsx` |
+| La toma de posesión | Las escenas, en `src/componentes/jura/Jura.jsx`; la cartera, en `Cartera.jsx` y `cartera.js`, y lo que pasa con ella, en `Entrega.jsx`; las fórmulas y lo que se cuenta en X, en `src/lib/comun/jura.js`; quién puede jurar, en `jura`, en `src/lib/servidor/lista.js`; la notificación que lleva a ella, en `src/lib/comun/notificaciones.js` |
 | Mi despacho | `src/componentes/perfil/Despacho.jsx`; la placa, en `Puerta.jsx`; las pestañas, en `Paginas.jsx` |
 | El perfil y el pasaporte de otra persona | `src/componentes/perfil/Perfil.jsx` y las piezas que monta; qué visados hay, en `src/lib/comun/visados.js`; la tapa, en `tapa.js` |
 | La barra y el pie | `src/componentes/comun/Barra.jsx`, con las cinco secciones y las páginas de cada una en `SECCIONES`, y `Pie.jsx`, que las saca de ahí |
@@ -218,6 +226,7 @@ Para añadir algo que pueda hacer el equipo:
 | Lo que sale si una página no existe o se rompe | `src/app/not-found.jsx` y `src/app/error.jsx` |
 | El retrato y la cabecera para X | El dibujo, en `src/lib/comun/perfilDeX.js`; cómo se eligen y se guardan, en `src/componentes/perfil/ParaX.jsx` |
 | El buzón | Qué cartas llegan y qué dicen, en `src/lib/comun/buzon.js`; cuáles has abierto, en `src/componentes/comun/buzon.js`; cómo se ve, en `src/componentes/perfil/Buzon.jsx` |
+| Las notificaciones | Cuáles saltan y qué dicen, en `src/lib/comun/notificaciones.js`; cuándo y dónde, en `src/componentes/comun/Notificaciones.jsx`; sus dibujos, en `DibujoDeNotificacion.jsx` |
 | Los avisos de los concursos | `src/lib/comun/avisos.js`; cómo se ven, en `src/componentes/comun/Avisos.jsx` |
 | El mapa | `src/componentes/mapa/Mapa.jsx`; las provincias y sus nombres, en `Territorio.jsx`; las fotos, en `Caras.jsx`; al lado, `Censo.jsx` y `Ficha.jsx` |
 | Lo que dice un artículo de la Constitución | `src/componentes/constitucion/articulos.jsx`, y lo que va pegado al lado, en `anexos.jsx` y `dibujos.jsx` |
