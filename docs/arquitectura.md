@@ -4,7 +4,7 @@ Una web de Next.js 16, con App Router y en JavaScript.
 
 | Pieza | Dónde está |
 | --- | --- |
-| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/hoja-de-ruta`, `/que-es`, `/marca`, `/embajadas`, `/jura`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
+| Las páginas: `/`, `/panel`, `/mapa`, `/provincias`, `/gente`, `/boletin`, `/constitucion`, `/concursos`, `/fundadores`, `/ideas`, `/barometro`, `/hoja-de-ruta`, `/que-es`, `/marca`, `/embajadas`, `/jura`, `/perfil`, `/administracion` y el enlace de cada persona, `/u/…` | `src/app` |
 | Lo que piden esas páginas y la entrada con X: `/api/…` | `src/app/api` |
 | Lo que se ve, con una carpeta por página | `src/componentes` |
 | Los colores, las letras y las piezas comunes | `src/componentes/diseno`. [Cómo se usan](../DESIGN.md) |
@@ -36,13 +36,15 @@ El panel del país, `/panel`, no guarda nada: hace las cuentas en el navegador c
 
 El Boletín Oficial, `/boletin`, tampoco guarda sus números: los rehace el servidor cada vez con la gente del mapa, sus juras, las embajadas, las ideas y las candidaturas.
 
-La Constitución tampoco: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de la lista, de `/api/concursos` y de `/api/ideas`, igual que los avisos de la barra y las notificaciones, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
+El barómetro del CIX, `/barometro`, lo pinta el servidor con las encuestas que tiene guardadas. Las lee de la API de X, como mucho una vez cada cuarto de hora entre todas las visitas, y el navegador no le pregunta a ninguna ruta. [Cómo](por-dentro.md#cómo-funciona).
+
+La Constitución tampoco guarda nada: los huecos se rellenan con lo que contesta `/api/concursos`, las enmiendas son las de `/api/ideas` y las firmas son la gente de `/api/mapa` que ha entrado con X. El perfil tampoco: los visados salen de la lista, de `/api/concursos` y de `/api/ideas`, igual que los avisos de la barra y las notificaciones, que se comparan con lo que ese navegador vio la última vez. Ni los fundadores: `/api/fundadores` se los pregunta a la API pública de GitHub y a los concursos cerrados, y Vercel guarda la respuesta una hora.
 
 `/administracion` es para [quien lleva la web](por-dentro.md#el-equipo) y habla con `/api/administracion/…`. A quien no tiene un rol, la página y sus rutas le contestan 404.
 
 ## Dónde se guarda
 
-- **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js`, `concursos.js`, `equipo.js`, `personas.js`, `registro.js`, `inicio.js` y `estado.js`, en `src/lib/servidor`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
+- **La lista, las ideas y los concursos**, en Postgres, en Supabase. `lista.js`, `ideas.js`, `concursos.js`, `barometro.js`, `equipo.js`, `personas.js`, `registro.js`, `inicio.js` y `estado.js`, en `src/lib/servidor`, son las únicas puertas: las rutas no leen ni escriben por su cuenta. Quien cambia algo tiene que traer la clave de su sesión, y se comprueba ahí.
 - **Las fotos, las imágenes de los concursos y la copia de cada noche**, en un almacén privado de Vercel Blob.
 - **Las visitas**, en Vercel Web Analytics, sin cookies ni arrobas. Solo se cuentan las de la web publicada.
 

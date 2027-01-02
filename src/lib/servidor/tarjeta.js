@@ -1,10 +1,12 @@
 // Las tarjetas que enseña X, en 1200 × 630. Cada una es un objeto del país sobre la noche, con el grabado de su sección detrás: el mismo DNIA de la página, dibujado con el mismo código, la placa de una embajada, el cartel de una provincia, una citación en su sobre y las de las páginas. De qué están hechas, en materiales.js
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas'
+import { CIX, resultado, votos } from '../comun/barometro.js'
 import { usaLienzo } from '../comun/grabado.js'
 import { MOTIVOS, motivo } from '../comun/citaciones.js'
 import { bandera, dnia, escudo, FIRMA, lineas, LISA, renglones, tampon, TEXTO, texto, TITULAR, VERSAL } from '../comun/dnia.js'
 import { embajada, enLargo } from '../comun/embajadas.js'
+import { LLAVES } from '../comun/escudo.js'
 import { GEO } from '../comun/geo.js'
 import { hito, IDS, num } from '../comun/panel.js'
 import { aQueVa, ARTICULOS } from '../comun/constitucion.js'
@@ -19,7 +21,7 @@ import { MENSAJE } from '../comun/postales.js'
 import { PROVINCIAS } from '../comun/provincias.js'
 import { enRelieve } from '../comun/relieve.js'
 import { foto } from './foto.js'
-import { AMARILLO, BOLI, carne, guarda, hoja, laton, lienzo, pagina, papel, pluma, sobre, sombra, TINTA, VOTO } from './materiales.js'
+import { AMARILLO, BOLI, carne, guarda, hoja, laton, lienzo, NOCHE, pagina, papel, pluma, sobre, sombra, TINTA, VOTO } from './materiales.js'
 
 globalThis.Path2D ??= Path2D; usaLienzo(() => createCanvas(1, 1)) // lo que dnia.js y grabado.js esperan del navegador
 for (const [f, nombre] of [['special-gothic-latin-400-normal', 'Special Gothic'], ['special-gothic-latin-600-normal', 'Special Gothic'], ['special-gothic-latin-700-normal', 'Special Gothic'], ['special-gothic-expanded-one-latin-400-normal', 'Special Gothic Expanded One'], ['chivo-mono-latin-500-normal', 'Chivo Mono'], ['nothing-you-could-do-latin-400-normal', 'Nothing You Could Do']])
@@ -250,5 +252,32 @@ export async function portada(n, t) {
     for (const [i, a] of APARTADOS.entries()) { const Y = -34 + i * 46; texto(x, a, -232, Y, { p: 400, s: 25 }); const w = x.measureText(a).width; x.fillStyle = '#17141f80'; for (let X = -220 + w; X < 226; X += 8) x.fillRect(X, Y - 3, 2.5, 2.5) }
     x.fillStyle = '#17141f26'; for (let c = 0; c < 2; c++) for (let i = 0; i < 5; i++) x.fillRect(-232 + c * 240, 256 + i * 16, 224, 5)
   })
+  return guarda(cv)
+}
+
+// ---------- El barómetro del CIX
+const llaves = (x, X, Y, w, tinta, hueco) => { const [a, b, ancho] = CIX.caja, k = w / ancho; x.save(); x.translate(X, Y); x.scale(k, k); x.translate(-a, -b); x.fillStyle = tinta; for (const d of [LLAVES, CIX.bocadillo]) x.fill(new Path2D(d)); x.fillStyle = hueco; x.fill(new Path2D(CIX.huecos)); x.strokeStyle = tinta; x.lineWidth = CIX.grueso; x.stroke(new Path2D(CIX.aspa)); x.restore() }
+// La de la página: el logo, en grande
+export async function cix() {
+  const { cv, x, pon } = await pagina('estado')
+  pon('Barómetro', 190, { ...ENORME, s: 82 }); pon('del CIX', 276, { ...ENORME, s: 82 })
+  for (const [i, t] of ['Se vota en X, y el', 'resultado sale aquí.'].entries()) pon(t, 372 + i * 50, { s: 42 })
+  sombra(x, () => llaves(x, 620, 88, 520, '#fff', NOCHE))
+  return guarda(cv)
+}
+// La de un resultado: a la izquierda, la pregunta, y a la derecha, lo que ha salido, en el bocadillo del logo. e: la encuesta, que ya está cerrada
+export async function resultadoDe(e) {
+  const { cv, x, pon } = await pagina('estado'), W = 480, H = 250, letra = s => `400 ${s}px ${TITULAR}`; let s = 62, l
+  do { s -= 2; l = renglones(x, e.pregunta, W, letra(s)) } while (s > 20 && (l.length * s * 1.1 > H || l.some(t => x.measureText(t).width > W)))
+  llaves(x, 60, 46, 98, '#fff', NOCHE); for (const [i, t] of ['El barómetro', 'del CIX'].entries()) texto(x, t, 176, 82 + i * 34, { ...CHICA, s: 28, c: '#fff' })
+  for (const [i, t] of l.entries()) pon(t, 176 + (i + 1) * s * 1.1, { ...GORDA, s, max: W })
+  pon(e.votos ? `${votos(e.votos)} en X.` : 'No ha votado nadie.', 500, { s: 34 })
+  const X = 600, Y = 46, w = 544, h = 478, r = resultado(e), k = r.length > 3 ? 1 : 1.3, alto = (h - 48) / r.length, tope = Math.max(1, ...r.map(o => o.n)), a = X + 36, largo = w - 72
+  sombra(x, () => { x.fillStyle = '#fffefb'; x.beginPath(); x.roundRect(X, Y, w, h, 36); x.moveTo(X + 70, Y + h - 2); x.lineTo(X + 170, Y + h - 2); x.lineTo(X + 70, Y + h + 72); x.fill() })
+  for (const [i, o] of r.entries()) {
+    const y = Y + 24 + (i + .5) * alto; x.font = `400 ${44 * k}px ${LISA}`; const mide = x.measureText(o.parte).width
+    texto(x, o.parte, a + largo, y, { ...CHICA, s: 44 * k, a: 'right' }); texto(x, o.que, a, y, { s: Math.round(34 * k), max: largo - mide - 20, min: 20 })
+    x.fillStyle = o.gana ? '#0b5a3c' : '#a9c4b6'; x.beginPath(); x.roundRect(a, y + 18, Math.max(6, largo * o.n / tope), 26 * k, 8); x.fill()
+  }
   return guarda(cv)
 }

@@ -84,12 +84,24 @@ Al entrar se acaba en la portada, que pide la provincia y sella el DNIA. Quien s
 - El sello lleva el escudo y no una cara: las caras en los sellos son de los fundadores.
 - El equipo ve cuántas hay y con qué mensaje en `/administracion/postales`. Quién escribe a quién, no.
 
+**El barómetro del CIX**, el Centro de Investigaciones de X. En `/barometro` salen las encuestas que quien lleva la web publica en X: la que está abierta, el último resultado y los anteriores. Se vota en X, y el resultado sale tal cual, sin cocina. Lo lleva `src/lib/servidor/barometro.js`.
+
+- No hay que dar de alta ninguna. La web busca en los posts de los últimos siete días de la cuenta número 1 los que dicen «barómetro del CIX», con tilde o sin ella, y llevan una encuesta. Que es esa cuenta lo mira por su número de X, no por la arroba. Otra persona que escriba lo mismo no sale.
+- La pregunta es lo que va entre «¿» y «?» en el post. Si no hay nada así, el texto entero, sin enlaces.
+- Mientras está abierta se dice cuántos votos lleva y no quién va ganando. X lo cuenta, y el servidor lo tira antes de guardar: no está en la base, ni en la página, ni en `/administracion`.
+- X no se mira en cada visita, porque cobra cada lectura. Se mira cuando alguien entra en la página y hace más de un cuarto de hora de la última vez, o más de tres minutos si falta un resultado. El turno se apunta en la base, en `estado`, antes de preguntar: así, aunque entre mucha gente a la vez o X falle, va una sola petición. La página contesta con lo que hay y la lectura se hace después, salvo que se acabe de cerrar una, que la espera.
+- La tarea de cada noche también mira, para que no se pierda un resultado si no entra nadie. Las que están sin cerrar se piden por su número, así que no importa que hayan pasado los siete días.
+- Con el resultado guardado ya no se vuelve a leer. Si el post se borra en X antes, la encuesta se borra sola en la siguiente lectura. Si se borra después, hay que retirarla a mano.
+- Cada resultado tiene su enlace, `/barometro/` y el número del post, con su imagen para X. La web no publica nada: el botón abre X con el texto escrito.
+- En `/administracion/barometro`, el superadmin ve cuándo se miró X por última vez, puede mirarlo en el momento y puede retirar una encuesta. La fila se queda, marcada, para que la siguiente lectura no la traiga otra vez. No se puede deshacer desde la web.
+- Necesita `X_ENCUESTAS_BEARER_TOKEN`. Sin esa clave no se llama a X, y la página dice que no hay ninguna encuesta. No es `X_BEARER_TOKEN`, que cambia de dónde salen los cargos. En local y en las pruebas, X es de mentira: las encuestas inventadas están en `desarrollo/gente.mjs`.
+
 **El Boletín Oficial del Simcluster, o BOS.** Sale un número al día desde el 27 de diciembre de 2026. `/boletin` es el de hoy, que sigue abierto, y `/boletin/3`, el tercero. Lleva las altas, los cargos, las tomas de posesión, las embajadas, las ideas y las candidaturas de ese día. De los votos no dice nada.
 
 - Los números no se guardan: los rehace `src/lib/comun/boletin.js` con lo que hay ahora. Quien se va o se quita del mapa sale también de los de antes, y lo que se retira, también.
 - Un cargo sale el día en que llegó su persona, porque de cuándo se le dio no se guarda nada. Quien llegó antes de que se guardara la fecha sale en el número 1.
 
-**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada, cada citación, cada postal y cada idea, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar, la de las postales y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
+**Las imágenes que enseña X.** Además de cada persona, cada provincia, cada embajada, cada citación, cada postal y cada idea, tienen la suya el panel, el mapa, la Constitución, los concursos, los fundadores, las ideas, la página de citar, la de las postales, el barómetro, cada resultado suyo y cada número del Boletín. Las demás páginas llevan la general, `/og.png`. Se dibujan en `tarjeta.js`, con los materiales de `materiales.js` y los fondos de `src/lib/servidor/fondos`, y ninguna de las de las páginas lleva a nadie.
 
 - Las del panel, el mapa y los concursos llevan un dato que cambia. Su dirección acaba en `?v=` y ese dato, para que X no enseñe la vieja. La página lo mira cada cinco minutos.
 - La de cada concurso sin cerrar es la misma papeleta, con `?de=` y su `id`. Si todavía no se vota, dice desde cuándo.
@@ -253,6 +265,7 @@ Para añadir algo que pueda hacer el equipo:
 | Las citaciones y sus motivos | `src/componentes/citaciones` y `src/lib/comun/citaciones.js`; la imagen de X, en `src/lib/servidor/tarjeta.js`; lo que ve el equipo, en `src/componentes/administracion/Citaciones.jsx` y `src/lib/servidor/citaciones.js` |
 | Las postales y sus mensajes | Las páginas, en `src/componentes/postales`; los mensajes, en `src/lib/comun/postales.js`; el dibujo, en `src/lib/comun/postal.js`; quién puede mandar una y a quién, en `src/lib/servidor/postales.js`; lo que ve el equipo, en `src/componentes/administracion/Postales.jsx` |
 | El Boletín Oficial | `src/componentes/boletin`; qué sale en cada número, en `src/lib/comun/boletin.js`. El resumen del panel va aparte, en `src/lib/comun/panel.js` |
+| El barómetro del CIX | La página, en `src/componentes/barometro`; cuándo se mira X y qué se guarda, en `src/lib/servidor/barometro.js`; las cuentas, lo que se cuenta en X y el logo, en `src/lib/comun/barometro.js`; la imagen, en `src/lib/servidor/tarjeta.js`; lo que ve el equipo, en `src/componentes/administracion/Barometro.jsx` |
 | La página de la gente y el cargo del día | `src/componentes/gente` y `src/lib/comun/gente.js` |
 | Las páginas de las embajadas y lo que se cuenta de ellas en X | `src/componentes/embajadas`; el latón y el esmalte de la placa, en `chapa.js`; qué se enseña de cada una, en `embajadas`, en `src/lib/servidor/lista.js`; la imagen de X, en `src/lib/servidor/tarjeta.js` |
 | El dibujo del DNIA | `src/componentes/portada/Dnia.jsx`; en la tarjeta de X, `src/lib/servidor/tarjeta.js` |
