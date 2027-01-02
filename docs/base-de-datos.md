@@ -15,6 +15,7 @@ Para colaborar no hace falta nada de esto: `npm run dev` y `npm test` llevan su 
 - De la jura del cargo se guardan, en `personas`, el `id` de la fórmula y cuándo, los dos o ninguno.
 - De las citaciones solo se guarda cuántas, en `citaciones`: una fila por día y motivo, sin ninguna arroba.
 - De cada postal se guarda, en `postales`, quién la manda, a quién, desde qué provincia o país, qué mensaje de los de la lista lleva y cuándo. Una al día a cada persona lo garantiza la base. Al irse una de las dos de la lista, se borra.
+- De las encuestas del barómetro se guardan, en `encuestas`, el número del post, la pregunta, las respuestas, cuántos votos lleva y cuándo se cierra. Cuántos ha tenido cada respuesta, solo con la encuesta ya cerrada. En `estado` va cuándo se miró X por última vez y cuándo fue bien.
 - Que no se repitan la arroba, el número ni el cargo lo garantiza la base, aunque dos personas pidan lo mismo a la vez.
 
 **Las órdenes de esta página tocan la lista real.** Son para quien la administra. Están explicadas al principio de [`scripts/base.mjs`](../scripts/base.mjs).
@@ -59,6 +60,7 @@ Las hace la web. Cada noche, a las 4:00 UTC, Vercel llama a [`/api/copia`](../sr
 - Llevan quién estrenó cada provincia y cuándo. Con una copia de antes de que se apuntara, los estrenos se quedan como estaban, y si vuelve gente a una provincia que no estaba estrenada, se apunta sin fecha ni nombre.
 - No llevan quién había firmado las ideas que ha retirado el equipo, que se guarda 14 días en `firmas_retiradas`. Al restaurar una copia se pierde, y esas ideas ya solo se pueden volver a publicar sin firmas.
 - Llevan las postales. Una copia de antes de que las hubiera no las trae: al restaurarla se quedan las que hay entre quienes siguen en la lista.
+- Llevan las encuestas del barómetro. Al restaurar una copia solo se suman las que falten: las que hay se quedan como están, también las retiradas.
 - No llevan cuántas citaciones se han hecho. Restaurar una copia no toca esa cuenta.
 - Llevan las cuentas vetadas. Al restaurar no se levanta ningún veto: se quedan los que hay, se suman los de la copia que no se hayan levantado después, y quien tiene la cuenta vetada no vuelve.
 - Si la lista está vacía, no se guarda, para no tapar una copia buena. Si falla, sale en los registros de Vercel, y `/administracion/estado` dice que falta la de esa noche. No avisa por correo.

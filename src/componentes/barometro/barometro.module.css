@@ -1,0 +1,64 @@
+/* El último resultado, en la vitrina, y al lado, en amarillo, la que se está votando */
+.ahora{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sep-1)}
+.dos{grid-template-columns:minmax(0,8fr) minmax(280px,4fr)}
+.ultimo.ultimo{display:flex;flex-direction:column;align-items:stretch;gap:24px;min-height:min(520px,60vw);padding:var(--sep-4);border-radius:var(--radio-marco);corner-shape:var(--esquina)}
+.ultimo header p{color:color-mix(in srgb,var(--blanco) 78%,transparent)}
+.ultimo h2{margin-top:8px;font:400 min(4em,8.4cqw)/1.02 var(--letra-titular);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+.ultimo header{container-type:inline-size;font-size:var(--t-entrada)}
+.ultimo footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+
+.trozos{flex:1;display:flex;gap:8px}
+.trozos li{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-width:min-content;min-height:200px;padding:20px 24px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina);background:color-mix(in srgb,var(--blanco) 12%,var(--verde))}
+.trozos b{font-size:var(--t-entrada);line-height:1.25}
+.trozos span{font:400 calc(2*var(--t-titulo-1))/.9 var(--letra-lisa);letter-spacing:-.05em;white-space:nowrap}
+.trozos [data-gana]{background:var(--papel);color:var(--tinta)}
+
+.barras{--barra-suya:var(--verde);--barra-otras:color-mix(in srgb,var(--verde) 34%,transparent);display:grid;gap:12px}
+.barras li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px}
+.barras b{font-weight:400;overflow-wrap:anywhere}
+.barras [data-gana] b{font-weight:700}
+.barras span{font:400 var(--t-lectura)/1 var(--letra-lisa);white-space:nowrap}
+.barras i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--barra-otras)}
+.barras [data-gana] i{background:var(--barra-suya)}
+.ultimo .barras{--barra-suya:var(--papel);--barra-otras:color-mix(in srgb,var(--blanco) 34%,transparent);flex:1;align-content:space-evenly;gap:16px;font-size:var(--t-entrada)}
+.ultimo .barras span{font-size:var(--t-titulo-2)}
+.ultimo .barras i{height:20px;border-radius:8px}
+
+/* La tarjeta amarilla de la página, que es la que pide algo */
+.abiertas{display:grid;gap:var(--sep-1)}
+.abierta.abierta{--fondo:var(--amarillo);padding:var(--sep-3)}
+.abierta.abierta>h2{display:block;font:400 var(--t-titulo-1)/1.04 var(--letra-titular);letter-spacing:-.03em;text-wrap:balance}
+/* Si hubiera dos abiertas a la vez, amarilla solo va una */
+.abierta+.abierta{--fondo:var(--papel-claro)}
+.abierta ul{display:grid;gap:8px}
+.abierta li{padding:8px 16px;border:var(--trazo) solid;border-radius:var(--radio-boton);line-height:1.35;overflow-wrap:anywhere}
+.abierta :global(.boton){margin-top:auto;background:var(--tinta);color:var(--blanco)}
+.abierta :global(.boton):hover{background:var(--blanco);color:var(--tinta)}
+/* Sola, a lo ancho: la pregunta a un lado y las respuestas al otro */
+@media(min-width:861px){
+  .ahora:not(.dos) .abierta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:16px var(--sep-4);min-height:min(400px,40vw);padding:var(--sep-4)}
+  .ahora:not(.dos) .abierta>*{grid-column:1}
+  .ahora:not(.dos) .abierta>h2{font-size:calc(1.4*var(--t-titulo-1))}
+  .ahora:not(.dos) .abierta>ul{grid-column:2;grid-row:1/5;align-content:center;font-size:var(--t-entrada)}
+  .ahora:not(.dos) .abierta :global(.boton){justify-self:start;margin-top:8px}
+}
+
+.nada.nada{gap:8px;padding:var(--sep-3)}
+.nada.nada>h2{font:400 var(--t-titulo-3)/1.1 var(--letra-lisa)}
+
+.antes{margin-top:var(--sep-3)}
+.antes>h2{margin-bottom:12px;font:400 var(--t-titulo-2)/1.1 var(--letra-lisa);letter-spacing:-.02em}
+.antes>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22em),1fr));gap:var(--sep-1)}
+.antes>ul>li{padding:var(--sep-3)}
+.antes h3{font:400 var(--t-titulo-3)/1.1 var(--letra-lisa);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.antes h3 a{text-decoration:none}
+.antes h3 a:hover{text-decoration:underline}
+.antes>ul>li>p{margin-top:auto;font-size:var(--t-nota);color:var(--tinta-suave)}
+
+@media(max-width:860px){
+  .dos{grid-template-columns:minmax(0,1fr)}
+  .ultimo.ultimo{min-height:0;padding:24px 16px;border-radius:var(--radio-tarjeta);corner-shape:var(--esquina)}
+  .ultimo footer{flex-direction:column;align-items:stretch}
+  .trozos li{min-height:150px;padding:12px}
+  .trozos span{font-size:var(--t-titulo-1)}
+}

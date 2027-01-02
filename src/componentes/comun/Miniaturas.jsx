@@ -7,6 +7,7 @@ import { ETAPAS } from '../../lib/comun/etapas.js'
 import { GEO } from '../../lib/comun/geo.js'
 import { imagen } from '../../lib/comun/imagenes.js'
 import { Buril } from '../diseno/Buril.jsx'
+import { Cix } from '../diseno/Cix.jsx'
 import { mide } from '../diseno/mide.js'
 import { Piel } from '../diseno/Piel.jsx'
 import { Pliego } from '../diseno/Pliego.jsx'
@@ -90,6 +91,8 @@ const DIBUJOS = {
       <div className="libro">{(d.panel?.gente ?? []).filter(g => g.k).slice(-18).map(g => <p key={g.a}>Se nombra a <b>@{g.a}</b> {g.k}.</p>)}</div>
     </div></div>
   },
+  // Al pasar, el aspa se cambia de respuesta
+  '/barometro'() { return <Cix className={css.cix} hueco="var(--noche)" /> },
   '/que-es'() { return <div className={css.carne} style={{ '--figura': 'url(/menu/dnia.webp)' }}><img src="/menu/dnia.webp" width="560" height="382" alt="" /></div> },
   '/hoja-de-ruta'() { return <ol className={css.ruta}>{ETAPAS.map((e, i) => <li key={e.id} data-ahora={e.ahora} style={turno(i)}><b>{e.n}</b><span>{e.titulo}</span></li>)}</ol> },
   '/fundadores'({ d }) { return <ul className={css.sellos}>{(d.fundadores?.fundadores ?? []).slice(0, 3).map((x, n) => <li key={x.a} style={turno(n)}><Sello a={x.a} n={n + 1} foto={x.foto} /></li>)}</ul> },

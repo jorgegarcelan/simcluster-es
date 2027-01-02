@@ -15,6 +15,7 @@ const FRASES = {
   'retira-idea': (d, p) => <>ha retirado una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
   'recupera-idea': (d, p) => <>ha vuelto a publicar una {d.articulo ? 'enmienda' : 'idea'} <Quien p={p} tras="de" />{d.firmas > 0 && `, con ${firmas(d.firmas)}`}</>,
   'retira-candidatura': (d, p) => <>ha retirado la candidatura <Quien p={p} tras="de" /> a «{titulo(d.concurso)}»{d.votos > 0 && `, con ${votos(d.votos)}`}{d.gano && ', que había ganado'}</>,
+  'retira-encuesta': d => `ha retirado del barómetro «${d.pregunta}», con ${votos(d.votos)}`,
   'cambia-cargo': (d, p) => <>ha {d.mano ? 'escrito a mano' : 'cambiado'} el cargo <Quien p={p} tras="de" /></>,
   'cambia-provincia': (d, p) => <>ha cambiado la provincia <Quien p={p} tras="de" /></>,
   'saca-mapa': (d, p) => <>ha sacado del mapa <Quien p={p} tras="a" /></>,

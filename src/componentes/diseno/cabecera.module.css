@@ -4,11 +4,19 @@
 .dice{max-width:var(--renglon);padding:0 var(--lado);font-size:var(--t-entrada);line-height:1.35}
 /* Lo que hay detrás de un papel que ya lleva el título: el papel sube y la pisa */
 .sola{z-index:-1;--alta:clamp(200px,15.5vw,250px);min-height:var(--alta);margin-bottom:calc(var(--barra) + var(--sep-3) - var(--alta))}
+/* Con el logo de una institución delante */
+.cabecera:has(>.logo){grid-template-columns:auto minmax(0,1fr)}
+.logo{align-self:end;padding-left:var(--lado)}
+.logo svg{display:block;width:clamp(96px,8vw,120px);height:auto}
+.logo+.texto{--lado:var(--sep-3)}
 /* Con dibujo propio, a dos partes */
 .cabecera:has(>.dibujo){grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end;gap:0 var(--sep-4);overflow:clip visible;z-index:1}
 .dibujo{padding-right:var(--lado)}
 
 @media(max-width:860px){
+  .cabecera:has(>.logo){grid-template-columns:minmax(0,1fr)}
+  .logo{display:none}
+  .logo+.texto{--lado:16px}
   .cabecera{min-height:204px;margin-bottom:var(--sep-2);padding-bottom:20px}
   .cabecera::before{right:-48px;background:linear-gradient(to top,color-mix(in srgb,var(--noche) 88%,transparent) 24%,transparent),var(--grabado,none) 50%/cover}
   .cabecera:has(>.dibujo){grid-template-columns:minmax(0,1fr)}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ROLES, secciones } from '../../lib/comun/equipo.js'
 import { Retrato } from '../comun/Retrato.jsx'
 import { refresca, useYo } from '../comun/sesion.js'
+import { Barometro } from './Barometro.jsx'
 import { Buscador } from './Buscador.jsx'
 import { Citaciones } from './Citaciones.jsx'
 import { Concursos } from './Concursos.jsx'
@@ -20,7 +21,7 @@ import { useNuevo } from './useNuevo.js'
 import { useTrae } from './useTrae.jsx'
 import css from './panel.module.css'
 
-const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, citaciones: Citaciones, postales: Postales, registro: Registro, estado: EstadoWeb }
+const PAGINAS = { '': Inicio, personas: Personas, equipo: Equipo, concursos: Concursos, ideas: Ideas, citaciones: Citaciones, postales: Postales, barometro: Barometro, registro: Registro, estado: EstadoWeb }
 
 // Las que están siempre a mano en el móvil, con un nombre que quepa. Las demás salen en «Más»
 const A_MANO = [['', 'Inicio'], ['personas', 'Personas'], ['concursos', 'Concursos'], ['ideas', 'Ideas']]

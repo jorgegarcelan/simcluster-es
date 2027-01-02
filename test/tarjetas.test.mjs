@@ -8,7 +8,7 @@ import { sql, vacia } from './base.mjs'
 import './pinta.mjs'
 
 const L = await import('../src/lib/servidor/lista.js'), T = await import('../src/lib/servidor/tarjeta.js'), { siLlega } = await import('../src/lib/servidor/cabeza.js'), { ARTICULOS } = await import('../src/lib/comun/constitucion.js'), { CONCURSOS } = await import('../src/lib/comun/concursos.js'); CONCURSOS.splice(1); delete CONCURSOS[0].desde; delete CONCURSOS[0].aplazado // solo el de la moneda, y sin aplazar, para que no dependa de cuáles haya abiertos ese día
-const PAGINAS = { panel: 'poblacion', mapa: 'censo', concursos: 'papeleta', constitucion: 'tapa', fundadores: 'album', ideas: 'pliego', citaciones: 'sobre', postales: 'muestra' }, l = {}
+const PAGINAS = { panel: 'poblacion', mapa: 'censo', concursos: 'papeleta', constitucion: 'tapa', fundadores: 'album', ideas: 'pliego', citaciones: 'sobre', postales: 'muestra', barometro: 'cix' }, l = {}
 for (const [p, i] of Object.entries(PAGINAS)) l[p] = { pagina: await import(`../src/app/${p}/page.jsx`), ...await import(`../src/app/${p}/${i}.png/route.js`) }
 beforeEach(async () => { almacen.vacia(); await vacia() })
 
